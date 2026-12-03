@@ -53,7 +53,7 @@ Ask a small group of learners who already read pinyin to use Study Today and Rea
 
 ## Data rights before commercial use
 
-- Jun Da’s site asks for prior written permission for commercial use of its character frequency lists. The curriculum uses ranks and coverage from that source. [Jun Da’s copyright notice](https://lingua.mtsu.edu/chinese-computing/copyright.html)
+- The project owner confirmed that permission was obtained to use Jun Da’s character frequency lists commercially. The curriculum uses ranks and coverage from those lists. The permission itself defines the scope of use. [Jun Da’s copyright notice](https://lingua.mtsu.edu/chinese-computing/copyright.html)
 - Ghent University provides the SUBTLEX-CH word-frequency download and a research citation. Commercial redistribution terms for the separate frequency file remain unverified. [SUBTLEX-CH downloads](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexch)
 - Keep CC BY-SA 4.0 attribution and share-alike for distributed CC-CEDICT adaptations. Keep the Arphic notices with the stroke data. [CC-CEDICT licence](https://cc-cedict.org/wiki/) · [Hanzi Writer data licence](https://hanziwriter.org/license.html)
 
