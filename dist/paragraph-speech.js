@@ -95,8 +95,8 @@
       idle: current.recording ? "Record again" : "Start recording",
       requesting: "Cancel",
       recording: "Stop recording",
-      finishing: "Saving recording…",
-      transcribing: "Checking recording…",
+      finishing: "Preparing recording…",
+      transcribing: "Transcribing…",
     };
     current.control.dataset.speech = phase === "requesting" || phase === "recording" ? "stop" : "start";
     current.control.disabled = !current.canRecord;
@@ -110,14 +110,15 @@
 
   function compare(current, transcript) {
     const diff = align(current.reference, words(transcript));
-    renderTokens(current.target, diff.target, "paragraph-speech-missing", "Missing or different");
-    renderTokens(current.heard, diff.transcript, "paragraph-speech-extra", "Extra or different");
+    renderTokens(current.target, diff.target, "paragraph-speech-missing", "Different or missing in the transcript");
+    renderTokens(current.heard, diff.transcript, "paragraph-speech-extra", "Extra or different in the transcript");
     const expected = diff.target.filter((token) => token.different).length;
     const spoken = diff.transcript.filter((token) => token.different).length;
     const target = current.card.kind === "scene" ? "model line" : "paragraph";
     current.summary.textContent = current.card.kind === "quiz" ?
-      "Compare your take with one way to say it." :
-      expected || spoken ? "Highlighted words differ from the " + target + "." : "Your reading matches the " + target + ".";
+      "Compare the transcript with one way to say it." :
+      expected || spoken ? "Highlighted words differ between the transcript and the " + target + "." :
+        "The recognized words match the " + target + ".";
     current.result.hidden = false;
   }
 
@@ -192,28 +193,32 @@
 
   async function transcribe(current, attempt) {
     setPhase(current, "transcribing");
-    setStatus(current, "Checking what you said…");
+    setStatus(current, "Preparing your transcript…");
     try {
       const text = await window.PinMandarinASR.transcribe(current.recording, {
         signal: attempt.controller.signal,
         onStatus: (message) => { if (isActive(current, attempt)) setStatus(current, message); },
       });
       if (!isActive(current, attempt)) return;
-      const transcript = text.slice(0, maxTranscriptLength);
+      const transcript = text.replace(/\[unk\]/gi, "").trim().slice(0, maxTranscriptLength);
       if (normalized(transcript).length) {
         current.transcript = transcript;
         compare(current, transcript);
-        setStatus(current, "Your results are ready.");
+        setStatus(current, "Your transcript is ready.");
       } else {
-        setStatus(current, "No speech was heard. Move closer to the microphone and record again.");
+        setStatus(current, "The transcript is empty. Play your recording or try again.");
       }
-    } catch {
+    } catch (error) {
       if (!isActive(current, attempt)) return;
-      setStatus(current, "We couldn’t check this recording. Try again or make a new one.");
+      const quiet = error?.name === "QuietRecordingError";
+      setStatus(current, quiet ? "The recording was too quiet for a transcript. Move closer to your microphone and try again." :
+        "The transcript couldn’t load. Try again or make a new recording.");
       current.attempt = null;
       setPhase(current, "idle");
-      current.control.classList.replace("button-primary", "button-secondary");
-      current.retry.hidden = false;
+      if (!quiet) {
+        current.control.classList.replace("button-primary", "button-secondary");
+        current.retry.hidden = false;
+      }
       return;
     }
     current.attempt = null;
@@ -355,7 +360,7 @@
       '<p class="voice-save-status" data-speech="saveStatus" role="status"></p></div>',
       '<div class="paragraph-speech-comparison" data-speech="result" tabindex="-1" hidden>',
       '<p data-speech="summary" role="status" aria-atomic="true"></p>',
-      '<div><h4>What we heard</h4><p class="paragraph-speech-line" data-speech="heard" lang="zh-Hans"></p></div>',
+      '<div><h4>Automatic transcript</h4><p class="paragraph-speech-line" data-speech="heard" lang="zh-Hans"></p></div>',
       '<div><h4>' + (card.kind === "quiz" ? "One model reply" : card.kind === "scene" ? "Model line" : "Paragraph") +
       '</h4><p class="paragraph-speech-line" data-speech="target" lang="zh-Hans"></p></div></div>',
     ].join("");
@@ -370,9 +375,11 @@
       canRecord: typeof window.MediaRecorder === "function" && typeof navigator.mediaDevices?.getUserMedia === "function",
     };
     for (const element of root.querySelectorAll("[data-speech]")) current[element.dataset.speech] = element;
-    const direction = card.kind === "quiz" ? "Say your reply, then stop to listen back." :
-      "Read the " + (card.kind === "scene" ? "line" : "paragraph") + " aloud, then stop to compare.";
-    current.disclosure.textContent = current.canRecord ? direction + " Your recording stays on this device." : "This browser can’t record audio.";
+    const direction = card.kind === "quiz" ? "Say your reply, then play it back." :
+      "Read the " + (card.kind === "scene" ? "line" : "paragraph") + " aloud, then stop to see the transcript.";
+    current.disclosure.textContent = current.canRecord ? direction +
+      " The transcript can miss or substitute words. Use playback to listen to your tones. Your recording stays on this device." :
+      "This browser can’t record audio.";
     current.control.addEventListener("click", () => {
       if (current.phase === "idle") void start(current);
       else stop(current);

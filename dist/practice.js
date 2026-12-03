@@ -46,10 +46,10 @@
     return { entries: {}, days: {}, learned: {}, active: [], sessions: {}, lastMode: null };
   }
 
-  function persist(progressChanged = false) {
+  function persist(progressChanged = false, reviewSaved = true) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      canSave = true;
+      canSave = reviewSaved;
     } catch {
       canSave = false;
     }
@@ -69,11 +69,14 @@
   }
 
   function dueEntries() {
-    const now = Date.now();
-    return entries.filter(({ rank }) => {
-      const record = state.entries[rank];
-      return record?.dueAt && record.dueAt <= now && !pendingLearn(rank);
-    }).sort((left, right) => state.entries[left.rank].dueAt - state.entries[right.rank].dueAt || left.rank - right.rank);
+    return window.PinReviewSchedule.getDue().filter(({ kind }) => kind === "character").map(({ rank }) => byRank.get(rank));
+  }
+
+  function seenRanks() {
+    return new Set([
+      ...Object.keys(state.entries).map(Number),
+      ...window.PinReviewSchedule.list("character").map(({ id }) => Number(id)),
+    ]);
   }
 
   function studiedOn(key) {
@@ -98,11 +101,12 @@
       streak += 1;
       day.setDate(day.getDate() - 1);
     }
+    const seen = seenRanks();
     return {
-      seen: entries.filter(({ rank }) => state.entries[rank]).length,
+      seen: seen.size,
       due: dueEntries().length,
       streak,
-      nextRank: entries.find(({ rank }) => rank <= characterLimit() && !state.entries[rank])?.rank ?? null,
+      nextRank: entries.find(({ rank }) => rank <= characterLimit() && !seen.has(rank))?.rank ?? null,
       goal: DAILY_GOAL,
       practicedToday
     };
@@ -113,8 +117,8 @@
   }
 
   function getEntryState(rank) {
-    const record = state.entries[rank];
-    if (!record) return 'new';
+    const record = window.PinReviewSchedule.get("character", rank);
+    if (!record) return state.entries[rank] ? 'learning' : 'new';
     if (record.dueAt && record.dueAt <= Date.now() && !pendingLearn(rank)) return 'due';
     return record.stage < 0 ? 'learning' : 'reviewed';
   }
@@ -127,14 +131,14 @@
     return values;
   }
 
-  function newSession(mode) {
+  function newSession(mode, singleReviewRank, replayMiss) {
     if (mode === 'tones') {
       const rounds = shuffle(toneWords.map((_, index) => index));
       return { rounds, index: 0, answer: null, correct: 0, complete: false };
     }
-    const ranks = mode === 'learn'
-      ? entries.filter(({ rank }) => rank <= characterLimit() && !state.entries[rank]).slice(0, 5).map(({ rank }) => rank)
-      : dueEntries().slice(0, 20).map(({ rank }) => rank);
+    const seen = mode === 'learn' ? seenRanks() : null;
+    const ranks = seen ? entries.filter(({ rank }) => rank <= characterLimit() && !seen.has(rank)).slice(0, 5).map(({ rank }) => rank)
+      : replayMiss ? [singleReviewRank] : dueEntries().filter(({ rank }) => !singleReviewRank || rank === singleReviewRank).slice(0, 20).map(({ rank }) => rank);
     return {
       ranks,
       queue: [...ranks],
@@ -143,6 +147,7 @@
       again: {},
       resolved: [],
       remembered: 0,
+      singleReviewRank,
       revealed: false,
       complete: false
     };
@@ -150,12 +155,12 @@
 
   function introduce(rank) {
     if (!state.entries[rank]) {
-      state.entries[rank] = { stage: -1, dueAt: null };
+      state.entries[rank] = true;
       persist(true);
     }
   }
 
-  function start(mode = 'learn') {
+  function start(mode = 'learn', params = new URLSearchParams()) {
     if (!MODES.includes(mode)) return;
     toneRequest += 1;
     tonePlayer?.pause();
@@ -164,9 +169,12 @@
     currentMode = mode;
     state.lastMode = mode;
     const existing = state.sessions[mode];
-    if (!existing || existing.complete || existing.ranks?.length === 0) {
-      state.sessions[mode] = newSession(mode);
-    } else if (mode === 'review') {
+    const singleReviewRank = mode === 'review' ? Number(params.get('rank')) || null : null;
+    const replayMiss = singleReviewRank && params.has('again') && window.PinReviewSchedule.get("character", singleReviewRank)?.stage === -1;
+    if (!existing || existing.complete || existing.ranks?.length === 0 ||
+        (mode === 'review' && (existing.singleReviewRank ?? null) !== singleReviewRank)) {
+      state.sessions[mode] = newSession(mode, singleReviewRank, replayMiss);
+    } else if (mode === 'review' && !singleReviewRank) {
       // A review left unfinished on an earlier visit also picks up cards that became due since.
       const room = Math.max(0, 20 - existing.ranks.length);
       const fresh = dueEntries().map(({ rank }) => rank).filter(rank => !existing.ranks.includes(rank)).slice(0, room);
@@ -204,7 +212,6 @@
   }
 
   function rate(session, rank, remembered) {
-    const record = state.entries[rank];
     const day = localDay();
     state.days[day] ??= [];
     if (!state.days[day].includes(rank)) state.days[day].push(rank);
@@ -213,15 +220,16 @@
       if (!state.learned[day].includes(rank)) state.learned[day].push(rank);
     }
 
-    state.entries[rank] = window.PinReviewSchedule.next(record, remembered);
+    const review = window.PinReviewSchedule.grade("character", rank, remembered, {
+      source: "study", evidence: session.challenge ? "checked" : "self"
+    });
+    state.entries[rank] = true;
     if (remembered) {
-      const word = window.PinWordBank?.characterWord(byRank.get(rank));
-      if (word) window.PinWordBank.add(word, 'study');
       session.remembered += 1;
       session.resolved.push(rank);
     } else {
       session.again[rank] = (session.again[rank] ?? 0) + 1;
-      if (session.again[rank] < 3) {
+      if (!session.singleReviewRank && session.again[rank] < 3) {
         session.queue.push(rank);
       } else {
         session.resolved.push(rank);
@@ -240,7 +248,8 @@
     if (challenge && challenge.introIndex < session.ranks.length && session.index >= challenge.introIndex) {
       session.phase = 'intro';
     }
-    persist(true);
+    if (session.singleReviewRank) window.PinApp?.recordReviewResult?.("character", rank, remembered);
+    persist(true, review?.saved);
     if (remembered) window.PinApp?.recordStep?.('characters', { rank });
     render(true);
   }
@@ -442,8 +451,9 @@
       </article>`;
     }
     const missed = session.ranks.length - session.remembered;
-    const schedule = missed ? `Try ${missed === 1 ? 'the missed character' : 'the missed characters'} again in 10 minutes.` : 'Your next review is scheduled.';
-    const latest = byRank.get(session.resolved.filter(rank => state.entries[rank]?.stage >= 0).at(-1));
+    const schedule = missed ? (session.singleReviewRank ? 'Marked for another review.' :
+      `Try ${missed === 1 ? 'the missed character' : 'the missed characters'} again in 10 minutes.`) : 'Your next review is scheduled.';
+    const latest = byRank.get(session.resolved.filter(rank => window.PinReviewSchedule.get("character", rank)?.stage >= 0).at(-1));
     const lesson = currentMode === 'learn';
     return `<article class="practice-card practice-results${lesson ? ' challenge-summary' : ''}">
       <span class="practice-result-icon" aria-hidden="true">✓</span>
@@ -452,7 +462,9 @@
       ${lesson && session.challenge?.best > 1 ? `<p class="challenge-stats">Best run: ${session.challenge.best} in a row</p>` : ''}
       ${lesson && latest ? `<section class="challenge-finish-phrase"><h3>Say this phrase</h3>${example(latest)}
         <p class="practice-status" data-audio-status role="status"></p></section>` : ''}
-      <div class="practice-actions">${button('Back to Study', 'exit')}</div>
+      <div class="practice-actions">${session.singleReviewRank ?
+        '<a class="button button-primary" href="#review?next=1">Next review</a><a class="button button-secondary" href="#review">Review list</a>' :
+        button('Back to Study', 'exit')}</div>
       ${nextPractice(latest)}
     </article>`;
   }
@@ -463,7 +475,7 @@
       <span class="practice-result-icon" aria-hidden="true">✓</span>
       <h2 class="practice-title" tabindex="-1" data-focus>${review ? 'You’re caught up' : 'You’ve seen every character in the course'}</h2>
       <p class="practice-subtitle">${review ? 'Due characters will appear here as their review dates arrive.' : 'Use spaced review to keep the characters fresh.'}</p>
-      <div class="practice-actions">${button('Back to Study', 'exit')}</div>
+      <div class="practice-actions">${review ? '<a class="button button-secondary" href="#review">Back to Review</a>' : button('Back to Study', 'exit')}</div>
     </article>`;
   }
 
@@ -644,5 +656,5 @@
     });
   }
 
-  window.PinStudy = { getStats, getEntryState, start, resume, isActive, speak, markActive };
+  window.PinStudy = { getStats, getEntryState, start, resume, isActive, isPendingLearn: pendingLearn, speak, markActive };
 })();

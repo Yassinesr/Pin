@@ -85,6 +85,24 @@
     return mono;
   }
 
+  function hasAudibleSignal(samples) {
+    const frameLength = sampleRate / 50;
+    let audibleFrames = 0;
+    for (let offset = 0; offset + frameLength <= samples.length; offset += frameLength) {
+      let mean = 0;
+      let power = 0;
+      for (let index = offset; index < offset + frameLength; index++) {
+        const sample = samples[index];
+        mean += sample;
+        power += sample * sample;
+      }
+      mean /= frameLength;
+      // Ignore DC offset and isolated spikes. This checks level only, not whether the sound is speech.
+      if (power / frameLength - mean * mean >= 0.00001 && ++audibleFrames >= 3) return true;
+    }
+    return false;
+  }
+
   function recognize(client, samples, signal) {
     return new Promise((resolve, reject) => {
       signal.throwIfAborted();
@@ -131,6 +149,11 @@
   async function transcribe(recording, { signal, onStatus = () => {} }) {
     const samples = await decode(recording);
     signal.throwIfAborted();
+    if (!hasAudibleSignal(samples)) {
+      const error = new Error("The recording is too quiet for a transcript.");
+      error.name = "QuietRecordingError";
+      throw error;
+    }
     const client = await getModel(onStatus);
     signal.throwIfAborted();
     onStatus("Transcribing your recording…");

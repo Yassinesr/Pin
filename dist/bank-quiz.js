@@ -30,7 +30,7 @@
   ]);
   const contextPronunciations = new Set("的 了 着 地 得 还 过 行 长 为 中 都 没 好 和 干 教 分 当 种 给 发 只 说 看 乐 重 降 空 觉 便 供 差 量 藏 朝 省 传 强 结 喝 弹 处 难 畜".split(" "));
   const stopWords = new Set("a an the of to by on at or be it its as for from with into about in and one".split(" "));
-  const storage = { lastWords: [], reviews: {} };
+  const storage = { lastWords: [] };
   let host;
   let game;
   let picker;
@@ -65,12 +65,11 @@
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (Array.isArray(saved?.lastWords)) storage.lastWords = saved.lastWords.filter((word) => typeof word === "string");
-    if (saved?.reviews && typeof saved.reviews === "object" && !Array.isArray(saved.reviews)) storage.reviews = saved.reviews;
   } catch { /* A private or unavailable store can still play in this tab. */ }
 
   function save() {
     try { localStorage.setItem(storageKey, JSON.stringify(storage)); }
-    catch { /* Review timing remains available in this tab. */ }
+    catch { /* The previous word selection remains available in this tab. */ }
   }
 
   function shuffled(values) {
@@ -135,7 +134,7 @@
   function selectWords(bank) {
     const now = Date.now();
     const previous = new Set(storage.lastWords);
-    const dueAt = (entry) => storage.reviews[entry.word]?.dueAt ?? Infinity;
+    const dueAt = (entry) => window.PinReviewSchedule.get("word", entry.word)?.dueAt ?? Infinity;
     const group = (entry) => dueAt(entry) <= now ? 0 : previous.has(entry.word) ? 2 : 1;
     const ranked = shuffled(bank).sort((a, b) => group(a) - group(b) || (group(a) === 0 ? dueAt(a) - dueAt(b) : 0));
     const selected = ranked.slice(0, maxWords);
@@ -175,7 +174,8 @@
     if (!selected.length) return render(true);
     picker = undefined;
     const queue = buildRound(selected, bank);
-    game = { bank, queue, roundId: ++roundId, index: 0, firstTotal: queue.length, selected, firstCorrect: 0,
+    game = { bank, queue, roundId: ++roundId, index: 0, firstTotal: queue.length,
+      scoredTotal: queue.filter(({ mode }) => mode !== "speak").length, selected, firstCorrect: 0,
       misses: new Map(), unresolved: new Set(), retriesQueued: false, answer: null };
     storage.lastWords = selected.map((entry) => entry.word);
     save();
@@ -218,7 +218,7 @@
       '<div data-quiz-picker-results></div></fieldset><div class="pagination bank-quiz-picker-pagination" data-quiz-picker-pages hidden>' +
       '<button type="button" class="button button-secondary" data-quiz="picker-prev">Previous</button><span aria-live="polite"></span>' +
       '<button type="button" class="button button-secondary" data-quiz="picker-next">Next</button></div></form></details>' :
-      '<h2 tabindex="-1" data-quiz-focus>Your Word Bank is empty</h2><p>Recall a word in Words and sentences and choose Remembered to save it here.</p>' +
+      '<h2 tabindex="-1" data-quiz-focus>No checked words yet</h2><p>Open a word lesson and pass its recognition check to add it to the quiz.</p>' +
       '<a class="button button-primary" href="?view=words">Learn a word</a>') + '</section>';
     if (picker) renderPicker();
     if (focus) host.querySelector("[data-quiz-focus]").focus();
@@ -279,10 +279,10 @@
   }
 
   function finish() {
-    const { selected, unresolved, firstCorrect, firstTotal, misses } = game;
+    const { selected, unresolved, firstCorrect, scoredTotal, misses } = game;
     const remaining = selected.filter((entry) => unresolved.has(entry.word));
     host.innerHTML = '<section class="panel bank-quiz-card bank-quiz-finish"><h2 tabindex="-1" data-quiz-focus>Round complete</h2>' +
-      '<p>You got ' + firstCorrect + ' of ' + firstTotal + ' prompts on the first pass.</p>' +
+      '<p>You got ' + firstCorrect + ' of ' + scoredTotal + ' scored questions on the first pass.</p>' +
       (remaining.length ? '<p>' + remaining.length + (remaining.length === 1 ? ' word is' : ' words are') + ' scheduled to come back sooner.</p>' :
         misses.size ? '<p>You got every missed word on the second pass.</p>' : '') +
       '<ul class="bank-quiz-recap">' + selected.map((entry) => '<li><strong lang="zh-Hans">' + esc(entry.word) +
@@ -351,9 +351,8 @@
       '<div class="bank-quiz-actions"><button type="button" class="button button-primary" data-quiz="show-model" ' +
       'aria-expanded="false" aria-controls="bank-quiz-model">Show a model answer</button></div>' +
       '<section class="bank-quiz-feedback" id="bank-quiz-model" hidden><h3 tabindex="-1" data-quiz-self-check>One way to say it</h3>' +
-      modelLine(model, question.entry.word) + '<p>Different wording is fine if it communicates the same meaning. Did you recall it?</p>' +
-      '<div class="bank-quiz-actions"><button type="button" class="button button-secondary" data-quiz="rate" data-remembered="false">Practice again later</button>' +
-      '<button type="button" class="button button-primary" data-quiz="rate" data-remembered="true">I recalled it</button></div></section>';
+      modelLine(model, question.entry.word) + '<p>Different wording is fine if it communicates the same meaning. This speaking prompt is practice.</p>' +
+      '<div class="bank-quiz-actions"><button type="button" class="button button-primary" data-quiz="speaking-done">Continue</button></div></section>';
   }
 
   function disposeRecorder() {
@@ -383,7 +382,7 @@
   function grade(correct, index = null) {
     if (!game || game.answer) return;
     const question = game.queue[game.index];
-    if (!question) return;
+    if (!question || question.mode === "speak") return;
     const { entry, retry } = question;
     game.answer = { correct, index };
     if (correct) {
@@ -393,8 +392,12 @@
       game.unresolved.add(entry.word);
       if (!retry && !game.misses.has(entry.word)) game.misses.set(entry.word, question);
     }
-    if (question.mode === "speak") advance();
-    else render(true);
+    if (!correct || !game.unresolved.has(entry.word)) {
+      window.PinReviewSchedule.grade("word", entry.word, correct, { source: "quiz", evidence: "checked" });
+      window.dispatchEvent(new CustomEvent("pin:bank"));
+      window.dispatchEvent(new CustomEvent("pin:progress"));
+    }
+    render(true);
   }
 
   function advance() {
@@ -408,19 +411,11 @@
       if (missed.length > 1 && missed[0].entry.word === game.queue[game.firstTotal - 1].entry.word) missed.push(missed.shift());
       game.queue.push(...missed.map((question) => {
         const mode = question.mode !== "cloze" && availableContexts(question.entry).some((line) => line.text !== question.context?.text) ? "cloze" :
-          question.mode !== "picture" && cueFor(question.entry) ? "picture" : ["listen", "pinyin"].includes(question.mode) ? "speak" : "listen";
+          question.mode !== "picture" && cueFor(question.entry) ? "picture" : question.mode === "listen" ? "pinyin" : "listen";
         return makeQuestion(question.entry, mode, game.bank, true, question);
       }));
     }
-    if (game.index === game.queue.length) {
-      const now = Date.now();
-      for (const { word } of game.selected) {
-        const record = window.PinReviewSchedule?.next(storage.reviews[word], !game.unresolved.has(word), now);
-        if (record) storage.reviews[word] = record;
-      }
-      save();
-      window.PinStudy?.markActive?.();
-    }
+    if (game.index === game.queue.length) window.PinStudy?.markActive?.();
     render(true);
   }
 
@@ -462,7 +457,10 @@
       host.querySelector("[data-quiz-self-check]").focus();
       return;
     }
-    if (action === "rate") return grade(control.dataset.remembered === "true");
+    if (action === "speaking-done" && game?.queue[game.index]?.mode === "speak") {
+      game.answer = { practice: true };
+      return advance();
+    }
     if (action === "next") return advance();
     if (action === "choose") {
       const question = game.queue[game.index];

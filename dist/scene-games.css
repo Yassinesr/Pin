@@ -153,6 +153,12 @@
   color: var(--warm-ink);
 }
 
+.scene-game :is(.scene-person, .scene-choices button)[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
 .scene-counter {
   min-width: 0;
   padding: clamp(.65rem, 2vw, 1.15rem);
@@ -258,18 +264,26 @@
   color: var(--warm-ink);
 }
 
-.scene-feedback[data-result="correct"], .scene-reply, .scene-finish {
+.scene-feedback[data-result="correct"], .scene-finish {
   background: var(--success-surface);
   color: var(--success-ink);
 }
 
-.scene-model {
+.scene-model, .scene-reply {
   background: var(--accent-wash);
   border: 1px solid var(--accent-line);
 }
 
-.scene-model .button, .scene-speaking [data-scene-action="send"] {
+.scene-model .button {
   justify-self: start;
+}
+
+.scene-reply summary {
+  align-content: center;
+  min-height: 44px;
+  color: var(--accent-deep);
+  cursor: pointer;
+  font-weight: 650;
 }
 
 .scene-speaking .scene-people {

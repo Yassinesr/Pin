@@ -12,7 +12,7 @@
   const spoken = new Set(["words", "sentences"]);
   const scenes = new Set(["friend", "cafe"]);
   const gameRoutes = new Set(["signs", "quiz", ...scenes]);
-  const routes = new Set(["today", "characters", "methods", "writing", "paragraphs", "word-bank", "play", "voice-album", ...modes, ...spoken, ...gameRoutes]);
+  const routes = new Set(["today", "characters", "methods", "writing", "paragraphs", "word-bank", "play", "voice-album", "backup", ...modes, ...spoken, ...gameRoutes]);
   const practiceTitles = {
     learn: "Learn characters",
     review: "Review",
@@ -50,7 +50,7 @@
     {
       title: "Space your reviews",
       action: "Review due characters, words, and sentences. After a successful recall, try again on a later day. A missed card returns sooner.",
-      basis: "Rawson and Dunlosky found that recalling material across sessions helped learners retain it. Pín uses 1, 3, 7, 14, and 30 days as practical defaults. The best spacing depends on when you’ll need to remember.",
+      basis: "Rawson and Dunlosky found that recalling material across sessions helped learners retain it. Pín spaces successful reviews progressively farther apart, including intervals beyond 30 days. A missed card returns sooner.",
       moreSource: "Rawson & Dunlosky, 2011",
       moreUrl: "https://doi.org/10.1037/a0023956",
       source: "Cepeda et al., 2008",
@@ -209,16 +209,8 @@
 
   function renderDashboard() {
     const statistics = study?.getStats() || emptyStats;
-    const { seen, due: characterDue, streak, nextRank, goal, practicedToday } = statistics;
-    const spokenDue = window.PinSpoken?.getReviewCounts?.() || { words: 0, sentences: 0 };
-    const due = characterDue + spokenDue.words + spokenDue.sentences;
-    const counts = { characters: characterDue, ...spokenDue };
-    document.querySelectorAll("[data-review-count]").forEach((label) => {
-      const count = counts[label.dataset.reviewCount];
-      label.textContent = count;
-      const deck = label.dataset.reviewCount;
-      label.closest("a").setAttribute("aria-label", deck[0].toUpperCase() + deck.slice(1) + ", " + count + " due");
-    });
+    const { seen, streak, nextRank, goal, practicedToday } = statistics;
+    const due = reviewQueue().length;
     setText("#stat-seen", seen);
     setText("#stat-due", due);
     setText("#stat-streak", streak);
@@ -236,19 +228,13 @@
     const focus = entriesByRank.get(flow.rank) || entriesByRank.get(nextRank - 1) || entriesByRank.get(nextRank) || entries[0];
     const focusWord = spokenWords.get(flow.word) || (focus && window.PinWordBank?.characterWord(focus));
     const paragraphs = window.PinParagraphEngine?.getState() ||
-      { knownCount: 0, minimumKnown: 18, eligibleParagraphs: 0, reason: "unavailable" };
-    const { knownCount, minimumKnown } = paragraphs;
+      { knownCount: 0, eligibleParagraphs: 0, reason: "unavailable" };
+    const { knownCount, plan } = paragraphs;
     const ready = !paragraphs.reason && paragraphs.eligibleParagraphs > 0;
-    const wordGoal = knownCount + " of " + minimumKnown + " words learned";
     setText("#flow-bank-count", knownCount.toLocaleString());
-    setText("#home-bank-label", knownCount === 1 ? "word learned" : "words learned");
-    const bankMeter = $("#home-bank-meter");
-    bankMeter.max = minimumKnown;
-    bankMeter.value = Math.min(knownCount, minimumKnown);
-    bankMeter.hidden = ready;
+    setText("#home-bank-label", knownCount === 1 ? "word recalled" : "words recalled");
     setText("#flow-bank-note", ready ? "A paragraph is ready with words you know." :
-      knownCount < minimumKnown ? "First goal: learn " + minimumKnown + " words to start reading." :
-      "Learn a few suggested words to open a paragraph.");
+      plan ? "Read Aloud shows the words to practice for your first passage." : "See reading practice.");
     let primary = "characters";
     let nextTask = {
       heading: "Learn " + nextCount + (nextCount === 1 ? " character" : " characters"),
@@ -263,7 +249,7 @@
         heading: "Review " + due + (due === 1 ? " card" : " cards"),
         description: "",
         label: "Review now",
-        href: characterDue ? "#review" : spokenDue.words ? "#words?due=1" : "#sentences?due=1",
+        href: "#review",
       };
     } else if (lessonInProgress) {
       nextTask = { heading: "Your lesson is in progress", description: "", label: "Continue lesson", href: "#learn" };
@@ -280,12 +266,13 @@
         primary = "writing";
         nextTask = { heading: "Write a character", description: "Trace the strokes or try from memory.", label: "Start writing", href: focus ? writingDestination(focus.rank, focusWord?.word) : "#writing" };
       } else if (!flow.done.paragraphs) {
-        primary = ready || knownCount >= minimumKnown ? "paragraphs" : "words";
+        primary = "paragraphs";
         if (ready) {
           nextTask = { heading: "Read a short paragraph", description: "Read it aloud and see what Pín heard.", label: "Read aloud", href: paragraphDestination(focusWord) };
         } else {
-          nextTask = { heading: "Learn words to unlock reading", description: knownCount < minimumKnown ? wordGoal : "Find words from a paragraph that’s close to your level.",
-            label: knownCount < minimumKnown ? "Learn words" : "See suggested words", href: knownCount < minimumKnown ? "?view=words" : "?view=paragraphs" };
+          nextTask = { heading: "Practice words for your first passage", description: plan ?
+            plan.totalNeeded + (plan.totalNeeded === 1 ? " suggested word to practice." : " suggested words to practice.") : "",
+            label: "See suggested words", href: "?view=paragraphs" };
         }
       } else {
         nextTask = { heading: "You’re done for today", description: "",
@@ -298,9 +285,58 @@
     setText("#hero-description", nextTask.description);
     $("#hero-description").hidden = !nextTask.description;
     renderLessonPreview(nextTask.preview);
-    const readingStatus = ready ? "A passage is ready" : knownCount < minimumKnown ? wordGoal : "See suggested words";
+    const readingStatus = ready ? "A passage is ready" : "See suggested words";
     $(".shortcut-lock").hidden = ready;
     renderPracticeLinks(seen ? focus : null, seen ? focusWord : null, primary, readingStatus);
+  }
+
+  const reviewPageSize = 12;
+  const reviewRetries = new Map();
+  let reviewVisible = reviewPageSize;
+
+  function dueCards() {
+    return window.PinReviewSchedule?.getDue?.() || [];
+  }
+
+  function reviewKey(kind, id) {
+    return kind + ":" + id;
+  }
+
+  function reviewQueue() {
+    const due = dueCards();
+    const dueKeys = new Set(due.map(({ kind, rank, word }) => reviewKey(kind, word || rank)));
+    return due.concat([...reviewRetries].filter(([key, card]) => !dueKeys.has(key) &&
+      window.PinReviewSchedule?.get(card.kind, card.word || card.rank)?.stage === -1).map(([, card]) => card));
+  }
+
+  function recordReviewResult(kind, id, remembered) {
+    const key = reviewKey(kind, id);
+    const again = (reviewRetries.get(key)?.again || 0) + 1;
+    reviewRetries.delete(key);
+    if (remembered || again >= 3) return;
+    const card = kind === "word" ? { kind, word: id, rank: spokenWords.get(id)?.rank } : { kind, rank: id };
+    reviewRetries.set(key, { ...card, again });
+  }
+
+  function reviewHref({ kind, rank, word, again }) {
+    const params = new URLSearchParams(kind === "character" ? {} : { due: "1" });
+    if (rank) params.set("rank", rank);
+    else if (word) params.set("word", word);
+    if (again) params.set("again", again);
+    const route = kind === "character" ? "review" : kind === "word" ? "words" : "sentences";
+    return "#" + route + "?" + params.toString();
+  }
+
+  function renderReviewList() {
+    const due = reviewQueue();
+    setText("#daily-review-count", due.length ? due.length + (due.length === 1 ? " card to review" : " cards to review") : "You’re caught up.");
+    $("#daily-review-start").hidden = !due.length;
+    $("#daily-review-more").hidden = due.length <= reviewVisible;
+    $("#daily-review-list").innerHTML = due.slice(0, reviewVisible).map((card) => {
+      const kind = card.kind[0].toUpperCase() + card.kind.slice(1);
+      const label = (card.again ? "Try again · " : "") + (card.rank ? kind + " #" + card.rank : kind + " review");
+      return '<li><a class="text-link" href="' + escape(reviewHref(card)) + '">' + escape(label) + "</a></li>";
+    }).join("");
   }
 
   function normalize(value) {
@@ -453,16 +489,26 @@
   }
 
   function showRoute(route, params = new URLSearchParams(), focus = true) {
+    if (route === "review" && params.get("next") === "1") {
+      const next = reviewQueue()[0];
+      const url = new URL(next ? reviewHref(next) : "#review", location.href);
+      history.replaceState(null, "", url);
+      const target = routeFromUrl(url);
+      return showRoute(target.name, target.params, focus);
+    }
     if (route === currentRoute && params.toString() === currentSearch) return;
     if ((currentRoute === "writing" || currentRoute === "signs") && route !== currentRoute) window.PinWriting?.hide();
     if (currentRoute === "paragraphs" && route !== "paragraphs") window.PinParagraphs?.hide();
     if (scenes.has(currentRoute) && currentRoute !== route) window.PinSceneGames?.hide();
     if (currentRoute === "quiz" && route !== "quiz") window.PinBankQuiz?.hide();
     if (currentRoute === "voice-album" && route !== "voice-album") window.PinVoiceAlbum?.hide();
+    if (currentRoute === "backup" && route !== "backup") window.PinProgressBackup?.hide();
     currentRoute = route;
     currentSearch = params.toString();
     closeMenu();
-    const view = modes.has(route) ? "practice" : spoken.has(route) ? "spoken" : scenes.has(route) ? "scene" : route === "signs" ? "writing" : route;
+    const reviewList = route === "review" && !params.has("rank");
+    const view = reviewList ? "review" : modes.has(route) ? "practice" : spoken.has(route) ? "spoken" :
+      scenes.has(route) ? "scene" : route === "signs" ? "writing" : route;
     const spokenReview = view === "spoken" && params.get("due") === "1";
     document.querySelectorAll("[data-view]").forEach((element) => { element.hidden = element.id !== "view-" + view; });
     const navRoute = spokenReview ? "review" : spoken.has(route) ? "words" : gameRoutes.has(route) ? "play" : route === "voice-album" ? "paragraphs" : route;
@@ -476,24 +522,19 @@
         if (more) more.open = true;
       } else link.removeAttribute("aria-current");
     });
-    const reviewNav = $("#review-options");
-    reviewNav.hidden = route !== "review" && !spokenReview;
-    if (!reviewNav.hidden) {
-      renderDashboard();
-      $("#view-" + view + " .page-heading").after(reviewNav);
-      reviewNav.querySelectorAll("a").forEach((link) => {
-        if (routeFromUrl(new URL(link.href)).name === route) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      });
+    if (reviewList) {
+      reviewVisible = reviewPageSize;
+      renderReviewList();
     }
     if (view === "practice") {
       setText("#practice-heading", practiceTitles[route]);
       $("#tone-attribution").hidden = route !== "tones";
-      if (study) study.start(route);
+      if (study) study.start(route, params);
       else setText("#practice-content", "Practice could not load. Reload the page to try again.");
     }
     if (view === "spoken") {
       $("#spoken-tabs").hidden = spokenReview;
+      $("#spoken-reading-return").hidden = spokenReview || params.get("from") !== "reading";
       setText("#spoken-heading", spokenReview ? "Review" : "Words and sentences");
       document.querySelectorAll("[data-spoken-tab]").forEach((link) => {
         const tab = link.dataset.spokenTab;
@@ -529,6 +570,7 @@
     }
     if (view === "quiz") window.PinBankQuiz?.show($("#quiz-content"));
     if (view === "voice-album") window.PinVoiceAlbum?.show($("#voice-album-content"), params);
+    if (view === "backup") window.PinProgressBackup?.show($("#backup-content"));
     if (view === "paragraphs") {
       if (window.PinParagraphs) window.PinParagraphs.show(params);
       else $("#paragraph-content").innerHTML = '<p class="panel writing-error" role="status">Paragraph practice couldn’t load. ' +
@@ -592,7 +634,7 @@
     if (route) showRoute(routes.has(route.name) ? route.name : "today", route.params, focus);
   }
 
-  window.PinApp = { navigate, characterLimit, wordConnection, writingConnection, paragraphConnection, recordStep };
+  window.PinApp = { navigate, characterLimit, wordConnection, writingConnection, paragraphConnection, recordStep, recordReviewResult };
   window.addEventListener("hashchange", () => {
     readRoute();
   });
@@ -600,6 +642,7 @@
   window.addEventListener("pin:progress", () => {
     renderDashboard();
     if (currentRoute === "characters") renderLibrary();
+    if (!$("#view-review").hidden) renderReviewList();
   });
   window.addEventListener("pin:bank", () => {
     if (currentRoute === "today") renderDashboard();
@@ -608,7 +651,14 @@
     if (document.hidden) return;
     renderDashboard();
     if (currentRoute === "characters") renderLibrary();
+    if (!$("#view-review").hidden) renderReviewList();
     if (currentRoute === "today") window.PinDailyConversation?.render($("#today-conversation"));
+  });
+  $("#daily-review-more").addEventListener("click", () => {
+    const previous = reviewVisible;
+    reviewVisible += reviewPageSize;
+    renderReviewList();
+    $("#daily-review-list").children[previous]?.querySelector("a")?.focus();
   });
   $(".mobile-menu").addEventListener("click", (event) => {
     const opened = $("#sidebar").classList.toggle("is-open");

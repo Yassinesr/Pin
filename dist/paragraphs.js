@@ -16,7 +16,6 @@
   let contextOpen = false;
   let feedback = "";
   let speechCardId;
-  let shownWords = new Map();
   let focusWord = "";
   let savedPrompt;
   let routeRevision = 0;
@@ -43,16 +42,14 @@
     }).join("");
   }
 
-  function glossary(words, { suggestions = false } = {}) {
+  function glossary(words) {
     if (!words.length) return "";
-    for (const word of words) shownWords.set(word.word, word);
     return '<dl class="paragraph-glossary">' + words.map((word) =>
       '<div class="paragraph-glossary-row"><dt><button class="paragraph-word-audio" type="button" lang="zh-Hans" data-speak="' +
       esc(word.word) + '" aria-label="Pronounce ' + esc(word.word) + '">' + esc(word.word) + " " + icon("volume") +
       '</button></dt><dd><strong lang="zh-Latn-pinyin">' + esc(word.pinyin) + '</strong><p>' + esc(word.gloss) +
-      '</p><div class="paragraph-word-actions">' + (word.rank && suggestions ?
-        '<a class="text-link" href="#words?rank=' + esc(word.rank) + '">Practice word</a>' : "") +
-      control("I know this word", "bank-word", "secondary", ' data-word="' + esc(word.word) + '"') +
+      '</p><div class="paragraph-word-actions">' + (word.rank ?
+        '<a class="text-link" href="#words?rank=' + esc(word.rank) + '&amp;from=reading">Practice word</a>' : "") +
       "</div></dd></div>"
     ).join("") + "</dl>";
   }
@@ -68,11 +65,10 @@
         '<a class="button button-primary" href="?view=paragraphs">See all paragraphs</a></section>';
     }
     const locked = state.knownCount < state.minimumKnown;
-    const title = locked ? "Paragraphs are locked" : "Learn a few more words";
-    const message = locked
-      ? "Learn " + state.minimumKnown + " words to start reading paragraphs."
-      : "You need to know at least 70% of the words in a paragraph to read it here.";
-    const suggestions = locked ? [] : engine.getSuggestions(12);
+    const title = "Get ready to read a paragraph";
+    const message = "Reading opens when you’ve recalled at least " + state.minimumKnown +
+      " words in total and at least 70% of the words in one passage.";
+    const suggestions = state.plan?.words || [];
     const familiarPercent = Math.floor((state.coverage || 0) * 100);
     const progress = locked
       ? '<progress aria-label="Words learned" max="' + state.minimumKnown + '" value="' + state.knownCount +
@@ -82,14 +78,20 @@
     const preview = locked ? '<section class="paragraph-preview" aria-labelledby="paragraph-preview-title">' +
       '<h3 id="paragraph-preview-title">A line you can try</h3><p class="paragraph-preview-hanzi" lang="zh-Hans">我在这儿。</p>' +
       '<p lang="zh-Latn-pinyin">Wǒ zài zhèr.</p><p>I’m here.</p></section>' : "";
+    const nextWord = suggestions[0];
+    const action = nextWord ? "#words?rank=" + esc(nextWord.rank) + "&amp;from=reading" : "?view=words";
+    const planCopy = nextWord ? '<p>Practice ' + state.plan.totalNeeded +
+      (state.plan.totalNeeded === 1 ? " suggested word" : " suggested words") +
+      ' to reach <strong>' + esc(state.plan.title) + '</strong>.</p>' : "";
     return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">' +
       esc(title) + "</h2><p>" + esc(message) + "</p>" +
       '<div class="paragraph-gate-meter">' + progress + "</div>" +
-      '<div class="paragraph-controls"><a class="button button-primary" href="?view=words">Learn words</a></div>' +
+      planCopy + '<div class="paragraph-controls"><a class="button button-primary" href="' + action +
+      '">' + (nextWord ? "Practice the next word" : "Learn words") + '</a></div>' +
       '<p class="audio-message" data-audio-status role="status" aria-atomic="true"></p>' +
       preview +
       (suggestions.length ? '<details class="paragraph-suggestions"' + (contextOpen ? " open" : "") + '><summary>Suggested words</summary>' +
-        glossary(suggestions, { suggestions: true }) + "</details>" : "") + "</section>";
+        glossary(suggestions) + "</details>" : "") + "</section>";
   }
 
   function renderParagraph(state) {
@@ -136,7 +138,6 @@
     const oldSpeech = host.querySelector("#paragraph-speech");
     const preserve = oldSpeech && state.current && speechCardId === state.current.id;
     if (!preserve) speech?.dispose();
-    shownWords = new Map();
     host.innerHTML = (state.current ? renderParagraph(state) : renderGate(state)) +
       '<p class="paragraph-feedback" role="status" aria-atomic="true">' + esc(feedback) + "</p>";
     host.querySelector(".paragraph-reading-help")?.addEventListener("toggle", (event) => { helpOpen = event.currentTarget.open; });
@@ -294,14 +295,6 @@
       if (result.completed > previous.completed) window.PinApp?.recordStep("paragraphs");
       feedback = "Paragraph complete.";
       focus = ".paragraph-footer a, .paragraph-footer button";
-    }
-    if (action === "bank-word") {
-      const word = shownWords.get(button.dataset.word);
-      if (!word) return;
-      const result = bank.add([word], "paragraphs");
-      if (!savedPrompt && !engine.getState().current) nextParagraph();
-      feedback = word.word + (result?.saved === false ? " counts as learned in this tab only." : " was added to your Word Bank.");
-      focus = "#paragraph-scene";
     }
     render(focus);
   });
