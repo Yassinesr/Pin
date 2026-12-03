@@ -83,6 +83,7 @@
               <button type="button" class="button button-secondary" data-speak="">${icon("volume")}Hear it</button>
             </figure>
             <div class="character-words"></div>
+            <details class="character-families" hidden><summary>Character families</summary><div data-family-body></div></details>
             <p class="character-hidden-note" hidden>The character, its example and your words appear once you’ve written it.</p>
             <p class="audio-message" data-audio-status role="status"></p>
           </div>
@@ -147,6 +148,7 @@
       exampleAudio: $(".character-example button"),
       note: $(".character-note"),
       words: $(".character-words"),
+      families: $(".character-families"),
       hiddenNote: $(".character-hidden-note"),
       board: $(".writing-board"),
       canvas: $(".writing-target"),
@@ -209,6 +211,8 @@
     }
     const words = wordsByCharacter().get(entry.char) || [];
     ui.words.hidden = !reveal;
+    ui.families.hidden = !reveal || !window.PinCharacterFamilies;
+    if (!ui.families.hidden) window.PinCharacterFamilies.show(ui.families, entry.char);
     ui.hiddenNote.hidden = reveal;
     ui.words.innerHTML = words.length ? '<h3>In your words</h3><ul class="character-word-list">' + words.slice(0, 8).map((word) =>
       '<li><a href="#word-bank?word=' + encodeURIComponent(word.word) + '"><strong lang="zh-Hans">' + esc(word.word) +
@@ -558,7 +562,9 @@
   }
 
   window.addEventListener("pin:bank", () => {
-    if (ui && !host.closest("[data-view]").hidden) renderList();
+    if (!ui || host.closest("[data-view]").hidden) return;
+    if (active) renderInfo(active);
+    renderList();
   });
 
   window.PinCharacters = { show, hide, has: (han) => byCharacter.has(han) };

@@ -7,33 +7,43 @@
   <meta name="theme-color" content="#152a47">
   <title>Today · Pín</title>
   <link rel="icon" href="icon.svg?v=20" type="image/svg+xml">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="icons/pin-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20">
   <link rel="stylesheet" href="library-ui.css?v=20">
   <link rel="stylesheet" href="study.css?v=21">
-  <link rel="stylesheet" href="characters.css?v=21">
+  <link rel="stylesheet" href="characters.css?v=22">
   <link rel="stylesheet" href="voice-album.css?v=20">
   <link rel="stylesheet" href="progress-backup.css?v=20">
+  <link rel="stylesheet" href="reading-extras.css?v=22">
+  <link rel="stylesheet" href="paste-reader.css?v=22">
+  <link rel="stylesheet" href="reading-exercises.css?v=22">
+  <link rel="stylesheet" href="offline.css?v=22">
   <script defer src="curriculum.js?v=5"></script>
   <script defer src="spoken-words.js?v=5"></script>
-  <script defer src="review-schedule.js?v=20"></script>
+  <script defer src="review-schedule.js?v=22"></script>
   <script defer src="word-bank.js?v=20"></script>
   <script defer src="speech.js?v=20"></script>
   <script defer src="paragraph-scenes.js?v=7"></script>
   <script defer src="paragraph-lexicon.js?v=8"></script>
-  <script defer src="paragraph-engine.js?v=20"></script>
-  <script defer src="lessons.js?v=20"></script>
+  <script defer src="paragraph-engine.js?v=22"></script>
+  <script defer src="paste-reader.js?v=22"></script>
+  <script defer src="reading-check.js?v=22"></script>
+  <script defer src="lessons.js?v=22"></script>
   <script defer src="mandarin-asr.js?v=20"></script>
-  <script defer src="voice-album.js?v=20"></script>
-  <script defer src="progress-backup.js?v=20"></script>
-  <script defer src="paragraph-speech.js?v=20"></script>
-  <script defer src="paragraphs.js?v=20"></script>
+  <script defer src="voice-album.js?v=22"></script>
+  <script defer src="progress-backup.js?v=22"></script>
+  <script defer src="paragraph-speech.js?v=22"></script>
+  <script defer src="paragraphs.js?v=22"></script>
   <script defer src="word-bank-page.js?v=21"></script>
   <script defer src="vendor/hanzi-writer.min.js?v=6"></script>
-  <script defer src="characters.js?v=21"></script>
-  <script defer src="app.js?v=21"></script>
+  <script defer src="character-families.js?v=22"></script>
+  <script defer src="characters.js?v=22"></script>
+  <script defer src="offline.js?v=22"></script>
+  <script defer src="app.js?v=22"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,6 +74,7 @@
       <div class="sidebar-footer">
         <a href="#methods" class="nav-link" data-route="methods">How Pín works</a>
         <a href="#backup" class="nav-link" data-route="backup">Back up progress</a>
+        <a href="#offline" class="nav-link" data-route="offline">Offline</a>
       </div>
     </aside>
     <div class="nav-backdrop" aria-hidden="true"></div>
@@ -133,6 +144,14 @@
           <div id="lesson-content" class="study-host"></div>
         </section>
 
+        <section id="view-text-lesson" data-view hidden>
+          <div class="page-heading page-heading-row">
+            <h1>Words for your text</h1>
+            <a class="text-link" href="#paste">Back to your text</a>
+          </div>
+          <div id="text-lesson-content" class="study-host"></div>
+        </section>
+
         <section id="view-review" data-view hidden>
           <div class="page-heading"><h1>Review</h1></div>
           <div id="review-content" class="study-host"></div>
@@ -141,9 +160,29 @@
         <section id="view-read" data-view hidden>
           <div class="page-heading page-heading-row">
             <h1>Read</h1>
-            <a class="text-link" href="#voice-album">My recordings</a>
+            <div class="read-tools">
+              <a class="button button-secondary" href="#paste">Paste your own text</a>
+              <a class="text-link" href="#reading-check" id="reading-check-link">Reading check</a>
+              <a class="text-link" href="#voice-album">My recordings</a>
+            </div>
           </div>
           <div id="paragraph-content"></div>
+        </section>
+
+        <section id="view-paste" data-view hidden>
+          <div class="page-heading page-heading-row">
+            <h1>Read your own text</h1>
+            <a class="text-link" href="#read">Back to Read</a>
+          </div>
+          <div id="paste-content"></div>
+        </section>
+
+        <section id="view-reading-check" data-view hidden>
+          <div class="page-heading page-heading-row">
+            <h1>Reading check</h1>
+            <a class="text-link" href="#read">Back to Read</a>
+          </div>
+          <div id="reading-check-content"></div>
         </section>
 
         <section id="view-voice-album" data-view hidden>
@@ -170,6 +209,11 @@
         <section id="view-backup" data-view hidden>
           <div class="page-heading"><h1>Back up progress</h1></div>
           <div id="backup-content"></div>
+        </section>
+
+        <section id="view-offline" data-view hidden>
+          <div class="page-heading"><h1>Use Pín offline</h1></div>
+          <div id="offline-content"></div>
         </section>
 
         <section id="view-methods" data-view hidden>

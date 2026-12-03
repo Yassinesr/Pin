@@ -9,7 +9,7 @@
   const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (match) => escapes[match]);
   const icon = (id) => '<svg class="icon" aria-hidden="true"><use href="#icon-' + id + '"/></svg>';
   let reason;
-  let pinyinVisible = false;
+  let pinyinVisible = true;
   let translationVisible = false;
   let retelling = false;
   let helpOpen = false;
@@ -19,6 +19,8 @@
   let focusWord = "";
   let savedPrompt;
   let routeRevision = 0;
+  let displayedKnown;
+  let lookupWords = new Map();
 
   function control(label, action, kind = "secondary", attributes = "") {
     return '<button type="button" class="button button-' + kind + '" data-paragraph="' + action +
@@ -34,19 +36,23 @@
     return tokens.map((token, index) => {
       if (!token.word || token.known || !token.entry) return esc(token.text);
       const { pinyin, gloss } = token.entry;
+      const word = esc(token.word);
+      const label = pinyinVisible && pinyin ? '<ruby class="paragraph-ruby"><span>' + esc(token.text) +
+        '</span><rt lang="zh-Latn-pinyin">' + esc(pinyin) + "</rt></ruby>" : esc(token.text);
       return '<span class="paragraph-term"><button type="button" class="paragraph-unknown" data-paragraph="pronounce" data-speak="' +
-        esc(token.word) + '" aria-describedby="paragraph-tip-' + index + '" aria-label="Pronounce ' + esc(token.word) +
-        '">' + esc(token.text) + '</button><span class="paragraph-tooltip" role="tooltip" id="paragraph-tip-' +
+        word + '" data-lookup-word="' + word + '" aria-describedby="paragraph-tip-' + index + '" aria-label="Look up ' + word +
+        '">' + label + '</button><span class="paragraph-tooltip" role="tooltip" id="paragraph-tip-' +
         index + '"><strong lang="zh-Latn-pinyin">' + esc(pinyin) + '</strong><span lang="en">' +
         esc(gloss) + "</span></span></span>";
     }).join("");
   }
 
-  function glossary(words) {
+  function glossary(words, reading = false) {
     if (!words.length) return "";
     return '<dl class="paragraph-glossary">' + words.map((word) =>
       '<div class="paragraph-glossary-row"><dt><button class="paragraph-word-audio" type="button" lang="zh-Hans" data-speak="' +
-      esc(word.word) + '" aria-label="Pronounce ' + esc(word.word) + '">' + esc(word.word) + " " + icon("volume") +
+      esc(word.word) + (reading ? '" data-paragraph="lookup" data-lookup-word="' + esc(word.word) : "") +
+      '" aria-label="Pronounce ' + esc(word.word) + '">' + esc(word.word) + " " + icon("volume") +
       '</button></dt><dd><strong lang="zh-Latn-pinyin">' + esc(word.pinyin) + '</strong><p>' + esc(word.gloss) +
       "</p></dd></div>"
     ).join("") + "</dl>";
@@ -86,19 +92,18 @@
     const card = state.current;
     const context = card.contextWords || [];
     const reading = '<p class="paragraph-text" lang="zh-Hans">' + renderTokens(card.tokens) + "</p>" +
-      (context.length ? '<p class="paragraph-context-hint">Tap a highlighted word to hear it and see its meaning.</p>' : "") +
+      (context.length ? '<p class="paragraph-context-hint">Tap a highlighted word to hear it, see its meaning, and add it to Review.</p>' : "") +
       '<div class="paragraph-controls">' + listen(card.text) + '</div>';
     const speaking = '<div class="paragraph-speaking"><p>' + esc(card.prompt) + "</p></div>" +
       '<div class="paragraph-controls">' + control("Show passage", "retell", "secondary", ' aria-pressed="true"') + "</div>";
     const wordNotes = context.length ? '<details class="paragraph-help"' +
-      (contextOpen ? " open" : "") + '><summary>New words</summary>' + glossary(context) + "</details>" : "";
-    const readingHelp = card.pinyin || card.translation || card.prompt || context.length ?
+      (contextOpen ? " open" : "") + '><summary>New words</summary>' + glossary(context, true) + "</details>" : "";
+    const readingHelp = card.translation || card.prompt || context.length ?
       '<details class="paragraph-reading-help"' + (helpOpen ? " open" : "") +
       '><summary>Reading help</summary><div class="paragraph-controls">' +
-      (card.pinyin ? control(pinyinVisible ? "Hide pinyin" : "Show pinyin", "pinyin", "secondary", ' aria-pressed="' + pinyinVisible + '"') : "") +
+      (context.length ? control("Pinyin for new words", "pinyin", "secondary", ' aria-pressed="' + pinyinVisible + '"') : "") +
       (card.translation ? control(translationVisible ? "Hide English" : "Show English", "translation", "secondary", ' aria-pressed="' + translationVisible + '"') : "") +
       (card.prompt ? control("Try from memory", "retell", "secondary", ' aria-pressed="false"') : "") + '</div>' +
-      '<p class="paragraph-pinyin" lang="zh-Latn-pinyin"' + (pinyinVisible ? "" : " hidden") + ">" + esc(card.pinyin) + "</p>" +
       '<p class="paragraph-translation"' + (translationVisible ? "" : " hidden") + ">" + esc(card.translation) + "</p>" +
       wordNotes + '</details>' : "";
     const alternatives = !savedPrompt && (focusWord ? engine.availableFor(focusWord) : state.eligibleParagraphs) > 1;
@@ -122,6 +127,8 @@
   function render(focusSelector) {
     const state = savedPrompt ? { current: savedCard(savedPrompt), storageAvailable: true } : engine.getState();
     if (focusWord && !matchesFocus(state.current)) state.current = null;
+    displayedKnown = readKnown();
+    lookupWords = new Map((state.current?.contextWords || []).map((entry) => [entry.word, entry]));
     const oldSpeech = host.querySelector("#paragraph-speech");
     const preserve = oldSpeech && state.current && speechCardId === state.current.id;
     if (!preserve) speech?.dispose();
@@ -140,7 +147,6 @@
   }
 
   function resetPractice() {
-    pinyinVisible = false;
     translationVisible = false;
     retelling = false;
     helpOpen = false;
@@ -155,7 +161,7 @@
   }
 
   function savedCard(prompt) {
-    const known = new Set((bank?.getWords() || []).map(({ word }) => word));
+    const known = readKnown();
     const source = prompt.tokens?.length ? prompt.tokens : engine?.tokenize(prompt.text) || [{ text: prompt.text }];
     const contextWords = new Map();
     const tokens = source.map((token) => {
@@ -207,6 +213,8 @@
   function show(params = new URLSearchParams()) {
     const revision = ++routeRevision;
     savedPrompt = undefined;
+    displayedKnown = undefined;
+    lookupWords.clear();
     const takeId = params.get("take");
     if (takeId) return void showSaved(takeId, revision);
     if (!engine || !bank) {
@@ -223,9 +231,29 @@
   function hide() {
     routeRevision += 1;
     savedPrompt = undefined;
+    displayedKnown = undefined;
+    lookupWords.clear();
     speech?.dispose();
     speechCardId = undefined;
   }
+
+  function readKnown() {
+    return new Set((bank?.getWords() || []).map(({ word }) => word));
+  }
+
+  function reconcileKnown() {
+    if (!displayedKnown) return;
+    const current = readKnown();
+    if (current.size === displayedKnown.size && [...current].every((word) => displayedKnown.has(word))) return;
+    if (!savedPrompt && !matchesFocus(engine.getState().current)) nextParagraph();
+    render();
+  }
+
+  window.addEventListener("pin:bank", reconcileKnown);
+  window.addEventListener("pin:progress", reconcileKnown);
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === "pin.learning.v1" || event.key === "pin.wordBank.v1") reconcileKnown();
+  });
 
   function fitTooltip(token) {
     const tooltip = token.querySelector(".paragraph-tooltip");
@@ -245,6 +273,16 @@
     token.removeAttribute("data-dismissed");
     fitTooltip(token);
   }
+
+  function scheduleLookup(button) {
+    const entry = lookupWords.get(button.dataset.lookupWord);
+    if (!entry || bank?.has(entry.word)) return;
+    const result = window.PinReviewSchedule?.queueLookup(entry);
+    if (!result) return;
+    feedback = entry.word + (result.saved === false ? " added to Review for this session." : " added to Review.");
+    const status = host.querySelector(".paragraph-feedback");
+    if (status) status.textContent = feedback;
+  }
   host.addEventListener("pointerover", revealTooltip);
   host.addEventListener("focusin", revealTooltip);
 
@@ -252,6 +290,8 @@
     const button = event.target.closest("[data-paragraph]");
     if (!button || button.disabled) return;
     const action = button.dataset.paragraph;
+    if (action === "lookup" || action === "pronounce") scheduleLookup(button);
+    if (action === "lookup") return;
     if (action === "pronounce") {
       const token = button.closest(".paragraph-term");
       token.removeAttribute("data-dismissed");

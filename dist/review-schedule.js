@@ -11,7 +11,7 @@
   const characterRanks = new Set((window.CURRICULUM || []).map(({ rank }) => rank));
   const sentenceRanks = new Set((window.SPOKEN_SENTENCES || []).map(({ rank }) => rank));
   const evidenceKinds = new Set(["checked", "self", "legacy"]);
-  const sources = new Set(["study", "spoken", "quiz"]);
+  const sources = new Set(["study", "spoken", "quiz", "paragraphs"]);
   let records;
   let lastRaw;
   let saved = true;
@@ -148,6 +148,21 @@
     return gradeMany([{ kind, id, remembered, source, evidence }], now)[0] ?? null;
   }
 
+  function queueLookup(entry, now = Date.now()) {
+    const word = entry?.word;
+    if (!validId("word", word) || !Number.isFinite(now) || now <= 0 || !window.PinWordBank) return null;
+    const previous = get("word", word);
+    if (previous?.stage >= 0 && previous.evidence === "checked") return null;
+    window.PinWordBank.add(entry, "paragraphs");
+    if (!window.PinWordBank.getEntry(word)) return null;
+    if (previous && previous.dueAt <= now) return { ...previous, saved };
+    const current = read();
+    put(current, "word", word, { stage: previous?.stage ?? -1, dueAt: now }, "paragraphs", previous?.evidence);
+    const persisted = save();
+    window.dispatchEvent(new CustomEvent("pin:bank"));
+    return { ...current.word[word], saved: persisted };
+  }
+
   function due(now = Date.now()) {
     return kinds.flatMap((kind) => list(kind).filter((record) =>
       record.dueAt <= now && (kind !== "word" || rankByWord.has(record.id) || window.PinWordBank?.getEntry(record.id))
@@ -158,5 +173,5 @@
         (a.rank ?? Infinity) - (b.rank ?? Infinity) || (a.word || "").localeCompare(b.word || "", "zh-Hans"));
   }
 
-  window.PinReviewSchedule = { next, get, list, grade, gradeMany, getDue: due };
+  window.PinReviewSchedule = { next, get, list, grade, gradeMany, getDue: due, queueLookup };
 })();

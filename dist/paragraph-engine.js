@@ -86,7 +86,10 @@
       for (const key of ["completed", "generation"]) {
         if (Number.isSafeInteger(data[key]) && data[key] >= 0) state[key] = data[key];
       }
-      if (Array.isArray(data.history)) state.history = data.history.filter((id) => byId.has(id));
+      if (Array.isArray(data.history)) {
+        const recentFirst = data.history.filter((id) => byId.has(id)).reverse();
+        state.history = [...new Set(recentFirst)].reverse();
+      }
       return state;
     } catch {
       storageAvailable = false;
@@ -300,6 +303,30 @@
     return draw[0] % length;
   }
 
+  function checkCard(combo) {
+    const middle = Number(combo.id.split("/")[2]);
+    return { id: combo.id, sceneId: combo.scene.id, middle,
+      text: combo.parts.map(({ text }) => text).join("") };
+  }
+
+  function nextCheckPassage(previousChecks, questionScenes) {
+    const state = readState();
+    const seen = new Set([...state.history, state.current?.id, ...previousChecks]);
+    const checkedScenes = new Set(previousChecks.map((id) => byId.get(id)?.scene.id));
+    const known = readKnown();
+    const eligible = combinations.filter((combo) => questionScenes.has(combo.scene.id) && !seen.has(combo.id) &&
+      countKnown(combo, known) === combo.totalTokenCount);
+    const freshScenes = eligible.filter((combo) => !checkedScenes.has(combo.scene.id));
+    const pool = freshScenes.length ? freshScenes : eligible;
+    return pool.length ? checkCard(pool[randomIndex(pool.length)]) : null;
+  }
+
+  function checkPassageById(id, requireFamiliar = true) {
+    const combo = byId.get(id);
+    if (!combo || (requireFamiliar && countKnown(combo, readKnown()) !== combo.totalTokenCount)) return null;
+    return checkCard(combo);
+  }
+
   function vary(pool, state) {
     const last = state.current?.id;
     const alternatives = pool.filter((combo) => combo.id !== last);
@@ -326,8 +353,8 @@
     if (state.current?.id === selected.id) return { current: toCard(state.current, known, state.generation), reason: null };
     state.current = { id: selected.id, completed: false };
     state.generation += 1;
-    state.history.push(selected.id);
-    state.history = state.history.slice(-Math.max(combinations.length * 2, 32));
+    // Retain every distinct exposure so reading checks can choose unseen passages.
+    state.history = [...state.history.filter((id) => id !== selected.id), selected.id];
     saveState(state);
     return { current: toCard(state.current, known, state.generation), reason: null };
   }
@@ -358,5 +385,6 @@
       { text: char, word: char } : { text: char });
   }
 
-  window.PinParagraphEngine = { getState, generate, complete, availableFor, tokenize, lessonWords, exampleFor };
+  window.PinParagraphEngine = { getState, generate, complete, availableFor, tokenize, lessonWords, exampleFor,
+    nextCheckPassage, checkPassageById };
 })();

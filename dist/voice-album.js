@@ -84,6 +84,10 @@
     };
   }
 
+  function promptKey(prompt) {
+    return JSON.stringify([prompt.kind, prompt.id, prompt.text]);
+  }
+
   async function saveTake({ id, recording, transcript, prompt, recordedAt }) {
     if (!id || !prompt?.id || typeof prompt.text !== "string" || !prompt.text.trim() || !(recording instanceof Blob) || !recording.size) {
       throw new Error("There is no recording to save.");
@@ -91,7 +95,7 @@
     const snapshot = savedPrompt(prompt);
     const take = {
       id,
-      promptKey: JSON.stringify([snapshot.kind, snapshot.id, snapshot.text]),
+      promptKey: promptKey(snapshot),
       prompt: snapshot,
       recording,
       transcript: String(transcript || ""),
@@ -104,6 +108,18 @@
   async function readPrompt(takeId) {
     const take = await transact("readonly", (store) => store.get(takeId));
     return take?.prompt || null;
+  }
+
+  async function readFirstTake(card) {
+    if (!card?.id || !card.text) return null;
+    const key = promptKey(savedPrompt(card));
+    let first = null;
+    for (const take of await readAll()) {
+      if (take.promptKey !== key || !take.recording?.size || !Number.isFinite(take.recordedAt)) continue;
+      if (!first || take.recordedAt < first.recordedAt ||
+        (take.recordedAt === first.recordedAt && take.id.localeCompare(first.id) < 0)) first = take;
+    }
+    return first;
   }
 
   function stopPlayback(host) {
@@ -166,7 +182,8 @@
     const entries = groups.get(state.activeKey) || groups.values().next().value;
     const [latest, ...earlier] = entries;
     state.activeKey = latest.promptKey;
-    const earlierTake = earlier.find((take) => take.id === state.earlierId) || earlier[0];
+    const firstTake = earlier.at(-1);
+    const earlierTake = earlier.find((take) => take.id === state.earlierId) || firstTake;
     const prompt = latest.prompt;
     const readingHelp = prompt.pinyin || prompt.translation ?
       '<details class="voice-prompt-help"><summary>Reading help</summary>' +
@@ -185,11 +202,12 @@
         (older.length + 1) + (older.length ? ' takes' : ' take') + '</small></button>').join("") +
       '</div></section><section class="panel voice-album-sheet" aria-labelledby="voice-album-prompt-title">' +
       '<div class="voice-prompt-heading"><h2 id="voice-album-prompt-title">' + escape(prompt.title) + '</h2>' +
-      '<a class="button button-primary" href="#paragraphs?take=' + encodeURIComponent(latest.id) + '">' +
+      '<a class="button button-primary" href="#read?take=' + encodeURIComponent(latest.id) + '">' +
       icon("volume") + 'Record this again</a></div>' +
       '<p class="voice-album-prompt" lang="zh-Hans">' + escape(prompt.text) + '</p>' + readingHelp +
       chooseEarlier + '<div class="voice-takes">' + takeView(latest, "Latest take", state) +
-      (earlierTake ? takeView(earlierTake, "Earlier take", state) : '<p class="voice-take-note">Record this again to compare two takes.</p>') +
+      (earlierTake ? takeView(earlierTake, earlierTake === firstTake ? "First take" : "Earlier take", state) :
+        '<p class="voice-take-note">Record this again to compare two takes.</p>') +
       '</div></section></div>';
   }
 
@@ -300,7 +318,7 @@
     }
   }
 
-  window.PinVoiceAlbum = { show, hide, saveTake, readPrompt, backup: { readAll, replaceAll } };
+  window.PinVoiceAlbum = { show, hide, saveTake, readPrompt, readFirstTake, backup: { readAll, replaceAll } };
   window.addEventListener("pagehide", (event) => {
     if (event.persisted && view) stopPlayback(view.host);
     else hide();

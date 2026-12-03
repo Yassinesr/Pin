@@ -64,6 +64,8 @@
       ["trace", "memory"].includes(data.mode)],
     ["pin.paragraphs.v1", (data) => plain(data) && list(data.history, present) && nonnegative(data.completed) && nonnegative(data.generation) &&
       nullable(data.current, (card) => plain(card) && present(card.id) && bool(card.completed))],
+    ["pin.readingCheck.v1", (data) => plain(data) && nullable(data.completedAt, date) && list(data.seen, present) &&
+      nullable(data.active, (check) => plain(check) && present(check.id) && list(check.answers, nonnegative))],
     ["pin.dailyConversation.v1", (data) => plain(data) && integer(data.startedOn) && optional(data.revealedOn, (dayNumber) => nullable(dayNumber, integer))],
     ["pin.bankQuiz.v1", (data) => plain(data) && list(data.lastWords, present) && optional(data.reviews, (reviews) => map(reviews, review))],
     ["pin.learning.v1", (data) => plain(data) && data.version === 1 && map(data.records,

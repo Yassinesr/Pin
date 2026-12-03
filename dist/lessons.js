@@ -19,6 +19,7 @@
   let review = null;
   let host = null;
   let mode = "";
+  let dailyBeforeTarget = null;
 
   function shortGloss(gloss) {
     return String(gloss || "").split(";").slice(0, 2).join(";").trim();
@@ -99,6 +100,7 @@
   }
 
   function saveLesson() {
+    if (mode === "text-lesson") return;
     try {
       if (lesson) {
         const { words, phase, index, queue, attempts, firstTry } = lesson;
@@ -113,7 +115,7 @@
   }
 
   function inProgress() {
-    return Boolean(lesson || readLesson());
+    return Boolean((mode === "text-lesson" ? dailyBeforeTarget?.lesson : lesson) || readLesson());
   }
 
   function startLesson() {
@@ -154,7 +156,7 @@
     const context = contextFor(entry);
     if (!context?.text) return "";
     return '<figure class="study-example"><figcaption>' + (context.title ? "From “" + esc(context.title) + "”" : "Example") +
-      '</figcaption><p class="study-example-hanzi" lang="zh-Hans">' + highlight(context.text, entry.word) + "</p>" +
+      '</figcaption><p class="study-example-hanzi" lang="zh-Hans">' + highlight(context.text, context.term || entry.word) + "</p>" +
       (context.pinyin ? '<p class="study-example-pinyin" lang="zh-Latn-pinyin">' + esc(context.pinyin) + "</p>" : "") +
       (context.translation ? '<p class="study-example-english">' + esc(context.translation) + "</p>" : "") +
       listenButton(context.text, "Hear the sentence") + "</figure>";
@@ -228,16 +230,20 @@
   function lessonDone() {
     const { words, firstTry } = lessonResult;
     const remembered = new Set(firstTry);
+    const checked = words.filter((entry) => bank()?.has(entry.word)).length;
     return '<section class="panel study-card study-done" aria-labelledby="study-done-title">' +
-      '<h2 id="study-done-title" tabindex="-1">' + words.length + " new " + (words.length === 1 ? "word" : "words") + " learned</h2>" +
+      '<h2 id="study-done-title" tabindex="-1">' + checked + " " + (checked === 1 ? "word" : "words") + " checked</h2>" +
       '<ul class="study-summary">' + words.map((entry) => '<li><strong lang="zh-Hans">' + esc(entry.word) + '</strong><span lang="zh-Latn-pinyin">' +
         esc(entry.pinyin) + "</span><span>" + esc(shortGloss(entry.gloss)) + '</span><span class="study-tag" data-first="' +
         remembered.has(entry.word) + '">' + (remembered.has(entry.word) ? "First try" : "Practiced") + "</span></li>").join("") + "</ul>" +
-      '<p class="study-target">' + esc(targetCopy()) + "</p>" +
-      "<p>They’ll come back for review tomorrow.</p>" + nextStepLinks() + "</section>";
+      (mode === "text-lesson" ? '<div class="study-actions"><a class="button button-primary" href="#paste">Back to your text</a></div>' :
+        '<p class="study-target">' + esc(targetCopy()) + "</p>" +
+        "<p>These words are scheduled for review.</p>" + nextStepLinks()) + "</section>";
   }
 
   function emptyLesson() {
+    if (mode === "text-lesson") return '<section class="panel study-card study-done"><h2 tabindex="-1">Start with your text</h2>' +
+      '<p>Open your text to see which words you still need.</p><a class="button button-primary" href="#paste">Open your text</a></section>';
     return '<section class="panel study-card study-done"><h2 tabindex="-1">No new words left</h2>' +
       "<p>You’ve started every word Pín teaches. Keep reviewing and reading.</p>" + nextStepLinks() + "</section>";
   }
@@ -270,7 +276,7 @@
     lesson.choices = null;
     if (!lesson.queue.length) {
       lessonResult = { words: lesson.words, firstTry: lesson.firstTry };
-      window.PinApp?.record("learned", lesson.words.length);
+      window.PinApp?.record("learned", lesson.words.filter((entry) => bank()?.has(entry.word)).length);
       lesson = null;
     }
     saveLesson();
@@ -286,7 +292,20 @@
     renderLesson("#study-word");
   }
 
+  function showTextLesson(target, words) {
+    dailyBeforeTarget = { lesson, lessonResult };
+    host = target;
+    mode = "text-lesson";
+    lesson = words.length ? { words, phase: "meet", index: 0, queue: [], attempts: {}, firstTry: [] } : null;
+    lessonResult = null;
+    renderLesson("#study-word");
+  }
+
   function leave() {
+    if (mode === "text-lesson") {
+      ({ lesson, lessonResult } = dailyBeforeTarget);
+      dailyBeforeTarget = null;
+    }
     if (mode === "lesson" && lessonResult) lessonResult = null;
     if (mode === "review" && review?.done) review = null;
     mode = "";
@@ -362,7 +381,7 @@
   }
 
   function handle(action, choiceIndex) {
-    if (mode === "lesson" && lesson) {
+    if ((mode === "lesson" || mode === "text-lesson") && lesson) {
       if (action === "next") {
         if (lesson.index < lesson.words.length - 1) lesson.index += 1;
         else {
@@ -424,5 +443,5 @@
     }
   });
 
-  window.PinLessons = { showLesson, showReview, leave, inProgress, dueWords, choicesFor };
+  window.PinLessons = { showLesson, showTextLesson, showReview, leave, inProgress, dueWords, choicesFor };
 })();

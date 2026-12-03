@@ -6,10 +6,10 @@
   const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (mark) => escapes[mark]);
   const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
-  const routes = new Set(["today", "lesson", "review", "read", "word-bank", "characters", "voice-album", "backup", "methods"]);
+  const routes = new Set(["today", "lesson", "text-lesson", "review", "read", "paste", "reading-check", "word-bank", "characters", "voice-album", "backup", "offline", "methods"]);
   // Earlier versions used these addresses. Send saved links to the closest page.
   const aliases = new Map([["paragraphs", "read"], ["words", "word-bank"], ["learn", "lesson"], ["writing", "characters"], ["signs", "characters"]]);
-  const navFor = { lesson: "today", review: "today", "voice-album": "read" };
+  const navFor = { lesson: "today", review: "today", "voice-album": "read", "text-lesson": "read", paste: "read", "reading-check": "read" };
   const logKey = "pin.today.v1";
   const dailyWords = 5;
   let currentRoute = "";
@@ -203,7 +203,9 @@
       (corpus.paperUrl ? sourceLink(corpus.paperUrl, "Corpus methodology") : "") + "</div></section>" +
       "<section><h2>Passages</h2><p>The reading scenes are original everyday situations written for Pín.</p></section>" +
       "<section><h2>Audio and speech</h2><p>Playback uses your device’s Mandarin text-to-speech voice. " +
-      "Read aloud transcribes your recording on this device. Recordings stay in this browser unless you back them up.</p></section>";
+      "Read aloud transcribes your recording on this device. Recordings stay in this browser unless you back them up.</p></section>" +
+      "<section><h2>Reading your own text</h2><p>Pín counts familiar word occurrences and suggests the fewest checkable words needed for its 70% practice threshold. Word segmentation and dictionary meanings are estimates.</p>" +
+      '<div class="corpus-links">' + sourceLink("reading-data/CREDITS.md", "Reading dictionary attribution") + "</div></section>";
     const research = methods.map((item) => "<section><h2>" + escape(item.title) + "</h2><p>" + escape(item.action) + "</p><p>" +
       escape(item.basis) + '</p><div class="corpus-links">' + sourceLink(item.url, item.source) +
       (item.moreUrl ? sourceLink(item.moreUrl, item.moreSource) : "") + "</div></section>").join("");
@@ -216,7 +218,7 @@
       '<li><a href="#review">Review</a><span>Words you learned earlier come back when they’re due.</span></li>' +
       '<li><a href="#lesson">Learn 5 new words</a><span>Each lesson teaches words from the next passage you can unlock.</span></li>' +
       '<li><a href="#read">Read a passage</a><span>Read a short everyday scene, tap any word you don’t know, and read it aloud.</span></li></ol>' +
-      "<p>Your first passage opens after about 20 words. Every word you learn counts toward the next one. " +
+      "<p>Your first passage opens once you know at least 18 words and at least 70% of a passage. " +
       'Any time, open <a class="text-link" href="#characters">Characters</a> to look up a character and practice writing it.</p></section>' +
       '<section class="method-topics" aria-labelledby="method-topics-heading"><h2 id="method-topics-heading">Sources and research</h2>' +
       [["Why this routine helps", research], ["Where the words come from", sources], ["Handwriting credits", writing]].map(([title, content]) =>
@@ -238,7 +240,9 @@
     if (route === "voice-album") window.PinVoiceAlbum?.hide();
     if (route === "backup") window.PinProgressBackup?.hide();
     if (route === "characters") window.PinCharacters?.hide();
-    if (route === "lesson" || route === "review") window.PinLessons?.leave();
+    if (route === "reading-check") window.PinReadingCheck?.hide();
+    if (route === "offline") window.PinOffline?.hide?.();
+    if (route === "lesson" || route === "text-lesson" || route === "review") window.PinLessons?.leave();
   }
 
   function unavailable(host, name, route) {
@@ -268,13 +272,28 @@
       if (window.PinLessons) window.PinLessons.showLesson($("#lesson-content"));
       else unavailable($("#lesson-content"), "Lessons", "lesson");
     }
+    if (route === "text-lesson") {
+      if (window.PinLessons && window.PinPasteReader) {
+        window.PinLessons.showTextLesson($("#text-lesson-content"), window.PinPasteReader.lessonWords());
+      } else unavailable($("#text-lesson-content"), "Lessons for your text", "text-lesson");
+    }
     if (route === "review") {
       if (window.PinLessons) window.PinLessons.showReview($("#review-content"));
       else unavailable($("#review-content"), "Reviews", "review");
     }
     if (route === "read") {
+      const check = window.PinReadingCheck?.status();
+      setText("#reading-check-link", check === "ready" ? "Reading check ready" : check === "active" ? "Continue reading check" : "Reading check");
       if (window.PinParagraphs) window.PinParagraphs.show(params);
       else unavailable($("#paragraph-content"), "Reading practice", "read");
+    }
+    if (route === "paste") {
+      if (window.PinPasteReader) window.PinPasteReader.show($("#paste-content"));
+      else unavailable($("#paste-content"), "The text reader", "paste");
+    }
+    if (route === "reading-check") {
+      if (window.PinReadingCheck) window.PinReadingCheck.show($("#reading-check-content"));
+      else unavailable($("#reading-check-content"), "Reading check", "reading-check");
     }
     if (route === "word-bank") window.PinWordBankPage?.show(params);
     if (route === "characters") {
@@ -283,6 +302,7 @@
     }
     if (route === "voice-album") window.PinVoiceAlbum?.show($("#voice-album-content"), params);
     if (route === "backup") window.PinProgressBackup?.show($("#backup-content"));
+    if (route === "offline") window.PinOffline?.show($("#offline-content"));
     if (route === "methods" && !$("#method-content").hasChildNodes()) renderMethods();
     renderNavCount();
 
@@ -290,7 +310,7 @@
     document.title = (heading?.textContent || "Today") + " · Pín";
     if (focus) {
       window.scrollTo(0, 0);
-      const study = route === "lesson" || route === "review" ?
+      const study = route === "lesson" || route === "text-lesson" || route === "review" ?
         $("#view-" + route + " #study-word") || $("#view-" + route + " h2[tabindex]") :
         route === "characters" && previous === "characters" ? $("#character-title") : null;
       if (!study) heading?.setAttribute("tabindex", "-1");

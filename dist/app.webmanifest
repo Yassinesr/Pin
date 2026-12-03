@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Pín · Read everyday Mandarin",
+  "short_name": "Pín",
+  "lang": "en",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0f5fc",
+  "theme_color": "#152a47",
+  "icons": [
+    { "src": "icons/pin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/pin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/pin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

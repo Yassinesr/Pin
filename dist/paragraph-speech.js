@@ -104,6 +104,7 @@
     current.control.setAttribute("aria-disabled", String(phase === "finishing" || phase === "transcribing"));
     current.control.classList.replace("button-secondary", "button-primary");
     current.control.textContent = labels[phase];
+    current.firstAudio.controls = phase !== "requesting" && phase !== "recording";
     current.retry.hidden = true;
     updateSave(current);
   }
@@ -124,6 +125,23 @@
 
   const isActive = (current, attempt) => panel === current && current.attempt === attempt;
 
+  async function loadFirstTake(current) {
+    if (current.firstURL || current.loadingFirst || !window.PinVoiceAlbum?.readFirstTake ||
+      typeof URL.createObjectURL !== "function") return;
+    current.loadingFirst = true;
+    try {
+      const take = await window.PinVoiceAlbum.readFirstTake(current.card);
+      if (panel !== current || !take || take.id === current.takeId) return;
+      const date = new Date(take.recordedAt);
+      current.firstURL = URL.createObjectURL(take.recording);
+      current.firstDate.dateTime = date.toISOString();
+      current.firstDate.textContent = date.toLocaleDateString();
+      current.firstAudio.src = current.firstURL;
+      current.firstTake.hidden = false;
+    } catch { /* The passage can still be recorded when its saved takes are unavailable. */ }
+    finally { current.loadingFirst = false; }
+  }
+
   function stopTracks(stream) {
     for (const track of stream?.getTracks() || []) track.stop();
   }
@@ -139,6 +157,7 @@
     current.saveStatus.textContent = "";
     current.audio.removeAttribute("src");
     current.audio.hidden = true;
+    current.currentTake.hidden = true;
     updateSave(current);
   }
 
@@ -245,6 +264,7 @@
       current.audioURL = URL.createObjectURL(current.recording);
       current.audio.src = current.audioURL;
       current.audio.hidden = false;
+      current.currentTake.hidden = false;
     }
     void transcribe(current, attempt);
   }
@@ -280,6 +300,7 @@
     setStatus(current, "Allow microphone access to record.");
     try {
       window.speechSynthesis?.cancel();
+      if (!current.firstAudio.paused) current.firstAudio.pause();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 } } });
       if (!isActive(current, attempt)) {
         stopTracks(stream);
@@ -287,7 +308,9 @@
       }
       attempt.stream = stream;
 
+      const replacingSaved = current.savedTranscript !== undefined;
       clearAudio(current);
+      if (replacingSaved) void loadFirstTake(current);
       current.result.hidden = true;
       const recorder = new window.MediaRecorder(stream);
       attempt.recorder = recorder;
@@ -334,6 +357,9 @@
     panel = undefined;
     if (current.attempt) stopAttempt(current.attempt);
     clearAudio(current);
+    if (!current.firstAudio.paused) current.firstAudio.pause();
+    current.firstAudio.removeAttribute("src");
+    if (current.firstURL) URL.revokeObjectURL(current.firstURL);
     current.root.remove();
   }
 
@@ -353,7 +379,11 @@
       '<button type="button" class="button button-primary" data-speech="retry" hidden>Try again</button>',
       '<button type="button" class="button button-primary" data-recorder-control></button></div>',
       '<p class="paragraph-speech-status" data-speech="status" role="status" aria-atomic="true"></p>',
-      '<audio class="paragraph-speech-audio" data-speech="audio" controls hidden aria-label="Your recording"></audio>',
+      '<div class="paragraph-speech-takes"><div class="paragraph-speech-take" data-speech="firstTake" hidden>',
+      '<h3>First saved reading</h3><time data-speech="firstDate"></time>',
+      '<audio class="paragraph-speech-audio" data-speech="firstAudio" controls preload="none" aria-label="First saved reading"></audio></div>',
+      '<div class="paragraph-speech-take" data-speech="currentTake" hidden><h3>This reading</h3>',
+      '<audio class="paragraph-speech-audio" data-speech="audio" controls hidden aria-label="This reading"></audio></div></div>',
       '<div class="voice-save-area" data-speech="saveArea" hidden>',
       '<button type="button" class="button button-secondary" data-speech="save" hidden>Save my take</button>',
       '<a class="text-link" href="#voice-album" data-speech="albumLink" hidden>Open My recordings</a>',
@@ -392,9 +422,19 @@
       void transcribe(current, attempt);
     });
     current.save.addEventListener("click", () => void saveRecording(current));
+    root.addEventListener("play", (event) => {
+      const playing = event.target;
+      if (playing === current.firstAudio && (current.phase === "requesting" || current.phase === "recording")) {
+        playing.pause();
+        return;
+      }
+      const other = playing === current.firstAudio ? current.audio : current.firstAudio;
+      if (!other.paused) other.pause();
+    }, true);
     panel = current;
     setPhase(current, "idle");
     host.replaceChildren(root);
+    void loadFirstTake(current);
   }
 
   window.PinParagraphSpeech = { mount, dispose };
