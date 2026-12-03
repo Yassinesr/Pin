@@ -6,13 +6,15 @@ This repository contains the app files from live version 17, exported from sourc
 
 ## Run locally
 
-Unpack the Git bundle by cloning it. From the directory containing `pin-mandarin.bundle`, run:
+Clone the GitHub repository and start a local server:
 
 ```sh
-git clone pin-mandarin.bundle pin-mandarin
+git clone https://github.com/Yassinesr/Pin.git pin-mandarin
 cd pin-mandarin
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
+
+If you received the portable bundle, use `git clone pin-mandarin.bundle pin-mandarin` from the download folder as the first command.
 
 Use `python3` on systems with that command or `py -3` on Windows if `python` is unavailable. Open [Play on localhost](http://localhost:8000/#play). Stop the server with **Ctrl+C**. Use a different port in both places if port 8000 is already in use.
 
