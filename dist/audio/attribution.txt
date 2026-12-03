@@ -1,0 +1,11 @@
+Mandarin tone recordings
+
+Files ma1.mp3 through ma4.mp3 and ba1.mp3 through ba4.mp3
+Speaker: Chen Wang (王琛)
+Collection: zh_syllabs, distributed by audio-cmn
+Copyright 2013 Wang Chen, Hugo Lopez, and Nicolas Vion
+License: Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Source: https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs
+Files are unchanged from the source. Local filenames omit the cmn- prefix.

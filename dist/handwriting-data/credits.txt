@@ -1,0 +1,13 @@
+Stroke order and character graphics
+
+Hanzi Writer Data 2.0.1 by David Chanin, derived from Make Me a Hanzi by Shaunak Kishore and Arphic Technology fonts. Copyright 1999 Arphic Technology Co., Ltd. and 2016 Shaunak Kishore. Pín grouped unaltered stroke records by frequency rank on 2026-12-02. Arphic Public License, ARPHICPL.TXT.
+
+Hanzi Writer Data 2.0.1: https://github.com/chanind/hanzi-writer-data
+Make Me a Hanzi: https://github.com/skishore/makemeahanzi
+Arphic Public License: ARPHICPL.TXT
+
+Stroke rendering and checking
+
+Hanzi Writer 3.7.3 by David Chanin, supplied as its original browser bundle.
+https://hanziwriter.org/
+MIT license: ../vendor/hanzi-writer-LICENSE.txt

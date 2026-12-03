@@ -1,0 +1,289 @@
+/* Character challenges */
+.chapter-challenge.practice-card { text-align: start; }
+
+.challenge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  margin-bottom: .9rem;
+}
+
+.challenge-title {
+  color: var(--ink);
+  font: 720 clamp(1.4rem, 2.4vw, 1.85rem)/1.25 var(--heading);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.challenge-stats {
+  color: var(--accent-strong);
+  font: 700 .91rem/1.45 var(--body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.challenge-header .challenge-stats,
+.challenge-summary .challenge-stats {
+  width: fit-content;
+  padding: .2rem .58rem;
+  border-radius: .38rem;
+  background: var(--accent-soft);
+}
+
+.challenge-cue {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.challenge-cue[lang="zh-Hans"] {
+  display: grid;
+  place-items: center;
+  width: min(100%, clamp(6rem, 17vw, 8.6rem));
+  aspect-ratio: 1;
+  padding: .2rem .4rem;
+  border: 1px solid var(--worksheet-rule);
+  border-radius: .62rem;
+  background:
+    linear-gradient(var(--worksheet-rule), var(--worksheet-rule)) center / 1px 100% no-repeat,
+    linear-gradient(var(--worksheet-rule), var(--worksheet-rule)) center / 100% 1px no-repeat,
+    var(--worksheet-fold);
+  font-size: clamp(3.35rem, 8vw, 5.8rem);
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.chapter-challenge[data-challenge-mode="example"] .challenge-cue[lang="zh-Hans"],
+.challenge-cue:not([lang="zh-Hans"]) {
+  width: fit-content;
+  aspect-ratio: auto;
+  padding: .55rem .9rem;
+  border: 0;
+  border-radius: .52rem;
+  background: var(--worksheet-fold);
+}
+
+.chapter-challenge[data-challenge-mode="example"] .challenge-cue[lang="zh-Hans"] {
+  display: block;
+  font-size: clamp(1.55rem, 4vw, 2.42rem);
+  line-height: 1.46;
+}
+
+.challenge-cue:not([lang="zh-Hans"]) {
+  font: 660 clamp(1.22rem, 3vw, 1.74rem)/1.38 var(--body);
+}
+
+.challenge-cue-hint {
+  margin-top: .54rem;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.challenge-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .54rem;
+  max-width: 42rem;
+  margin: 1.05rem auto 0;
+}
+
+.chapter-challenge[data-challenge-mode="meaning"] .challenge-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.challenge-choice {
+  display: grid;
+  align-content: center;
+  gap: .16rem;
+  min-width: 0;
+  min-height: 3.7rem;
+  padding: .61rem .64rem;
+  border: 1px solid var(--control-line);
+  border-radius: .65rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: 650 1rem/1.44 var(--body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.chapter-challenge[data-challenge-mode="meaning"] .challenge-choice {
+  min-height: 3.15rem;
+  padding-inline: .9rem;
+  text-align: start;
+}
+
+.challenge-choice:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.challenge-choice:disabled { opacity: 1; }
+.challenge-choice:disabled:not(.is-correct, .is-incorrect) { border-color: var(--line); color: var(--muted); }
+
+.challenge-choice [lang="zh-Hans"] { font-size: 1.64rem; line-height: 1.3; }
+.challenge-choice [lang="zh-Latn-pinyin"] { font-size: 1.14rem; }
+
+.challenge-choice-result {
+  font: 700 .88rem/1.3 var(--body);
+  color: inherit;
+}
+
+.challenge-feedback {
+  max-width: 42rem;
+  margin: .8rem auto 0;
+  padding: .72rem .8rem;
+  border-radius: .56rem;
+  overflow-wrap: anywhere;
+}
+
+.challenge-feedback p { margin-top: .18rem; line-height: 1.5; }
+.challenge-feedback [lang="zh-Hans"] { font-size: 1.12rem; font-weight: 650; }
+
+:is(.challenge-choice, .challenge-feedback).is-correct {
+  color: var(--success-ink, var(--success));
+  background: var(--success-surface, var(--accent-soft));
+}
+
+:is(.challenge-choice, .challenge-feedback).is-incorrect {
+  color: var(--warning-ink, var(--warm-ink));
+  background: var(--warning-surface, var(--warm-surface));
+}
+
+.challenge-choice:is(.is-correct, .is-incorrect) { border-color: currentColor; }
+
+.chapter-challenge .practice-actions { max-width: 42rem; margin-inline: auto; }
+.chapter-challenge .practice-actions [data-action="reveal"] { border-color: transparent; }
+.challenge-summary .challenge-stats { margin: .68rem auto 0; }
+
+.challenge-finish-phrase {
+  max-width: 38rem;
+  margin: 1rem auto 0;
+  text-align: start;
+}
+
+.challenge-finish-phrase .practice-example { margin-top: .38rem; }
+
+@container practice-sheet (max-width: 15rem) {
+  .challenge-options { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Corpus reference */
+#view-characters { container-type: inline-size; container-name: character-index; }
+
+#view-characters .library {
+  --index-gutter: clamp(.86rem, 2.75vw, 1.65rem);
+  max-width: none;
+  padding: var(--index-gutter);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+#view-characters .library-tools { flex-wrap: wrap; flex-direction: row; gap: .63rem; }
+#view-characters .library-search { flex: 3 1 17rem; }
+#view-characters .library-filter { flex: 1 1 10rem; }
+
+#view-characters :is(.library-search, .library-filter) {
+  background: var(--canvas);
+  border-color: var(--control-line);
+  border-radius: .6rem;
+}
+
+#view-characters :is(.library-search, .library-filter):hover { border-color: var(--accent); }
+#view-characters :is(.library-search input, .library-filter select) { min-width: 0; min-height: 48px; font-size: 1rem; }
+#view-characters .library-count { margin: 0; padding-block: 1rem .48rem; color: var(--muted); font-weight: 600; }
+
+#view-characters .character-row { scroll-margin-top: calc(var(--mobile-bar) + 1rem); }
+
+#view-characters .character-row summary {
+  grid-template-columns: 3.6rem 3.15rem minmax(5rem, .7fr) minmax(0, 2fr) 1.14rem;
+  min-height: 3.68rem;
+  gap: .4rem clamp(.54rem, 2.15vw, 1.14rem);
+  padding: .45rem .55rem;
+  border-radius: .48rem;
+}
+
+#view-characters .character-row summary:hover,
+#view-characters .character-row[open] summary { background: var(--accent-soft); }
+#view-characters .character-row .rank { font-size: .89rem; }
+#view-characters .character-row .upcoming-han {
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 1px solid var(--line);
+  border-radius: .48rem;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 1.52rem;
+}
+
+#view-characters .character-row summary strong { color: var(--accent-strong); font: 700 1rem/1.4 var(--body); }
+#view-characters .character-row summary > .icon { width: 1.12rem; height: 1.12rem; }
+#view-characters .character-gloss { color: var(--ink); font-size: .96rem; line-height: 1.45; }
+
+#view-characters .character-detail {
+  gap: .27rem;
+  margin: .4rem 0 .7rem;
+  padding: .82rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .58rem;
+  background: var(--canvas);
+  overflow-wrap: anywhere;
+}
+
+#view-characters .character-example { color: var(--ink); font-size: clamp(1.24rem, 3vw, 1.5rem); }
+#view-characters .character-detail > [lang="zh-Latn-pinyin"] { color: var(--accent-strong); }
+#view-characters .character-detail .detail-actions { margin-block: .1rem; }
+#view-characters .character-detail .button { margin-top: 0; }
+#view-characters .character-detail .detail-actions .text-link { gap: .25em; min-height: 44px; }
+#view-characters .results-empty { border-color: var(--line); background: var(--canvas); }
+#view-characters .pagination { margin-top: .72rem; padding-top: .72rem; border-top: 1px solid var(--line); }
+#view-characters .pagination span { font-variant-numeric: tabular-nums; }
+#view-characters #coverage-panel summary { overflow-wrap: anywhere; }
+#view-characters #coverage-panel summary:hover { color: var(--accent-strong); }
+#view-characters #coverage-panel .extension-toggle { max-width: calc(100% - 2rem); overflow-wrap: anywhere; }
+#view-characters #coverage-panel .extension-toggle input { flex: none; }
+
+@media (max-width: 520px) {
+  .chapter-challenge .practice-actions .button-primary { flex: 1 1 9rem; }
+  .challenge-choice { min-height: 3.35rem; padding-inline: .31rem; }
+  .challenge-choice-result { font-size: .82rem; }
+  #view-characters .library-tools > label { flex-basis: 100%; }
+  #view-characters .character-row summary {
+    grid-template-columns: 2.55rem 2.35rem minmax(0, 1fr) 1rem;
+    grid-template-areas: "rank glyph pinyin toggle" "rank glyph meaning toggle";
+    grid-template-rows: auto auto;
+    row-gap: .14rem;
+    column-gap: .48rem;
+    padding-inline: .26rem;
+  }
+  #view-characters .character-row .rank { grid-area: rank; font-size: .82rem; }
+  #view-characters .character-row .upcoming-han { grid-area: glyph; width: 2.23rem; height: 2.23rem; font-size: 1.34rem; }
+  #view-characters .character-row summary strong { grid-area: pinyin; align-self: end; }
+  #view-characters .character-gloss { grid-area: meaning; align-self: start; font-size: .91rem; }
+  #view-characters .character-row summary > .icon { grid-area: toggle; width: 1rem; height: 1rem; }
+}
+
+@container character-index (max-width: 15rem) {
+  #view-characters .library-search { padding-inline: .54rem; }
+  #view-characters .library-search .icon { display: none; }
+  #view-characters .library-filter { padding-inline: .54rem; }
+  #view-characters .library-filter select { padding-right: .7rem; }
+  #view-characters .library-filter .icon { width: .7rem; right: .36rem; }
+  #view-characters .character-row summary {
+    grid-template-columns: minmax(0, 1fr) 1rem;
+    grid-template-areas: "glyph toggle" "rank rank" "pinyin pinyin" "meaning meaning";
+    align-items: start;
+  }
+  #view-characters .character-row .rank { overflow-wrap: anywhere; }
+  #view-characters .character-detail { padding-inline: .6rem; }
+  #view-characters .character-detail .detail-actions .text-link {
+    display: inline-block;
+    max-width: 100%;
+    padding-block: .26rem;
+    overflow-wrap: anywhere;
+  }
+  #view-characters .character-detail .detail-actions .text-link .icon { margin-inline-end: .22rem; }
+  #view-characters .pagination { flex-wrap: wrap; }
+}
