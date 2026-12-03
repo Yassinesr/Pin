@@ -35,6 +35,7 @@
   let rated = false;
   let reviewing = false;
   let reviewTotal = 0;
+  let reviewMisses = new Map();
 
   const patterns = [
     { match: "你要", frame: "你要…吗？", pinyin: "Nǐ yào… ma?", prompt: "Ask if someone wants something. Swap in 茶 (tea) or 水 (water).", model: "你要茶吗？", reading: "Nǐ yào chá ma?", meaning: "Do you want tea?" },
@@ -158,8 +159,20 @@
       window.PinApp?.recordStep?.("words", { word: han(item) });
     }
     rated = true;
+    window.PinStudy?.markActive?.();
+    let requeued = false;
     if (reviewing) {
-      scopedItems.splice(position, 1);
+      const [done] = scopedItems.splice(position, 1);
+      if (!remembered) {
+        // Like character review, a missed card comes back at the end of this session (up to three misses).
+        const misses = (reviewMisses.get(rank) || 0) + 1;
+        reviewMisses.set(rank, misses);
+        if (misses < 3) {
+          scopedItems.push(done);
+          reviewTotal += 1;
+          requeued = true;
+        }
+      }
       select(0);
     } else {
       renderCard(true);
@@ -167,7 +180,8 @@
     }
     renderReviewNav();
     container.querySelector("#spoken-review-status").textContent =
-      (remembered ? "Next review in " : "Try again in ") + reviewInterval(record.dueAt - now) + "." +
+      (requeued ? "You’ll see it again before this review ends." :
+        (remembered ? "Next review in " : "Try again in ") + reviewInterval(record.dueAt - now) + ".") +
       (saved ? "" : " Review progress is available in this tab only.");
     window.dispatchEvent(new CustomEvent("pin:progress"));
   }
@@ -362,6 +376,7 @@
     scopedItems = reviewing ? dueItems(mode, all, loadReviews(), Date.now()) : all.filter((item) => scope.char ? han(item).includes(scope.char) :
       scope.word && !isWords ? includesWord(item, scope.word) : true);
     reviewTotal = scopedItems.length;
+    reviewMisses = new Map();
     if (!all.length || !window.PinReviewSchedule?.next) {
       return false;
     }

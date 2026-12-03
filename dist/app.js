@@ -138,6 +138,7 @@
 
   function recordStep(step, detail = {}) {
     if (!flowSteps.has(step)) return;
+    study?.markActive?.();
     const flow = readFlow();
     flow.done[step] = true;
     const entry = entriesByRank.get(detail.rank);
@@ -227,7 +228,7 @@
     const meter = $("#daily-meter");
     meter.max = goal;
     meter.value = Math.min(practicedToday, goal);
-    setText("#daily-number", practicedToday + " of " + goal + " characters today");
+    setText("#daily-number", practicedToday + " of " + goal + " new characters today");
 
     const nextCount = nextRank == null ? 0 : Math.min(goal, Math.max(0, characterLimit() - nextRank + 1));
     const lessonInProgress = study?.isActive("learn");

@@ -29,11 +29,21 @@
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved?.entries && saved.days && saved.sessions) return saved;
+      if (saved?.entries && saved.days && saved.sessions) {
+        if (!saved.learned || typeof saved.learned !== 'object') {
+          // Saves from before new characters were tracked: today's new characters
+          // are the ones from the current lesson that were already rated today.
+          const today = localDay();
+          const lesson = saved.sessions.learn?.ranks ?? [];
+          saved.learned = { [today]: (saved.days[today] ?? []).filter(rank => lesson.includes(rank)) };
+        }
+        if (!Array.isArray(saved.active)) saved.active = [];
+        return saved;
+      }
     } catch {
       canSave = false;
     }
-    return { entries: {}, days: {}, sessions: {}, lastMode: null };
+    return { entries: {}, days: {}, learned: {}, active: [], sessions: {}, lastMode: null };
   }
 
   function persist(progressChanged = false) {
@@ -66,12 +76,25 @@
     }).sort((left, right) => state.entries[left.rank].dueAt - state.entries[right.rank].dueAt || left.rank - right.rank);
   }
 
+  function studiedOn(key) {
+    return Boolean(state.days[key]?.length || state.active.includes(key));
+  }
+
+  // Count a day of study for the streak when the learner practices outside character cards.
+  function markActive() {
+    const today = localDay();
+    if (state.active.includes(today)) return;
+    state.active.push(today);
+    persist(true);
+  }
+
   function getStats() {
     const day = new Date();
-    const practicedToday = state.days[localDay(day)]?.length ?? 0;
-    if (!practicedToday) day.setDate(day.getDate() - 1);
+    // Reviews keep the streak going, but only new characters count toward the daily lesson goal.
+    const practicedToday = state.learned[localDay(day)]?.length ?? 0;
+    if (!studiedOn(localDay(day))) day.setDate(day.getDate() - 1);
     let streak = 0;
-    while (state.days[localDay(day)]?.length) {
+    while (studiedOn(localDay(day))) {
       streak += 1;
       day.setDate(day.getDate() - 1);
     }
@@ -143,6 +166,12 @@
     const existing = state.sessions[mode];
     if (!existing || existing.complete || existing.ranks?.length === 0) {
       state.sessions[mode] = newSession(mode);
+    } else if (mode === 'review') {
+      // A review left unfinished on an earlier visit also picks up cards that became due since.
+      const room = Math.max(0, 20 - existing.ranks.length);
+      const fresh = dueEntries().map(({ rank }) => rank).filter(rank => !existing.ranks.includes(rank)).slice(0, room);
+      existing.ranks.push(...fresh);
+      existing.queue.push(...fresh);
     }
     const session = state.sessions[mode];
     if (mode === 'learn' && !session.challenge) {
@@ -179,6 +208,10 @@
     const day = localDay();
     state.days[day] ??= [];
     if (!state.days[day].includes(rank)) state.days[day].push(rank);
+    if (session === state.sessions.learn) {
+      state.learned[day] ??= [];
+      if (!state.learned[day].includes(rank)) state.learned[day].push(rank);
+    }
 
     state.entries[rank] = window.PinReviewSchedule.next(record, remembered);
     if (remembered) {
@@ -611,5 +644,5 @@
     });
   }
 
-  window.PinStudy = { getStats, getEntryState, start, resume, isActive, speak };
+  window.PinStudy = { getStats, getEntryState, start, resume, isActive, speak, markActive };
 })();

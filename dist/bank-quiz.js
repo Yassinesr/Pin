@@ -419,6 +419,7 @@
         if (record) storage.reviews[word] = record;
       }
       save();
+      window.PinStudy?.markActive?.();
     }
     render(true);
   }
