@@ -48,50 +48,38 @@
       '<div class="paragraph-glossary-row"><dt><button class="paragraph-word-audio" type="button" lang="zh-Hans" data-speak="' +
       esc(word.word) + '" aria-label="Pronounce ' + esc(word.word) + '">' + esc(word.word) + " " + icon("volume") +
       '</button></dt><dd><strong lang="zh-Latn-pinyin">' + esc(word.pinyin) + '</strong><p>' + esc(word.gloss) +
-      '</p><div class="paragraph-word-actions">' + (word.rank ?
-        '<a class="text-link" href="#words?rank=' + esc(word.rank) + '&amp;from=reading">Practice word</a>' : "") +
-      "</div></dd></div>"
+      "</p></dd></div>"
     ).join("") + "</dl>";
   }
 
   function renderGate(state) {
     if (reason === "unavailable" || !engine) {
-      return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">Paragraph practice couldn’t load</h2>' +
-        '<p>Reload the page to try again.</p><a class="button button-primary" href="?view=paragraphs" data-reload>Reload page</a></section>';
+      return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">Reading practice couldn’t load</h2>' +
+        '<p>Reload the page to try again.</p><a class="button button-primary" href="?view=read" data-reload>Reload page</a></section>';
     }
     if (reason === "no-focus") {
-      return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">Try another paragraph</h2>' +
-        '<p>Learn a few more words to read a paragraph with <b lang="zh-Hans">' + esc(focusWord) + '</b>.</p>' +
-        '<a class="button button-primary" href="?view=paragraphs">See all paragraphs</a></section>';
+      return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">Try another passage</h2>' +
+        '<p>Learn a few more words to read a passage with <b lang="zh-Hans">' + esc(focusWord) + '</b>.</p>' +
+        '<a class="button button-primary" href="#read">See all passages</a></section>';
     }
     const locked = state.knownCount < state.minimumKnown;
-    const title = "Get ready to read a paragraph";
-    const message = "Reading opens when you’ve recalled at least " + state.minimumKnown +
-      " words in total and at least 70% of the words in one passage.";
-    const suggestions = state.plan?.words || [];
+    const next = state.next;
     const familiarPercent = Math.floor((state.coverage || 0) * 100);
     const progress = locked
-      ? '<progress aria-label="Words learned" max="' + state.minimumKnown + '" value="' + state.knownCount +
+      ? '<progress aria-label="Words learned" max="' + state.minimumKnown + '" value="' + Math.min(state.knownCount, state.minimumKnown) +
         '"></progress><strong>' + state.knownCount.toLocaleString() + " of " + state.minimumKnown + " words learned</strong>"
-      : '<progress aria-label="Words you know in the closest paragraph" max="70" value="' + Math.min(70, familiarPercent) +
-        '"></progress><strong>' + familiarPercent + "% of words you know in the closest paragraph</strong>";
-    const preview = locked ? '<section class="paragraph-preview" aria-labelledby="paragraph-preview-title">' +
-      '<h3 id="paragraph-preview-title">A line you can try</h3><p class="paragraph-preview-hanzi" lang="zh-Hans">我在这儿。</p>' +
-      '<p lang="zh-Latn-pinyin">Wǒ zài zhèr.</p><p>I’m here.</p></section>' : "";
-    const nextWord = suggestions[0];
-    const action = nextWord ? "#words?rank=" + esc(nextWord.rank) + "&amp;from=reading" : "?view=words";
-    const planCopy = nextWord ? '<p>Practice ' + state.plan.totalNeeded +
-      (state.plan.totalNeeded === 1 ? " suggested word" : " suggested words") +
-      ' to reach <strong>' + esc(state.plan.title) + '</strong>.</p>' : "";
-    return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">' +
-      esc(title) + "</h2><p>" + esc(message) + "</p>" +
-      '<div class="paragraph-gate-meter">' + progress + "</div>" +
-      planCopy + '<div class="paragraph-controls"><a class="button button-primary" href="' + action +
-      '">' + (nextWord ? "Practice the next word" : "Learn words") + '</a></div>' +
-      '<p class="audio-message" data-audio-status role="status" aria-atomic="true"></p>' +
-      preview +
-      (suggestions.length ? '<details class="paragraph-suggestions"' + (contextOpen ? " open" : "") + '><summary>Suggested words</summary>' +
-        glossary(suggestions) + "</details>" : "") + "</section>";
+      : '<progress aria-label="Words you know in the closest passage" max="70" value="' + Math.min(70, familiarPercent) +
+        '"></progress><strong>You know ' + familiarPercent + "% of the words in the closest passage</strong>";
+    const planCopy = next ? "<p>Learn " + next.totalNeeded + (next.totalNeeded === 1 ? " more word" : " more words") +
+      " to read <strong>" + esc(next.title) + "</strong>. Lessons teach them first.</p>" : "";
+    return '<section class="panel paragraph-card paragraph-start"><h2 id="paragraph-scene" tabindex="-1">Your first passage is almost ready</h2>' +
+      "<p>A passage opens when you know at least " + state.minimumKnown + " words and 70% of the words in it.</p>" +
+      '<div class="paragraph-gate-meter">' + progress + "</div>" + planCopy +
+      '<div class="paragraph-controls"><a class="button button-primary" href="#lesson">' +
+      (window.PinLessons?.inProgress() ? "Continue lesson" : "Learn 5 new words") + "</a></div>" +
+      (next?.words.length ? '<details class="paragraph-suggestions"' + (contextOpen ? " open" : "") + "><summary>Words you’ll learn</summary>" +
+        glossary(next.words) + "</details>" : "") +
+      '<p class="audio-message" data-audio-status role="status" aria-atomic="true"></p></section>';
   }
 
   function renderParagraph(state) {
@@ -101,7 +89,7 @@
       (context.length ? '<p class="paragraph-context-hint">Tap a highlighted word to hear it and see its meaning.</p>' : "") +
       '<div class="paragraph-controls">' + listen(card.text) + '</div>';
     const speaking = '<div class="paragraph-speaking"><p>' + esc(card.prompt) + "</p></div>" +
-      '<div class="paragraph-controls">' + control("Show paragraph", "retell", "secondary", ' aria-pressed="true"') + "</div>";
+      '<div class="paragraph-controls">' + control("Show passage", "retell", "secondary", ' aria-pressed="true"') + "</div>";
     const wordNotes = context.length ? '<details class="paragraph-help"' +
       (contextOpen ? " open" : "") + '><summary>New words</summary>' + glossary(context) + "</details>" : "";
     const readingHelp = card.pinyin || card.translation || card.prompt || context.length ?
@@ -114,21 +102,20 @@
       '<p class="paragraph-translation"' + (translationVisible ? "" : " hidden") + ">" + esc(card.translation) + "</p>" +
       wordNotes + '</details>' : "";
     const alternatives = !savedPrompt && (focusWord ? engine.availableFor(focusWord) : state.eligibleParagraphs) > 1;
-    const finishedActions = alternatives ? control("Next paragraph", "next", "primary") :
-      focusWord ? '<a class="button button-primary" href="?view=paragraphs">See all paragraphs</a>' :
-        '<a class="button button-primary" href="?view=words">Learn more words</a>';
-    const focusNote = savedPrompt ? '<p class="voice-repeat-note">From your Voice Album</p>' :
+    const finishedActions = '<a class="button button-primary" href="#today">Back to Today</a>' +
+      (alternatives ? control("Read another passage", "next") : focusWord ? '<a class="button button-secondary" href="#read">See all passages</a>' : "");
+    const focusNote = savedPrompt ? '<p class="voice-repeat-note">From My recordings</p>' :
       focusWord ? '<div class="flow-bridge paragraph-focus-bridge"><span>Practice <b lang="zh-Hans">' +
-      esc(focusWord) + '</b></span><a class="text-link" href="?view=paragraphs">See all paragraphs</a></div>' : "";
+      esc(focusWord) + '</b></span><a class="text-link" href="#read">See all passages</a></div>' : "";
     return focusNote + '<article class="paragraph-layout paragraph-card"><div class="panel paragraph-sheet">' +
       '<h2 id="paragraph-scene" tabindex="-1">' + esc(card.title) + '</h2>' +
       (card.totalTokenCount ? '<p class="paragraph-step">You know ' + card.knownTokenCount + " of " + card.totalTokenCount + " words.</p>" : "") +
       (retelling ? speaking : reading) + '<p class="audio-message" data-audio-status role="status" aria-atomic="true"></p></div>' +
       '<div id="paragraph-speech"></div><div class="panel paragraph-tools">' +
       (retelling ? "" : readingHelp) + '<div class="paragraph-footer">' +
-      (savedPrompt ? '<a class="button button-secondary" href="#voice-album">Back to Voice Album</a>' :
+      (savedPrompt ? '<a class="button button-secondary" href="#voice-album">Back to My recordings</a>' :
         card.completed ? finishedActions :
-        control("Done", "complete") + (alternatives ? control("Another paragraph", "next") : "")) +
+        control("I’ve read it", "complete", "primary") + (alternatives ? control("Show a different passage", "next") : "")) +
       '</div></div></article>';
   }
 
@@ -200,7 +187,7 @@
       if (!prompt) {
         host.innerHTML = '<section class="panel paragraph-card paragraph-start"><h2>Saved passage unavailable</h2>' +
           '<p>This recording may have been removed or saved on another device.</p>' +
-          '<a class="button button-primary" href="#voice-album">Open Voice Album</a></section>';
+          '<a class="button button-primary" href="#voice-album">Open My recordings</a></section>';
         return;
       }
       savedPrompt = prompt;
@@ -209,7 +196,7 @@
       if (revision !== routeRevision) return;
       host.innerHTML = '<section class="panel paragraph-card paragraph-start"><h2>Couldn’t load your saved passage</h2>' +
         '<p>Check that this browser allows site storage, then try from your album again.</p>' +
-        '<a class="button button-primary" href="#voice-album">Open Voice Album</a></section>';
+        '<a class="button button-primary" href="#voice-album">Open My recordings</a></section>';
     }
   }
 
@@ -292,8 +279,8 @@
     if (action === "complete") {
       const previous = engine.getState();
       const result = engine.complete(previous.current?.id);
-      if (result.completed > previous.completed) window.PinApp?.recordStep("paragraphs");
-      feedback = "Paragraph complete.";
+      if (result.completed > previous.completed) window.PinApp?.record("read");
+      feedback = "Passage complete.";
       focus = ".paragraph-footer a, .paragraph-footer button";
     }
     render(focus);

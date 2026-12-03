@@ -114,7 +114,7 @@
     renderTokens(current.heard, diff.transcript, "paragraph-speech-extra", "Extra or different in the transcript");
     const expected = diff.target.filter((token) => token.different).length;
     const spoken = diff.transcript.filter((token) => token.different).length;
-    const target = current.card.kind === "scene" ? "model line" : "paragraph";
+    const target = current.card.kind === "scene" ? "model line" : "passage";
     current.summary.textContent = current.card.kind === "quiz" ?
       "Compare the transcript with one way to say it." :
       expected || spoken ? "Highlighted words differ between the transcript and the " + target + "." :
@@ -171,7 +171,7 @@
       });
       if (panel !== current) return;
       current.savedTranscript = transcript;
-      current.saveStatus.textContent = "Saved to your Voice Album on this device.";
+      current.saveStatus.textContent = "Saved to My recordings on this device.";
     } catch {
       if (panel !== current) return;
       current.saveStatus.textContent = "Couldn’t save this take. Your recording is still here. Try saving again.";
@@ -356,12 +356,12 @@
       '<audio class="paragraph-speech-audio" data-speech="audio" controls hidden aria-label="Your recording"></audio>',
       '<div class="voice-save-area" data-speech="saveArea" hidden>',
       '<button type="button" class="button button-secondary" data-speech="save" hidden>Save my take</button>',
-      '<a class="text-link" href="#voice-album" data-speech="albumLink" hidden>Open Voice Album</a>',
+      '<a class="text-link" href="#voice-album" data-speech="albumLink" hidden>Open My recordings</a>',
       '<p class="voice-save-status" data-speech="saveStatus" role="status"></p></div>',
       '<div class="paragraph-speech-comparison" data-speech="result" tabindex="-1" hidden>',
       '<p data-speech="summary" role="status" aria-atomic="true"></p>',
       '<div><h4>Automatic transcript</h4><p class="paragraph-speech-line" data-speech="heard" lang="zh-Hans"></p></div>',
-      '<div><h4>' + (card.kind === "quiz" ? "One model reply" : card.kind === "scene" ? "Model line" : "Paragraph") +
+      '<div><h4>' + (card.kind === "quiz" ? "One model reply" : card.kind === "scene" ? "Model line" : "Passage") +
       '</h4><p class="paragraph-speech-line" data-speech="target" lang="zh-Hans"></p></div></div>',
     ].join("");
     const current = {
@@ -376,7 +376,7 @@
     };
     for (const element of root.querySelectorAll("[data-speech]")) current[element.dataset.speech] = element;
     const direction = card.kind === "quiz" ? "Say your reply, then play it back." :
-      "Read the " + (card.kind === "scene" ? "line" : "paragraph") + " aloud, then stop to see the transcript.";
+      "Read the " + (card.kind === "scene" ? "line" : "passage") + " aloud, then stop to see the transcript.";
     current.disclosure.textContent = current.canRecord ? direction +
       " The transcript can miss or substitute words. Use playback to listen to your tones. Your recording stays on this device." :
       "This browser can’t record audio.";

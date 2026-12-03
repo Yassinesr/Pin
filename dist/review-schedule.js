@@ -37,10 +37,14 @@
     try { return JSON.parse(raw); } catch { return null; }
   }
 
+  // Character and sentence records come from earlier versions. Keep them intact
+  // even when their decks are no longer loaded.
+  const legacyId = (ranks, id) => ranks.size ? ranks.has(Number(id)) : Number.isSafeInteger(Number(id)) && Number(id) > 0;
+
   function validId(kind, id) {
     if (kind === "word") return typeof id === "string" && /^\p{Script=Han}{1,32}$/u.test(id);
-    if (kind === "character") return characterRanks.has(Number(id));
-    if (kind === "sentence") return sentenceRanks.has(Number(id));
+    if (kind === "character") return legacyId(characterRanks, id);
+    if (kind === "sentence") return legacyId(sentenceRanks, id);
     return false;
   }
 
@@ -146,8 +150,7 @@
 
   function due(now = Date.now()) {
     return kinds.flatMap((kind) => list(kind).filter((record) =>
-      record.dueAt <= now && (kind !== "character" || !window.PinStudy?.isPendingLearn?.(Number(record.id))) &&
-      (kind !== "word" || rankByWord.has(record.id) || window.PinWordBank?.getEntry(record.id))
+      record.dueAt <= now && (kind !== "word" || rankByWord.has(record.id) || window.PinWordBank?.getEntry(record.id))
     ).map(({ id, ...record }) => kind === "word"
       ? { ...record, kind, word: id, rank: rankByWord.get(id) ?? null }
       : { ...record, kind, rank: Number(id) }))

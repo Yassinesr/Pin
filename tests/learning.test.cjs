@@ -9,20 +9,20 @@ const retry = 600_000;
 const now = Date.UTC(2026, 11, 3, 10);
 const storageKey = "pin.learning.v1";
 
-function load(initial = {}) {
+function load(initial = {}, { decks = true } = {}) {
   const saved = new Map(Object.entries(initial).map(([key, value]) => [key, JSON.stringify(value)]));
   const localStorage = {
     getItem: (key) => saved.get(key) ?? null,
     setItem: (key, value) => saved.set(key, value),
   };
   const window = {
-    CURRICULUM: [{ rank: 1, char: "人" }, { rank: 2, char: "来" }],
+    ...(decks ? { CURRICULUM: [{ rank: 1, char: "人" }, { rank: 2, char: "来" }] } : {}),
     SPOKEN_WORDS: [
       { rank: 1, word: "人", pinyin: "rén", gloss: "person" },
       { rank: 2, word: "来", pinyin: "lái", gloss: "to come" },
       { rank: 3, word: "有", pinyin: "yǒu", gloss: "to have" },
     ],
-    SPOKEN_SENTENCES: [{ rank: 1, text: "你来了吗？" }],
+    ...(decks ? { SPOKEN_SENTENCES: [{ rank: 1, text: "你来了吗？" }] } : {}),
     dispatchEvent() {},
   };
   const context = vm.createContext({ window, localStorage, Intl, CustomEvent: class {} });
@@ -99,17 +99,31 @@ test("a word check confirms familiarity and a later quiz miss demotes that same 
   assert.equal(review.get("word", "人").dueAt, now + 200 + retry);
 });
 
-test("one queue orders due characters, words, and sentences and excludes unfinished new cards", () => {
-  const { review, window } = load();
+test("one queue orders due characters, words, and sentences", () => {
+  const { review } = load();
   review.grade("word", "人", true, { now, source: "spoken", evidence: "checked" });
   review.grade("sentence", 1, true, { now: now + 100, source: "spoken", evidence: "self" });
   review.grade("character", 1, false, { now, source: "study" });
   review.grade("character", 2, false, { now, source: "study" });
-  window.PinStudy = { isPendingLearn: (rank) => rank === 2 };
   const due = review.getDue(now + 2 * day);
   assert.deepEqual(Array.from(due, ({ kind, rank }) => [kind, rank]), [
-    ["character", 1], ["word", 1], ["sentence", 1],
+    ["character", 1], ["character", 2], ["word", 1], ["sentence", 1],
   ]);
-  assert.equal(due[1].word, "人");
+  assert.equal(due[2].word, "人");
   assert.equal(review.getDue(now).length, 0);
+});
+
+test("legacy character and sentence records survive when their decks are not loaded", () => {
+  const ledger = { version: 1, records: {
+    character: { 900: { stage: 2, dueAt: now + day, source: "study", evidence: "legacy" } },
+    word: {},
+    sentence: { 12: { stage: 1, dueAt: now + day, source: "spoken", evidence: "legacy" } },
+  } };
+  const { review, saved, window } = load({ [storageKey]: ledger }, { decks: false });
+  assert.equal(window.CURRICULUM, undefined);
+  review.grade("word", "有", true, { now, source: "study", evidence: "checked" });
+  const records = JSON.parse(saved.get(storageKey)).records;
+  assert.equal(records.character[900].stage, 2);
+  assert.equal(records.sentence[12].stage, 1);
+  assert.equal(records.word["有"].stage, 0);
 });

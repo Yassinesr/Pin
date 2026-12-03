@@ -55,6 +55,20 @@
     }
   }
   const byId = new Map(combinations.map((item) => [item.id, item]));
+  const sceneCount = new Set(combinations.map(({ scene }) => scene.id)).size;
+  const examples = new Map();
+  for (const { scene, parts } of combinations) {
+    for (const part of parts) {
+      for (const { word } of part.tokens) {
+        const previous = word && examples.get(word);
+        if (word && (!previous || part.text.length < previous.text.length)) {
+          examples.set(word, { text: part.text, pinyin: part.pinyin, translation: part.translation, title: scene.title });
+        }
+      }
+    }
+  }
+  const rankOf = (word) => byWord.get(word)?.rank ?? Infinity;
+  const lessonEntry = (word) => byWord.get(word) || definitions.get(word) || null;
 
   function emptyState() {
     return { current: null, completed: 0, generation: 0, history: [] };
@@ -106,6 +120,7 @@
     let bestCoverage = 0;
     let best = null;
     const eligible = [];
+    const scenes = new Set();
     for (const combo of combinations) {
       if (word && !combo.wordCounts.has(word)) continue;
       const count = countKnown(combo, known);
@@ -114,9 +129,12 @@
         best = combo;
         bestCoverage = coverage;
       }
-      if (count * 100 >= combo.totalTokenCount * coveragePercent) eligible.push(combo);
+      if (count * 100 >= combo.totalTokenCount * coveragePercent) {
+        eligible.push(combo);
+        scenes.add(combo.scene.id);
+      }
     }
-    return { eligible, best, bestCoverage };
+    return { eligible, best, bestCoverage, scenes };
   }
 
   function availableFor(word) {
@@ -191,6 +209,69 @@
     return { title: bestPlan.title, words, totalNeeded: bestPlan.totalNeeded };
   }
 
+  // Once reading is open, aim each lesson at the closest scene the learner
+  // cannot read yet. Passage words outside the subtitle deck count too.
+  function sceneTarget(known, readable) {
+    let best;
+    for (const combo of combinations) {
+      if (readable.has(combo.scene.id)) continue;
+      let remaining = Math.ceil(combo.totalTokenCount * coveragePercent / 100) - countKnown(combo, known);
+      const choices = [...combo.wordCounts]
+        .filter(([word]) => !known.has(word) && lessonEntry(word))
+        .sort((a, b) => b[1] - a[1] || rankOf(a[0]) - rankOf(b[0]));
+      const targets = [];
+      for (const [word, count] of choices) {
+        if (remaining <= 0) break;
+        targets.push(lessonEntry(word));
+        remaining -= count;
+      }
+      if (remaining > 0 || !targets.length) continue;
+      const rankCost = targets.reduce((sum, entry) => sum + Math.min(rankOf(entry.word), 5000), 0);
+      if (!best || targets.length < best.totalNeeded ||
+          (targets.length === best.totalNeeded && rankCost < best.rankCost)) {
+        best = { title: combo.scene.title, words: targets, totalNeeded: targets.length, rankCost };
+      }
+    }
+    return best ? { title: best.title, words: best.words, totalNeeded: best.totalNeeded } : null;
+  }
+
+  function nextTarget(known, stats, reason) {
+    if (reason === "unavailable") return null;
+    return reason ? readingPlan(known) : sceneTarget(known, stats.scenes);
+  }
+
+  function lessonWords(count = 5) {
+    const known = readKnown();
+    const stats = tally(known);
+    const target = nextTarget(known, stats, lockReason(known, stats));
+    const started = (word) => Boolean(window.PinReviewSchedule?.get("word", word));
+    const picked = new Map();
+    const consider = (entry) => {
+      if (picked.size >= count || !entry?.word || picked.has(entry.word) || known.has(entry.word) || started(entry.word)) return;
+      const full = lessonEntry(entry.word) || entry;
+      if (full.pinyin && full.gloss) picked.set(full.word, full);
+    };
+    target?.words.forEach(consider);
+    if (picked.size < count) {
+      const frequency = new Map();
+      for (const combo of combinations) {
+        if (stats.scenes.has(combo.scene.id)) continue;
+        for (const word of combo.wordCounts.keys()) frequency.set(word, 1 + (frequency.get(word) || 0));
+      }
+      [...frequency].sort((a, b) => b[1] - a[1] || rankOf(a[0]) - rankOf(b[0]))
+        .forEach(([word]) => consider(lessonEntry(word)));
+    }
+    deck.forEach(consider);
+    return [...picked.values()].map((entry) => ({ ...entry, context: exampleFor(entry.word) }));
+  }
+
+  function exampleFor(word) {
+    const entry = byWord.get(word);
+    if (entry?.example) return { text: entry.example, pinyin: entry.examplePinyin, translation: entry.exampleTranslation };
+    const example = examples.get(word);
+    return example ? { ...example } : null;
+  }
+
   function getState(state = readState(), known = readKnown()) {
     const current = toCard(state.current, known, state.generation);
     const stats = tally(known);
@@ -204,24 +285,11 @@
       coverage: current?.coverage ?? stats.bestCoverage,
       reason,
       plan: reason && reason !== "unavailable" ? readingPlan(known) : null,
+      next: nextTarget(known, stats, reason),
+      readableScenes: stats.scenes.size,
+      totalScenes: sceneCount,
       storageAvailable,
     };
-  }
-
-  function getSuggestions(limit = 18) {
-    const known = readKnown();
-    const plan = readingPlan(known);
-    if (plan) return plan.words.slice(0, limit);
-    const { best } = tally(known);
-    // Show words that quickly improve one reachable scene first. Add remaining
-    // scene vocabulary afterward so a learner can find any word it teaches.
-    const priority = best ? [...best.wordCounts.entries()]
-      .filter(([word]) => !known.has(word))
-      .sort((a, b) => b[1] - a[1] || (byWord.get(a[0])?.rank || Infinity) - (byWord.get(b[0])?.rank || Infinity))
-      .map(([word]) => word) : [];
-    const names = new Set([...priority, ...deck.map(({ word }) => word).filter((word) => definitions.has(word)), ...definitions.keys()]);
-    return [...names].filter((word) => !known.has(word))
-      .slice(0, limit).map((word) => definitions.get(word));
   }
 
   function randomIndex(length) {
@@ -290,5 +358,5 @@
       { text: char, word: char } : { text: char });
   }
 
-  window.PinParagraphEngine = { getState, generate, complete, getSuggestions, availableFor, tokenize };
+  window.PinParagraphEngine = { getState, generate, complete, availableFor, tokenize, lessonWords, exampleFor };
 })();
