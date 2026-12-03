@@ -3,103 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Learn frequent Mandarin characters, connect them to spoken words, and use your Word Bank to read and speak everyday Chinese.">
+  <meta name="description" content="Learn the Mandarin words you need to read short everyday passages: review, learn five words, then read.">
   <meta name="theme-color" content="#152a47">
-  <title>Pín · Chinese by frequency</title>
-  <link rel="icon" href="icon.svg?v=16" type="image/svg+xml">
+  <title>Today · Pín</title>
+  <link rel="icon" href="icon.svg?v=20" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16">
-  <link rel="stylesheet" href="study-ui.css?v=16">
-  <link rel="stylesheet" href="library-ui.css?v=16">
-  <link rel="stylesheet" href="dashboard.css?v=19">
-  <link rel="stylesheet" href="challenge-ui.css?v=16">
-  <link rel="stylesheet" href="conversation-ui.css?v=16">
-  <link rel="stylesheet" href="play.css?v=19">
-  <link rel="stylesheet" href="scene-games.css?v=19">
-  <link rel="stylesheet" href="bank-quiz.css?v=17">
-  <link rel="stylesheet" href="voice-album.css?v=17">
-  <link rel="stylesheet" href="progress-backup.css?v=19">
-  <script defer src="curriculum.js?v=4"></script>
-  <script defer src="spoken-words.js?v=4"></script>
-  <script defer src="spoken-sentences.js?v=4"></script>
-  <script defer src="review-schedule.js?v=19"></script>
-  <script defer src="word-bank.js?v=19"></script>
-  <script defer src="character-challenges.js?v=15"></script>
-  <script defer src="practice.js?v=19"></script>
-  <script defer src="spoken.js?v=19"></script>
-  <script defer src="vendor/hanzi-writer.min.js?v=6"></script>
-  <script defer src="writing.js?v=19"></script>
+  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="library-ui.css?v=20">
+  <link rel="stylesheet" href="study.css?v=21">
+  <link rel="stylesheet" href="characters.css?v=21">
+  <link rel="stylesheet" href="voice-album.css?v=20">
+  <link rel="stylesheet" href="progress-backup.css?v=20">
+  <script defer src="curriculum.js?v=5"></script>
+  <script defer src="spoken-words.js?v=5"></script>
+  <script defer src="review-schedule.js?v=20"></script>
+  <script defer src="word-bank.js?v=20"></script>
+  <script defer src="speech.js?v=20"></script>
   <script defer src="paragraph-scenes.js?v=7"></script>
   <script defer src="paragraph-lexicon.js?v=8"></script>
-  <script defer src="paragraph-engine.js?v=19"></script>
-  <script defer src="mandarin-asr.js?v=19"></script>
-  <script defer src="voice-album.js?v=19"></script>
-  <script defer src="progress-backup.js?v=19"></script>
-  <script defer src="paragraph-speech.js?v=19"></script>
-  <script defer src="paragraphs.js?v=19"></script>
-  <script defer src="word-bank-page.js?v=19"></script>
-  <script defer src="scene-games.js?v=19"></script>
-  <script defer src="bank-quiz.js?v=19"></script>
-  <script defer src="daily-conversation.js?v=16"></script>
-  <script defer src="app.js?v=19"></script>
+  <script defer src="paragraph-engine.js?v=20"></script>
+  <script defer src="lessons.js?v=20"></script>
+  <script defer src="mandarin-asr.js?v=20"></script>
+  <script defer src="voice-album.js?v=20"></script>
+  <script defer src="progress-backup.js?v=20"></script>
+  <script defer src="paragraph-speech.js?v=20"></script>
+  <script defer src="paragraphs.js?v=20"></script>
+  <script defer src="word-bank-page.js?v=21"></script>
+  <script defer src="vendor/hanzi-writer.min.js?v=6"></script>
+  <script defer src="characters.js?v=21"></script>
+  <script defer src="app.js?v=21"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
     <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
-    <symbol id="icon-cards" viewBox="0 0 24 24"><rect x="6" y="3" width="14" height="17" rx="2"/><path d="M3 7v13a3 3 0 0 0 3 3m4-15h6m-6 4h6"/></symbol>
-    <symbol id="icon-review" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="icon-headphones" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></symbol>
     <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.5-10-2v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2Zm0 0v15"/></symbol>
     <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
-    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 3v-5.5A7.5 7.5 0 0 1 8 3.9h5a7.5 7.5 0 0 1 7.5 7.6Z"/><path d="M8 11.5h7"/></symbol>
     <symbol id="icon-writing" viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11-1 4.5zM13.5 6l4 4M11 20h9"/></symbol>
-    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
-    <symbol id="icon-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></symbol>
-    <symbol id="icon-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
   </svg>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#today" aria-label="Pín, study today">
+      <a class="brand" href="#today" aria-label="Pín, today’s practice">
         <span class="brand-mark" lang="zh-Hans">频</span>
-        <span><strong>Pín</strong><small>Learn Mandarin</small></span>
+        <span><strong>Pín</strong><small>Read everyday Mandarin</small></span>
       </a>
       <nav aria-label="Main navigation" class="navigation">
         <div class="nav-group">
-          <a href="#today" class="nav-link" data-route="today" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg> Study today</a>
-          <a href="#review" class="nav-link" data-route="review"><svg class="icon" aria-hidden="true"><use href="#icon-review"/></svg> Review <span id="nav-due" class="nav-count" hidden></span></a>
+          <a href="#today" class="nav-link" data-route="today" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg> Today <span id="nav-due" class="nav-count" hidden></span></a>
+          <a href="#read" class="nav-link" data-route="read"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> Read</a>
+          <a href="#word-bank" class="nav-link" data-route="word-bank"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg> My words</a>
+          <a href="#characters" class="nav-link" data-route="characters"><svg class="icon" aria-hidden="true"><use href="#icon-writing"/></svg> Characters</a>
         </div>
-        <div class="nav-group">
-          <a href="?view=words" class="nav-link" data-route="words"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg> Words and sentences</a>
-          <a href="?view=paragraphs" class="nav-link" data-route="paragraphs"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> Read aloud</a>
-        </div>
-        <div class="nav-group">
-          <a href="?view=word-bank" class="nav-link" data-route="word-bank"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg> Word Bank</a>
-        </div>
-        <details class="nav-more">
-          <summary class="nav-link"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg> More options</summary>
-          <a href="#learn" class="nav-link" data-route="learn"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg> Learn characters</a>
-          <a href="#writing" class="nav-link" data-route="writing"><svg class="icon" aria-hidden="true"><use href="#icon-writing"/></svg> Write characters</a>
-          <a href="#play" class="nav-link" data-route="play"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg> Play</a>
-          <a href="#tones" class="nav-link" data-route="tones"><svg class="icon" aria-hidden="true"><use href="#icon-headphones"/></svg> Tones</a>
-          <a href="#characters" class="nav-link" data-route="characters"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg> Character list</a>
-          <a href="#methods" class="nav-link" data-route="methods"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> How Pín works</a>
-        </details>
       </nav>
-      <div class="sidebar-footer"><a href="#backup" class="nav-link" data-route="backup">Back up progress</a></div>
+      <div class="sidebar-footer">
+        <a href="#methods" class="nav-link" data-route="methods">How Pín works</a>
+        <a href="#backup" class="nav-link" data-route="backup">Back up progress</a>
+      </div>
     </aside>
     <div class="nav-backdrop" aria-hidden="true"></div>
 
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-inner">
-          <a class="brand mobile-home" href="#today" aria-label="Pín, study today">
+          <a class="brand mobile-home" href="#today" aria-label="Pín, today’s practice">
             <span class="brand-mark" lang="zh-Hans" aria-hidden="true">频</span><strong>Pín</strong>
           </a>
           <button class="button button-secondary mobile-menu" type="button" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg> Menu</button>
@@ -108,91 +80,91 @@
 
       <main class="main" id="main" tabindex="-1">
         <section id="view-today" data-view>
-          <div class="page-heading today-heading">
-            <h1>Study today</h1>
+          <div class="page-heading">
+            <h1>Today</h1>
+            <p id="today-intro" hidden>Pín teaches the words you need to read short, everyday Mandarin passages. Each day you review, learn five new words, and read.</p>
           </div>
-
-          <div class="home-grid">
-            <section class="hero panel" aria-labelledby="hero-title">
-              <div class="hero-task">
-                <h2 id="hero-title">Learn 5 characters</h2>
-                <p id="hero-description">Start with the characters you’ll see most.</p>
-                <a href="#learn" id="hero-action" class="button button-primary"><span>Start lesson</span></a>
-                <div class="daily-goal">
-                  <span id="daily-number">0 of 5 new characters today</span>
-                  <progress id="daily-meter" value="0" max="5" aria-label="New characters learned today"></progress>
-                </div>
+          <div class="today-layout">
+            <section class="panel today-plan" aria-labelledby="today-plan-title">
+              <h2 id="today-plan-title" class="sr-only">Today’s practice</h2>
+              <div id="today-done" class="today-done" hidden>
+                <p class="today-done-title">You’re done for today</p>
+                <p id="today-done-copy"></p>
+                <a class="button button-secondary" href="#lesson">Learn 5 more words</a>
               </div>
-              <div class="hero-art">
-                <figure id="lesson-preview" class="lesson-preview" hidden>
-                  <figcaption>In this lesson</figcaption>
-                  <div class="preview-vocabulary">
-                    <span id="preview-term" class="preview-term" lang="zh-Hans"></span>
-                    <span id="preview-pinyin" lang="zh-Latn-pinyin"></span>
-                  </div>
-                  <div class="preview-usage">
-                    <span id="preview-example" lang="zh-Hans"></span>
-                    <span id="preview-meaning"></span>
-                  </div>
-                </figure>
+              <ol class="today-steps">
+                <li data-step="review">
+                  <span class="step-mark" aria-hidden="true"></span>
+                  <div class="step-copy"><h3>Review</h3><p data-step-status></p></div>
+                  <a class="button button-primary step-action" data-step-action hidden></a>
+                </li>
+                <li data-step="learn">
+                  <span class="step-mark" aria-hidden="true"></span>
+                  <div class="step-copy"><h3>Learn new words</h3><p data-step-status></p></div>
+                  <a class="button button-primary step-action" data-step-action hidden></a>
+                </li>
+                <li data-step="read">
+                  <span class="step-mark" aria-hidden="true"></span>
+                  <div class="step-copy"><h3>Read a passage</h3><p data-step-status></p></div>
+                  <a class="button button-primary step-action" data-step-action hidden></a>
+                </li>
+              </ol>
+            </section>
+            <section class="panel today-progress" aria-labelledby="today-progress-title">
+              <h2 id="today-progress-title">Your progress</h2>
+              <div id="today-target" class="today-target" hidden>
+                <p class="today-target-label">Next passage</p>
+                <p class="today-target-title" id="target-title"></p>
+                <progress id="target-meter" aria-label="Words toward your first passage" hidden></progress>
+                <p id="target-note"></p>
               </div>
-            </section>
-            <div id="today-conversation" class="panel home-conversation" hidden></div>
-
-            <section class="home-practice" aria-labelledby="home-practice-title">
-              <h2 id="home-practice-title">More practice</h2>
-              <ul class="practice-shortcuts" role="list">
-                <li><a href="#learn" data-flow-action="characters">
-                  <span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg></span>
-                  <span class="shortcut-copy"><span class="shortcut-title">Learn characters</span>
-                    <span class="shortcut-meta" data-flow-status="characters">Most common first</span></span>
-                </a></li>
-                <li><a href="?view=words" data-flow-action="words">
-                  <span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg></span>
-                  <span class="shortcut-copy"><span class="shortcut-title">Practice words</span>
-                    <span class="shortcut-meta" data-flow-status="words">Hear everyday Mandarin</span></span>
-                </a></li>
-                <li><a href="#writing" data-flow-action="writing">
-                  <span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="#icon-writing"/></svg></span>
-                  <span class="shortcut-copy"><span class="shortcut-title">Write characters</span>
-                    <span class="shortcut-meta" data-flow-status="writing">Trace or write from memory</span></span>
-                </a></li>
-                <li><a href="#play">
-                  <span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
-                  <span class="shortcut-copy"><span class="shortcut-title">Play a Mandarin game</span>
-                    <span class="shortcut-meta">Find a friend, take an order, or fix a sign</span></span>
-                </a></li>
-                <li><a href="?view=paragraphs" data-flow-action="paragraphs">
-                  <span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span>
-                  <span class="shortcut-copy"><span class="shortcut-title">Read aloud</span>
-                    <span class="shortcut-meta" data-flow-status="paragraphs">See which words to practice</span></span>
-                  <svg class="icon shortcut-lock" aria-hidden="true" hidden><use href="#icon-lock"/></svg>
-                </a></li>
-              </ul>
-            </section>
-
-            <section class="panel home-bank" aria-labelledby="home-bank-title">
-              <h2 id="home-bank-title">Your Word Bank</h2>
-              <p class="home-bank-count"><strong id="flow-bank-count">0</strong> <span id="home-bank-label">words recalled</span></p>
-              <p id="flow-bank-note">Practice words from your first passage.</p>
-              <a href="?view=word-bank" class="text-link home-bank-link">Open Word Bank</a>
-              <dl class="home-stats">
-                <div><dt>Characters studied</dt><dd id="stat-seen">0</dd></div>
-                <div><dt>Cards to review</dt><dd id="stat-due">0</dd></div>
-                <div><dt>Days in a row</dt><dd id="stat-streak">0</dd></div>
+              <dl class="today-stats">
+                <div><dt>Words you know</dt><dd id="stat-known">0</dd></div>
+                <div><dt>Scenes you can read</dt><dd id="stat-scenes">0</dd></div>
+                <div><dt>Passages read</dt><dd id="stat-read">0</dd></div>
               </dl>
+              <a class="text-link" href="#word-bank">See my words</a>
             </section>
           </div>
         </section>
 
+        <section id="view-lesson" data-view hidden>
+          <div class="page-heading"><h1>New words</h1></div>
+          <div id="lesson-content" class="study-host"></div>
+        </section>
+
         <section id="view-review" data-view hidden>
-          <div class="page-heading"><h1>Today’s reviews</h1></div>
-          <section class="panel daily-reviews" aria-label="Cards due today">
-            <p id="daily-review-count" aria-live="polite"></p>
-            <a href="#review?next=1" class="button button-primary" id="daily-review-start">Start review</a>
-            <ol id="daily-review-list"></ol>
-            <button type="button" class="button button-secondary" id="daily-review-more" hidden>Show more cards</button>
-          </section>
+          <div class="page-heading"><h1>Review</h1></div>
+          <div id="review-content" class="study-host"></div>
+        </section>
+
+        <section id="view-read" data-view hidden>
+          <div class="page-heading page-heading-row">
+            <h1>Read</h1>
+            <a class="text-link" href="#voice-album">My recordings</a>
+          </div>
+          <div id="paragraph-content"></div>
+        </section>
+
+        <section id="view-voice-album" data-view hidden>
+          <div class="page-heading page-heading-row">
+            <h1>My recordings</h1>
+            <a class="text-link" href="#read">Back to Read</a>
+          </div>
+          <div id="voice-album-content"></div>
+        </section>
+
+        <section id="view-word-bank" data-view hidden>
+          <div class="page-heading"><h1>My words</h1></div>
+          <div id="word-bank-content"></div>
+        </section>
+
+        <section id="view-characters" data-view hidden>
+          <div class="page-heading">
+            <h1>Characters</h1>
+            <p>Look up any common character, see it in use, and practice writing it.</p>
+          </div>
+          <div id="characters-content"></div>
         </section>
 
         <section id="view-backup" data-view hidden>
@@ -200,127 +172,8 @@
           <div id="backup-content"></div>
         </section>
 
-        <section id="view-play" data-view hidden>
-          <div class="page-heading"><h1>Play in Mandarin</h1></div>
-          <section class="play-feature panel" aria-labelledby="play-friend-title">
-            <div class="play-feature-copy">
-              <h2 id="play-friend-title">Find your friend</h2>
-              <p>Listen to their voice message. Pick the person who fits the clue, then switch roles and record a practice reply.</p>
-              <a class="button button-primary" href="#friend">Play Find your friend</a>
-            </div>
-            <div class="play-feature-art" aria-hidden="true"><img src="art/friend-door-blue.webp" alt="" width="380" height="766"><img src="art/friend-window-blue.webp" alt="" width="380" height="766"><img src="art/friend-door-orange.webp" alt="" width="380" height="766"></div>
-          </section>
-          <div class="play-library">
-            <a href="#cafe" class="panel play-card play-cafe">
-              <span class="play-card-visual" aria-hidden="true"></span>
-              <span class="play-card-copy"><strong>Take the café order</strong><span>Listen, add drinks, and handle changes at the counter.</span></span>
-            </a>
-            <a href="#signs" class="panel play-card play-signs">
-              <span class="play-card-visual" lang="zh-Hans" aria-hidden="true">出<span>□</span></span>
-              <span class="play-card-copy"><strong>Fix the sign</strong><span>Listen for the missing character and write it in.</span></span>
-            </a>
-            <a href="#quiz" class="panel play-card">
-              <span class="play-card-visual play-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg></span>
-              <span class="play-card-copy"><strong>Quiz my Word Bank</strong><span>Listen, finish a message, and recall words you’ve learned.</span></span>
-            </a>
-            <a href="#voice-album" class="panel play-card">
-              <span class="play-card-visual play-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg></span>
-              <span class="play-card-copy"><strong>Voice Album</strong><span>Replay saved takes and hear how your Mandarin changes.</span></span>
-            </a>
-          </div>
-        </section>
-
-        <section id="view-scene" data-view hidden>
-          <div class="page-heading"><h1 id="scene-heading">Find your friend</h1><a href="#play" class="text-link game-back">All games</a></div>
-          <div id="scene-content"></div>
-        </section>
-
-        <section id="view-quiz" data-view hidden>
-          <div class="page-heading"><h1>Quiz my Word Bank</h1><a href="#play" class="text-link game-back">All games</a></div>
-          <div id="quiz-content"></div>
-        </section>
-
-        <section id="view-voice-album" data-view hidden>
-          <div class="page-heading"><h1>Voice Album</h1></div>
-          <div id="voice-album-content"></div>
-        </section>
-
-        <section id="view-writing" data-view hidden>
-          <div class="page-heading">
-            <h1 id="writing-heading">Write characters</h1>
-            <a href="#play" class="text-link game-back" id="sign-game-back" hidden>All games</a>
-            <a href="#signs" class="text-link game-back" id="sign-game-link">Play Fix the sign</a>
-          </div>
-          <div id="writing-content"></div>
-          <p class="practice-attribution">Stroke data from Make Me a Hanzi via Hanzi Writer. <a href="#methods">Writing method and credits</a></p>
-        </section>
-
-        <section id="view-paragraphs" data-view hidden>
-          <div class="page-heading">
-            <h1>Read aloud</h1>
-            <a class="text-link game-back" href="#voice-album">Voice Album</a>
-          </div>
-          <div id="paragraph-content"></div>
-        </section>
-
-        <section id="view-word-bank" data-view hidden>
-          <div class="page-heading">
-            <h1>Word Bank</h1>
-          </div>
-          <div id="word-bank-content"></div>
-        </section>
-
-        <section id="view-characters" data-view hidden>
-          <div class="page-heading">
-            <h1>Character list</h1>
-            <p id="library-intro">The most common characters come first.</p>
-          </div>
-          <div class="panel library">
-            <div class="library-tools">
-              <label class="library-search"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><span class="sr-only">Search characters</span><input id="search" type="search" placeholder="Character, pinyin, or meaning" autocomplete="off"></label>
-              <label class="library-filter"><span class="sr-only">Filter by progress</span><select id="filter"><option value="all">All characters</option><option value="seen">Studied</option><option value="due">Due for review</option></select><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></label>
-            </div>
-            <p class="library-count" id="result-count" aria-live="polite"></p>
-            <div id="character-results"></div>
-            <div class="pagination" id="character-pages" aria-label="Character list pages" hidden>
-              <button type="button" class="button button-secondary" id="character-prev">Previous</button>
-              <span id="character-page"></span>
-              <button type="button" class="button button-secondary" id="character-next">Next</button>
-            </div>
-          </div>
-          <details class="today-details" id="coverage-panel" hidden>
-            <summary>Character coverage<svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
-            <p><strong id="coverage-primary"></strong></p><p id="coverage-description"></p>
-            <label class="extension-toggle"><input id="character-extension" type="checkbox"> Include less common characters</label>
-          </details>
-        </section>
-
-        <section id="view-spoken" data-view hidden>
-          <div class="page-heading">
-            <h1 id="spoken-heading">Words and sentences</h1>
-            <a class="text-link game-back" href="#paragraphs" id="spoken-reading-return" hidden>Back to Read aloud</a>
-          </div>
-          <nav class="spoken-tabs" id="spoken-tabs" aria-label="Spoken Mandarin lessons">
-            <a class="spoken-tab" href="?view=words" data-spoken-tab="words">Words</a>
-            <a class="spoken-tab" href="?view=sentences" data-spoken-tab="sentences">Sentences</a>
-          </nav>
-          <div id="spoken-content"></div>
-          <div id="spoken-load-error" class="panel spoken-card" hidden>
-            <p role="status">This lesson couldn’t load.</p>
-            <a href="?view=words" class="button button-primary spoken-reload" data-reload>Try again</a>
-          </div>
-        </section>
-
-        <section id="view-practice" data-view hidden>
-          <div class="page-heading"><h1 id="practice-heading">Learn characters</h1></div>
-          <div id="practice-content"></div>
-          <p class="practice-attribution" id="tone-attribution" hidden><a href="audio/attribution.txt" target="_blank" rel="noopener">Recording credits</a></p>
-        </section>
-
         <section id="view-methods" data-view hidden>
-          <div class="page-heading">
-            <h1>How Pín works</h1>
-          </div>
+          <div class="page-heading"><h1>How Pín works</h1></div>
           <div id="method-content"></div>
         </section>
       </main>

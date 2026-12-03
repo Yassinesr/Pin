@@ -22,7 +22,7 @@
       };
       request.onblocked = () => {
         blocked = true;
-        reject(new Error("Voice Album storage is busy."));
+        reject(new Error("Recording storage is busy."));
       };
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
@@ -50,7 +50,7 @@
       const transaction = database.transaction(storeName, mode);
       let request;
       transaction.oncomplete = () => resolve(request?.result);
-      transaction.onabort = () => reject(transaction.error ?? new Error("Voice Album storage was interrupted."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Recording storage was interrupted."));
       try {
         request = action(transaction.objectStore(storeName));
       } catch (error) {
@@ -140,7 +140,7 @@
     const recordingLabel = escape("Play " + title.toLowerCase() + " from " + takeDate(take));
     const confirm = state.confirmId === take.id;
     const removal = confirm ?
-      '<div class="voice-remove-confirm"><p>Remove this recording from your Voice Album?</p><div class="voice-take-actions">' +
+      '<div class="voice-remove-confirm"><p>Remove this recording?</p><div class="voice-take-actions">' +
         '<button type="button" class="button button-secondary" data-album-cancel>Keep recording</button>' +
         '<button type="button" class="button button-secondary voice-remove-button" data-album-remove="' + id + '">Remove recording</button></div></div>' :
       '<button type="button" class="text-link voice-remove-button" data-album-confirm="' + id +
@@ -158,9 +158,8 @@
     const { takes, host } = state;
     if (!takes.length) {
       host.innerHTML = '<section class="panel voice-album-empty"><h2>No saved recordings yet</h2>' +
-        '<p>Record a passage or a reply in a game, then choose Save my take to hear it again here.</p>' +
-        '<div class="voice-take-actions"><a class="button button-primary" href="?view=paragraphs">Go to Read aloud</a>' +
-        '<a class="button button-secondary" href="#friend">Play Find your friend</a></div></section>';
+        '<p>Read a passage aloud, then choose Save my take to hear it again here.</p>' +
+        '<div class="voice-take-actions"><a class="button button-primary" href="#read">Read a passage</a></div></section>';
       return;
     }
     const groups = groupsFor(takes);
@@ -295,7 +294,7 @@
       panel(state);
     } catch {
       if (view !== state) return;
-      host.innerHTML = '<section class="panel voice-album-empty"><h2>Voice Album couldn’t load</h2>' +
+      host.innerHTML = '<section class="panel voice-album-empty"><h2>My recordings couldn’t load</h2>' +
         '<p>Your browser may be blocking storage. Check your site settings and try again.</p>' +
         '<button type="button" class="button button-primary" data-album-reload>Try again</button></section>';
     }

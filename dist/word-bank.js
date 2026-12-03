@@ -6,68 +6,12 @@
   const deckByWord = new Map(deck.map((entry) => [entry.word, entry]));
   const deckByRank = new Map(deck.map((entry) => [entry.rank, entry]));
   const validSources = new Set(["study", "spoken", "writing", "paragraphs", "quiz"]);
-  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh-Hans", { granularity: "word" }) : null;
-  const characterWords = new Map();
   let storageAvailable = true;
   let lastRaw;
   let bank = new Map();
 
-  // The curated character cards teach these words in their examples.
-  // Select the sense used in the card when it differs from the subtitle deck.
-  const curatedWords = new Map([
-    [20, ["中国", "Zhōngguó", "China"]],
-    [21, ["地上", "dìshang", "on the ground"]],
-    [46, ["过", "guò", "to cross or pass"]],
-    [60, ["东方", "dōngfāng", "the east"]],
-    [62, ["经过", "jīngguò", "to pass through"]],
-    [89, ["道理", "dàolǐ", "reason or sense"]],
-    [100, ["实话", "shíhuà", "the truth"]],
-    [109, ["长大", "zhǎngdà", "to grow up"]],
-    [115, ["公共汽车", "gōnggòng qìchē", "public bus"]],
-    [148, ["中文", "Zhōngwén", "Chinese language"]],
-    [155, ["有利", "yǒulì", "beneficial"]],
-    [165, ["水果", "shuǐguǒ", "fruit"]],
-    [167, ["西边", "xībiān", "the west side"]],
-    [171, ["合适", "héshì", "suitable or appropriate"]],
-    [177, ["表达", "biǎodá", "to express"]],
-    [187, ["常", "cháng", "often"]],
-    [189, ["海边", "hǎibiān", "by the sea"]],
-    [193, ["原来", "yuánlái", "as it turns out"]],
-    [194, ["东边", "dōngbiān", "the east side"]],
-    [236, ["结果", "jiéguǒ", "result or outcome"]],
-    [241, ["数量", "shùliàng", "quantity"]],
-    [1106, ["指甲", "zhǐjia", "fingernail"]],
-    [1108, ["麻", "má", "numb or tingling"]],
-    [1236, ["放纵", "fàngzòng", "to indulge"]],
-    [1278, ["牛奶", "niúnǎi", "milk"]],
-    [1323, ["累", "lèi", "tired"]],
-    [1379, ["签署", "qiānshǔ", "to sign an agreement"]],
-    [1387, ["鸡蛋", "jīdàn", "egg"]],
-    [1470, ["艘", "sōu", "measure word for boats and ships"]],
-    [1769, ["玻璃", "bōli", "glass"]],
-    [1893, ["胖", "pàng", "fat or to gain weight"]],
-    [1988, ["喂", "wéi", "hello on the phone"]],
-    [2000, ["泡茶", "pàochá", "to brew tea"]],
-    [2042, ["嗯", "ēn", "mm-hm or okay"]],
-    [2137, ["深圳", "Shēnzhèn", "Shenzhen"]],
-    [2145, ["天方夜谭", "tiānfāng yètán", "a fantastical tale"]],
-    [2297, ["淫秽", "yínhuì", "obscene"]],
-    [2378, ["爽", "shuǎng", "refreshing or satisfying"]],
-    [2433, ["哇", "wā", "wow"]],
-    [2442, ["文质斌斌", "wénzhì bīnbīn", "refined in manner and character"]],
-    [2589, ["贱卖", "jiànmài", "to sell cheaply"]],
-    [2725, ["怎麽", "zěnme", "how or what"]],
-    [2752, ["麒麟", "qílín", "qilin"]],
-    [2830, ["咋", "zǎ", "how"]],
-    [2838, ["嘟嘴", "dūzuǐ", "to pout"]],
-  ]);
-
   function normalizedWord(value) {
     return typeof value === "string" ? value.trim().normalize("NFC") : "";
-  }
-
-  function pinyinKey(value) {
-    return String(value || "").normalize("NFC").toLowerCase().replace(/[\s\p{P}]/gu, "");
   }
 
   function normalizeEntry(input) {
@@ -81,42 +25,6 @@
     const gloss = String(entry.gloss || ranked?.gloss || "").trim();
     if (!pinyin || !gloss) return null;
     return ranked?.rank ? { word, pinyin, gloss, rank: ranked.rank } : { word, pinyin, gloss };
-  }
-
-  function characterWord(entry) {
-    if (!entry?.char) return null;
-    if (!Number.isInteger(entry.rank)) return resolveCharacterWord(entry);
-    if (characterWords.has(entry.rank)) return characterWords.get(entry.rank);
-    const word = resolveCharacterWord(entry);
-    characterWords.set(entry.rank, word);
-    return word;
-  }
-
-  function resolveCharacterWord(entry) {
-    const direct = deckByWord.get(entry.char);
-    const bound = direct && /^(?:plural ending|prefix|suffix)\b/i.test(direct.gloss);
-    if (direct && !bound && pinyinKey(direct.pinyin) === pinyinKey(entry.pinyin)) return normalizeEntry(direct);
-
-    const example = String(entry.example || "").trim().replace(/\p{P}+$/gu, "");
-    const exact = deckByWord.get(example);
-    if (exact && example.includes(entry.char) && pinyinKey(exact.pinyin) === pinyinKey(entry.examplePinyin)) {
-      return normalizeEntry(exact);
-    }
-    if (entry.exampleKind === "word" && example.includes(entry.char)) {
-      return normalizeEntry({ word: example, pinyin: entry.examplePinyin, gloss: entry.translation });
-    }
-
-    const curated = curatedWords.get(entry.rank);
-    if (curated) {
-      const [word, pinyin, gloss] = curated;
-      return normalizeEntry({ word, pinyin, gloss });
-    }
-    // A ranked word appearing as a complete word in the card's phrase.
-    const segments = segmenter ? Array.from(segmenter.segment(example), (part) => part.segment) : [];
-    const contextual = segments.map((word) => deckByWord.get(word)).find((word) =>
-      word?.word.includes(entry.char) && !(bound && word.word === entry.char) &&
-      pinyinKey(entry.examplePinyin).includes(pinyinKey(word.pinyin)));
-    return normalizeEntry(contextual);
   }
 
   function readJson(raw) {
@@ -213,5 +121,5 @@
     return isKnown(window.PinReviewSchedule?.get("word", normalizedWord(word)));
   }
 
-  window.PinWordBank = { add, characterWord, getEntries, getEntry, getWords, has };
+  window.PinWordBank = { add, getEntries, getEntry, getWords, has };
 })();

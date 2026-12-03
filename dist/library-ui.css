@@ -1,192 +1,12 @@
-:is(#view-writing, #view-paragraphs, #view-word-bank, #view-characters, #view-methods) {
+:is(#view-read, #view-word-bank, #view-methods) {
   --workspace-pad: clamp(1rem, 2.4vw, 1.75rem);
   --worksheet-blue: var(--accent-wash);
   --worksheet-rule: var(--accent-line);
 }
 
-:is(#view-writing, #view-paragraphs, #view-word-bank) :is(.button, input, select, summary) {
+:is(#view-read, #view-word-bank) :is(.button, input, select, summary) {
   min-height: 3rem;
 }
-
-/* Handwriting worksheet */
-#writing-content { container: handwriting / inline-size; }
-
-#writing-content .writing-layout {
-  max-width: none;
-  grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr);
-  gap: clamp(1rem, 2.5vw, 1.5rem);
-}
-
-#writing-content :is(.writing-practice, .writing-aside) {
-  min-width: 0;
-  padding: var(--workspace-pad);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
-}
-
-#writing-content .writing-practice { gap: .9rem; }
-
-#writing-content .writing-modes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  align-items: stretch;
-  width: min(100%, 18rem);
-  gap: .25rem;
-  padding: .25rem;
-  border-color: var(--line);
-  border-radius: .75rem;
-  background: var(--canvas);
-}
-
-#writing-content .writing-modes .button {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted-strong);
-  box-shadow: none;
-}
-
-#writing-content .writing-modes .button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
-
-#writing-content .writing-modes .button[aria-pressed='false']:hover {
-  border-color: var(--worksheet-rule);
-  background: var(--worksheet-blue);
-  color: var(--accent-deep);
-}
-
-#writing-content .writing-help {
-  margin: 0;
-  color: var(--muted-strong);
-  font-size: 1rem;
-}
-
-#writing-content .writing-mobile-cue { display: none; }
-
-#writing-content .writing-board {
-  width: min(100%, 26rem, max(15rem, 48dvh));
-  border: 1px solid var(--control-line);
-  border-radius: .75rem;
-  background: var(--worksheet-blue);
-  box-shadow: 0 0 0 4px var(--canvas);
-}
-
-#writing-content .writing-grid {
-  background:
-    repeating-linear-gradient(to bottom, var(--worksheet-rule) 0 5px, transparent 5px 10px) center / 1px 100% no-repeat,
-    repeating-linear-gradient(to right, var(--worksheet-rule) 0 5px, transparent 5px 10px) center / 100% 1px no-repeat,
-    linear-gradient(45deg, transparent calc(50% - .5px), var(--line) 50%, transparent calc(50% + .5px)),
-    linear-gradient(135deg, transparent calc(50% - .5px), var(--line) 50%, transparent calc(50% + .5px));
-}
-
-#writing-content .writing-grid::after { border-color: var(--worksheet-rule); }
-
-#writing-content .writing-feedback {
-  display: grid;
-  gap: .25rem;
-  width: min(100%, 32rem);
-  justify-items: center;
-}
-
-#writing-content .writing-progress {
-  color: var(--muted-strong);
-  font-variant-numeric: tabular-nums;
-}
-
-#writing-content .writing-status {
-  font-weight: 650;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-#writing-content .writing-status[data-state='info'] { color: var(--muted-strong); }
-#writing-content .writing-status[data-state='retry'] {
-  background: var(--worksheet-blue);
-  color: var(--accent-deep);
-  box-shadow: inset .2rem 0 var(--accent);
-}
-
-#writing-content .writing-status[data-state='correct'] {
-  background: var(--success-surface);
-  color: var(--success-ink);
-}
-
-#writing-content :is(.writing-actions, .writing-nav) { gap: .5rem; }
-#writing-content .writing-aside { gap: 1rem; }
-
-.writing-reference-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .35rem .75rem;
-}
-
-#writing-content .writing-reference-heading h2 {
-  font-size: 1.16rem;
-  letter-spacing: -.015em;
-}
-
-#writing-content .writing-rank {
-  color: var(--muted-strong);
-  font-size: .875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.writing-reference {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: .85rem;
-  margin-top: .85rem;
-}
-
-.writing-reference:has(.writing-hanzi:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); }
-
-#writing-content .writing-hanzi {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  width: clamp(3.35rem, 7vw, 5.1rem);
-  aspect-ratio: 1;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--worksheet-rule);
-  border-radius: .65rem;
-  background: var(--worksheet-blue);
-  color: var(--ink);
-  font-size: clamp(2rem, 4.8vw, 3.4rem);
-  font-weight: 550;
-  line-height: 1;
-}
-
-#writing-content .writing-pinyin {
-  margin: 0 0 .22rem;
-  color: var(--accent-deep);
-  font-size: 1.25rem;
-  overflow-wrap: anywhere;
-}
-
-#writing-content .writing-caption { font-size: 1rem; overflow-wrap: anywhere; }
-#writing-content .writing-bank { margin: .85rem 0 .3rem; }
-#writing-content .writing-bridge { margin-top: .85rem; }
-
-#writing-content .writing-nav {
-  margin: 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-#writing-content .writing-find { border-top: 1px solid var(--line); }
-#writing-content .writing-find[open] { padding-bottom: 0; }
-#writing-content .writing-jump input { background: var(--surface); }
-#writing-content .writing-written { margin: 0; }
 
 /* Reading sheet and microphone */
 #paragraph-content { container: reading / inline-size; }
@@ -303,7 +123,7 @@
   color: var(--accent-deep);
 }
 
-:is(.paragraph-reading-help, .paragraph-help, .paragraph-suggestions, .bank-word-details, .bank-filters) > summary {
+:is(.paragraph-reading-help, .paragraph-help, .paragraph-suggestions) > summary {
   align-content: center;
   padding-block: .35rem;
   color: var(--accent-deep);
@@ -317,7 +137,7 @@
 .paragraph-glossary dd { font-size: .98rem; }
 .paragraph-glossary dd p { margin: .15rem 0 0; }
 
-.paragraph-word-audio, .paragraph-word-actions :is(.button, .text-link) {
+.paragraph-word-audio {
   min-height: 3rem;
   font-size: .98rem;
 }
@@ -327,18 +147,6 @@
 .paragraph-start > p { margin-block: .7rem .9rem; }
 .paragraph-gate-meter { display: grid; gap: .45rem; font-size: 1rem; }
 .paragraph-gate-meter progress { width: min(23rem, 100%); height: .7rem; }
-
-.paragraph-preview {
-  margin-top: 1.2rem;
-  padding: 1rem;
-  border-left: .2rem solid var(--accent);
-  border-radius: .25rem .65rem .65rem .25rem;
-  background: var(--worksheet-blue);
-}
-
-.paragraph-preview h3 { margin-bottom: .45rem; color: var(--ink); font-size: 1rem; }
-.paragraph-preview p { margin: .2rem 0 0; color: var(--muted-strong); }
-.paragraph-preview .paragraph-preview-hanzi { color: var(--ink); font-size: 1.55rem; font-weight: 550; }
 
 /* Recording uses the same control through permission, capture, and checking. */
 #paragraph-content .paragraph-speech {
@@ -436,6 +244,18 @@
 .paragraph-speech-extra { background: var(--error-surface); color: var(--error-ink); }
 
 /* Word Bank */
+#view-word-bank .library-search {
+  min-width: 0;
+  border-color: var(--control-line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+
+#view-word-bank .library-search input {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+
 #word-bank-content { container: word-bank / inline-size; }
 
 #view-word-bank .bank-library {
@@ -445,23 +265,7 @@
   padding: 0;
 }
 
-#view-word-bank :is(.bank-readiness, .bank-collection) { padding: var(--workspace-pad); }
-
-#view-word-bank .bank-readiness {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .85rem 1rem;
-  border-color: var(--worksheet-rule);
-  background: var(--worksheet-blue);
-}
-
-#view-word-bank .bank-readiness > div { flex: 1 1 17rem; }
-#bank-readiness { color: var(--ink); font-size: clamp(1.13rem, 1.9vw, 1.35rem); }
-
-.bank-unlock-progress { display: grid; gap: .32rem; margin-top: .58rem; color: var(--muted-strong); }
-.bank-unlock-progress progress { width: min(19rem, 100%); height: .68rem; }
+#view-word-bank .bank-collection { padding: var(--workspace-pad); }
 
 .bank-search-tools {
   display: grid;
@@ -469,26 +273,6 @@
   align-items: start;
   gap: .65rem;
 }
-
-:is(#view-word-bank, #view-characters) :is(.library-search, .library-filter) {
-  min-width: 0;
-  border-color: var(--control-line);
-  border-radius: .65rem;
-  background: var(--surface);
-}
-
-:is(#view-word-bank, #view-characters) :is(.library-search input, .library-filter select) {
-  min-height: 3rem;
-  font-size: 1rem;
-}
-
-.bank-filters { overflow-wrap: anywhere; }
-.bank-filters > summary {
-  padding-inline: .75rem;
-  border: 1px solid var(--control-line);
-  border-radius: .65rem;
-}
-.bank-filters[open] > summary { margin-bottom: .4rem; }
 
 #view-word-bank .library-count {
   padding-block: .85rem .55rem;
@@ -519,12 +303,6 @@
 #view-word-bank .bank-reading span { color: var(--accent-deep); font-weight: 650; }
 #view-word-bank .bank-row p { color: var(--muted-strong); }
 #view-word-bank .bank-listen { padding-inline: .7rem; }
-.bank-word-details { grid-column: 1 / -1; }
-.bank-word-details > summary { width: fit-content; }
-.bank-word-details[open] { padding-bottom: .6rem; }
-#view-word-bank .bank-sources { margin-top: .1rem; }
-#view-word-bank .bank-sources span { padding: .18rem .55rem; font-size: .875rem; font-weight: 650; }
-#view-word-bank .bank-actions .text-link { min-height: 3rem; }
 
 #view-word-bank .results-empty {
   padding: clamp(1rem, 3vw, 2rem);
@@ -539,25 +317,6 @@
 #view-word-bank .results-empty button { margin-top: .8rem; }
 
 /* Reference views */
-#view-characters .library { padding: var(--workspace-pad); }
-#view-characters .coverage-panel {
-  padding: .9rem var(--workspace-pad);
-  border-left: .2rem solid var(--accent);
-  border-radius: .8rem;
-  background: var(--worksheet-blue);
-}
-#view-characters .coverage-panel strong { color: var(--accent-deep); font-size: clamp(1.12rem, 2.3vw, 1.42rem); }
-#view-characters .extension-toggle:has(:checked) { border-color: var(--accent); color: var(--accent-deep); }
-#view-characters .character-row summary {
-  grid-template-columns: 3.8rem 2.9rem minmax(5rem, .52fr) minmax(0, 1.85fr) 1rem;
-  gap: clamp(.45rem, 1.8vw, 1rem);
-  min-height: 3.7rem;
-}
-#view-characters .character-row[open] summary { background: var(--worksheet-blue); }
-#view-characters .character-row .upcoming-han { width: 2.4rem; height: 2.4rem; }
-#view-characters :is(.character-gloss, .character-row summary strong) { overflow-wrap: anywhere; }
-#view-characters .character-detail { padding: 1rem; border-top: 1px solid var(--line); }
-
 #method-content { max-width: 46rem; }
 .method-steps, .method-sections { padding: 1rem; overflow-wrap: anywhere; }
 .method-steps ol { padding-inline-start: 1.35em; margin-block: .65rem; }
@@ -566,11 +325,6 @@
 .method-sections h2 { font-size: 1.18rem; }
 .method-sections p { color: var(--muted-strong); margin-block: .4rem; }
 #method-content .corpus-links a { min-height: 48px; max-width: 100%; overflow-wrap: anywhere; }
-
-@container handwriting (max-width: 49rem) {
-  #writing-content .writing-layout { grid-template-columns: minmax(0, 1fr); }
-  #writing-content .writing-mobile-cue { display: block; color: var(--accent-deep); overflow-wrap: anywhere; }
-}
 
 @container reading (max-width: 49rem) {
   #paragraph-content .paragraph-layout {
@@ -586,30 +340,13 @@
 
 @container word-bank (max-width: 38rem) {
   .bank-search-tools, .bank-term { grid-template-columns: minmax(0, 1fr); }
-  .bank-filters { width: min(100%, 14rem); }
-}
+  }
 
 @container word-bank (max-width: 26rem) {
   .bank-term { display: contents; }
   .bank-reading { grid-column: 1; grid-row: 1; }
   .bank-listen { grid-column: 2; grid-row: 1; }
-  .bank-term p { grid-column: 1 / -1; grid-row: 2; }
+  .bank-term > p { grid-column: 1 / -1; grid-row: 2; }
+  .bank-term > .bank-meta { grid-row: 3; }
 }
 
-@media (max-width: 680px) {
-  #view-characters .character-row summary {
-    grid-template-columns: 2.85rem 2.4rem minmax(2.7rem, .7fr) minmax(0, 1.5fr) .85rem;
-    gap: .4rem;
-  }
-  #view-characters .character-row .upcoming-han { width: 2.2rem; height: 2.2rem; }
-}
-
-@media (max-width: 410px) {
-  #view-characters .character-row summary {
-    grid-template-columns: 2.2rem 2rem minmax(2.75rem, .7fr) minmax(0, 1.4fr) .8rem;
-    gap: .3rem;
-    padding-inline: 0;
-  }
-  #view-characters .character-row .upcoming-han { width: 2rem; height: 2rem; font-size: 1.24rem; }
-  #view-characters .character-gloss { font-size: .875rem; }
-}

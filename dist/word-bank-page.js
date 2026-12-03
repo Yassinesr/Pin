@@ -2,58 +2,58 @@
   "use strict";
 
   const host = document.getElementById("word-bank-content");
-  const sourceLabels = { study: "Study Today", spoken: "Spoken Mandarin", writing: "Writing Practice", paragraphs: "Everyday Paragraphs", quiz: "Word Bank quiz" };
   const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (match) => escapes[match]);
   const clean = (text) => String(text || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const day = 24 * 60 * 60 * 1000;
+  const statusLabels = { known: "Known", learning: "Practicing", seen: "Not checked yet" };
   const pageSize = 30;
   let page = 0;
   let linkedWord = "";
 
+  function reviewNote(entry, now = Date.now()) {
+    const review = window.PinReviewSchedule?.get("word", entry.word);
+    if (!review) return "";
+    const days = Math.ceil((review.dueAt - now) / day);
+    if (review.dueAt <= now) return "Review due";
+    return days <= 1 ? "Review tomorrow" : "Review in " + days + " days";
+  }
+
+  function row(entry) {
+    const word = esc(entry.word);
+    const passage = window.PinParagraphEngine?.availableFor(entry.word) ?
+      '<a class="text-link" href="#read?word=' + encodeURIComponent(entry.word) + '">Read it in a passage</a>' : "";
+    const note = reviewNote(entry);
+    const characters = [...new Set(Array.from(entry.word))].filter((han) => window.PinCharacters?.has(han));
+    const write = characters.length ? '<span class="bank-write">Write ' + characters.map((han) =>
+      '<a class="text-link" lang="zh-Hans" href="#characters?char=' + encodeURIComponent(han) + '" aria-label="Write ' + esc(han) + '">' +
+      esc(han) + "</a>").join("") + "</span>" : "";
+    return '<li class="bank-row" data-audio-scope><div class="bank-term"><div class="bank-reading"><strong lang="zh-Hans">' + word +
+      '</strong><span lang="zh-Latn-pinyin">' + esc(entry.pinyin) + "</span></div><p>" + esc(entry.gloss) + "</p>" +
+      '<p class="bank-meta"><span class="bank-status" data-status="' + esc(entry.status) + '">' + esc(statusLabels[entry.status]) + "</span>" +
+      (note ? "<span>" + esc(note) + "</span>" : "") + passage + write + "</p></div>" +
+      '<button type="button" class="button button-secondary bank-listen" data-speak="' + word +
+      '" aria-label="Listen to ' + word + '"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg>Listen</button></li>';
+  }
+
   function render() {
     const search = clean(host.querySelector("input").value).trim();
-    const filter = host.querySelector("select").value;
-    const words = (window.PinWordBank?.getEntries?.() || window.PinWordBank?.getWords() || []).slice()
-      .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.word.localeCompare(b.word, "zh-CN"));
-    const results = words.filter((entry) => (!filter || entry.sources.includes(filter)) &&
-      (!search || clean([entry.word, entry.pinyin, entry.gloss].join(" ")).includes(search)));
+    const words = window.PinWordBank?.getEntries() || [];
+    const known = words.filter(({ status }) => status === "known").length;
+    const results = words.filter((entry) => !search || clean([entry.word, entry.pinyin, entry.gloss].join(" ")).includes(search));
     const pages = Math.max(1, Math.ceil(results.length / pageSize));
     page = Math.max(0, Math.min(page, pages - 1));
     host.querySelector(".bank-search-tools").hidden = !words.length;
-    host.querySelector(".bank-quiz-entry").hidden = !(window.PinWordBank?.getWords().length);
-    host.querySelector(".bank-filters summary").textContent = filter ? "Filter: " + sourceLabels[filter] : "Filter by activity";
-    host.querySelector("#bank-count").hidden = !words.length;
-    host.querySelector("#bank-count").textContent = search || filter
-      ? results.length + " of " + words.length + " words"
-      : words.length + (words.length === 1 ? " word" : " words");
-    const paragraphs = window.PinParagraphEngine?.getState();
-    if (paragraphs) {
-      const ready = !paragraphs.reason && paragraphs.eligibleParagraphs > 0;
-      host.querySelector("#bank-readiness").textContent = ready ? "Ready to read paragraphs" :
-        "Practice words for your first passage";
-      host.querySelector(".bank-reading-status").textContent = paragraphs.knownCount +
-        (paragraphs.knownCount === 1 ? " recalled word" : " recalled words") + " count toward reading.";
-      const action = host.querySelector("#bank-paragraph-link");
-      action.href = "?view=paragraphs";
-      action.textContent = ready ? "Read a paragraph" : "See suggested words";
-    }
-    host.querySelector("#bank-results").innerHTML = results.length ? results.slice(page * pageSize, (page + 1) * pageSize)
-      .map((entry) => {
-        const word = esc(entry.word);
-        const state = entry.status === "seen" ? "Seen" : entry.status === "learning" ? "Needs recall" : "Recalled";
-        const options = (entry.rank ? '<a class="text-link" href="#words?rank=' + entry.rank + '">Practice this word</a>' : "") +
-          (window.PinApp?.paragraphConnection(entry.word) || "");
-        return '<li class="bank-row"><div class="bank-term"><div class="bank-reading"><strong lang="zh-Hans">' + word +
-          '</strong><span lang="zh-Latn-pinyin">' + esc(entry.pinyin) + '</span></div><p>' + esc(entry.gloss) + '</p></div>' +
-          '<button type="button" class="button button-secondary bank-listen" data-speak="' + word +
-          '" aria-label="Listen to ' + word + '"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg>Listen</button>' +
-          '<details class="bank-word-details"><summary aria-label="More about ' + word + '">' + state + '</summary><div class="bank-sources">' +
-          entry.sources.map((source) => '<span>' + esc(sourceLabels[source] || source) + '</span>').join("") +
-          '</div>' + (options ? '<div class="bank-actions">' + options + "</div>" : "") + "</details></li>";
-      }).join("") : '<li class="results-empty">' + (words.length
-        ? '<strong>No matching words</strong><p>Try another search or clear your filters.</p>' +
-          '<button type="button" class="button button-secondary" data-bank-clear>Clear search and filters</button>'
-        : '<strong>No words in your bank yet</strong><p>Try to recall a word in Words and sentences, then check your answer.</p>') + "</li>";
+    const count = host.querySelector("#bank-count");
+    count.hidden = !words.length;
+    count.textContent = search ? results.length + " of " + words.length + " words" :
+      known + (known === 1 ? " word known" : " words known") + (words.length > known ? " · " + (words.length - known) + " practicing" : "");
+    host.querySelector("#bank-results").innerHTML = results.length ?
+      results.slice(page * pageSize, (page + 1) * pageSize).map(row).join("") :
+      '<li class="results-empty">' + (words.length ?
+        '<strong>No matching words</strong><p>Try another search.</p><button type="button" class="button button-secondary" data-bank-clear>Clear search</button>' :
+        '<strong>No words yet</strong><p>Your first lesson adds five words you’ll meet in your first passage.</p>' +
+        '<a class="button button-primary" href="#lesson">Learn 5 new words</a>') + "</li>";
     const pagination = host.querySelector(".pagination");
     pagination.hidden = pages <= 1;
     pagination.querySelector("span").textContent = "Page " + (page + 1) + " of " + pages;
@@ -63,20 +63,10 @@
 
   function show(params = new URLSearchParams()) {
     if (!host.querySelector(".bank-library")) {
-      host.innerHTML = '<div class="bank-library"><section class="panel bank-readiness" aria-labelledby="bank-readiness"><div>' +
-        '<h2 id="bank-readiness">Keep learning words</h2>' +
-        '<p class="bank-reading-status"></p></div>' +
-        '<a class="button button-primary" id="bank-paragraph-link" href="?view=words">Learn a word</a></section>' +
-        '<section class="panel bank-quiz-entry" aria-labelledby="bank-quiz-entry-heading" hidden><div>' +
-        '<h2 id="bank-quiz-entry-heading">Play your Word Bank</h2><p>Practice up to six words you already know.</p></div>' +
-        '<a class="button button-primary" href="#quiz">Play a round</a></section>' +
-        '<section class="panel bank-collection" aria-label="Word Bank entries">' +
+      host.innerHTML = '<div class="bank-library"><section class="panel bank-collection" aria-label="Your words">' +
         '<div class="bank-search-tools"><label class="library-search">' +
         '<svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><span class="sr-only">Find a word</span>' +
-        '<input type="search" placeholder="Find a word" autocomplete="off"></label><details class="bank-filters"><summary>Filter by activity</summary>' +
-        '<label class="library-filter"><span class="sr-only">Filter by activity</span><select><option value="">All activities</option>' +
-        Object.entries(sourceLabels).map(([key, label]) => '<option value="' + key + '">' + label + "</option>").join("") +
-        '</select><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></label></details></div>' +
+        '<input type="search" placeholder="Find a word, pinyin or meaning" autocomplete="off"></label></div>' +
         '<p id="bank-count" class="library-count" role="status" aria-live="polite"></p>' +
         '<p class="audio-message" data-audio-status role="status" aria-atomic="true"></p>' +
         '<ul id="bank-results" class="bank-results"></ul><div class="pagination" hidden>' +
@@ -86,7 +76,6 @@
     const word = params.get("word") || "";
     if (word || linkedWord) {
       host.querySelector("input").value = word;
-      host.querySelector("select").value = "";
       page = 0;
     }
     linkedWord = word;
@@ -98,7 +87,6 @@
     if (event.target.closest("[data-bank-clear]")) {
       const search = host.querySelector("input");
       search.value = "";
-      host.querySelector("select").value = "";
       page = 0;
       render();
       search.focus();

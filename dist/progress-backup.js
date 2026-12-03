@@ -17,7 +17,7 @@
   const list = (value, check) => Array.isArray(value) && value.every(check);
   const map = (value, check, keyCheck = present) => plain(value) &&
     Object.entries(value).every(([key, entry]) => !["__proto__", "prototype", "constructor"].includes(key) && keyCheck(key) && check(entry));
-  const day = (value) => string(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const day = (value) => string(value) && /^\d{4}-\d{1,2}-\d{1,2}$/.test(value);
   const rankKey = (value) => /^[1-9]\d*$/.test(value);
   const date = (value) => integer(value) && value >= 0 && value <= 8_640_000_000_000_000;
   const banks = (entry) => plain(entry) && present(entry.word) && present(entry.pinyin) && present(entry.gloss) &&
@@ -45,7 +45,14 @@
       optional(state.lastMode, (mode) => mode === null || ["learn", "review", "tones"].includes(mode));
   }
 
+  const lessonWord = (entry) => plain(entry) && present(entry.word) && present(entry.pinyin) && present(entry.gloss) &&
+    optional(entry.rank, positive);
+  // Keys from earlier versions stay restorable so older backup files still load.
   const settings = new Map([
+    ["pin.lesson.v1", (data) => plain(data) && list(data.words, lessonWord) && ["meet", "check"].includes(data.phase) &&
+      nonnegative(data.index) && list(data.queue, present) && map(data.attempts, nonnegative) && list(data.firstTry, present)],
+    ["pin.today.v1", (data) => plain(data) && day(data.day) &&
+      ["learned", "reviewed", "read"].every((key) => optional(data[key], nonnegative))],
     ["pin.characterExtension.v1", bool],
     ["pin.study.v1", study],
     ["pin.flow.v1", (data) => plain(data) && optional(data.day, day) && optional(data.done, (done) => map(done, bool)) &&
@@ -125,14 +132,14 @@
     }
     checkSettings(data.storage);
     if (!nullable(data.recordings, (takes) => list(takes, validateRecording))) {
-      throw new Error("The backup contains an invalid Voice Album recording.");
+      throw new Error("The backup contains an invalid recording.");
     }
     const ids = new Set();
     const recordings = data.recordings?.map(({ id, prompt, recordedAt, transcript, audio }) => {
-      if (ids.has(id)) throw new Error("The backup contains duplicate Voice Album recordings.");
+      if (ids.has(id)) throw new Error("The backup contains duplicate recordings.");
       ids.add(id);
       const bytes = Uint8Array.from(atob(audio.base64), (character) => character.charCodeAt(0));
-      if (!bytes.length) throw new Error("The backup contains an empty Voice Album recording.");
+      if (!bytes.length) throw new Error("The backup contains an empty recording.");
       const recording = new Blob([bytes], { type: audio.type });
       const promptKey = JSON.stringify([prompt.kind, prompt.id, prompt.text]);
       return { id, prompt, promptKey, recordedAt, transcript, recording };
@@ -204,7 +211,7 @@
       state.restoreText.textContent = "Restoring replaces study data on this device." +
         (Object.keys(prepared.storage).length === 0 ? " This file contains no study data." : "") +
         (recordings === null ? " This file contains study data only." :
-          " It replaces the Voice Album with " + recordings.length + (recordings.length === 1 ? " recording." : " recordings."));
+          " It replaces My recordings with " + recordings.length + (recordings.length === 1 ? " recording." : " recordings."));
       state.confirmation.hidden = false;
       setStatus(state, "Backup ready to restore.");
       state.confirmation.focus();
@@ -269,7 +276,7 @@
     host.innerHTML =
       '<div class="backup-layout"><section class="panel backup-panel"><h2>Download a backup</h2>' +
       '<p>Save your study history, review schedule, and Word Bank to a file.</p>' +
-      '<label class="backup-option"><input type="checkbox" data-backup-recordings checked> Include Voice Album recordings</label>' +
+      '<label class="backup-option"><input type="checkbox" data-backup-recordings checked> Include my recordings</label>' +
       '<button type="button" class="button button-primary" data-backup-action="download">Download backup</button>' +
       '</section><section class="panel backup-panel"><h2>Restore from a file</h2>' +
       '<p>Download a backup of this device before replacing its progress.</p>' +
