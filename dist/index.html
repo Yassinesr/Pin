@@ -13,35 +13,37 @@
   <link rel="stylesheet" href="style.css?v=16">
   <link rel="stylesheet" href="study-ui.css?v=16">
   <link rel="stylesheet" href="library-ui.css?v=16">
-  <link rel="stylesheet" href="dashboard.css?v=16">
+  <link rel="stylesheet" href="dashboard.css?v=19">
   <link rel="stylesheet" href="challenge-ui.css?v=16">
   <link rel="stylesheet" href="conversation-ui.css?v=16">
-  <link rel="stylesheet" href="play.css?v=17">
-  <link rel="stylesheet" href="scene-games.css?v=17">
+  <link rel="stylesheet" href="play.css?v=19">
+  <link rel="stylesheet" href="scene-games.css?v=19">
   <link rel="stylesheet" href="bank-quiz.css?v=17">
   <link rel="stylesheet" href="voice-album.css?v=17">
+  <link rel="stylesheet" href="progress-backup.css?v=19">
   <script defer src="curriculum.js?v=4"></script>
   <script defer src="spoken-words.js?v=4"></script>
   <script defer src="spoken-sentences.js?v=4"></script>
-  <script defer src="review-schedule.js?v=4"></script>
-  <script defer src="word-bank.js?v=8"></script>
+  <script defer src="review-schedule.js?v=19"></script>
+  <script defer src="word-bank.js?v=19"></script>
   <script defer src="character-challenges.js?v=15"></script>
-  <script defer src="practice.js?v=17"></script>
-  <script defer src="spoken.js?v=17"></script>
+  <script defer src="practice.js?v=19"></script>
+  <script defer src="spoken.js?v=19"></script>
   <script defer src="vendor/hanzi-writer.min.js?v=6"></script>
-  <script defer src="writing.js?v=17"></script>
+  <script defer src="writing.js?v=19"></script>
   <script defer src="paragraph-scenes.js?v=7"></script>
   <script defer src="paragraph-lexicon.js?v=8"></script>
-  <script defer src="paragraph-engine.js?v=9"></script>
-  <script defer src="mandarin-asr.js?v=10"></script>
-  <script defer src="voice-album.js?v=17"></script>
-  <script defer src="paragraph-speech.js?v=17"></script>
-  <script defer src="paragraphs.js?v=17"></script>
-  <script defer src="word-bank-page.js?v=17"></script>
-  <script defer src="scene-games.js?v=17"></script>
-  <script defer src="bank-quiz.js?v=18"></script>
+  <script defer src="paragraph-engine.js?v=19"></script>
+  <script defer src="mandarin-asr.js?v=19"></script>
+  <script defer src="voice-album.js?v=19"></script>
+  <script defer src="progress-backup.js?v=19"></script>
+  <script defer src="paragraph-speech.js?v=19"></script>
+  <script defer src="paragraphs.js?v=19"></script>
+  <script defer src="word-bank-page.js?v=19"></script>
+  <script defer src="scene-games.js?v=19"></script>
+  <script defer src="bank-quiz.js?v=19"></script>
   <script defer src="daily-conversation.js?v=16"></script>
-  <script defer src="app.js?v=18"></script>
+  <script defer src="app.js?v=19"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,13 +73,10 @@
       <nav aria-label="Main navigation" class="navigation">
         <div class="nav-group">
           <a href="#today" class="nav-link" data-route="today" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg> Study today</a>
-          <a href="#play" class="nav-link" data-route="play"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg> Play</a>
           <a href="#review" class="nav-link" data-route="review"><svg class="icon" aria-hidden="true"><use href="#icon-review"/></svg> Review <span id="nav-due" class="nav-count" hidden></span></a>
         </div>
         <div class="nav-group">
-          <a href="#learn" class="nav-link" data-route="learn"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg> Learn characters</a>
           <a href="?view=words" class="nav-link" data-route="words"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg> Words and sentences</a>
-          <a href="#writing" class="nav-link" data-route="writing"><svg class="icon" aria-hidden="true"><use href="#icon-writing"/></svg> Write characters</a>
           <a href="?view=paragraphs" class="nav-link" data-route="paragraphs"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> Read aloud</a>
         </div>
         <div class="nav-group">
@@ -85,12 +84,15 @@
         </div>
         <details class="nav-more">
           <summary class="nav-link"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg> More options</summary>
+          <a href="#learn" class="nav-link" data-route="learn"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg> Learn characters</a>
+          <a href="#writing" class="nav-link" data-route="writing"><svg class="icon" aria-hidden="true"><use href="#icon-writing"/></svg> Write characters</a>
+          <a href="#play" class="nav-link" data-route="play"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg> Play</a>
           <a href="#tones" class="nav-link" data-route="tones"><svg class="icon" aria-hidden="true"><use href="#icon-headphones"/></svg> Tones</a>
           <a href="#characters" class="nav-link" data-route="characters"><svg class="icon" aria-hidden="true"><use href="#icon-cards"/></svg> Character list</a>
           <a href="#methods" class="nav-link" data-route="methods"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> How Pín works</a>
         </details>
       </nav>
-      <div class="sidebar-footer">Saved on this device</div>
+      <div class="sidebar-footer"><a href="#backup" class="nav-link" data-route="backup">Back up progress</a></div>
     </aside>
     <div class="nav-backdrop" aria-hidden="true"></div>
 
@@ -106,16 +108,8 @@
 
       <main class="main" id="main" tabindex="-1">
         <section id="view-today" data-view>
-          <div class="page-heading today-heading today-heading-with-play">
-            <div>
-              <h1>Study today</h1>
-              <p>Learn the most useful Mandarin first.</p>
-            </div>
-            <a class="today-play-link" href="#friend">
-              <img src="art/friend-door-blue.webp" width="380" height="766" alt="">
-              <span><strong>Find your friend</strong><small>Play a listening game</small></span>
-              <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
-            </a>
+          <div class="page-heading today-heading">
+            <h1>Study today</h1>
           </div>
 
           <div class="home-grid">
@@ -171,7 +165,7 @@
                 <li><a href="?view=paragraphs" data-flow-action="paragraphs">
                   <span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span>
                   <span class="shortcut-copy"><span class="shortcut-title">Read aloud</span>
-                    <span class="shortcut-meta" data-flow-status="paragraphs">Learn 18 words to start</span></span>
+                    <span class="shortcut-meta" data-flow-status="paragraphs">See which words to practice</span></span>
                   <svg class="icon shortcut-lock" aria-hidden="true" hidden><use href="#icon-lock"/></svg>
                 </a></li>
               </ul>
@@ -179,9 +173,8 @@
 
             <section class="panel home-bank" aria-labelledby="home-bank-title">
               <h2 id="home-bank-title">Your Word Bank</h2>
-              <p class="home-bank-count"><strong id="flow-bank-count">0</strong> <span id="home-bank-label">words learned</span></p>
-              <progress id="home-bank-meter" max="18" value="0" aria-label="Learned words toward paragraph practice"></progress>
-              <p id="flow-bank-note">First goal: learn 18 words to start reading.</p>
+              <p class="home-bank-count"><strong id="flow-bank-count">0</strong> <span id="home-bank-label">words recalled</span></p>
+              <p id="flow-bank-note">Practice words from your first passage.</p>
               <a href="?view=word-bank" class="text-link home-bank-link">Open Word Bank</a>
               <dl class="home-stats">
                 <div><dt>Characters studied</dt><dd id="stat-seen">0</dd></div>
@@ -192,12 +185,27 @@
           </div>
         </section>
 
+        <section id="view-review" data-view hidden>
+          <div class="page-heading"><h1>Today’s reviews</h1></div>
+          <section class="panel daily-reviews" aria-label="Cards due today">
+            <p id="daily-review-count" aria-live="polite"></p>
+            <a href="#review?next=1" class="button button-primary" id="daily-review-start">Start review</a>
+            <ol id="daily-review-list"></ol>
+            <button type="button" class="button button-secondary" id="daily-review-more" hidden>Show more cards</button>
+          </section>
+        </section>
+
+        <section id="view-backup" data-view hidden>
+          <div class="page-heading"><h1>Back up progress</h1></div>
+          <div id="backup-content"></div>
+        </section>
+
         <section id="view-play" data-view hidden>
           <div class="page-heading"><h1>Play in Mandarin</h1></div>
           <section class="play-feature panel" aria-labelledby="play-friend-title">
             <div class="play-feature-copy">
               <h2 id="play-friend-title">Find your friend</h2>
-              <p>Listen to their voice message. Pick the person who fits the clue, then switch roles and leave a message of your own.</p>
+              <p>Listen to their voice message. Pick the person who fits the clue, then switch roles and record a practice reply.</p>
               <a class="button button-primary" href="#friend">Play Find your friend</a>
             </div>
             <div class="play-feature-art" aria-hidden="true"><img src="art/friend-door-blue.webp" alt="" width="380" height="766"><img src="art/friend-window-blue.webp" alt="" width="380" height="766"><img src="art/friend-door-orange.webp" alt="" width="380" height="766"></div>
@@ -290,6 +298,7 @@
         <section id="view-spoken" data-view hidden>
           <div class="page-heading">
             <h1 id="spoken-heading">Words and sentences</h1>
+            <a class="text-link game-back" href="#paragraphs" id="spoken-reading-return" hidden>Back to Read aloud</a>
           </div>
           <nav class="spoken-tabs" id="spoken-tabs" aria-label="Spoken Mandarin lessons">
             <a class="spoken-tab" href="?view=words" data-spoken-tab="words">Words</a>
@@ -304,11 +313,6 @@
 
         <section id="view-practice" data-view hidden>
           <div class="page-heading"><h1 id="practice-heading">Learn characters</h1></div>
-          <nav id="review-options" class="review-options" aria-label="Review by lesson type" hidden>
-            <a class="review-option" href="#review" aria-current="page">Characters <span data-review-count="characters">0</span></a>
-            <a class="review-option" href="#words?due=1">Words <span data-review-count="words">0</span></a>
-            <a class="review-option" href="#sentences?due=1">Sentences <span data-review-count="sentences">0</span></a>
-          </nav>
           <div id="practice-content"></div>
           <p class="practice-attribution" id="tone-attribution" hidden><a href="audio/attribution.txt" target="_blank" rel="noopener">Recording credits</a></p>
         </section>

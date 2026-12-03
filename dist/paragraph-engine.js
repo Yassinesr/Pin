@@ -159,9 +159,42 @@
     return null;
   }
 
+  function readingPlan(known) {
+    const minimumRemaining = Math.max(0, minimumKnown - known.size);
+    let bestPlan;
+    for (const combo of combinations) {
+      let remainingTokens = Math.ceil(combo.totalTokenCount * coveragePercent / 100) - countKnown(combo, known);
+      const choices = [...combo.wordCounts]
+        .filter(([word]) => !known.has(word) && byWord.has(word))
+        .sort((a, b) => b[1] - a[1] || byWord.get(a[0]).rank - byWord.get(b[0]).rank);
+      const targets = [];
+      for (const [word, count] of choices) {
+        if (remainingTokens <= 0) break;
+        targets.push(byWord.get(word));
+        remainingTokens -= count;
+      }
+      if (remainingTokens > 0) continue;
+      const totalNeeded = Math.max(minimumRemaining, targets.length);
+      const rankCost = targets.reduce((sum, entry) => sum + entry.rank, 0);
+      if (!bestPlan || totalNeeded < bestPlan.totalNeeded ||
+          (totalNeeded === bestPlan.totalNeeded && rankCost < bestPlan.rankCost)) {
+        bestPlan = { title: combo.scene.title, targets, totalNeeded, rankCost };
+      }
+    }
+    if (!bestPlan || !bestPlan.totalNeeded) return null;
+    const words = [...bestPlan.targets];
+    const selected = new Set(words.map(({ word }) => word));
+    for (const entry of deck) {
+      if (words.length >= bestPlan.totalNeeded) break;
+      if (!known.has(entry.word) && !selected.has(entry.word)) words.push(entry);
+    }
+    return { title: bestPlan.title, words, totalNeeded: bestPlan.totalNeeded };
+  }
+
   function getState(state = readState(), known = readKnown()) {
     const current = toCard(state.current, known, state.generation);
     const stats = tally(known);
+    const reason = lockReason(known, stats);
     return {
       current,
       completed: state.completed,
@@ -169,13 +202,16 @@
       knownCount: known.size,
       eligibleParagraphs: stats.eligible.length,
       coverage: current?.coverage ?? stats.bestCoverage,
-      reason: lockReason(known, stats),
+      reason,
+      plan: reason && reason !== "unavailable" ? readingPlan(known) : null,
       storageAvailable,
     };
   }
 
   function getSuggestions(limit = 18) {
     const known = readKnown();
+    const plan = readingPlan(known);
+    if (plan) return plan.words.slice(0, limit);
     const { best } = tally(known);
     // Show words that quickly improve one reachable scene first. Add remaining
     // scene vocabulary afterward so a learner can find any word it teaches.

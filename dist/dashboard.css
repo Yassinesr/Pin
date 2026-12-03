@@ -1,5 +1,15 @@
 #view-today { container: dashboard / inline-size; }
 
+.daily-reviews {
+  max-width: 48rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.daily-reviews > p { margin-bottom: .85rem; font-weight: 700; }
+.daily-reviews ol { margin: 1rem 0; padding-inline-start: 1.6rem; }
+.daily-reviews ol:empty { display: none; }
+.daily-reviews li { border-bottom: 1px solid var(--line); }
+.daily-reviews li .text-link { min-height: 44px; }
+
 .home-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.84fr) minmax(17.25rem, 1fr);
@@ -56,8 +66,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.daily-goal progress,
-#home-bank-meter {
+.daily-goal progress {
   width: 100%;
   height: .45rem;
   border: 0;
@@ -68,9 +77,9 @@
 }
 
 .daily-goal progress { --progress-track: var(--rail-line); --progress-color: var(--rail-focus); }
-:is(.daily-goal progress, #home-bank-meter)::-webkit-progress-bar { background: var(--progress-track, var(--accent-soft)); }
-:is(.daily-goal progress, #home-bank-meter)::-webkit-progress-value { border-radius: 4px; background: var(--progress-color, var(--accent)); }
-:is(.daily-goal progress, #home-bank-meter)::-moz-progress-bar { border-radius: 4px; background: var(--progress-color, var(--accent)); }
+.daily-goal progress::-webkit-progress-bar { background: var(--progress-track, var(--accent-soft)); }
+.daily-goal progress::-webkit-progress-value { border-radius: 4px; background: var(--progress-color, var(--accent)); }
+.daily-goal progress::-moz-progress-bar { border-radius: 4px; background: var(--progress-color, var(--accent)); }
 
 .hero-art {
   --hero-image: url("art/mandarin-cafe.webp");

@@ -332,16 +332,12 @@
     session.accepted = session.strokes;
     progress.written.add(session.entry.rank);
     const saved = saveProgress();
-    const word = session.bankWord;
-    const result = session.sign ? window.PinWordBank?.add([word, session.sign.word], "writing") :
-      word ? window.PinWordBank.add(word, "writing") : null;
     window.PinApp?.recordStep?.("writing", { rank: session.entry.rank, word: session.context?.word });
     sync(session);
     const retries = totalMistakes === 1 ? "1 retry." : totalMistakes + " retries.";
     const feedback = totalMistakes ? "Character complete with " + retries : "Character complete. All strokes matched.";
-    const wordFeedback = result?.added ? (session.sign ? " Your Word Bank was updated." : " " + word.word + " added to your Word Bank.") : "";
-    const persistence = !saved || result?.saved === false ? " Progress is saved in this tab only." : "";
-    setStatus((session.sign ? "Sign fixed. " : "") + feedback + wordFeedback + persistence, "correct");
+    const persistence = !saved ? " Writing progress is saved in this tab only." : "";
+    setStatus((session.sign ? "Sign fixed. " : "") + feedback + persistence, "correct");
   }
 
   async function beginQuiz(session, resetModel = false) {

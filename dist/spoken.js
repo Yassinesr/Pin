@@ -13,6 +13,9 @@
   const english = (item) => item.gloss ?? item.translation ?? item.english ?? item.meaning ?? item.en ?? "";
   const rankOf = (item) => item.rank;
   const wordByText = new Map(words.map((item) => [han(item), item]));
+  const wordByRank = new Map(words.map((item) => [rankOf(item), item]));
+  const sentenceByRank = new Map(sentences.map((item) => [rankOf(item), item]));
+  const ignore = new Set("a an the of to by on at or be it its as for from with into about in and one".split(" "));
   const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh-Hans", { granularity: "word" }) : null;
   const lineTokens = new Map(sentences.map((item) => [
     item,
@@ -21,8 +24,6 @@
   ]));
   const listSize = 7;
   const lessonKey = "pin.spoken.v1";
-  const reviewKey = "pin.spokenReviews.v1";
-  let fallbackReviews;
   let mode = "words";
   let scope;
   let position = 0;
@@ -34,8 +35,11 @@
   let revealed = false;
   let rated = false;
   let reviewing = false;
+  let singleReview = false;
   let reviewTotal = 0;
   let reviewMisses = new Map();
+  let wordChoices = [];
+  let wordResult;
 
   const patterns = [
     { match: "你要", frame: "你要…吗？", pinyin: "Nǐ yào… ma?", prompt: "Ask if someone wants something. Swap in 茶 (tea) or 水 (water).", model: "你要茶吗？", reading: "Nǐ yào chá ma?", meaning: "Do you want tea?" },
@@ -61,66 +65,37 @@
     catch { /* Study still works in this tab. */ }
   }
 
-  function loadReviews() {
-    if (fallbackReviews) return fallbackReviews;
-    try {
-      const record = JSON.parse(localStorage.getItem(reviewKey));
-      return record && typeof record === "object" ? record : {};
-    } catch { return {}; }
-  }
-
-  function saveReviews(records) {
-    try {
-      localStorage.setItem(reviewKey, JSON.stringify(records));
-      fallbackReviews = undefined;
-      return true;
-    } catch {
-      fallbackReviews = records;
-      return false;
-    }
-  }
-
   function getWordKnowledge() {
-    const records = loadReviews().words || {};
-    const known = [];
-    const learning = [];
-    for (const item of words) {
-      const review = records[rankOf(item)];
-      if (review?.stage >= 0) known.push(han(item));
-      else if (review?.stage === -1) learning.push(han(item));
-    }
-    return { known, learning };
+    const entries = window.PinWordBank?.getEntries() || [];
+    return {
+      known: entries.filter(({ status }) => status === "known").map(({ word }) => word),
+      learning: entries.filter(({ status }) => status === "learning").map(({ word }) => word),
+    };
   }
 
+  // Seed a separate browser profile for the handover smoke test.
   function markWordsKnown(ranks) {
-    const records = loadReviews();
-    records.words ??= {};
     const checked = new Set(ranks);
-    const now = Date.now();
-    for (const item of words) {
-      const rank = rankOf(item);
-      if (checked.has(rank) && !(records.words[rank]?.stage >= 0)) {
-        records.words[rank] = window.PinReviewSchedule.next(records.words[rank], true, now);
-      }
-    }
-    const saved = saveReviews(records);
-    window.PinWordBank?.add(checked, "spoken");
+    const attempts = words.filter((item) => checked.has(rankOf(item)) && !window.PinWordBank?.has(han(item)))
+      .map((item) => ({ kind: "word", id: han(item), remembered: true, source: "spoken", evidence: "checked" }));
+    const updated = window.PinReviewSchedule.gradeMany(attempts);
+    window.dispatchEvent(new CustomEvent("pin:bank"));
     window.dispatchEvent(new CustomEvent("pin:progress"));
-    return saved;
+    return updated.every((review) => review.saved);
   }
 
-  function dueItems(tab, all, records, now) {
-    const deck = records[tab] || {};
-    const due = all.filter((item) => Number.isFinite(deck[rankOf(item)]?.dueAt) && deck[rankOf(item)].dueAt <= now);
-    return due.sort((a, b) => deck[rankOf(a)].dueAt - deck[rankOf(b)].dueAt || rankOf(a) - rankOf(b));
+  function dueItems(tab) {
+    const wantWords = tab === "words";
+    return window.PinReviewSchedule.getDue()
+      .filter(({ kind }) => kind === (wantWords ? "word" : "sentence"))
+      .map(({ word, rank }) => wantWords ? wordByText.get(word) || window.PinWordBank?.getEntry(word) : sentenceByRank.get(rank))
+      .filter(Boolean);
   }
 
   function getReviewCounts() {
-    const records = loadReviews();
-    const now = Date.now();
     return {
-      words: dueItems("words", words, records, now).length,
-      sentences: dueItems("sentences", sentences, records, now).length,
+      words: dueItems("words").length,
+      sentences: dueItems("sentences").length,
     };
   }
 
@@ -133,8 +108,7 @@
     const label = reviewing ? "Review " + current + " of " + reviewTotal :
       due + (due === 1 ? (mode === "words" ? " word" : " sentence") : " " + mode) + " to review";
     nav.innerHTML = '<span class="spoken-review-label">' + label + '</span><a class="text-link" href="' +
-      (reviewing ? "#" + mode : spokenLink(mode, "due", 1)) + '">' +
-      (reviewing ? "Browse " + mode : "Review " + mode) + "</a>";
+      '#review">' + (reviewing ? "Review list" : "Open Review") + "</a>";
   }
 
   function reviewInterval(milliseconds) {
@@ -144,45 +118,53 @@
     return amount + " " + unit + (amount === 1 ? "" : "s");
   }
 
-  function rate(remembered) {
+  function nextInDeck(remembered) {
+    const [done] = scopedItems.splice(position, 1);
+    let requeued = false;
+    if (!remembered && !singleReview) {
+      const id = mode === "words" ? han(done) : rankOf(done);
+      const misses = (reviewMisses.get(id) || 0) + 1;
+      reviewMisses.set(id, misses);
+      if (misses < 3) {
+        scopedItems.push(done);
+        reviewTotal += 1;
+        requeued = true;
+      }
+    }
+    select(0);
+    renderReviewNav();
+    return requeued;
+  }
+
+  function rate(remembered, evidence = "self") {
     const item = scopedItems[position];
     if (!item || !revealed || rated) return;
-    const records = loadReviews();
-    records[mode] ??= {};
-    const rank = rankOf(item);
+    const isWord = mode === "words";
     const now = Date.now();
-    const record = window.PinReviewSchedule.next(records[mode][rank], remembered, now);
-    records[mode][rank] = record;
-    const saved = saveReviews(records);
-    if (mode === "words" && remembered) {
-      window.PinWordBank?.add(item, "spoken");
+    const record = window.PinReviewSchedule.grade(isWord ? "word" : "sentence", isWord ? han(item) : rankOf(item), remembered,
+      { now, evidence, source: "spoken" });
+    if (!record) return;
+    if (isWord && remembered && evidence === "checked") {
       window.PinApp?.recordStep?.("words", { word: han(item) });
     }
+    if (singleReview) window.PinApp?.recordReviewResult?.(isWord ? "word" : "sentence", isWord ? han(item) : rankOf(item), remembered);
     rated = true;
     window.PinStudy?.markActive?.();
     let requeued = false;
-    if (reviewing) {
-      const [done] = scopedItems.splice(position, 1);
-      if (!remembered) {
-        // Like character review, a missed card comes back at the end of this session (up to three misses).
-        const misses = (reviewMisses.get(rank) || 0) + 1;
-        reviewMisses.set(rank, misses);
-        if (misses < 3) {
-          scopedItems.push(done);
-          reviewTotal += 1;
-          requeued = true;
-        }
-      }
-      select(0);
+    if (reviewing && !isWord) {
+      requeued = nextInDeck(remembered);
     } else {
+      if (isWord) wordResult = remembered;
       renderCard(true);
-      container.querySelector('[data-spoken-action="next"]:not(:disabled)')?.focus({ preventScroll: true });
+      if (!reviewing) container.querySelector('[data-spoken-action="next"]:not(:disabled)')?.focus({ preventScroll: true });
     }
     renderReviewNav();
     container.querySelector("#spoken-review-status").textContent =
-      (requeued ? "You’ll see it again before this review ends." :
+      (isWord ? remembered ? "Correct. " : "Keep this word in practice. " : "") +
+      (singleReview && !remembered ? "Marked for another review." : requeued ? "You’ll see it again before this review ends." :
         (remembered ? "Next review in " : "Try again in ") + reviewInterval(record.dueAt - now) + ".") +
-      (saved ? "" : " Review progress is available in this tab only.");
+      (record.saved ? "" : " Review progress is available in this tab only.");
+    if (isWord) window.dispatchEvent(new CustomEvent("pin:bank"));
     window.dispatchEvent(new CustomEvent("pin:progress"));
   }
 
@@ -266,6 +248,36 @@
       "</div></details></div></div>";
   }
 
+  function chooseWords(item) {
+    const tokens = (entry) => normalize(english(entry)).match(/[a-z]+/g)?.filter((token) => !ignore.has(token)) || [];
+    const targetTokens = new Set(tokens(item));
+    const hanzi = han(item);
+    const candidates = words.filter((candidate) => han(candidate) !== hanzi &&
+      normalize(english(candidate)) !== normalize(english(item)) && !tokens(candidate).some((token) => targetTokens.has(token)));
+    const sameLength = candidates.filter((candidate) => han(candidate).length === hanzi.length);
+    const eligible = sameLength.length >= 3 ? sameLength : candidates;
+    const options = [item];
+    while (options.length < 4 && eligible.length) {
+      options.push(...eligible.splice(Math.floor(Math.random() * eligible.length), 1));
+    }
+    const index = Math.floor(Math.random() * options.length);
+    [options[0], options[index]] = [options[index], options[0]];
+    return options;
+  }
+
+  function wordQuestion(item) {
+    if (!wordChoices.length) wordChoices = chooseWords(item);
+    return '<div class="spoken-actions" role="group" aria-label="Mandarin choices">' +
+      wordChoices.map((option, index) => '<button type="button" lang="zh-Hans" class="button button-secondary" ' +
+        'data-spoken-action="word-choice" data-spoken-choice="' + index + '">' + esc(han(option)) + '</button>').join("") +
+      '<button type="button" class="button button-secondary" data-spoken-action="unsure">Not sure</button></div>';
+  }
+
+  function reviewLinks(next = true) {
+    return '<div class="spoken-actions">' + (next ? '<a class="button button-primary" href="#review?next=1">Next review</a>' : '') +
+      '<a class="button button-secondary" href="#review">' + (next ? "Review list" : "Back to Review") + '</a></div>';
+  }
+
   function renderCard(focus = false) {
     const target = container.querySelector("#spoken-card");
     const promptOnly = recalling && !revealed;
@@ -283,7 +295,7 @@
         "Practice from memory and rate a lesson to schedule its next review.") : "Clear the filter to return to the full list.";
       target.innerHTML = '<div class="spoken-review-empty"><h2 class="spoken-term" tabindex="-1" id="spoken-focus">' +
         heading + "</h2><p>" + detail + "</p>" +
-        (reviewing ? '<div class="spoken-actions"><a class="button button-primary" href="#' + mode + '">Browse ' + mode + "</a></div>" : "") +
+        (reviewing ? reviewLinks(singleReview && reviewTotal > 0) : "") +
         "</div>";
       if (focus) target.querySelector("#spoken-focus")?.focus({ preventScroll: true });
       return;
@@ -293,8 +305,8 @@
     const rankLabel = corpus?.rankLabel || (wordMode ? "Subtitle word rank" : "Spoken example rank");
     const displayedRank = rankOf(item);
     const count = item.count ?? item.occurrences ?? item.frequency;
-    const stageLabel = promptOnly ? "From memory" : checking ? "Model answer" :
-      rankLabel + " #" + displayedRank.toLocaleString();
+    const stageLabel = promptOnly ? (wordMode ? "Check recognition" : "From memory") :
+      revealed ? "Model answer" : displayedRank ? rankLabel + " #" + displayedRank.toLocaleString() : "Word review";
     const canContinue = position + 1 < scopedItems.length;
     const practiceLabel = rated ? "Practice again" : "Practice this " + (wordMode ? "word" : "sentence");
     const practiceControl = '<button type="button" class="button button-' + (rated && canContinue ? "secondary" : "primary") +
@@ -305,19 +317,21 @@
     target.innerHTML = '<div class="spoken-sheet"><div class="spoken-prompt"><p class="spoken-stage-label">' +
       esc(stageLabel) + '</p>' +
       (promptOnly ? '<h2 class="spoken-term" tabindex="-1" id="spoken-focus">' + esc(english(item)) +
-        "</h2><p>Say this in Mandarin. Then check.</p>" :
+        (wordMode ? "</h2><p>Choose the Mandarin word that matches.</p>" : "</h2><p>Say this in Mandarin. Then check.</p>") :
         '<h2 class="spoken-term" lang="zh-Hans" tabindex="-1" id="spoken-focus">' +
         highlight(han(item), scope.word || scope.char) + "</h2>" +
         '<p class="spoken-pinyin" lang="zh-Latn-pinyin">' + esc(item.pinyin) +
         '</p><p class="spoken-meaning">' + esc(english(item)) + "</p>") +
       '</div>' + (promptOnly ? '' : '<div class="spoken-audio">' + sound(han(item)) + '</div>') + '</div>' +
-      (!checking ? '<div class="spoken-actions">' +
+      (promptOnly && wordMode ? wordQuestion(item) : !checking && !(wordMode && reviewing && rated) ? '<div class="spoken-actions">' +
       (promptOnly ? '<button type="button" class="button button-primary" data-spoken-action="reveal">Show answer</button>' :
         practiceControl) + '</div>' : '') +
       '<p class="audio-message" data-audio-status role="status"></p>' +
       (checking ? '<div class="spoken-review-controls"><p>Did you remember it?</p>' +
         '<div class="spoken-actions"><button type="button" class="button button-secondary" data-spoken-action="again">Try again</button>' +
         '<button type="button" class="button button-primary" data-spoken-action="remembered">Remembered</button></div></div>' : "") +
+      (wordMode && reviewing && rated ? (singleReview ? reviewLinks() :
+        '<div class="spoken-actions"><button type="button" class="button button-primary" data-spoken-action="review-next">Continue</button></div>') : '') +
       (!reviewing && focusedPractice ? '<button type="button" class="text-link spoken-cancel" data-spoken-action="cancel">Back to lesson</button>' : "") +
       (!reviewing && !focusedPractice ? '<div class="pagination spoken-pager" aria-label="Step through lessons">' +
       '<button type="button" class="button button-secondary" data-spoken-action="previous"' + (position === 0 ? " disabled" : "") +
@@ -359,6 +373,8 @@
     recalling = reviewing;
     revealed = false;
     rated = false;
+    wordChoices = [];
+    wordResult = undefined;
     container.querySelector("#spoken-review-status").textContent = "";
     remember(scopedItems[position]);
     if (!query) listPage = Math.floor(position / listSize);
@@ -371,13 +387,23 @@
     const isWords = mode === "words";
     const all = isWords ? words : sentences;
     reviewing = params.get("due") === "1";
+    const reviewRank = reviewing && Number(params.get("rank"));
+    const reviewWord = reviewing && isWords && params.get("word");
+    singleReview = Boolean(reviewRank || reviewWord);
     scope = reviewing ? {} : { char: params.get("char"), word: params.get("word") };
     const filtered = scope.char || scope.word;
-    scopedItems = reviewing ? dueItems(mode, all, loadReviews(), Date.now()) : all.filter((item) => scope.char ? han(item).includes(scope.char) :
+    scopedItems = reviewing ? dueItems(mode).filter((item) => !singleReview ||
+      (reviewWord ? han(item) === reviewWord : rankOf(item) === reviewRank)) : all.filter((item) => scope.char ? han(item).includes(scope.char) :
       scope.word && !isWords ? includesWord(item, scope.word) : true);
+    if (singleReview && params.has("again") && !scopedItems.length) {
+      const item = isWords ? (reviewWord ? wordByText.get(reviewWord) || window.PinWordBank?.getEntry(reviewWord) : wordByRank.get(reviewRank)) :
+        sentenceByRank.get(reviewRank);
+      const record = item && window.PinReviewSchedule.get(isWords ? "word" : "sentence", isWords ? han(item) : rankOf(item));
+      if (record?.stage === -1) scopedItems = [item];
+    }
     reviewTotal = scopedItems.length;
     reviewMisses = new Map();
-    if (!all.length || !window.PinReviewSchedule?.next) {
+    if (!all.length || !window.PinReviewSchedule?.grade) {
       return false;
     }
     query = "";
@@ -427,10 +453,18 @@
       revealed = action === "reveal";
       if (!revealed) {
         rated = false;
+        wordChoices = [];
         container.querySelector("#spoken-review-status").textContent = "";
       }
       renderCard(true);
     }
+    if (mode === "words" && recalling && !revealed && (action === "word-choice" || action === "unsure")) {
+      const selected = wordChoices[Number(button.dataset.spokenChoice)];
+      if (action === "word-choice" && !selected) return;
+      revealed = true;
+      rate(Boolean(selected && han(selected) === han(scopedItems[position])), "checked");
+    }
+    if (action === "review-next" && reviewing && rated) nextInDeck(wordResult);
     if (action === "remembered" || action === "again") rate(action === "remembered");
   });
 

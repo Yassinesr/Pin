@@ -77,12 +77,17 @@
     return advanced ? [first, another, ice] : [first, reverse ? heat : ice, another];
   }
 
+  function choiceState(key, selected, correct) {
+    if (correct === null) return ' aria-pressed="' + (key === selected) + '"';
+    if (key !== selected) return "";
+    return ' data-result="' + (correct ? "correct" : "retry") + '"';
+  }
+
   function personButtons(peopleKeys, selected, correct, locked = false) {
     return '<div class="scene-people">' + peopleKeys.map((key) => {
       const person = people[key];
-      const state = key === selected ? correct ? "correct" : "retry" : "";
       return '<button type="button" class="scene-person" data-scene-choice="' + key + '"' +
-        (state ? ' data-result="' + state + '"' : "") + (locked ? " disabled" : "") + '><img src="art/' + person.picture +
+        choiceState(key, selected, correct) + (locked ? " disabled" : "") + '><img src="art/' + person.picture +
         '" alt="" width="384" height="480"><span>' + person.label + "</span></button>";
     }).join("") + "</div>";
   }
@@ -111,7 +116,7 @@
   function choiceButtons(choices, selected, correct, locked = false) {
     return '<div class="scene-choices">' + choices.map(([key, label]) =>
       '<button type="button" class="button button-secondary" data-scene-choice="' + key + '"' +
-      (key === selected ? ' data-result="' + (correct ? "correct" : "retry") + '"' : "") +
+      choiceState(key, selected, correct) +
       (locked ? " disabled" : "") + ">" + label + "</button>"
     ).join("") + "</div>";
   }
@@ -131,7 +136,7 @@
     let board;
     if (finished) {
       board = '<div class="scene-finish"><h2 tabindex="-1" data-scene-heading>' + activity.done + '</h2>' +
-        '<p>' + (isFriend ? "Your turn to send a clue." : "Take the customer’s side and ask for a change.") + "</p>" +
+        '<p>' + (isFriend ? "Your turn to practice a clue." : "Take the customer’s side and ask for a change.") + "</p>" +
         (isFriend ? "" : counterMarkup(cups, drink)) + "</div>" +
         footerMarkup('<button type="button" class="button button-primary" data-scene-action="switch">Switch sides</button>',
           '<button type="button" class="button button-secondary" data-scene-action="restart">Play again</button>');
@@ -166,6 +171,16 @@
     return clues.filter((clue) => round.people.includes(clue.answer));
   }
 
+  function exampleReply(round) {
+    let reply = '<p lang="zh-Hans">找到你啦！</p><p>I found you!</p>';
+    if (round.mode === "cafe") {
+      const cups = round.selected === "ice-last" ? ["hot", "hot"] : ["hot"];
+      setOrder(cups, round.selected);
+      reply = '<p lang="zh-Hans">好，没问题。</p><p>Sure, no problem.</p>' + counterMarkup(cups, round.drink);
+    }
+    return '<details class="scene-reply"><summary>See an example reply</summary>' + reply + '</details>';
+  }
+
   function speakRound(round, focusSelector) {
     const isFriend = round.mode === "friend";
     const choices = switchChoices(round);
@@ -173,16 +188,14 @@
     const activity = isFriend ? friends : cafe;
     round.host.innerHTML = '<section class="panel scene-game scene-speaking" aria-label="' + activity.title + '">' +
       '<div class="scene-round-head"><h2 tabindex="-1" data-scene-heading>' +
-      (isFriend ? "Send a voice clue" : "Order as the customer") + "</h2></div>" +
+      (isFriend ? "Practice a voice clue" : "Order as the customer") + "</h2></div>" +
       '<p class="scene-intro">' + (isFriend ? "Pick where you’re waiting." : "Pick what you’d like the barista to do.") + "</p>" +
-      (isFriend ? personButtons(round.people, round.selected, Boolean(clue)) :
-        choiceButtons(choices.map(({ answer, label }) => [answer, label]), round.selected, Boolean(clue))) +
+      (isFriend ? personButtons(round.people, round.selected, null) :
+        choiceButtons(choices.map(({ answer, label }) => [answer, label]), round.selected, null)) +
       (clue ? '<div class="scene-model"><h3>Your line</h3><p class="scene-hanzi" lang="zh-Hans">' + clue.text +
         '</p><p>' + clue.meaning + '</p><button type="button" class="button button-secondary" data-scene-action="model">' +
         icon("volume") + ' Hear the model</button><p class="scene-audio-status" data-audio-status role="status"></p></div>' +
-        '<div data-scene-recorder></div><button type="button" class="button button-primary" data-scene-action="send">' +
-        (isFriend ? "Send this clue" : "Send this order") + '</button><div class="scene-reply" data-scene-reply hidden>' +
-        '<p data-scene-reply-label role="status"></p><div data-scene-order></div></div>' : "") +
+        '<div data-scene-recorder></div>' + exampleReply(round) : "") +
       footerMarkup('<button type="button" class="button button-secondary" data-scene-action="restart">New listening round</button>') +
       "</section>";
     if (clue) {
@@ -244,23 +257,6 @@
       "Mandarin audio is unavailable on this device.";
   }
 
-  function sendReply(round) {
-    const reaction = round.host.querySelector("[data-scene-reply]");
-    reaction.hidden = false;
-    const label = reaction.querySelector("[data-scene-reply-label]");
-    if (round.mode === "friend") {
-      const hanzi = document.createElement("span");
-      hanzi.lang = "zh-Hans";
-      hanzi.textContent = "找到你啦！";
-      label.replaceChildren("Your friend found you. ", hanzi);
-    } else {
-      const cups = round.selected === "ice-last" ? ["hot", "hot"] : ["hot"];
-      setOrder(cups, round.selected);
-      reaction.querySelector("[data-scene-order]").innerHTML = counterMarkup(cups, round.drink);
-      label.textContent = "The barista updated your order.";
-    }
-  }
-
   function handleAction(event) {
     const round = session;
     const control = event.target.closest?.("[data-scene-action], [data-scene-choice]");
@@ -294,9 +290,6 @@
       case "switch":
         round.speaking = true;
         speakRound(round, "[data-scene-heading]");
-        break;
-      case "send":
-        sendReply(round);
         break;
       case "restart":
         show(round.host, round.mode, true);

@@ -5,8 +5,7 @@
   const deck = window.SPOKEN_WORDS || [];
   const deckByWord = new Map(deck.map((entry) => [entry.word, entry]));
   const deckByRank = new Map(deck.map((entry) => [entry.rank, entry]));
-  const characterByRank = new Map((window.CURRICULUM || []).map((entry) => [entry.rank, entry]));
-  const validSources = new Set(["study", "spoken", "writing", "paragraphs"]);
+  const validSources = new Set(["study", "spoken", "writing", "paragraphs", "quiz"]);
   const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh-Hans", { granularity: "word" }) : null;
   const characterWords = new Map();
   let storageAvailable = true;
@@ -183,38 +182,36 @@
     return result;
   }
 
-  function importProgress() {
-    const entries = readBank();
-    if (!storageAvailable) return;
-    try {
-      const spoken = readJson(localStorage.getItem("pin.spokenReviews.v1"))?.words || {};
-      const study = readJson(localStorage.getItem("pin.study.v1"))?.entries || {};
-      const written = readJson(localStorage.getItem("pin.writing.v1"))?.written;
-      const rememberedRank = ([, review]) => Number.isInteger(review?.stage) && review.stage >= 0;
-      const spokenWords = Object.entries(spoken).filter(rememberedRank).map(([rank]) => Number(rank));
-      const studyWords = Object.entries(study).filter(rememberedRank)
-        .map(([rank]) => characterWord(characterByRank.get(Number(rank))));
-      const writingWords = Array.isArray(written) ? written.map((rank) => {
-        const entry = characterByRank.get(rank);
-        const word = characterWord(entry);
-        // Older writing exercises showed the character spelling and meaning only.
-        return word?.word === entry?.char ? word : null;
-      }) : [];
-      const spokenResult = remember(entries, spokenWords, "spoken");
-      const studyResult = remember(entries, studyWords, "study");
-      const writingResult = remember(entries, writingWords, "writing");
-      if (spokenResult.changed || studyResult.changed || writingResult.changed) save();
-    } catch {
-      storageAvailable = false;
-    }
+  function isKnown(record) {
+    // Bulk self-reports in earlier versions were stored alongside reviews.
+    // Keep those entries visible, but count only a successful word-level check.
+    return record?.stage >= 0 && record.evidence === "checked";
+  }
+
+  function getEntry(word, review = window.PinReviewSchedule?.get("word", word)) {
+    const entry = readBank().get(word) || normalizeEntry(word);
+    if (!entry) return null;
+    const sources = [...new Set([...(entry.sources || []), ...(review?.source ? [review.source] : [])])];
+    const status = isKnown(review) ? "known" : review ? "learning" : "seen";
+    return { ...entry, sources, status };
+  }
+
+  function getEntries() {
+    const stored = readBank();
+    const reviews = new Map((window.PinReviewSchedule?.list("word") || []).map(({ id, ...review }) => [id, review]));
+    return [...new Set([...stored.keys(), ...reviews.keys()])]
+      .map((word) => getEntry(word, reviews.get(word) ?? null))
+      .filter(Boolean)
+      .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.word.localeCompare(b.word, "zh-Hans"));
   }
 
   function getWords() {
-    return [...readBank().values()].sort((a, b) =>
-      (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.word.localeCompare(b.word, "zh-Hans"))
-      .map((entry) => ({ ...entry, sources: [...entry.sources] }));
+    return getEntries().filter(({ status }) => status === "known");
   }
 
-  window.PinWordBank = { add, characterWord, getWords, has: (word) => readBank().has(normalizedWord(word)) };
-  importProgress();
+  function has(word) {
+    return isKnown(window.PinReviewSchedule?.get("word", normalizedWord(word)));
+  }
+
+  window.PinWordBank = { add, characterWord, getEntries, getEntry, getWords, has };
 })();

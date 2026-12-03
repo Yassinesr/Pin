@@ -48,9 +48,26 @@
     const database = await openDatabase();
     return new Promise((resolve, reject) => {
       const transaction = database.transaction(storeName, mode);
-      const request = action(transaction.objectStore(storeName));
-      transaction.oncomplete = () => resolve(request.result);
-      transaction.onabort = () => reject(transaction.error ?? request.error ?? new Error("Voice Album storage was interrupted."));
+      let request;
+      transaction.oncomplete = () => resolve(request?.result);
+      transaction.onabort = () => reject(transaction.error ?? new Error("Voice Album storage was interrupted."));
+      try {
+        request = action(transaction.objectStore(storeName));
+      } catch (error) {
+        transaction.abort();
+        reject(error);
+      }
+    });
+  }
+
+  function readAll() {
+    return transact("readonly", (store) => store.getAll());
+  }
+
+  function replaceAll(takes) {
+    return transact("readwrite", (store) => {
+      store.clear();
+      for (const take of takes) store.add(take);
     });
   }
 
@@ -269,7 +286,7 @@
       }, true);
     }
     try {
-      const takes = await transact("readonly", (store) => store.getAll());
+      const takes = await readAll();
       if (view !== state) return;
       state.takes = takes.sort((a, b) => b.recordedAt - a.recordedAt || b.id.localeCompare(a.id));
       const requested = takes.find((take) => take.id === params.get("take"));
@@ -284,7 +301,7 @@
     }
   }
 
-  window.PinVoiceAlbum = { show, hide, saveTake, readPrompt };
+  window.PinVoiceAlbum = { show, hide, saveTake, readPrompt, backup: { readAll, replaceAll } };
   window.addEventListener("pagehide", (event) => {
     if (event.persisted && view) stopPlayback(view.host);
     else hide();
