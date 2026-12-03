@@ -6,9 +6,9 @@
   const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (mark) => escapes[mark]);
   const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
-  const routes = new Set(["today", "lesson", "review", "read", "word-bank", "voice-album", "backup", "methods"]);
+  const routes = new Set(["today", "lesson", "review", "read", "word-bank", "characters", "voice-album", "backup", "methods"]);
   // Earlier versions used these addresses. Send saved links to the closest page.
-  const aliases = new Map([["paragraphs", "read"], ["words", "word-bank"], ["learn", "lesson"]]);
+  const aliases = new Map([["paragraphs", "read"], ["words", "word-bank"], ["learn", "lesson"], ["writing", "characters"], ["signs", "characters"]]);
   const navFor = { lesson: "today", review: "today", "voice-album": "read" };
   const logKey = "pin.today.v1";
   const dailyWords = 5;
@@ -46,6 +46,13 @@
       basis: "In a study of Mandarin learners, more informative contexts helped readers infer unfamiliar word meanings.",
       source: "Zhu et al., 2026",
       url: "https://pubmed.ncbi.nlm.nih.gov/42223698/",
+    },
+    {
+      title: "Write characters from memory",
+      action: "On the Characters page, watch the stroke order and trace a character. Then switch to From memory and write it from its sound and meaning.",
+      basis: "Experiments with adult Mandarin learners found that handwriting supported recognition and links between characters and their meanings. Pín checks each stroke against a model as you write.",
+      source: "Guan et al., 2011",
+      url: "https://sites.pitt.edu/~perfetti/PDF/Writing%20strengthens%20Guan%20JEP.pdf",
     },
     {
       title: "Read passages you can mostly understand",
@@ -170,8 +177,18 @@
     return '<a class="text-link" target="_blank" rel="noopener noreferrer" href="' + escape(url) + '">' + escape(label) + "</a>";
   }
 
+  function characterCoverage() {
+    const corpus = window.CORPUS || {};
+    const total = (window.CURRICULUM || []).length;
+    const core = Number(corpus.coreCount);
+    const coverage = Number(corpus.coreCoverage);
+    return core && coverage ? "The top " + core.toLocaleString() + " characters account for " + coverage.toFixed(1) +
+      "% of character occurrences in that corpus, and all " + total.toLocaleString() + " reach " + Number(corpus.coverage || 99).toFixed(0) + "%." : "";
+  }
+
   function renderMethods() {
     const words = window.WORD_CORPUS || {};
+    const corpus = window.CORPUS || {};
     const sources = "<section><h2>Words</h2><p>" +
       escape(words.description || "Words follow their frequency in SUBTLEX-CH film and TV subtitles.") + "</p><p>" +
       escape(words.selection || "") + '</p><div class="corpus-links">' +
@@ -180,20 +197,29 @@
       "<section><h2>Dictionary</h2><p>Pinyin and meanings are adapted from CC-CEDICT, published by MDBG, under CC BY-SA 4.0.</p>" +
       '<div class="corpus-links">' + sourceLink(words.dictionaryUrl || "https://www.mdbg.net/chinese/dictionary?page=cc-cedict", "CC-CEDICT") +
       sourceLink(words.licenseUrl || "https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") + "</div></section>" +
+      "<section><h2>Characters</h2><p>The character list follows Jun Da’s frequency list of modern written Chinese. " +
+      escape(characterCoverage()) + "</p>" + '<div class="corpus-links">' +
+      sourceLink(corpus.url || "https://lingua.mtsu.edu/chinese-computing/statistics/index.html", "Jun Da’s character frequency lists") +
+      (corpus.paperUrl ? sourceLink(corpus.paperUrl, "Corpus methodology") : "") + "</div></section>" +
       "<section><h2>Passages</h2><p>The reading scenes are original everyday situations written for Pín.</p></section>" +
       "<section><h2>Audio and speech</h2><p>Playback uses your device’s Mandarin text-to-speech voice. " +
       "Read aloud transcribes your recording on this device. Recordings stay in this browser unless you back them up.</p></section>";
     const research = methods.map((item) => "<section><h2>" + escape(item.title) + "</h2><p>" + escape(item.action) + "</p><p>" +
       escape(item.basis) + '</p><div class="corpus-links">' + sourceLink(item.url, item.source) +
       (item.moreUrl ? sourceLink(item.moreUrl, item.moreSource) : "") + "</div></section>").join("");
+    const writing = "<section><p>Stroke matching uses Hanzi Writer. Its character graphics come from Make Me a Hanzi and are based on fonts by Arphic Technology.</p>" +
+      '<div class="corpus-links">' + sourceLink("https://hanziwriter.org/license.html", "Hanzi Writer and data licences") +
+      sourceLink("https://github.com/skishore/makemeahanzi", "Make Me a Hanzi") +
+      sourceLink("handwriting-data/ARPHICPL.TXT", "Arphic Public License") + "</div></section>";
     $("#method-content").innerHTML =
       '<section class="panel method-steps"><h2>Your daily practice</h2><ol>' +
       '<li><a href="#review">Review</a><span>Words you learned earlier come back when they’re due.</span></li>' +
       '<li><a href="#lesson">Learn 5 new words</a><span>Each lesson teaches words from the next passage you can unlock.</span></li>' +
       '<li><a href="#read">Read a passage</a><span>Read a short everyday scene, tap any word you don’t know, and read it aloud.</span></li></ol>' +
-      "<p>Your first passage opens after about 20 words. Every word you learn counts toward the next one.</p></section>" +
+      "<p>Your first passage opens after about 20 words. Every word you learn counts toward the next one. " +
+      'Any time, open <a class="text-link" href="#characters">Characters</a> to look up a character and practice writing it.</p></section>' +
       '<section class="method-topics" aria-labelledby="method-topics-heading"><h2 id="method-topics-heading">Sources and research</h2>' +
-      [["Why this routine helps", research], ["Where the words come from", sources]].map(([title, content]) =>
+      [["Why this routine helps", research], ["Where the words come from", sources], ["Handwriting credits", writing]].map(([title, content]) =>
         '<details class="today-details"><summary>' + escape(title) + icon("chevron") +
         '</summary><div class="method-sections">' + content + "</div></details>").join("") + "</section>";
   }
@@ -211,6 +237,7 @@
     if (route === "read") window.PinParagraphs?.hide();
     if (route === "voice-album") window.PinVoiceAlbum?.hide();
     if (route === "backup") window.PinProgressBackup?.hide();
+    if (route === "characters") window.PinCharacters?.hide();
     if (route === "lesson" || route === "review") window.PinLessons?.leave();
   }
 
@@ -221,6 +248,7 @@
 
   function showRoute(route, params = new URLSearchParams(), focus = true) {
     if (route === currentRoute && params.toString() === currentSearch) return;
+    const previous = currentRoute;
     if (currentRoute && currentRoute !== route) leave(currentRoute);
     currentRoute = route;
     currentSearch = params.toString();
@@ -249,6 +277,10 @@
       else unavailable($("#paragraph-content"), "Reading practice", "read");
     }
     if (route === "word-bank") window.PinWordBankPage?.show(params);
+    if (route === "characters") {
+      if (window.PinCharacters) window.PinCharacters.show(params);
+      else unavailable($("#characters-content"), "Characters", "characters");
+    }
     if (route === "voice-album") window.PinVoiceAlbum?.show($("#voice-album-content"), params);
     if (route === "backup") window.PinProgressBackup?.show($("#backup-content"));
     if (route === "methods" && !$("#method-content").hasChildNodes()) renderMethods();
@@ -259,7 +291,8 @@
     if (focus) {
       window.scrollTo(0, 0);
       const study = route === "lesson" || route === "review" ?
-        $("#view-" + route + " #study-word") || $("#view-" + route + " h2[tabindex]") : null;
+        $("#view-" + route + " #study-word") || $("#view-" + route + " h2[tabindex]") :
+        route === "characters" && previous === "characters" ? $("#character-title") : null;
       if (!study) heading?.setAttribute("tabindex", "-1");
       (study || heading || $("#main")).focus({ preventScroll: true });
     }

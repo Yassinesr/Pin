@@ -10,6 +10,8 @@ Each day has three steps:
 
 The first passage opens after four lessons. The 23 scenes are all readable after about 25 lessons.
 
+Alongside the daily steps, the **Characters** page lists the 2,838 most common characters with meanings and examples. It also has stroke-checked writing practice: trace a character, or write it from its sound and meaning.
+
 ## Run locally
 
 Clone the GitHub repository and start a local server:
@@ -33,11 +35,12 @@ The app is plain HTML, CSS, and JavaScript. Edit the files in `dist/` directly. 
 | Review | `#review` | Up to 20 due words per session. A missed word comes back before the session ends. |
 | Read | `#read` | The reading passage, word help, read-aloud recording and transcript. |
 | My recordings | `#voice-album` | Saved read-aloud takes, linked from Read. |
-| My words | `#word-bank` | Every word you've started, with its status and next review. |
+| My words | `#word-bank` | Every word you've started, with its status, next review, and links to write its characters. |
+| Characters | `#characters` | One character at a time: meaning, example, your words that use it, and writing practice. Below it is the full list, which you can search or filter to characters in your words or ones you've written. |
 | How Pín works | `#methods` | The routine, the research behind it, and data credits. |
 | Back up progress | `#backup` | Download or restore progress and recordings. |
 
-Addresses from earlier versions (`#learn`, `?view=words`, `#paragraphs` and the removed game, tone, writing and character pages) redirect to the closest page.
+Addresses from earlier versions (`#learn`, `?view=words`, `#paragraphs`, `#writing` and the removed game and tone pages) redirect to the closest page.
 
 ## Tests
 
@@ -64,7 +67,9 @@ for (const word of PinParagraphEngine.lessonWords(40)) {
 
 - Ghent University provides the SUBTLEX-CH word-frequency download and a research citation. Commercial redistribution terms for the frequency file remain unverified. [SUBTLEX-CH downloads](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexch)
 - Keep CC BY-SA 4.0 attribution and share-alike for distributed CC-CEDICT adaptations. [CC-CEDICT licence](https://cc-cedict.org/wiki/)
-- The reading scenes are original to Pín. Jun Da's character lists, the spoken-sentence corpus and the Arphic stroke data are no longer shipped.
+- The project owner confirmed that permission was obtained to use Jun Da's character frequency lists commercially. The Characters page uses ranks and coverage from those lists. The permission itself defines the scope of use. [Jun Da's copyright notice](https://lingua.mtsu.edu/chinese-computing/copyright.html)
+- Keep the Arphic Public License and credits with the stroke data. [Hanzi Writer data licence](https://hanziwriter.org/license.html)
+- The reading scenes are original to Pín. The spoken-sentence corpus is no longer shipped.
 
 ## Source map
 
@@ -73,5 +78,6 @@ for (const word of PinParagraphEngine.lessonWords(40)) {
 - `dist/spoken-words.js`: the 1,000-word frequency deck. `dist/paragraph-scenes.js` and `dist/paragraph-lexicon.js`: reading scenes and their word data.
 - `dist/paragraph-engine.js`: passage selection and lesson targeting. `dist/paragraphs.js`: the Read page.
 - `dist/paragraph-speech.js`, `dist/mandarin-asr.js`, `dist/voice-album.js`: recording, transcription and saved takes. `dist/speech.js`: text-to-speech.
+- `dist/curriculum.js`: the character list. `dist/characters.js`: the Characters page and writing practice. `dist/handwriting-data/`: stroke data.
 - `dist/progress-backup.js`: backup and restore.
-- See [Vosk](dist/vendor/mandarin-asr/NOTICE.txt) for third-party credits and licence information. Keep the notice with the assets.
+- See [stroke data](dist/handwriting-data/credits.txt), [Hanzi Writer](dist/vendor/hanzi-writer-LICENSE.txt) and [Vosk](dist/vendor/mandarin-asr/NOTICE.txt) for third-party credits and licence information. Keep the notices with the assets.

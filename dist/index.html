@@ -12,9 +12,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20">
   <link rel="stylesheet" href="library-ui.css?v=20">
-  <link rel="stylesheet" href="study.css?v=20">
+  <link rel="stylesheet" href="study.css?v=21">
+  <link rel="stylesheet" href="characters.css?v=21">
   <link rel="stylesheet" href="voice-album.css?v=20">
   <link rel="stylesheet" href="progress-backup.css?v=20">
+  <script defer src="curriculum.js?v=5"></script>
   <script defer src="spoken-words.js?v=5"></script>
   <script defer src="review-schedule.js?v=20"></script>
   <script defer src="word-bank.js?v=20"></script>
@@ -28,8 +30,10 @@
   <script defer src="progress-backup.js?v=20"></script>
   <script defer src="paragraph-speech.js?v=20"></script>
   <script defer src="paragraphs.js?v=20"></script>
-  <script defer src="word-bank-page.js?v=20"></script>
-  <script defer src="app.js?v=20"></script>
+  <script defer src="word-bank-page.js?v=21"></script>
+  <script defer src="vendor/hanzi-writer.min.js?v=6"></script>
+  <script defer src="characters.js?v=21"></script>
+  <script defer src="app.js?v=21"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,6 +44,7 @@
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-writing" viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11-1 4.5zM13.5 6l4 4M11 20h9"/></symbol>
     <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
   </svg>
   <div class="shell">
@@ -53,6 +58,7 @@
           <a href="#today" class="nav-link" data-route="today" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg> Today <span id="nav-due" class="nav-count" hidden></span></a>
           <a href="#read" class="nav-link" data-route="read"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> Read</a>
           <a href="#word-bank" class="nav-link" data-route="word-bank"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg> My words</a>
+          <a href="#characters" class="nav-link" data-route="characters"><svg class="icon" aria-hidden="true"><use href="#icon-writing"/></svg> Characters</a>
         </div>
       </nav>
       <div class="sidebar-footer">
@@ -151,6 +157,14 @@
         <section id="view-word-bank" data-view hidden>
           <div class="page-heading"><h1>My words</h1></div>
           <div id="word-bank-content"></div>
+        </section>
+
+        <section id="view-characters" data-view hidden>
+          <div class="page-heading">
+            <h1>Characters</h1>
+            <p>Look up any common character, see it in use, and practice writing it.</p>
+          </div>
+          <div id="characters-content"></div>
         </section>
 
         <section id="view-backup" data-view hidden>

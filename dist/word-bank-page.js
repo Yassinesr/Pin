@@ -24,10 +24,14 @@
     const passage = window.PinParagraphEngine?.availableFor(entry.word) ?
       '<a class="text-link" href="#read?word=' + encodeURIComponent(entry.word) + '">Read it in a passage</a>' : "";
     const note = reviewNote(entry);
+    const characters = [...new Set(Array.from(entry.word))].filter((han) => window.PinCharacters?.has(han));
+    const write = characters.length ? '<span class="bank-write">Write ' + characters.map((han) =>
+      '<a class="text-link" lang="zh-Hans" href="#characters?char=' + encodeURIComponent(han) + '" aria-label="Write ' + esc(han) + '">' +
+      esc(han) + "</a>").join("") + "</span>" : "";
     return '<li class="bank-row" data-audio-scope><div class="bank-term"><div class="bank-reading"><strong lang="zh-Hans">' + word +
       '</strong><span lang="zh-Latn-pinyin">' + esc(entry.pinyin) + "</span></div><p>" + esc(entry.gloss) + "</p>" +
       '<p class="bank-meta"><span class="bank-status" data-status="' + esc(entry.status) + '">' + esc(statusLabels[entry.status]) + "</span>" +
-      (note ? "<span>" + esc(note) + "</span>" : "") + passage + "</p></div>" +
+      (note ? "<span>" + esc(note) + "</span>" : "") + passage + write + "</p></div>" +
       '<button type="button" class="button button-secondary bank-listen" data-speak="' + word +
       '" aria-label="Listen to ' + word + '"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg>Listen</button></li>';
   }

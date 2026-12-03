@@ -124,6 +124,8 @@
 .bank-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-top: .25rem; color: var(--muted); font-size: .92rem; }
 .bank-meta .text-link { font-size: .92rem; min-height: 32px; }
 .bank-status { font-weight: 750; color: var(--warm-ink); }
+.bank-write { display: inline-flex; align-items: center; gap: .15rem; }
+.bank-write .text-link { min-width: 32px; justify-content: center; font-size: 1.05rem; }
 .bank-status[data-status="known"] { color: var(--success-ink); }
 
 @media (max-width: 900px) {
