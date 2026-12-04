@@ -44,3 +44,6 @@ Green/red replace blue/red correctness semantics; Ink & Amber remains the brand 
 
 ## Core-first checkpoint
 Read [V0 reconciliation](docs/22_V0_RECONCILIATION.md) and [updated roadmap](docs/17_DEVELOPMENT_ROADMAP.md). No cloud or corpus rights requirement for authored starter content. The 80 starter candidates are draft, not approved. Run `npm install` (pinned TypeScript 5.8.3, lockfile not generated in offline environment), `npm run test:core`, then `python -m http.server 8000 --bind 127.0.0.1` and open `http://localhost:8000/apps/web/`. This minimal TypeScript harness is not the production UI; `Pin_UI_Modern.html` remains the visual reference. Run `python tests/ui_semantics.py` for targeted outcome/finish regression (uses storage shim).
+
+## Local milestone 02
+See [local milestone](docs/23_LOCAL_MILESTONE.md). The TypeScript development harness now has a draft text-only first-look and practice flow, versioned plans and an IndexedDB adapter. It does not replace the approved visual prototype. `npm run test:core` runs both core test suites (13 tests). Real browser/IndexedDB integration remains unverified.

@@ -1,1 +1,12 @@
-{"name":"pin-local-core","private":true,"type":"module","scripts":{"build":"tsc -p tsconfig.json","test:core":"npm run build && node --test tests/learning-engine.test.mjs"},"devDependencies":{"typescript":"5.8.3"}}
+{
+  "name": "pin-local-core",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
