@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {classify,summarize,retrievalRating,append,firstLookNeeded,validVoice} from '../build/packages/learning-engine/index.js';
+const base={id:'e1',sessionId:'s',itemId:'q',targetId:'w',modality:'written',mode:'practice',outcome:'not_sure',firstAttempt:true,hintLevel:0};
+test('five distinct outcomes',()=>{assert.deepEqual([classify(0,0),classify(1,0),classify('not_sure',0),classify('skipped',0),classify('technical_failure',0)],['correct','incorrect','not_sure','skipped','technical_failure']);assert.throws(()=>classify(4,0));});
+test('uncertainty separate from incorrect',()=>assert.deepEqual(summarize([base]),{correct:0,incorrect:0,not_sure:1,skipped:0,technical_failure:0}));
+test('retrieval policy maps uncertainty to Again without relabeling',()=>{assert.equal(retrievalRating(base,true),'Again');for(const e of [{...base,hintLevel:1},{...base,firstAttempt:false},{...base,mode:'check'},{...base,outcome:'skipped'}])assert.equal(retrievalRating(e,true),null);assert.equal(retrievalRating(base,false),null);});
+test('idempotent append and collision rejection',()=>{let a=append([],base);assert.equal(append(a,{...base}),a);assert.throws(()=>append(a,{...base,outcome:'correct'}));assert.throws(()=>append(a,{...base,id:'e2'}));});
+test('first look eligibility and completed-set gate',()=>{let t={id:'w',isolated:true,pairEligible:true};let a={targetId:'w',modality:'written',completedSet:false,outcome:'correct'};assert.deepEqual(firstLookNeeded(t,[a]),['written','audio']);assert.deepEqual(firstLookNeeded(t,[{...a,completedSet:true}]),['audio']);assert.deepEqual(firstLookNeeded(t,[{...a,completedSet:true},{...a,modality:'audio',completedSet:true,outcome:'not_sure'}]),[]);assert.deepEqual(firstLookNeeded({...t,pairEligible:false},[]),['written']);});
+test('reserved voice C',()=>{for(const mode of ['placement','first_look','check']){assert.equal(validVoice(mode,'C'),true);assert.equal(validVoice(mode,'A'),false);assert.equal(validVoice(mode,'B'),false);}assert.equal(validVoice('practice','C'),false);assert.equal(validVoice('practice','A'),true);});
