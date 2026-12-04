@@ -1,8 +1,8 @@
 # Pīn V0: Learning and Behavioral Design Specification
 
-Version 0.2, draft, December 2026. For owner review. Not yet approved for implementation.
+Version 0.3, draft, December 2026. For owner review. Not yet approved for implementation.
 
-This specification covers V0, the engineering prototype of Pīn's learning engine. V0 implements the first training areas of the product vision in [`pin-vision.md`](pin-vision.md): word recall, sound recognition, and sentence comprehension for three contrasts. If this document and the vision conflict, the vision wins and this document is corrected.
+This specification covers V0, the engineering prototype of Pīn's learning engine. V0 implements the first training areas of the product vision in [`pin-vision.md`](pin-vision.md): word recall, sound recognition, sentence comprehension, guided construction and immediate transfer, built on three constructions. V0 is a complete daily session with little content, not a partial product. If this document and the vision conflict, the vision wins and this document is corrected.
 
 ## 0. How to use this document
 
@@ -24,7 +24,8 @@ This specification covers V0, the engineering prototype of Pīn's learning engin
 
 **In scope:**
 - The content in §3
-- Exercises E0–E5
+- Exercises E0–E6, the understanding reveal, immediate transfer and the session review
+- A baseline policy, kept for later comparison (§7.9)
 - Placement, practice sessions and periodic checks
 - The My Chinese screen, and focus sessions in the Train tab (§7.8)
 - Local storage, offline use, export and import
@@ -38,7 +39,7 @@ This specification covers V0, the engineering prototype of Pīn's learning engin
 - A reading library or a full HSK course
 - Generating text or audio at runtime. Audio is generated at build time only (§3.6).
 - A research holdout bank
-- Construction and contextual-transfer exercises (V1)
+- Challenges and further constructions (V1)
 - Dialogues and other connected speech longer than one sentence (V2)
 - Imported vocabulary (V2; it needs a server to generate audio)
 - Native-audio benchmarks (V3)
@@ -63,7 +64,8 @@ This specification covers V0, the engineering prototype of Pīn's learning engin
 | Pair outcome | The result of one matched pair: `both`, `writtenOnly`, `spokenOnly` or `neither`. |
 | Pair-eligible word | `isolatedItem` is true and `isolatedAudioAmbiguous` is false. |
 | Focus word | A word selected for extra practice (§7.2). |
-| Unassisted answer | An answer with at most 2 plays, no slow audio, no pinyin shown and no text shown. |
+| Unassisted answer | An answer with at most 2 plays, no slow audio, no pinyin shown, no text shown and no reveal used. |
+| Construction | A sentence pattern, such as 没 + verb. Words and constructions are the nodes of the knowledge model. |
 
 ## 3. Content
 
@@ -74,6 +76,7 @@ content/
   manifest.json    { "schemaVersion": 1, "contentVersion": "2026.12.0" }
   voices.json
   words.json
+  constructions.json
   families.json    (families, each containing its sentences)
   clips.json
   audio/<clipId>.m4a
@@ -123,6 +126,8 @@ interface Sentence {
   pinyin: string;
   translation: string;           // English; used as option text
   features: { time: Time; polarity: Polarity; aspect: Aspect };
+  constructionIds: string[];     // at least one
+  acceptedOrders: string[];      // other grammatical orders of the same tokens, in Hanzi, e.g. 昨天我没去学校。 [NATIVE]
   recorded: boolean;             // false for check-bank variants that only supply distractors
   review: Review;
 }
@@ -134,6 +139,16 @@ interface Family {
   stimulusIds: string[];         // sentences that may be shown; check bank: exactly 1
   sentences: Sentence[];         // 3–4
   note: string;                  // one-line explanation shown in practice feedback [NATIVE]
+  review: Review;
+}
+
+interface Construction {
+  id: string;                    // "c-mei-past-negation"
+  label: string;                 // shown to learners: "没 + verb: didn't do something"
+  pattern: string;               // "Subject + (time) + 没 + verb (+ object)"
+  requiresWords: string[];       // words the pattern itself uses, e.g. 没
+  requiresConstructions: string[];
+  note: string;                  // short explanation shown at the third reveal step [NATIVE]
   review: Review;
 }
 
@@ -175,7 +190,7 @@ Illustrative check family [NATIVE]:
 | Words | 80, of which about 60 are pair-eligible |
 | Practice families | 20, each with 3 recorded sentences (60 sentences) |
 | Check families | 40, each with 1 recorded stimulus and 2–3 text-only variants |
-| Contrast types | time, negation, selected uses of 了 |
+| Constructions | 3: time reference, negation with 没 and 不, selected uses of 了 |
 | Voices | 3: A and B for practice, C for probes only |
 | Natural clips | 400: words 80 × 3 (A, B, C), practice sentences 60 × 2 (A, B), check stimuli 40 × 1 (C) |
 | Slow clips | 120: practice sentences 60 × 2 (A, B) at speed 0.8 [DEFAULT]. None for words or probes. |
@@ -213,7 +228,10 @@ Illustrative check family [NATIVE]:
 - **V15** A release build loads only `approved` items. A dev build may load `draft` items and then shows a "DRAFT CONTENT" banner.
 - **V16 (warning)** A word appears in no practice sentence.
 - **V17 (warning)** A check stimulus is longer than 12 characters [DEFAULT].
-- **V18** No voice C clip targets a word item used in practice or a practice-bank sentence. No voice A or B clip targets a check-bank stimulus.
+- **V18** No voice C clip targets a practice-bank sentence, and no voice A or B clip targets a check-bank stimulus. Voice C word clips exist but are played only in probes (T-24).
+- **V19** Every sentence has at least one `constructionId`, and each one exists.
+- **V20** Every entry in `acceptedOrders` uses exactly the same tokens as its sentence.
+- **V21** The prerequisites between constructions contain no cycles.
 
 ### 3.5 Review workflow
 
@@ -339,6 +357,24 @@ E3a and E3b are logged as dictation. Neither counts as listening evidence, and n
   - the stimulus tokens that are not shared by every sentence in the family, highlighted
   - the family's `note`
 
+**The understanding reveal (E4 and E5, practice only)**
+- Before answering, the learner can tap "Reveal" up to three times. Each tap adds one step:
+  1. pinyin (for E5, the Hanzi too)
+  2. each word's gloss
+  3. the construction's `note`
+- The deepest step reached is logged as `revealLevel` (0–3). Any reveal makes the answer assisted.
+- The reveal is never available in probes.
+
+**E6 Build the sentence (practice only)**
+- Stimulus: the English translation of an eligible practice-bank sentence.
+- Tiles:
+  - the sentence's tokens without punctuation, shuffled
+  - one distractor tile: a token that appears in a sibling sentence but not in this one, such as 不 instead of 没 or 今天 instead of 昨天. If there is none, no distractor is added.
+- Scoring: correct when the order matches the sentence or one of its `acceptedOrders`, and the distractor isn't used.
+- Eligible: practice-bank sentences that are eligible (§5.2), for a construction the learner has already answered at least one E4 or E5 item on.
+- Feedback: the correct sentence, voice A's clip, and the construction's tokens highlighted.
+- E6 never appears in probes and doesn't update scheduler cards.
+
 ## 5. Evidence
 
 ### 5.1 Event log
@@ -354,7 +390,7 @@ interface AnswerEvent {
   contentVersion: string;
   sessionId: string;
   sessionKind: 'placement' | 'practice' | 'check';
-  exercise: 'E1' | 'E2' | 'E3a' | 'E3b' | 'E4' | 'E5';
+  exercise: 'E1' | 'E2' | 'E3a' | 'E3b' | 'E4' | 'E5' | 'E6';
   role: 'probe' | 'practice' | 'retry';
   wordId?: string;
   sentenceId?: string;
@@ -370,7 +406,8 @@ interface AnswerEvent {
     perSyllable: { spellingOk: boolean; toneOk: boolean }[];
   };
   correct: boolean;
-  assistance: { plays: number; slowPlays: number; pinyinShown: boolean; textShown: boolean };
+  assistance: { plays: number; slowPlays: number; pinyinShown: boolean; textShown: boolean; revealLevel: number };
+  transfer: boolean;             // an immediate-transfer item (§7.3a)
   responseMs: number;            // from the end of the audio, or from display for written items
   focusAtTime: boolean;          // whether the word was a focus word when asked
 }
@@ -383,6 +420,7 @@ interface SessionEvent {
   sessionId: string;
   kind: 'placement' | 'practice' | 'check';
   action: 'start' | 'end' | 'abandon' | 'resume';
+  policy: 'adaptive' | 'baseline';
 }
 interface SettingEvent { type: 'setting'; id: string; at: string; key: 'weeklyPlan'; value: number }
 ```
@@ -399,6 +437,10 @@ Derived state is recomputed from the log. Caching is allowed.
 
 **Per check family:**
 - `usedInCheck` becomes true once its stimulus has been shown in any check, including an abandoned one.
+
+**Per construction and modality:**
+- `constructionRecent[construction][modality]`: the unassisted first-attempt results of the last 6 [DEFAULT] practice answers on sentences containing the construction. Written means E4 and spoken means E5.
+- Used only to select practice. Never shown as a result.
 
 **Eligible sentence:** a sentence is eligible when every word in it with `isolatedItem: true` is `writtenKnown`. Only eligible sentences are used in E4, E5 and check sentence blocks. This makes check sentences measure the central question directly: spoken sentences made of words the learner recognizes in writing.
 
@@ -419,7 +461,7 @@ Derived state is recomputed from the log. Caching is allowed.
 - Each word has one card per modality: a written card for `isolatedItem` words and a spoken card for pair-eligible words. Cards are created when the word's first probe is answered.
 - **What updates cards:** only the first answer to a card in a session, and never a retry.
   - E1 updates the written card and E2 updates the spoken card.
-  - E0, E3, E4 and E5 don't update cards.
+  - E0, E3, E4, E5 and E6 don't update cards.
 - **Ratings:**
   - correct and unassisted: Good
   - correct with assistance: Hard
@@ -435,7 +477,7 @@ Derived state is recomputed from the log. Caching is allowed.
 
 ### 7.1 Size and time
 
-- 24 scored items [DEFAULT], plus E0 cards and retries.
+- 36 scored items [DEFAULT], about 8–10 minutes, plus E0 cards, retries and the session review.
 - The time estimate on Today is the number of scored items × the learner's median response time over their last 100 answers, plus 5 seconds per E0 card, rounded to whole minutes. Before any data exists, 12 seconds per item is used [DEFAULT].
 
 ### 7.2 Focus words
@@ -457,7 +499,7 @@ Within each group, the most recent `latestPairAt` comes first, then the lower `f
 
 **1. First look**
 - While unmeasured words exist, the session starts with a first-look probe block of up to 6 unmeasured words [DEFAULT], following §8.2 and §8.4.
-- Probe items count toward the 24.
+- Probe items count toward the 36.
 
 **2. Focus words**
 - `writtenOnly`:
@@ -472,7 +514,7 @@ Within each group, the most recent `latestPairAt` comes first, then the lower `f
 - Due FSRS cards for other words, most overdue first, up to 10 [DEFAULT].
 
 **4. Sentences**
-- Fill up to 24 with eligible practice sentences.
+- Fill up to 36 with eligible practice sentences.
 - Use E5 and E4 in a 2:1 ratio.
 - Prefer sentences containing words that were focus words in the last 14 days, then the sentences shown least recently.
 
@@ -480,9 +522,51 @@ Within each group, the most recent `latestPairAt` comes first, then the lower `f
 - If fewer than 12 scored items can be built, the session is shorter.
 - If none can be built, Today shows: "You've practiced everything available for now." It offers a check if one is eligible.
 
+### 7.3a Session shape, construction focus and immediate transfer
+
+**Shape.** Items are arranged in this order:
+1. **Warm-up:** the first 3 items are the easiest available (§7.4).
+2. **Challenge:** 1–2 sentence items (E4 or E5), with the reveal available.
+3. **Targeted training:** focus words and the focus construction.
+4. **Application:** E6 items and transfer items, placed in the last third of the session.
+5. **Closure:** the session review (§7.3b).
+
+**Construction focus:**
+- A construction becomes the focus when both of these hold [DEFAULT]:
+  - its spoken results in `constructionRecent` have at least 3 answers, with at least 2 incorrect
+  - its written results have at least 3 answers, with at least 2 correct
+- There is at most one focus construction per session.
+- It adds 2 E5 items with that construction, using eligible practice sentences, then one E6.
+
+**Immediate transfer:**
+- A transfer item is triggered by:
+  - an E4 or E5 answered incorrectly or with a reveal
+  - any E6
+- Within the next 2–4 items, Pīn asks one E4 or E5 with the same construction. It uses an eligible practice sentence this learner has never seen in any exercise.
+- It is logged with `transfer: true`.
+- If no unseen sentence exists, no transfer item is added. Check-bank sentences are never used.
+
+### 7.3b Session review
+
+After the last scored item:
+- **What is shown:**
+  - Up to 3 [DEFAULT] items from this session that were answered incorrectly on the first attempt.
+  - Priority: E5, then E4, then E2, then the rest.
+- **What each one shows:**
+  - the audio replay
+  - the Hanzi, pinyin and translation
+  - the tokens that changed the meaning, highlighted
+- **Not scored:** the review creates no answer events.
+- **Then one line about the next session,** using only these templates:
+  - "Next time: words you recognized in writing but missed by ear."
+  - "Next time: spoken sentences with {construction label}."
+  - "Next time: words that are due for review."
+  - "Next time: new words."
+- The template is chosen from the next session's first focus item.
+
 ### 7.4 Order
 
-- The first item is the easiest available: an E1 or E2 due card for a word whose `latestPair` is `both`. Otherwise, any E1.
+- The first 3 items are the easiest available: an E1 or E2 due card for a word whose `latestPair` is `both`. Otherwise, any E1.
 - Two consecutive items never share a word or a family.
 - A focus word's items are at least 2 items apart.
 - E0 comes directly before that word's first scored item.
@@ -490,7 +574,7 @@ Within each group, the most recent `latestPairAt` comes first, then the lower `f
 ### 7.5 Retries
 
 - An incorrect practice answer is asked once more, 3–5 items later, with role `retry`.
-- Retries don't count toward the 24.
+- Retries don't count toward the 36.
 - Retries don't affect derived state or the scheduler.
 
 ### 7.6 Difficulty guard
@@ -514,11 +598,22 @@ The Train tab lists the focus areas available in V0. Choosing one builds a norma
 | --- | --- |
 | Vocabulary | E0, E1, E2 (focus words and due cards) |
 | Listening | E0, E2, E3a, E3b, E5 |
-| Sentence Lab | E4, E5 |
+| Sentence Lab | E4, E5, E6 |
 
 - The first-look block (§7.3, step 1) still runs first in any focus session.
 - If a filter leaves fewer than 6 scored items, the area shows "Not enough material for this focus yet."
 - Comprehension, the vision's fourth focus area, isn't part of V0.
+
+### 7.9 Baseline policy
+
+- `buildBaselineSession(...)` is a simpler policy, kept so that the adaptive one can later be compared against it.
+- **Same as adaptive:** first looks, probes, checks, the evidence rules and the exercise mix. The mix is due cards for E1 and E2; E5 and E4 in a 2:1 ratio; and one E6 per 12 items.
+- **Not used:** focus words, construction focus and transfer items.
+- **How items are chosen:** due cards, most overdue first, then eligible practice sentences at random.
+- **Which policy runs:**
+  - `config.policy` chooses it. The default is `adaptive`.
+  - With `config.evaluationMode` on (off by default [DEFAULT]), each learner is assigned one policy at random on first run.
+  - Every session event records the policy used.
 
 ## 8. Probes: placement, first looks and checks
 
@@ -718,7 +813,7 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
 - **T-8 Determinism:** the same log, content and seed give an identical session plan.
 - **T-9 Guard:**
   - In SIM-guess runs, every session where the guard triggered twice ends early.
-  - No session exceeds 24 scored items plus retries.
+  - No session exceeds 36 scored items plus retries.
 - **T-10 Focus:** in SIM-asym runs after placement, at least 80% of focus slots go to `writtenOnly` words while any exist.
 - **T-11 Leaving focus:**
   - A word leaves focus after unassisted correct practice in its weak modality on 2 different days.
@@ -744,6 +839,21 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
 - **T-24 Voices:**
   - Practice items never play a voice C clip.
   - E2 and E5 probes never play a voice A or B clip.
+- **T-25 Building sentences:**
+  - E6 accepts every entry in `acceptedOrders`. For example, 昨天我没去学校 is accepted for 我昨天没去学校.
+  - E6 rejects any answer that uses the distractor tile.
+- **T-26 Reveal:**
+  - Any answer with `revealLevel` above 0 is assisted.
+  - Assisted answers never set pair outcomes, never set `writtenKnown`, and never get a Good rating.
+- **T-27 Transfer:**
+  - Transfer items always use a sentence the learner has never seen.
+  - They never use a check-bank sentence.
+- **T-28 Session review:**
+  - It shows at most 3 items, all first-attempt misses from the same session.
+  - It creates no answer events.
+- **T-29 Baseline:**
+  - Both policies produce valid sessions for every simulated learner type.
+  - Every session event records its policy.
 
 ## 15. Open decisions [OWNER]
 
@@ -768,7 +878,7 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
   - Done when: V9, V13, V14 and V18 pass.
 - **G3 Mechanism**
   - Work: §4–§8 as pure functions, plus the simulated learners.
-  - Done when: T-1 to T-11, T-15, T-16, T-21, T-22 and T-24 pass.
+  - Done when: T-1 to T-11, T-15, T-16, T-21, T-22 and T-24 to T-29 pass.
   - This gate can start before G2, using placeholder or unreviewed audio.
 - **G4 Product**
   - Work: §9–§12.
