@@ -1,0 +1,15 @@
+# Content production and validation
+
+Version 1.0 | 2026-12-04 | Implementation baseline
+
+## Pipeline
+Rights-cleared corpus → candidate lexicon → sense and construction drafts → sentence/dialogue drafts → automated checks → native reviewer → partition assignment → audio generation/review → manifest and release. Machine-generated drafts never directly published. Training/check/research families separated before exposure; near duplicates grouped. Check distractor variants are reserved too. Native reviewer must evaluate entire task, answer options, context and naturalness.
+
+## Validation catalog
+V01 IDs unique; V02 refs resolve; V03 NFC/token offsets roundtrip; V04 senses and pronunciations reviewed; V05 pinyin numeric grammar/ü normalization; V06 homophone exclusion across accepted variants; V07 choices distinct and approved; V08 family split disjoint; V09 required audio metadata approved; V10 context-dependent items flagged; V11 accepted construction alternatives; V12 required rights provenance; V13 clip duration/format/checksum; V14 audio transcript and review match exact version; V15 no draft in production; V16 dependencies exist in downloadable pack; V17 deterministic release hashes. Each validator has a negative fixture. Additional rules may be added with IDs, not silently redefined.
+
+## CSV reviewer workflow
+`review_id, entity_id, version, hanzi, context, meaning, pronunciation, candidate_answers, reviewer, status, reason, reviewed_at`. Export drafts, reviewer approves/rejects/requests revision; import only if entity/version and checksum match. Revisions return to draft, invalidate affected assets, revalidate. Separate audio-review CSV. Retain audit trail. Private reviewer contacts stored separately.
+
+## Initial scope
+80–100 reviewed candidate words for engineering; ~500 for first coherent learning experience depending on rights, review and coverage. Include sufficient grammar, training families, new-context families and reserved checks; default 40 check sentence families with one recorded target each and text-only distractors, not forty sentences spread across ten families. Exhaustion explicit. No mandatory corpus-size claim. Original old app content may be audited but no dependency on old dataset.

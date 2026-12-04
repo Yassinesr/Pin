@@ -1,0 +1,19 @@
+# Behavioral design
+
+Version 1.0 | 2026-12-04 | Implementation baseline
+
+## Three timescales
+Micro: encounter meaningful Chinese → attempt → get informative feedback or reveal → try again independently. Session: familiar warmup → manageable challenge → useful practice → changed context → natural stopping point. Long term: new high-utility language → broader contexts → increasing independence → meaningful next goal.
+
+## Interaction policy
+- No modal interrupting a normal answer except an actual safety/data decision. Introduce one affordance at a time. Use native controls where possible.
+- Signature interaction: Pīn Reveal. Start with actual Chinese; optionally reveal word meanings, then structure, then full meaning. Assistance use is recorded and never erased by a later correct response.
+- Curiosity is the question being resolved, not a variable reward mechanic. Use modest motion only for a meaningful reveal or feedback, obey reduced motion.
+- Show weekly days of meaningful practice as count, not a streak debt. Reminders opt-in, local time, easy disable. Absence triggers short refresher, not punishment.
+- After repeated errors, offer explanation and easier practice or stop; do not demand retries until correct. No automatic downgrade after one wrong answer.
+
+## Proposed defaults (unvalidated)
+10-minute recommended session, max 24 scored items plus bounded retries; after two guard activations end early; weekly goal 3 days, user-editable. A day counts if one scored unassisted or assisted practice attempt occurs; distinguish from completed sessions. No fake percentages, comparative claims or celebration for guessed answers.
+
+## Metrics before opinions
+Track start-to-first-response time, task completion, abandon by step, hint use, successful resume, independent transfer, return after interruption, accessibility defects, optional satisfaction feedback. Compare against earlier UI; no retention claim until real consented data. Do not optimize engagement at cost of learning, or implement punitive streaks.

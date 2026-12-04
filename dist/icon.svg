@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#e8f0ff"/>
-  <rect x="3.5" y="3.5" width="57" height="57" rx="11" fill="none" stroke="#7894c3"/>
-  <text x="32" y="45" fill="#173f88" text-anchor="middle" font-size="37" font-weight="600" font-family="Noto Sans SC, Microsoft YaHei, PingFang SC, sans-serif">频</text>
-</svg>

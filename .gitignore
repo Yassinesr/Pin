@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.local
+raw-corpora/
+private-audio/

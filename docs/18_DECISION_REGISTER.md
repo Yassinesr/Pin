@@ -1,0 +1,28 @@
+# Decision register
+
+Version 1.0 | 2026-12-04 | Implementation baseline
+
+| ID | Decision | Status |
+|---|---|---|
+| D01 | Greenfield, Make the Chinese you know usable | Approved |
+| D02 | Compete through superior execution; don't reject overlap | Approved |
+| D03 | Own corpus-derived coverage; no external frequency list | Approved, supersedes earlier SUBTLEX-led proposal |
+| D04 | 99% target means defined corpus token coverage, not understanding all texts | Required accuracy constraint |
+| D05 | Master inventory determined by measured coverage; 5,000 prior planning scale only | Proposed interpretation, owner verify |
+| D06 | Vocabulary acquisition + transfer, adaptive not fixed order | Approved |
+| D07 | ElevenLabs with QA, no live generation in ordinary lessons | Approved direction; model/voice/plan pending |
+| D08 | Practice/check/research separation, append-only events, suitable FSRS cards | Retained design |
+| D09 | Modern playful UI, useful first, one signature reveal, one primary action, real metrics | Approved principles; UI implementation proposed |
+| D10 | Early learner evaluation after first complete experience | Approved; real trials deferred |
+| D11 | React/Vite + Capacitor + Supabase + Cloudflare R2/static hosting | Proposed, owner confirmation pending |
+| D12 | Guest-first and optional email auth/cloud sync | Proposed |
+| D13 | Singapore backend region | Pending network tests and data obligations |
+| D14 | Domain, trademark, project accounts, paid plans | Pending; no purchases or accounts created |
+| D15 | Native reviewer and corpus rights | Blocking public content release |
+| D16 | Placement optional, 20 pairs; check >=6 days/3 sessions; 10-min sessions | Defaults; resolve earlier contradictory required placement by guest-first policy |
+| D17 | No automatic pronunciation grading, no diagnostic claims | Retained |
+| D18 | Monetization and app-store memberships | Deferred |
+| D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner preference; commercial rights and corpus suitability pending |
+
+## Change control
+Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.

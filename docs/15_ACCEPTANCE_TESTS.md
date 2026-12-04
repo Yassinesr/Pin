@@ -1,0 +1,43 @@
+# Acceptance tests
+
+Version 1.0 | 2026-12-04 | Implementation baseline
+
+Each test is a requirement, not a reported passing result. Unit fixtures use synthetic content labelled as such.
+
+| ID | Acceptance condition |
+|---|---|
+| T01 | Rights gate excludes sources without documented permission; no third-party ranked list dependency |
+| T02 | Coverage fixture exact counts, tie ordering, unknown denominator, k_min and heldout independence |
+| T03 | Corpus split groups duplicate document families; reruns reproduce snapshot hash |
+| T04 | Every V01–V17 validator rejects its own negative fixture |
+| T05 | Practice/check/research sentence families and reserved distractors never overlap |
+| T06 | Removing retry events leaves independent evidence and FSRS unchanged |
+| T07 | Matched pairs same four glosses, counterbalanced, separated, no feedback before set end |
+| T08 | Ineligible homophones/particles excluded; accepted pronunciation variants checked |
+| T09 | Same state, seed, config and content reproduce session plan |
+| T10 | No >24 scored items; repeated guard ends session; additional practice cannot consume holdout |
+| T11 | Written-only and spoken-only observations select appropriate practice; no permanent label |
+| T12 | Focus exits on 2 unassisted successes different days; re-enters via new probe |
+| T13 | No percentage n<20; all stats denominators/dates; coverage never called comprehension |
+| T14 | Check timing and decline follow policy; exhausted families omit block |
+| T15 | Interrupted placement resumes exactly; incomplete pairs excluded; no answer duplication |
+| T16 | Playback failure unscored; previously heard recording never marked unheard |
+| T17 | Pinyin sandhi/ü variants accepted; construction alternatives reviewed |
+| T18 | Audio review/rights/version checksum fails closed; production rejects drafts |
+| T19 | Full downloaded practice with network disabled; no browser TTS fallback in scored release task |
+| T20 | Export/wipe/import reproduces derived state; invalid backup rejected atomically |
+| T21 | Concurrent devices upload duplicates/out-of-order events; deterministic replay matches server |
+| T22 | Clock skew and late events preserve event history; no silent overwrite |
+| T23 | RLS cross-user reads/writes rejected; guest migration requires explicit consent |
+| T24 | Account deletion removes private data per retention policy; local signout isolates account |
+| T25 | 320/390/768/1440 layout no horizontal overflow, keyboard flow and focus restoration |
+| T26 | One primary action per state; no fake learner statistics; reduced motion respected |
+| T27 | Local first attempt persists across reload; retry cannot inflate progress counts |
+| T28 | Content upgrade preserves historical versions and revocation handled safely |
+| T29 | No client secrets in bundle, logs, git or network requests |
+| T30 | Simulator flat/guess does not acquire invented improvement; learning simulator trends reported as synthetic only |
+| T31 | Source corpus coverage result absent when corpus not approved |
+| T32 | Production staging isolation and manual release gate verified |
+
+## Simulators (test only)
+Run 12 weeks × 5 practice days, seeded repetitions: uniform 4-choice guesser, flat written .8/audio .5, asym .95/.3, reverse .3/.95, noisy .5/.5, ceiling, floor, speaker-specific, interrupted, inattentive, learner improving audio .1 per relevant practice day capped .95. Validate policy, counts and invariants; do not interpret simulated improvement as efficacy.

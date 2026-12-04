@@ -1,0 +1,36 @@
+# Pīn — Product vision
+
+Version 1.0 | 2026-12-04 | Implementation baseline
+
+**Make the Chinese you know usable.**
+
+Pīn is a greenfield adaptive Mandarin learning environment that turns existing and newly acquired knowledge into increasingly independent language use. It is not an extension of the old app, a listening-only trainer, a conventional course clone, or an app for accumulating XP. Competition is design intelligence; the goal is better execution, not uniqueness for its own sake.
+
+## Product pillars
+- Coverage-informed: derive recurrence and document dispersion from rights-cleared texts; no dependency on external frequency lists. Prioritize useful language and track lexical coverage with honest denominators.
+- Evidence-driven: written, spoken, retrieval, guided construction and contextual evidence stay separate. No diagnostic or mastery claims based on insufficient evidence.
+- Context-centered: use words and grammatical constructions in meaningful reading, listening and application.
+- Adaptive: one recommended session, suitable difficulty, spaced retrieval, opportunities to acquire new words, and optional exploration.
+- Sustainable: curiosity, competence, autonomy and recovery after absence; no punitive backlog or artificial lives.
+
+## Core audience and scope
+Adult English-interface Mandarin learners, especially people with introductory study who cannot yet use what they know reliably. Allow introductions for unfamiliar words; no HSK credential required. Expand to richer texts, dialogues and independent listening as content matures. HSK is optional curriculum metadata, not the progression engine.
+
+## Product loop
+```mermaid
+flowchart LR
+ A[Encounter] --> B[Attempt]
+ B --> C[Reveal and train]
+ C --> D[Apply in new context]
+ D --> E[Recheck later]
+ E --> A
+```
+
+## UI principles (owner-approved)
+1. Useful over pretty: remove decorative panels that do not help a task.
+2. Keep only one signature interaction: the Pīn Reveal (progressive assistance to meaning). Other controls follow familiar conventions.
+3. Highlight one thing at a time: one primary action per state, a focused training surface, and no competing dashboards.
+4. Trust numbers over opinions: show actual counts, denominators and dates; measure task success and learning outcomes before calling a design superior.
+
+## Evidence limits
+Learner trials remain off until the owner authorizes them. Simulations and expert reviews establish correctness and plausibility, not effectiveness or demand. Do not claim 99% comprehension, unique market positioning, or superiority. The long-term repository is coverage-driven, not arbitrarily capped at 5,000 words. That earlier figure is a planning scale only. See [lexicon](05_FREQUENCY_LEXICON.md) and [evaluation](16_EVALUATION_PROTOCOL.md).

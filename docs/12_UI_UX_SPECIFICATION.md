@@ -1,0 +1,23 @@
+# Responsive UI/UX specification
+
+Version 1.0 | 2026-12-04 | Implementation baseline
+
+## Design direction
+Modern, playful through interaction, not ornament. Use clean sans-serif, bright but restrained teal/lime accent, high contrast, whitespace, rounded functional controls, native interaction patterns. One signature: Pīn Reveal. No presentation-style hero slogans, decorative progress rings, grid of oversized cards, competing colors or fake stats. One primary action per screen/state. Icons paired with labels. Design tokens and accessible semantics shared across web/mobile.
+
+## Screens
+| Screen | Primary task | Secondary functions |
+|---|---|---|
+| Today | Start/resume one session | Session length, real completed practice count, optional next activity |
+| Training | Answer current item | Reveal, play audio, not sure, exit; one continue after feedback |
+| Explore | Choose available practice | Listening, sentences, vocabulary, future immersion; no dead buttons |
+| My Chinese | Inspect actual evidence | Search, filters, counts, dates, backup |
+| Settings | Manage data/account | Preferences, download, deletion, opt-in sync |
+
+Desktop sidebar with content max-width, no giant dashboard. Phone bottom navigation, safe area, full-width focused controls; training hides competing navigation where useful, preserves exit. Large touch targets, no horizontal scrolling at 320 CSS px. Keyboard shortcuts optional and documented. Use responsive breakpoints by content; no duplicate logic. Long text wraps, Chinese fonts system fallback. Motion limited to short reveal/feedback and respects `prefers-reduced-motion`.
+
+## UI measurement (targets, not results)
+One clear primary action per screen; first task reachable in one action from Today; correct/not sure/reveal/continue reachable with keyboard; no clipped elements at 320/390/768/1440; no placeholder stats; report local actual numerator/denominator. Measure time to first meaningful attempt, hint/abandon rate, session completion, resume, task errors and delayed learning. Compare against old prototype only when comparable measurements exist. Visual preferences do not establish usability.
+
+## Prototype boundary
+`Pin_UI_Modern.html` is a self-contained interactive design prototype with sample draft content and browser TTS fallback (not reviewed ElevenLabs), localStorage demo events, deterministic small sessions and responsive layout. No true adaptive backend, account, FSRS, corpus coverage or production offline guarantees. Its data is local illustrative practice only, not validated proficiency. Production must follow requirements in other docs.
