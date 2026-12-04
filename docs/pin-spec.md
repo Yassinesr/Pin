@@ -1,6 +1,8 @@
-# Pīn: Learning and Behavioral Design Specification
+# Pīn V0: Learning and Behavioral Design Specification
 
-Version 0.1, draft, December 2026. For owner review. Not yet approved for implementation.
+Version 0.2, draft, December 2026. For owner review. Not yet approved for implementation.
+
+This specification covers V0, the engineering prototype of Pīn's learning engine. V0 implements the first training areas of the product vision in [`pin-vision.md`](pin-vision.md): word recall, sound recognition, and sentence comprehension for three contrasts. If this document and the vision conflict, the vision wins and this document is corrected.
 
 ## 0. How to use this document
 
@@ -14,17 +16,17 @@ Version 0.1, draft, December 2026. For owner review. Not yet approved for implem
 
 ## 1. Scope
 
-**Central question:** can Pīn help learners understand spoken Chinese made of language they already recognize in writing?
+**Central question for V0:** can Pīn help learners understand spoken Chinese made of language they already recognize in writing?
 
 **Audience:** adults who finished an introductory Mandarin course (about legacy HSK 1–2) and recognize familiar Chinese in writing better than by ear. The placement result (§8.1) decides suitability, not certificates.
 
-**Screens:** Today, a session screen (practice, placement or check), Progress, Settings.
+**Screens:** three tabs (Today, Train and My Chinese), plus a session screen (practice, placement or check) and Settings.
 
 **In scope:**
 - The content in §3
 - Exercises E0–E5
 - Placement, practice sessions and periodic checks
-- The Progress screen
+- The My Chinese screen, and focus sessions in the Train tab (§7.8)
 - Local storage, offline use, export and import
 
 **Out of scope for this version:**
@@ -34,9 +36,12 @@ Version 0.1, draft, December 2026. For owner review. Not yet approved for implem
 - Speech recognition and pronunciation scoring
 - Handwriting
 - A reading library or a full HSK course
-- AI-generated content at runtime
+- Generating text or audio at runtime. Audio is generated at build time only (§3.6).
 - A research holdout bank
-- Connected speech longer than one sentence, such as dialogues or podcast-style clips. This is the likely next step if the core works.
+- Construction and contextual-transfer exercises (V1)
+- Dialogues and other connected speech longer than one sentence (V2)
+- Imported vocabulary (V2; it needs a server to generate audio)
+- Native-audio benchmarks (V3)
 - Randomized evaluation. The event log must still record enough to add it later (§5.1, `focusAtTime`).
 
 **Code and content locations:**
@@ -49,7 +54,8 @@ Version 0.1, draft, December 2026. For owner review. Not yet approved for implem
 | --- | --- |
 | Word | One entry in the word list: one or more characters with one meaning sense. |
 | Modality | `written` (characters only, no pinyin, no audio) or `spoken` (audio only). |
-| Clip | One recording of a word or sentence by one speaker at one speed. |
+| Clip | One audio file of a word or sentence in one voice at one speed. |
+| Voice | One synthetic voice: A, B or C. A and B are practice voices. C is the probe voice and is used only in probes. |
 | Family | 3–4 sentences built around one contrast (time, negation or 了). |
 | Bank | `practice` or `check`. Each family belongs to exactly one bank. |
 | Probe | An unassisted question used as evidence. Probes are answered during placement, in a first look (§8.2) or in a check. No feedback is given until the probe set ends. |
@@ -66,7 +72,7 @@ Version 0.1, draft, December 2026. For owner review. Not yet approved for implem
 ```
 content/
   manifest.json    { "schemaVersion": 1, "contentVersion": "2026.12.0" }
-  speakers.json
+  voices.json
   words.json
   families.json    (families, each containing its sentences)
   clips.json
@@ -82,10 +88,13 @@ IDs are stable and never reused. To remove an item, set its status to `retired`.
 type ReviewStatus = 'draft' | 'approved' | 'rejected' | 'retired';
 interface Review { status: ReviewStatus; reviewer?: string; date?: string; notes?: string }
 
-interface Speaker {
-  id: 'A' | 'B';
-  region: string;
-  consent: { signed: boolean; date: string; scope: 'app-distribution' };
+interface Voice {
+  id: 'A' | 'B' | 'C';
+  role: 'practice' | 'probe';    // A and B: practice; C: probe
+  provider: 'elevenlabs' | 'native';
+  providerVoiceId: string;
+  description: string;           // e.g. "female, standard Mandarin, neutral delivery"
+  license: { plan: string; commercial: boolean; checkedOn: string; notes?: string };
 }
 
 interface Word {
@@ -131,12 +140,21 @@ interface Family {
 interface Clip {
   id: string;
   target: { type: 'word' | 'sentence'; id: string };
-  speaker: 'A' | 'B';
+  voice: 'A' | 'B' | 'C';
   speed: 'natural' | 'slow';
   file: string;
   durationMs: number;
   loudnessLufs: number;
-  transcript: string;            // Hanzi as spoken
+  transcript: string;            // the Hanzi the clip must say
+  generation?: {                 // present on synthetic clips
+    model: string;               // e.g. "eleven_v4"
+    inputText: string;           // text sent to the API; may differ from transcript to fix a reading [NATIVE]
+    settings: Record<string, number | string | boolean>;
+    inputHash: string;           // hash of model + voice + inputText + settings
+    generatedAt: string;
+    plan: string;
+  };
+  screening?: { asrText: string; asrMatch: boolean; flags: string[] };
   review: Review;
 }
 ```
@@ -158,19 +176,21 @@ Illustrative check family [NATIVE]:
 | Practice families | 20, each with 3 recorded sentences (60 sentences) |
 | Check families | 40, each with 1 recorded stimulus and 2–3 text-only variants |
 | Contrast types | time, negation, selected uses of 了 |
-| Speakers | 2 (A and B) |
-| Natural clips | 360: words 80 × 2, practice sentences 60 × 2, check stimuli 40 × 2 |
-| Slow clips | Only for practice sentences the reviewer marks as useful. None for checks or words. |
+| Voices | 3: A and B for practice, C for probes only |
+| Natural clips | 400: words 80 × 3 (A, B, C), practice sentences 60 × 2 (A, B), check stimuli 40 × 1 (C) |
+| Slow clips | 120: practice sentences 60 × 2 (A, B) at speed 0.8 [DEFAULT]. None for words or probes. |
+| Total | 520 clips |
 
 **Why check families have one recorded stimulus:** a learner sees each check family once (§8.3). With 40 families, each learner can get about 40 check sentences in total. Variants that are only used as distractors don't need recordings.
 
 **Word list [OWNER]:** draft the list from `dist/spoken-words.js`, keeping words that can build sentences for the three contrast types. The owner approves the list.
 
-**Recording [OWNER]:**
-- Mono WAV masters, kept outside the repository.
-- Delivered as AAC-LC `.m4a`, 64 kbps, with leading and trailing silence trimmed to 150 ms.
-- Natural speed means the speaker's normal conversational pace, with the reductions and neutral tones that occur in ordinary speech. It must not be slowed down or over-articulated. The reviewer rejects clips that sound read aloud [NATIVE].
-- Each speaker signs a consent form covering distribution in the app.
+**Audio format:**
+- AAC-LC `.m4a`, mono, 64 kbps, loudness-normalized.
+- Leading and trailing silence trimmed to 150 ms.
+- Generation and review follow §3.6.
+
+**Natural speed** means ordinary conversational pace, with the reductions and neutral tones of everyday speech. It must not be slowed down or over-articulated. The reviewer rejects clips that sound read aloud or robotic [NATIVE].
 
 ### 3.4 Validator
 
@@ -184,15 +204,16 @@ Illustrative check family [NATIVE]:
 - **V6** Every family has 3–4 sentences. A check family has exactly one stimulus. In a practice family, every recorded sentence is a stimulus.
 - **V7** In a check family, every other sentence differs from the stimulus in exactly one feature. In a practice family, every two sentences differ in at least one feature.
 - **V8** Translations within a family are distinct after normalizing case, whitespace and punctuation.
-- **V9** Every word and every recorded sentence has approved natural clips from both speakers. Each clip's transcript equals its target's `hanzi`, ignoring punctuation.
+- **V9** Every word and every recorded sentence has the approved clips that §3.3 lists for its voices and speeds. Each clip's transcript equals its target's `hanzi`, ignoring punctuation.
 - **V10** No check-bank sentence's sequence of word IDs is identical to a practice-bank sentence's, or within edit distance 1 of it.
 - **V11** Words in the list that share a `pinyinNumeric` must all have `isolatedAudioAmbiguous: true`.
 - **V12** Every `particle` has `isolatedItem: false`.
 - **V13** Each clip's duration is between 300 and 8,000 ms [DEFAULT], its loudness is −20 ± 3 LUFS [DEFAULT], and its file exists.
-- **V14** Every speaker has `consent.signed: true`.
+- **V14** Every voice has `license.commercial: true`. Every synthetic clip has a complete `generation` record.
 - **V15** A release build loads only `approved` items. A dev build may load `draft` items and then shows a "DRAFT CONTENT" banner.
 - **V16 (warning)** A word appears in no practice sentence.
 - **V17 (warning)** A check stimulus is longer than 12 characters [DEFAULT].
+- **V18** No voice C clip targets a word item used in practice or a practice-bank sentence. No voice A or B clip targets a check-bank stimulus.
 
 ### 3.5 Review workflow
 
@@ -201,7 +222,47 @@ Illustrative check family [NATIVE]:
 3. `npm run content:review-export` writes one CSV per file, with columns for ID, Hanzi, pinyin, translation, features, note, status and reviewer notes.
 4. A native reviewer fills in the status and notes.
 5. `npm run content:review-import` applies the review, then the validator runs again.
-6. Audio is recorded only after the text is approved. Clips are reviewed by listening.
+6. Audio is generated only after the text is approved (§3.6).
+
+### 3.6 Audio generation and review
+
+**Generation:**
+- Audio is generated at build time only, by `npm run audio:generate`. The app never calls a speech API.
+- The API key comes from the `ELEVENLABS_API_KEY` environment variable. It is never committed and never included in the app (T-23).
+- Input is approved words and sentences only. For each clip §3.3 requires, the script sends `generation.inputText` (normally the Hanzi), the voice's `providerVoiceId`, the chosen model and the settings.
+- Slow clips use the provider's speed setting: 0.8 [DEFAULT].
+
+**Caching:**
+- Each output file is named by its `inputHash`. If that file already exists, it isn't generated again.
+- Changing the text, voice, model or settings creates a new hash and a new clip, with status `draft`.
+
+**Post-processing:** convert to the audio format in §3.3, trim silence and normalize loudness.
+
+**Automated screening** (`npm run audio:screen`), with results stored in `clip.screening`:
+- Speech recognition runs on each clip, using any offline Mandarin model. `asrMatch` is true when its text equals the transcript, ignoring punctuation. A mismatch adds a flag but doesn't reject the clip, because speech recognizers make their own errors.
+- Duration or loudness outside the V13 limits adds a flag.
+- These always add a flag:
+  - a word containing a polyphonic character, from the list in `content/review/polyphones.txt` [NATIVE]
+  - neutral tones
+  - 一 or 不
+  - two third tones in a row
+  - erhua
+  - single-syllable words
+
+**Native review** (`npm run audio:review`):
+- A local page, separate from the app, lists clips with flagged ones first.
+- It plays each clip with its Hanzi and pinyin and records approve or reject, with a note.
+- Every clip needs a decision before release.
+
+**Fixing a wrong reading:**
+- Change `inputText`, for example by adding context or substituting a character that has the intended reading.
+- Regenerate and review again. The `transcript` stays the same.
+- Record the reason in the review notes.
+
+**Choosing the model** [OWNER, O-10]:
+1. Before generating the full set, generate the same 60-item test set with each candidate model and voice: 20 single words including polyphonic characters and neutral tones, 20 sentences with 一, 不 or third-tone pairs, and 20 contrast sentences.
+2. The reviewer counts errors per clip and rates naturalness from 1 to 5.
+3. The lowest error rate wins. Naturalness breaks ties.
 
 ## 4. Exercises
 
@@ -213,7 +274,7 @@ Illustrative check family [NATIVE]:
 
 **E0 Connect (not scored)**
 - Shows the Hanzi, pinyin and `glosses[0]`.
-- Plays speaker A's natural clip automatically, with a replay button.
+- Plays voice A's natural clip automatically, with a replay button.
 - Logged as an exposure event.
 
 **E1 Written word → meaning**
@@ -270,9 +331,9 @@ E3a and E3b are logged as dictation. Neither counts as listening evidence, and n
 - Stimulus: a sentence clip. No text.
 - Options: as in E4.
 - Plays: as in E2. In practice, "Show text" (logged as assistance) and slow audio are also available.
-- Speaker:
-  - Practice sentences alternate between speakers A and B, chosen by the seeded random generator. This is safe because practice families never appear in checks.
-  - Check sentences use speaker B.
+- Voice:
+  - Practice sentences use voice A or B, chosen by the seeded random generator.
+  - Check sentences use voice C.
 - Practice feedback:
   - the Hanzi, pinyin and translation
   - the stimulus tokens that are not shared by every sentence in the family, highlighted
@@ -365,7 +426,7 @@ Derived state is recomputed from the log. Caching is allowed.
   - incorrect or Not sure: Again
 - Probe answers update cards after their probe set ends.
 - **Never shown or used for progress:**
-  - FSRS state is never used for "known", progress wording or Progress numbers.
+  - FSRS state is never used for "known", progress wording or My Chinese numbers.
   - The UI never shows due or overdue counts.
 
 ## 7. Practice session policy
@@ -445,6 +506,20 @@ Within each group, the most recent `latestPairAt` comes first, then the lower `f
 - Incorrect: "Here it is:" followed by the answer.
 - Incorrect answers use a neutral color [DEFAULT]. No error sounds and no red crosses.
 
+### 7.8 Train tab: focus sessions
+
+The Train tab lists the focus areas available in V0. Choosing one builds a normal session (§7.1–§7.7) with a filter on item types. A focus session follows the same evidence rules as any other session, and the tab is never required.
+
+| Focus | Items allowed |
+| --- | --- |
+| Vocabulary | E0, E1, E2 (focus words and due cards) |
+| Listening | E0, E2, E3a, E3b, E5 |
+| Sentence Lab | E4, E5 |
+
+- The first-look block (§7.3, step 1) still runs first in any focus session.
+- If a filter leaves fewer than 6 scored items, the area shows "Not enough material for this focus yet."
+- Comprehension, the vision's fourth focus area, isn't part of V0.
+
 ## 8. Probes: placement, first looks and checks
 
 ### 8.1 Placement (first run, required)
@@ -486,10 +561,10 @@ Today then offers the check as the main activity ("Check-in: about 4 minutes. An
    - Then measured words with the oldest `latestPairAt`, including `both` words.
 2. **Sentence block:** up to 5 E5 items [DEFAULT].
    - Taken from check families with `usedInCheck` false whose stimulus is an eligible sentence.
-   - Uses speaker B.
+   - Uses voice C.
    - Family order comes from the seeded random generator.
 
-**When no check family is available,** the sentence block is skipped and Progress shows one of these:
+**When no check family is available,** the sentence block is skipped and My Chinese shows one of these:
 - "All 40 check sentences have been used."
 - "No check sentences use only words you recognize in writing yet."
 
@@ -498,13 +573,15 @@ Today then offers the check as the main activity ("Check-in: about 4 minutes. An
 - **Probes:** each word in the set gets one E1 probe and one E2 probe.
 - **Counterbalancing:** randomly split the set into two halves. One half is asked written first, the other spoken first. The halves differ in size by at most 1.
 - **Separation:** when the set has 5 or more words, at least 4 other items come between a word's two probes [DEFAULT]. With fewer words, maximize the separation.
-- **Probe audio:** E2 probes use speaker B's natural clip [DEFAULT, O-2]. Word items in practice (E0, E2, E3) use speaker A, so a word's probe clip isn't heard during practice.
+- **Probe audio:**
+  - E2 probes use voice C's natural clip. Voice C is never used in practice, so probe audio is always a voice the learner hasn't practiced with.
+  - Word items in practice use voice A or B, chosen by the seeded random generator. E0 always uses voice A.
 - **Same options:** a word's E1 and E2 probes use the same 4 glosses, shuffled independently. Then no single option stands out as repeated.
 - **No feedback:** nothing is shown until the whole set is answered, not even right or wrong.
 - **Result screen after the set:**
   - every word with its Hanzi, pinyin and gloss
   - a mark for "In writing" and one for "By ear"
-  - a play button using speaker A's clip
+  - a play button using voice A's clip
 
 **Interruptions:**
 - Within 24 hours, the set resumes at the same item.
@@ -513,7 +590,7 @@ Today then offers the check as the main activity ("Check-in: about 4 minutes. An
   - A single answer stays in the log but produces no pair outcome.
   - Check families that were shown stay marked as used.
 
-## 9. Progress screen
+## 9. My Chinese screen
 
 Cards, in this order:
 
@@ -546,7 +623,7 @@ Cards, in this order:
 1. Resume, for a session interrupted less than 24 hours ago
 2. Placement, on first run
 3. Check, if one is eligible and hasn't been declined today
-4. Practice
+4. Practice. The button reads "Start training".
 
 **Also shown:**
 - the estimated minutes
@@ -580,7 +657,7 @@ Cards, in this order:
 | Check intro | "Check-in: about 4 minutes. Answers come at the end." | "Test", "Exam" |
 | Missed by ear | "You recognized this in writing. By ear, it was missed this time." | "Your listening is poor" |
 | Back after a break | "Welcome back." | Streak loss, overdue counts |
-| Progress | "Recognized by ear at the latest check" | "Mastered", "Learned", "Fluent" |
+| My Chinese | "Recognized by ear at the latest check" | "Mastered", "Learned", "Fluent" |
 
 - **B-7** Forbidden whole words in any UI string, case-insensitive: mastered, mastery, fluent, fluency, proficiency, proficient, streak, overdue, failed, fail, wrong, lost, level, score, XP, badge, test, exam.
 
@@ -591,7 +668,7 @@ Cards, in this order:
 - **Export:** downloads a JSON file: `{ format: "pin-backup", schemaVersion, exportedAt, events, settings }`.
 - **Import:** validate the file, merge events by ID, then recompute derived state.
 - **Migrations:** `schemaVersion` is an integer. There is one migration function per step, with test fixtures for every version.
-- **Offline:** the service worker precaches the app shell, the content JSON and all audio. Audio is about 7 MB (360 clips × about 2.5 s × 64 kbps; an estimate).
+- **Offline:** the service worker precaches the app shell, the content JSON and all audio. Audio is about 10 MB (520 clips × about 2.5 s × 64 kbps; an estimate).
 - **Content updates:** events keep their `contentVersion`. Derived state ignores retired IDs.
 
 ## 13. Technical defaults [DEFAULT]
@@ -604,7 +681,10 @@ Cards, in this order:
 - **Code structure:**
   - Policy is written as pure functions: `derive(events, content)`, `buildPracticeSession(...)`, `buildProbeSet(...)`, `buildCheck(...)`.
   - UI components contain no policy logic.
-- **Placeholder audio:** until recordings exist, dev builds may use the browser's speech synthesis, with a visible "PLACEHOLDER AUDIO" banner. Release builds must not.
+- **Unreviewed and placeholder audio:**
+  - Dev builds may use generated clips that haven't been reviewed, with a visible "UNREVIEWED AUDIO" banner.
+  - Before any generated audio exists, dev builds may use the browser's speech synthesis, with a "PLACEHOLDER AUDIO" banner.
+  - Release builds allow neither.
 
 ## 14. Simulated learners and acceptance tests
 
@@ -645,13 +725,13 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
   - It returns to focus only through a probe.
 - **T-12 Numbers:**
   - No percentage is shown with n < 20.
-  - Every number on Progress has a denominator.
+  - Every number on My Chinese has a denominator.
 - **T-13 Caveat:** U-2 never appears without its caveat, for every simulated learner type.
 - **T-14 Copy:** no forbidden word from B-7 appears in the built UI strings.
 - **T-15 Checks:**
   - Check eligibility follows §8.3.
   - Declining a check never blocks practice.
-- **T-16 Running out:** once all check families are used, checks have no sentence block and Progress shows the matching text.
+- **T-16 Running out:** once all check families are used, checks have no sentence block and My Chinese shows the matching text.
 - **T-17 Resume:** closing the page mid-session and reopening it resumes the same item, with no duplicate events.
 - **T-18 Backup:** export, then wipe, then import reproduces the derived state exactly.
 - **T-19 Offline:** after the first load, with the network off, a full practice session plays every clip.
@@ -660,18 +740,23 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
   - Sandhi forms are accepted. For 不是, both bu2 shi4 and bu4 shi4. For 你好, both ni2 hao3 and ni3 hao3.
   - ü input variants are accepted.
 - **T-22 Placement:** the suitability messages switch exactly at the threshold boundaries: 7 and 8 written, 17 and 18 `both`.
+- **T-23 API key:** the built app contains no API key and makes no requests to a speech-generation API.
+- **T-24 Voices:**
+  - Practice items never play a voice C clip.
+  - E2 and E5 probes never play a voice A or B clip.
 
 ## 15. Open decisions [OWNER]
 
 - **O-1** The 80 words and the target level.
-- **O-2** Speaker roles. The default is A for practice and B for probes. This keeps probe audio unheard during practice, at the cost of less variety in practice. A third speaker later would allow both.
+- **O-2** Resolved by the vision: three voices. A and B are for practice, C for probes.
 - **O-3** Placement length: 20 words.
 - **O-4** Check timing: at least 6 days and 3 practice sessions apart.
 - **O-5** Which day the week starts.
-- **O-6** The native reviewer and two speakers: how to find them, the consent wording, and pay.
+- **O-6** The native reviewer: how to find them, and pay. They review the text and listen to every clip.
 - **O-7** The name spelling (Pīn) and its link to 拼, once a native speaker has reviewed them.
 - **O-8** Whether "Practice more" exists.
-- **O-9** Whether a later version lets learners bring in words they already know, for example from Anki, Pleco or an HSK list. Words without native recordings would need synthetic audio. Under §3.4 (V15) and §13, synthetic clips could be used in practice only, never in probes or checks.
+- **O-9** Resolved by the vision: imported words come in V2, with a server that generates audio on demand. That audio is used in practice only until reviewed, and never in checks.
+- **O-10** The ElevenLabs model and the three voices, chosen by the test in §3.6, and the paid plan used for generation.
 
 ## 16. Build gates
 
@@ -679,14 +764,14 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
   - Work: the types (§3.2), the validator, the review export and import, and draft content.
   - Done when: T-20 passes and O-1 is decided.
 - **G2 Audio**
-  - Work: the clips in §3.3 are recorded and approved.
-  - Done when: V9, V13 and V14 pass.
+  - Work: the model test (§3.6, O-10), then generation, screening and native review of the clips in §3.3.
+  - Done when: V9, V13, V14 and V18 pass.
 - **G3 Mechanism**
   - Work: §4–§8 as pure functions, plus the simulated learners.
-  - Done when: T-1 to T-11, T-15, T-16, T-21 and T-22 pass.
-  - This gate can start before G2 using placeholder audio.
+  - Done when: T-1 to T-11, T-15, T-16, T-21, T-22 and T-24 pass.
+  - This gate can start before G2, using placeholder or unreviewed audio.
 - **G4 Product**
   - Work: §9–§12.
-  - Done when: T-12 to T-14 and T-17 to T-19 pass.
+  - Done when: T-12 to T-14, T-17 to T-19 and T-23 pass.
 - **G5 Release candidate**
-  - Done when: every T test passes with approved content only, and no draft or placeholder banner is shown.
+  - Done when: every T test passes with approved content only, and no draft, unreviewed or placeholder banner is shown.

@@ -1,5 +1,7 @@
 # Pín
 
+> **Next version:** the product direction is locked in [docs/pin-vision.md](docs/pin-vision.md), and the first build (V0) is specified in [docs/pin-spec.md](docs/pin-spec.md). This README describes the current app in `dist/`.
+
 Pín teaches adult beginners the Mandarin words they need to read short, everyday passages. It's for learners who can already read basic pinyin.
 
 Each day has three steps:
