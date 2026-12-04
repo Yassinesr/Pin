@@ -1,6 +1,6 @@
 # Pīn: Product Vision
 
-Version 1.1, locked on 4 December 2026 and amended the same day (see the change log).
+Version 1.2, locked on 4 December 2026 and amended the same day (see the change log). The diagrams are in [`pin-flowcharts.md`](pin-flowcharts.md).
 
 This document is the reference for what Pīn is. Changing anything in it requires an explicit decision, recorded in the change log at the end. The detailed rules for the first build are in [`pin-spec.md`](pin-spec.md).
 
@@ -62,31 +62,37 @@ Every reveal is logged as help, so an answer given after a reveal counts as prac
 
 ## 4. Experience
 
-**Navigation:** three tabs, **Today**, **Train** and **My Chinese**.
+**Navigation:** three tabs, **Today**, **Explore** and **My Chinese**.
 
 The mature product offers five learning experiences. They map onto the three tabs rather than adding tabs:
 
 | Learning experience | Tab | From |
 | --- | --- | --- |
 | Daily Training: one personal session combining memory, comprehension and application | Today | V0 |
-| Language Lab: words, listening, sentence patterns, construction, tones | Train | V0 |
-| Challenges: unfamiliar sentences without help. These use their own material, never the check material. | Train | V1 |
-| Immersion: stories, conversations and listening built from words the learner knows | Train | V2 |
+| Language Lab: words, listening, sentence patterns, construction, tones | Explore | V0 |
+| Challenges: unfamiliar sentences without help. These use their own material, never the check material. | Explore | V1 |
+| Immersion: stories, conversations and listening built from words the learner knows | Explore | V2 |
 | My Chinese: what was studied, what was shown, what to practice next | My Chinese | V0 |
 
 **Today:**
 - One primary button, "Start training", with the estimated minutes and "days this week".
 - No module menu on Today. Learners get indecisive, so the default path never asks them to choose.
 
-**Train:**
+**Explore:**
 - Language Lab focus areas (Vocabulary, Listening, Sentence Lab), plus Challenges from V1 and Immersion from V2. Each runs the same engine with a focus.
 - Only areas that exist in the current version are shown.
-- Using Train is never required.
+- Using Explore is never required.
 
 **My Chinese:**
+- Also holds Settings: the weekly plan, plus import and export.
 - Shows what was observed, always with denominators, such as "In writing: 20 of 25 · By ear: 14 of 25".
 - No skill bars, levels or scores.
 - No percentages below 20 observations.
+
+**First run:** (1) what Pīn does, (2) one sample challenge, (3) placement, (4) the first session, (5) an optional weekly plan. Showing what Pīn does comes before asking for a commitment.
+- The sample challenge uses a demo sentence outside all content banks, so it doesn't spoil later first looks.
+- Vocabulary import joins this sequence in V2.
+- There is no "choose your objectives" step until it is defined what the choice would change.
 
 **Default session:**
 
@@ -101,7 +107,11 @@ The mature product offers five learning experiences. They map onto the three tab
 A session takes about 10 minutes, and the split between parts adapts to the learner's answers. V0 already has every part. It just has less content to draw on.
 
 **Behavior rules:**
-- **Adopted:** one recommended activity, short sessions, a weekly plan the learner sets, resuming exactly where they left off, and no penalty after a break.
+- **Adopted:**
+  - one recommended activity, and short sessions
+  - a weekly plan the learner sets
+  - resuming exactly where they left off, and no penalty after a break
+  - **Finish now**, always available. Stopping early saves and reviews what was done, so a learner short on time never has to pick a different activity.
 - **Checks:** short and separate from practice, offered periodically and easy to postpone.
 - **Rejected:** streaks, XP, badges, leaderboards, red weakness dashboards, timers during practice, and words like "mastered", "fluent" or "level".
 - **Motivation works on three timescales:**
@@ -213,4 +223,5 @@ These targets are planning choices, not research findings.
 | Date | Version | Change |
 | --- | --- | --- |
 | 2026-12-04 | 1.0 | Vision locked. Written-versus-spoken recognition becomes the first module of the engine, not the whole product. ElevenLabs is adopted for audio. |
+| 2026-12-04 | 1.2 | From the owner's flowcharts: the second tab is renamed Explore, the first-run order is set, Finish now is added, and Settings moves under My Chinese. The flowcharts are added as `pin-flowcharts.md`, aligned with this document. |
 | 2026-12-04 | 1.1 | The first implementation must show the mature product's identity, so V0 now includes guided construction, immediate transfer, the understanding reveal and the session review. Added: the knowledge model (words and constructions as nodes), five learning experiences mapped onto the three tabs, motivation on three timescales, a built-in baseline policy, measurable targets, and sampled audio review from V2. Rejected: narrowing Pīn to a listening companion because competitors exist. Outside market research is used for specific, checkable questions, not to reopen the vision. |

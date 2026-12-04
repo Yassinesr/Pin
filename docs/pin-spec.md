@@ -1,6 +1,6 @@
 # Pīn V0: Learning and Behavioral Design Specification
 
-Version 0.3, draft, December 2026. For owner review. Not yet approved for implementation.
+Version 0.4, draft, December 2026. For owner review. Not yet approved for implementation.
 
 This specification covers V0, the engineering prototype of Pīn's learning engine. V0 implements the first training areas of the product vision in [`pin-vision.md`](pin-vision.md): word recall, sound recognition, sentence comprehension, guided construction and immediate transfer, built on three constructions. V0 is a complete daily session with little content, not a partial product. If this document and the vision conflict, the vision wins and this document is corrected.
 
@@ -20,14 +20,14 @@ This specification covers V0, the engineering prototype of Pīn's learning engin
 
 **Audience:** adults who finished an introductory Mandarin course (about legacy HSK 1–2) and recognize familiar Chinese in writing better than by ear. The placement result (§8.1) decides suitability, not certificates.
 
-**Screens:** three tabs (Today, Train and My Chinese), plus a session screen (practice, placement or check) and Settings.
+**Screens:** three tabs (Today, Explore and My Chinese), plus a session screen (practice, placement or check) and Settings, which is reached from My Chinese.
 
 **In scope:**
 - The content in §3
 - Exercises E0–E6, the understanding reveal, immediate transfer and the session review
 - A baseline policy, kept for later comparison (§7.9)
 - Placement, practice sessions and periodic checks
-- The My Chinese screen, and focus sessions in the Train tab (§7.8)
+- The My Chinese screen, and focus sessions in the Explore tab (§7.8)
 - Local storage, offline use, export and import
 
 **Out of scope for this version:**
@@ -77,6 +77,7 @@ content/
   voices.json
   words.json
   constructions.json
+  demo.json        (sample-challenge sentences, outside all banks)
   families.json    (families, each containing its sentences)
   clips.json
   audio/<clipId>.m4a
@@ -391,7 +392,7 @@ interface AnswerEvent {
   sessionId: string;
   sessionKind: 'placement' | 'practice' | 'check';
   exercise: 'E1' | 'E2' | 'E3a' | 'E3b' | 'E4' | 'E5' | 'E6';
-  role: 'probe' | 'practice' | 'retry';
+  role: 'probe' | 'practice' | 'retry' | 'demo';
   wordId?: string;
   sentenceId?: string;
   familyId?: string;
@@ -590,9 +591,9 @@ After the last scored item:
 - Incorrect: "Here it is:" followed by the answer.
 - Incorrect answers use a neutral color [DEFAULT]. No error sounds and no red crosses.
 
-### 7.8 Train tab: focus sessions
+### 7.8 Explore tab: focus sessions
 
-The Train tab lists the focus areas available in V0. Choosing one builds a normal session (§7.1–§7.7) with a filter on item types. A focus session follows the same evidence rules as any other session, and the tab is never required.
+The Explore tab lists the focus areas available in V0. Choosing one builds a normal session (§7.1–§7.7) with a filter on item types. A focus session follows the same evidence rules as any other session, and the tab is never required.
 
 | Focus | Items allowed |
 | --- | --- |
@@ -617,6 +618,13 @@ The Train tab lists the focus areas available in V0. Choosing one builds a norma
 
 ## 8. Probes: placement, first looks and checks
 
+### 8.0 Sample challenge (first run, before placement)
+
+- **Purpose:** show what Pīn does before asking anything of the learner.
+- **Content:** one sentence from `content/demo.json`. It is an E5 item with the reveal and the normal practice feedback. Demo sentences belong to no bank [NATIVE].
+- **Logging:** answers are logged with role `demo`. Derived state and the scheduler ignore them.
+- **Placement:** words that appear in the demo sentence are left out of placement.
+
 ### 8.1 Placement (first run, required)
 
 - **Intro copy:** "First, a quick look at what you already know. About 3 minutes. You'll see the answers at the end."
@@ -632,7 +640,7 @@ The Train tab lists the focus areas available in V0. Choosing one builds a norma
   - Button: Continue anyway.
 - **Otherwise:** show the comparison (§9, U-1).
 
-After placement comes the weekly plan question (B-2).
+After placement, the first practice session starts. The weekly plan question (B-2) comes at the end of that session.
 
 ### 8.2 First look
 
@@ -737,13 +745,17 @@ Cards, in this order:
 ## 11. Behavior rules and copy
 
 - **B-1** Today recommends one activity at a time. There is no menu of choices on Today.
-- **B-2** Weekly plan. Asked once after placement: "How many days a week do you want to practice?"
+- **B-2** Weekly plan. Asked once, at the end of the first practice session: "How many days a week do you want to practice?"
   - Options: 3, 4, 5, 6 or 7, with 5 preselected [DEFAULT].
+  - It can be skipped with "Not now". Without a plan, Today shows "a days this week", and B-3 never appears.
   - Changeable in Settings.
   - A week runs Monday to Sunday in local time [OWNER, O-5].
 - **B-3** On the first Today visit of a new week, show once: "You practiced on b days last week." Show it only if the plan was met. Show nothing otherwise.
 - **B-4** No notifications in this version.
 - **B-5** An interrupted session resumes at the exact item. Answered items are not asked again.
+- **B-8** **Finish now** is always visible during practice.
+  - It ends the session after the current item, runs the session review (§7.3b) on the items answered, and counts as a completed session.
+  - In probe sets (placement, first looks and checks), the same button pauses instead, following the interruption rules in §8.4.
 - **B-6** Copy:
 
 | Moment | Use | Never |
@@ -854,6 +866,12 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
 - **T-29 Baseline:**
   - Both policies produce valid sessions for every simulated learner type.
   - Every session event records its policy.
+- **T-30 Demo:**
+  - Answers with role `demo` never change derived state or scheduler cards.
+  - Demo words never appear in placement.
+- **T-31 Finish now:**
+  - In practice, it ends the session after the current item, shows the review and counts the session as completed.
+  - In a probe set, it pauses, and the set resumes under §8.4.
 
 ## 15. Open decisions [OWNER]
 
@@ -878,7 +896,7 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
   - Done when: V9, V13, V14 and V18 pass.
 - **G3 Mechanism**
   - Work: §4–§8 as pure functions, plus the simulated learners.
-  - Done when: T-1 to T-11, T-15, T-16, T-21, T-22 and T-24 to T-29 pass.
+  - Done when: T-1 to T-11, T-15, T-16, T-21, T-22 and T-24 to T-31 pass.
   - This gate can start before G2, using placeholder or unreviewed audio.
 - **G4 Product**
   - Work: §9–§12.
