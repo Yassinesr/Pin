@@ -36,6 +36,7 @@ Version 0.1, draft, December 2026. For owner review. Not yet approved for implem
 - A reading library or a full HSK course
 - AI-generated content at runtime
 - A research holdout bank
+- Connected speech longer than one sentence, such as dialogues or podcast-style clips. This is the likely next step if the core works.
 - Randomized evaluation. The event log must still record enough to add it later (§5.1, `focusAtTime`).
 
 **Code and content locations:**
@@ -168,7 +169,7 @@ Illustrative check family [NATIVE]:
 **Recording [OWNER]:**
 - Mono WAV masters, kept outside the repository.
 - Delivered as AAC-LC `.m4a`, 64 kbps, with leading and trailing silence trimmed to 150 ms.
-- Natural speed means the speaker's normal, clear conversational pace.
+- Natural speed means the speaker's normal conversational pace, with the reductions and neutral tones that occur in ordinary speech. It must not be slowed down or over-articulated. The reviewer rejects clips that sound read aloud [NATIVE].
 - Each speaker signs a consent form covering distribution in the app.
 
 ### 3.4 Validator
@@ -670,6 +671,7 @@ Each simulation runs 12 weeks, practicing 5 days a week and accepting every elig
 - **O-6** The native reviewer and two speakers: how to find them, the consent wording, and pay.
 - **O-7** The name spelling (Pīn) and its link to 拼, once a native speaker has reviewed them.
 - **O-8** Whether "Practice more" exists.
+- **O-9** Whether a later version lets learners bring in words they already know, for example from Anki, Pleco or an HSK list. Words without native recordings would need synthetic audio. Under §3.4 (V15) and §13, synthetic clips could be used in practice only, never in probes or checks.
 
 ## 16. Build gates
 
