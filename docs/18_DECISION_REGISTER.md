@@ -25,7 +25,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner preference; commercial rights and corpus suitability pending |
 
 | D20 | Everyday layout + Guided Sheet response list and segmented progress; same layout in dark theme | Owner approved |
-| D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, blue/red semantic feedback | Owner approved |
+| D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, green/red semantic feedback (owner revision) | Owner approved |
 | D22 | Explicit confirmation for all scored responses; keyboard focus and separate independent check mode | Adopted from owner review |
 | D23 | Partial checks retain responses/exposure but do not score; no adaptive update | Prototype implemented; production proposal pending |
 

@@ -11,8 +11,10 @@
     "selection": "#FFF0CE",
     "focus": "#996000",
     "controlOutline": "#76777F",
-    "correct": "#2354B7",
-    "error": "#A33B42"
+    "correct": "#236B45",
+    "error": "#A33B42",
+    "correctSurface": "#E7F3EA",
+    "errorSurface": "#FBE9E8"
   },
   "dark": {
     "canvas": "#191A20",
@@ -25,7 +27,9 @@
     "selection": "#49381F",
     "focus": "#FFC34B",
     "controlOutline": "#83838E",
-    "correct": "#A9C1FF",
-    "error": "#FF9CA3"
+    "correct": "#8ED5A8",
+    "error": "#FF9CA3",
+    "correctSurface": "#21382C",
+    "errorSurface": "#422A30"
   }
 }

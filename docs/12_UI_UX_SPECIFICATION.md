@@ -24,3 +24,6 @@ One clear primary action per screen; first task reachable in one action from Tod
  
 ## Interaction invariants
 One Start/Resume action, no session-size picker. Four choices plus Not sure as an answer; selecting does not commit an event. Sentence-level reveal only. Separate check header and counter, no hints or correctness feedback until completion. Preserve focus during selection; live region for feedback, meaningful focus after transition. Use 44 CSS px target baseline; test at 320/390/768/1440. No real audio, browser persistence or assistive-technology claims based solely on shim tests.
+
+## Color semantics — owner-approved
+Paper/ink neutrals and yellow-amber accent are stable across exercises. Amber indicates selection, primary action, and focus (use dark amber on light surfaces), not correctness. Green indicates confirmed correct responses; red indicates confirmed incorrect responses. Use the matching low-chroma tonal surface and readable foreground token for each theme. Feedback must include an explicit text label, with icons where useful; hue alone never conveys state. Once confirmed, semantic status overrides selection tint. Independent checks remain neutral until completion. No global green theme or red error screens. Verify all contrast pairings and color-vision-independent interpretation.

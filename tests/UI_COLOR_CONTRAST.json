@@ -1,0 +1,28 @@
+{
+  "method": "WCAG sRGB relative luminance, nominal solid token pairs; text minimum 4.5:1, focus and outline minimum 3:1",
+  "results": {
+    "light": {
+      "body": 14.63,
+      "secondary": 5.57,
+      "button": 9.83,
+      "correct": 5.65,
+      "incorrect": 5.5,
+      "correctPlain": 6.44,
+      "incorrectPlain": 6.44,
+      "focus": 4.86,
+      "outline": 4.45
+    },
+    "dark": {
+      "body": 15.79,
+      "secondary": 8.55,
+      "button": 9.83,
+      "correct": 7.34,
+      "incorrect": 6.56,
+      "correctPlain": 8.89,
+      "incorrectPlain": 7.66,
+      "focus": 10.88,
+      "outline": 4.07
+    }
+  },
+  "browserAudit": false
+}

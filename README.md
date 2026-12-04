@@ -38,3 +38,6 @@ From this directory run `python -m http.server 8000 --bind 127.0.0.1` and open `
 ## UI smoke checks
 
 Run `python -m pip install playwright` and `python -m playwright install chromium` if needed, then `python tests/ui_smoke.py`. Set `CHROMIUM_PATH` to a local Chromium executable if required. The checked-in report records eight flows across four viewport widths and two themes, with real pointer clicks and keyboard actions, an in-memory storage shim and audio skip.
+
+## Latest palette revision
+Green/red replace blue/red correctness semantics; Ink & Amber remains the brand palette. Token-pair contrast calculations are recorded in `tests/UI_COLOR_CONTRAST.json`. The existing interaction test report predates this color-only revision; rerun browser and real-device accessibility checks before release.
