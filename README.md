@@ -30,3 +30,7 @@ These 19 Markdown specifications and supplementary corpus source register supers
 ## Run the UI prototype
 
 From this directory run `python -m http.server 8000 --bind 127.0.0.1` and open `http://localhost:8000/Pin_UI_Modern.html`. The responsive layout adapts to phone and desktop widths. This is a draft interaction prototype, not the production React application.
+
+## UI smoke checks
+
+Run `python -m pip install playwright` and `python -m playwright install chromium` if needed, then `python tests/ui_smoke.py`. Set `CHROMIUM_PATH` to a local Chromium executable if required. The checked-in test report records four viewport passes with an in-memory storage shim and audio skip; real-origin persistence, audio and production services are not verified.
