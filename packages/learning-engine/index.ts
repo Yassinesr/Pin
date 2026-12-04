@@ -8,7 +8,7 @@ export interface Observation {
 }
 export function classify(response: number | 'not_sure' | 'skipped' | 'technical_failure', correctIndex: number): Outcome {
   if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) throw new Error('Invalid answer key');
-  if (typeof response !== 'number') return response;
+  if (typeof response !== 'number') { if (!['not_sure','skipped','technical_failure'].includes(response)) throw new Error('Invalid response'); return response; }
   if (!Number.isInteger(response) || response < 0 || response > 3) throw new Error('Invalid response');
   return response === correctIndex ? 'correct' : 'incorrect';
 }

@@ -47,3 +47,6 @@ Read [V0 reconciliation](docs/22_V0_RECONCILIATION.md) and [updated roadmap](doc
 
 ## Local milestone 02
 See [local milestone](docs/23_LOCAL_MILESTONE.md). The TypeScript development harness now has a draft text-only first-look and practice flow, versioned plans and an IndexedDB adapter. It does not replace the approved visual prototype. `npm run test:core` runs both core test suites (13 tests). Real browser/IndexedDB integration remains unverified.
+
+## Local milestone 03
+See [expanded local mechanism and gate status](docs/24_LOCAL_ENGINEERING.md). Run `npm run test:core` (24 tests), `node tests/simulate-local.mjs`, and `python -m unittest discover -s tests -p test_content_review.py -v`. Start `python -m http.server 8000 --bind 127.0.0.1` and open `http://localhost:8000/apps/web/` in a fresh test browser profile. The updated local UI uses IndexedDB v2, the approved color palette, neutral uncertainty, weekly planning and backup controls. The scheduler is a transparent baseline, **not FSRS**. All starter/audio content remains draft. Run `python tests/real_origin.py` locally for reload, concurrent-tab and offline verification; it was blocked by environment policy here. The earlier HTML prototype remains the visual reference. No cloud or production release.

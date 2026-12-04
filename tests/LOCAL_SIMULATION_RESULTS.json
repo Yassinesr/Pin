@@ -1,0 +1,35 @@
+{
+  "status": "synthetic_engineering_invariants_only",
+  "weeks": 12,
+  "daysPerWeek": 5,
+  "results": [
+    {
+      "profile": "guesser",
+      "practiceSessions": 60,
+      "observedResponses": 479,
+      "checkRuns": 1,
+      "events": 481
+    },
+    {
+      "profile": "always_correct",
+      "practiceSessions": 60,
+      "observedResponses": 272,
+      "checkRuns": 1,
+      "events": 274
+    },
+    {
+      "profile": "uncertain",
+      "practiceSessions": 60,
+      "observedResponses": 484,
+      "checkRuns": 1,
+      "events": 486
+    },
+    {
+      "profile": "interrupted",
+      "practiceSessions": 60,
+      "observedResponses": 154,
+      "checkRuns": 1,
+      "events": 156
+    }
+  ]
+}
