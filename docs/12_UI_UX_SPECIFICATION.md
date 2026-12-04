@@ -3,13 +3,13 @@
 Version 1.0 | 2026-12-04 | Implementation baseline
 
 ## Design direction
-Modern, playful through interaction, not ornament. Use clean sans-serif, bright but restrained teal/lime accent, high contrast, whitespace, rounded functional controls, native interaction patterns. One signature: Pīn Reveal. No presentation-style hero slogans, decorative progress rings, grid of oversized cards, competing colors or fake stats. One primary action per screen/state. Icons paired with labels. Design tokens and accessible semantics shared across web/mobile.
+Modern, playful through interaction, not ornament. Use clean sans-serif, approved Ink & Amber accent with neutral surfaces, high contrast, whitespace, rounded functional controls, native interaction patterns. One signature: Pīn Reveal. Everyday layout, Guided Sheet vertical native radio rows and segmented progress; Night Focus as dark theme, not a separate layout. See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) and [tokens](../config/ui_tokens.json). No presentation-style hero slogans, decorative progress rings, grid of oversized cards, competing colors or fake stats. One primary action per screen/state. Icons paired with labels. Design tokens and accessible semantics shared across web/mobile.
 
 ## Screens
 | Screen | Primary task | Secondary functions |
 |---|---|---|
-| Today | Start/resume one session | Session length, real completed practice count, optional next activity |
-| Training | Answer current item | Reveal, play audio, not sure, exit; one continue after feedback |
+| Today | Start/resume one session | Session length, real completed practice count, factual session composition preview |
+| Training | Select, then explicitly confirm current answer | Reveal, play audio, not sure, exit; one continue after feedback |
 | Explore | Choose available practice | Listening, sentences, vocabulary, future immersion; no dead buttons |
 | My Chinese | Inspect actual evidence | Search, filters, counts, dates, backup |
 | Settings | Manage data/account | Preferences, download, deletion, opt-in sync |
@@ -21,3 +21,6 @@ One clear primary action per screen; first task reachable in one action from Tod
 
 ## Prototype boundary
 `Pin_UI_Modern.html` is a self-contained interactive design prototype with sample draft content and browser TTS fallback (not reviewed ElevenLabs), localStorage demo events, deterministic small sessions and responsive layout. No true adaptive backend, account, FSRS, corpus coverage or production offline guarantees. Its data is local illustrative practice only, not validated proficiency. Production must follow requirements in other docs.
+ 
+## Interaction invariants
+One Start/Resume action, no session-size picker. Four choices plus Not sure as an answer; selecting does not commit an event. Sentence-level reveal only. Separate check header and counter, no hints or correctness feedback until completion. Preserve focus during selection; live region for feedback, meaningful focus after transition. Use 44 CSS px target baseline; test at 320/390/768/1440. No real audio, browser persistence or assistive-technology claims based solely on shim tests.

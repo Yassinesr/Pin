@@ -3,7 +3,7 @@
 Version 1.0 | 2026-12-04 | Implementation baseline
 
 ## Contract
-Every item: item_id, item_version, family_id, partition, target_ids, task_kind, prompt, accepted_answers, distractors, explanation, hint_steps, required_audio, review_status. All answer variants reviewed; choices randomized with seeded ordering. Not sure always available. Hints may precede response in practice, never in independent checks. Scored attempt once; retries reference it.
+Every item: item_id, item_version, family_id, partition, target_ids, task_kind, prompt, accepted_answers, distractors, explanation, hint_steps, required_audio, review_status. All answer variants reviewed; choices randomized with seeded ordering. Not sure always available. Progressive hints may precede sentence-level practice responses only, never word-level recognition or independent checks. All scored responses use selection followed by explicit confirmation; only confirmation commits the event. Scored attempt once; retries reference it.
 
 | ID | Exercise | Response and evidence |
 |---|---|---|
@@ -15,7 +15,7 @@ Every item: item_id, item_version, family_id, partition, target_ids, task_kind, 
 | E4 | Text sentence meaning | Meaning choices with plausible contrasts; reading evidence |
 | E5 | Audio sentence meaning | Hide transcript during first response; listening evidence; count replay |
 | E6 | Grammar contrast | Compare constructions in context; no unsupported universal rule |
-| E7 | Guided construction | Tiles or typed constrained response, multiple approved valid orders; guided construction not speaking |
+| E7 | Guided construction | Tiles or typed constrained response, one plausible reviewed decoy tile for guided tile construction, multiple approved valid orders; guided construction not speaking |
 | E8 | Changed context | New sentence family same relevant construction; immediate application, not retention |
 | E9 | Passage/dialogue | Questions requiring meaning across turns; source and transcript reviewed |
 

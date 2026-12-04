@@ -1,0 +1,31 @@
+{
+  "name": "Ink & Amber",
+  "light": {
+    "canvas": "#F8F7F3",
+    "surface": "#FFFFFF",
+    "text": "#222328",
+    "secondary": "#62636B",
+    "divider": "#D8D7D2",
+    "accent": "#FFC34B",
+    "onAccent": "#222328",
+    "selection": "#FFF0CE",
+    "focus": "#996000",
+    "controlOutline": "#76777F",
+    "correct": "#2354B7",
+    "error": "#A33B42"
+  },
+  "dark": {
+    "canvas": "#191A20",
+    "surface": "#24252C",
+    "text": "#F6F4EF",
+    "secondary": "#B6B5BF",
+    "divider": "#41424A",
+    "accent": "#FFC34B",
+    "onAccent": "#222328",
+    "selection": "#49381F",
+    "focus": "#FFC34B",
+    "controlOutline": "#83838E",
+    "correct": "#A9C1FF",
+    "error": "#FF9CA3"
+  }
+}

@@ -12,3 +12,6 @@ Show correct/attempted and dates by comparable modality and task; no percent wit
 
 ## Future research
 Independent research holdout sealed from normal product checks; test families, speaker and prompt versions recorded. Native authentic benchmark desirable; no synthetic-vs-native equivalence assumed. For comparative claims use equal-time baseline, randomized allocation, delayed evaluation, uncertainty and missingness. See 16.
+
+## Partial checks (proposed production rule; implemented in the UI prototype)
+Persist committed responses and exposures immediately. Pause preserves the run; explicit early exit marks it abandoned. In-progress, abandoned or invalidated checks do not enter assessment scores or adaptive/FSRS updates; no feedback before eligible completion. Never relabel exposed content unseen. See [UI addendum](20_UI_DECISION_ADDENDUM.md). Existing complete-pair and partition rules remain.

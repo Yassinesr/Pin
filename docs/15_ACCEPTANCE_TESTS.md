@@ -41,3 +41,6 @@ Each test is a requirement, not a reported passing result. Unit fixtures use syn
 
 ## Simulators (test only)
 Run 12 weeks × 5 practice days, seeded repetitions: uniform 4-choice guesser, flat written .8/audio .5, asym .95/.3, reverse .3/.95, noisy .5/.5, ceiling, floor, speaker-specific, interrupted, inattentive, learner improving audio .1 per relevant practice day capped .95. Validate policy, counts and invariants; do not interpret simulated improvement as efficacy.
+
+## UI extensions
+See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) for UI33–UI39. T10's 24 scored-attempt cap remains in force; 36 total items is an unresolved composition question, not an approved increase. Validate contrast for both themes, including control boundaries, visible focus and semantic feedback; report actual results separately from requirements.

@@ -1,37 +1,74 @@
-{
-  "test": "Chromium set_content smoke test with injected in-memory storage; in-page resume only; audio skipped; real localStorage/reload not verified",
-  "results": [
-    {
-      "viewport": "1440x1000",
-      "flow": "pass",
-      "overflow": "none",
-      "page_errors": 0,
-      "attempts": 5,
-      "unaided_correct": 3
-    },
-    {
-      "viewport": "768x1024",
-      "flow": "pass",
-      "overflow": "none",
-      "page_errors": 0,
-      "attempts": 5,
-      "unaided_correct": 3
-    },
-    {
-      "viewport": "390x844",
-      "flow": "pass",
-      "overflow": "none",
-      "page_errors": 0,
-      "attempts": 5,
-      "unaided_correct": 3
-    },
-    {
-      "viewport": "320x720",
-      "flow": "pass",
-      "overflow": "none",
-      "page_errors": 0,
-      "attempts": 5,
-      "unaided_correct": 3
-    }
-  ]
-}
+[
+  {
+    "width": 320,
+    "theme": "light",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "pass": true,
+    "errors": [],
+    "storage": "in-memory substitute",
+    "audio": "skip path only",
+    "interaction": "pointer clicks and keyboard"
+  }
+]

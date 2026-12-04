@@ -12,7 +12,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D06 | Vocabulary acquisition + transfer, adaptive not fixed order | Approved |
 | D07 | ElevenLabs with QA, no live generation in ordinary lessons | Approved direction; model/voice/plan pending |
 | D08 | Practice/check/research separation, append-only events, suitable FSRS cards | Retained design |
-| D09 | Modern playful UI, useful first, one signature reveal, one primary action, real metrics | Approved principles; UI implementation proposed |
+| D09 | Modern playful UI, useful first, one signature reveal, one primary action, real metrics | Approved principles and selected layout |
 | D10 | Early learner evaluation after first complete experience | Approved; real trials deferred |
 | D11 | React/Vite + Capacitor + Supabase + Cloudflare R2/static hosting | Proposed, owner confirmation pending |
 | D12 | Guest-first and optional email auth/cloud sync | Proposed |
@@ -23,6 +23,11 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D17 | No automatic pronunciation grading, no diagnostic claims | Retained |
 | D18 | Monetization and app-store memberships | Deferred |
 | D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner preference; commercial rights and corpus suitability pending |
+
+| D20 | Everyday layout + Guided Sheet response list and segmented progress; same layout in dark theme | Owner approved |
+| D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, blue/red semantic feedback | Owner approved |
+| D22 | Explicit confirmation for all scored responses; keyboard focus and separate independent check mode | Adopted from owner review |
+| D23 | Partial checks retain responses/exposure but do not score; no adaptive update | Prototype implemented; production proposal pending |
 
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.
