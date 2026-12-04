@@ -44,3 +44,6 @@ Hand-count a tiny fixture including repeated words, unknown tokens, ties and mul
 
 ## Candidate source status
 See [corpus source register](19_CORPUS_SOURCE_REGISTER.md). OpenSubtitles-en-zh-cn-20m is the owner-preferred first subtitle candidate, pending upstream permission. No corpus source is approved by this specification alone.
+
+## Local starter content independence
+Original handpicked draft starter candidates can be reviewed and used for local development without corpus acquisition, permission to use third-party data, or a measured ranking. No corpus-based coverage claim for this starter bank. Rights gate applies to external corpus processing and derived-data publication, not original authored items.

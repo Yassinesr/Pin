@@ -31,3 +31,8 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.
+
+| D24 | Local core first; accounts/cloud/corpus expansion independent of local starter bank | Adopted from owner review |
+| D25 | Not sure distinct neutral outcome, separate counts and keyboard-only feedback outline | Adopted from owner review |
+| D26 | Restore B-1–B-8, first look, reserved probe voice C | Adopted from owner review; defaults/conflicts in 22 |
+| D27 | 24 scored cap vs archived 36 scored plus retries | Unresolved; retain current cap pending owner decision |

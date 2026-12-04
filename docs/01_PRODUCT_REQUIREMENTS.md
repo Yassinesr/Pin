@@ -6,7 +6,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | Capability | First complete experience | Expansion |
 |---|---|---|
 | Guest onboarding | Sample challenge, optional study goals, optional resumable placement | More placement forms |
-| Accounts | Email auth, optional sync after guest practice | Social login and native store requirements |
+| Accounts | Local guest profile, no account or cloud requirement | Optional email auth/sync, social login and native store requirements |
 | Today | One recommended session; resume, stop, extra practice | Recommendations for broader content |
 | Learn | Introduce unknown high-utility words; retrieve, listen, comprehend, contrast, construct, transfer | Free production with appropriate feedback |
 | Explore | Small entry points to available practice | Full Language Lab, Immersion, Challenges |
@@ -21,7 +21,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 - PR-04: explicit no-answer option, no timer penalty, correct explanation after ordinary practice; probe feedback withheld until both modalities and set completed.
 - PR-05: new-context application must use different sentence families where feasible; reserved assessment never enters practice.
 - PR-06: user can stop and resume exact state offline. Additional practice optional and bounded.
-- PR-07: data export/import, authenticated deletion, guest-data migration confirmation, separate account namespaces.
+- PR-07: local data export/import and deletion first; authenticated deletion, guest-data migration confirmation and account namespaces when optional cloud sync is introduced.
 - PR-08: coverage stats only after corpus snapshot approved; always label corpus, unit, segmentation and denominator. No external frequency-list import in production.
 - PR-09: public release rejects unreviewed content and unapproved audio. Unavailable items omitted; never treat playback failure as error.
 - PR-10: accessibility: keyboard navigation, screen reader status, focus restoration, no color-only meaning, reduce motion, usable at 320 CSS px, 44px touch targets as design target.
@@ -31,3 +31,5 @@ Subscriptions, live AI tutor, automatic speech grading, handwriting engine, mand
 
 ## Core acceptance
 First complete experience supports a novice-to-Pīn learner through attempt, feedback, transfer, later reassessment and resume. Engineering release gates in [roadmap](17_DEVELOPMENT_ROADMAP.md); educational gate remains open until authorized trials.
+
+PR-11: Restore first look, Finish now, explicit not_sure outcome, reserved probe voice C and V0 copy rules. See [reconciliation](22_V0_RECONCILIATION.md). Starter content review is independent of corpus analysis.

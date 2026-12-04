@@ -1,35 +1,21 @@
-# Development roadmap and gates
+# Development roadmap and gates — local core first
 
-Version 1.0 | 2026-12-04 | Implementation baseline
-
-```mermaid
-flowchart TD
- A[Owner infrastructure choices] --> B[Rights-cleared corpus and schemas]
- A --> C[UI system and local storage]
- B --> D[Seed content and audio benchmark]
- B --> E[Evidence and adaptive engine]
- C --> F[First complete vertical slice]
- D --> F
- E --> F
- F --> G[Technical and linguistic QA]
- G --> H{Trials authorized?}
- H -->|Yes| I[Small feasibility pilot and refinement]
- H -->|No| J[Simulations and expert review; educational gate open]
- I --> K[Owner expansion decision]
- J --> K
- K --> L[Language Lab, Immersion, Challenges expansion]
- L --> M[Release readiness and further evaluation]
-```
+2026-12-04 | Updated after owner review. The locked product vision remains unchanged.
 
 | Gate | Deliverable | Exit criteria |
 |---|---|---|
-| G0 | Accounts + deployment smoke test | Owner-owned accounts, secrets, staging, connectivity, budget; no paid activation without approval |
-| G1 | Corpus/lexicon + schema | Source rights confirmed, reproducible corpus fixture, validators pass, seed approved |
-| G2 | Audio benchmark + batch | Native review, licensing and technical checks pass; generation can run alongside G3 |
-| G3 | Learning mechanism | Event reducer, exercises, scheduler, simulation, family split, deterministic selection |
-| G4 | First full experience | Responsive guest→practice→transfer→resume→delayed check; optional sync, storage and QA pass |
-| G-E | Early evaluation | Trials only if authorized; otherwise unresolved educational gate, explicit owner expansion decision |
-| G5 | Expansion | Full modules added incrementally, content quality and repeated review |
-| G6 | Release candidate | Security/privacy/accessibility, offline/sync, approved content, store requirements if native |
+| L0 | Local TypeScript core and development harness | Deterministic typed observations, confirm-only commits, local build/test, approved UI as reference |
+| L1 | Original starter bank and schemas | 80–100 handpicked candidates reviewed; senses, eligibility, families, validation, no external corpus requirement |
+| L2 | Local learning mechanism | First look, event reducer, deterministic session planner, retrieval scheduling, hints, transfer, review, local persistence, voice separation |
+| L3 | First playable text experience | Guest→practice→finish/resume→independent text check; real-origin persistence, copy/accessibility and offline QA |
+| L4 | First complete local experience | Reviewed local audio, listening and dictation, matched probes, delayed checks, export/import, technical and linguistic QA |
+| G-E | Early evaluation | Human trials only when authorized; simulations/expert review otherwise, educational gate open |
+| C0 | Optional cloud setup (parallel, not a local prerequisite) | Owner accounts, security, staging, connectivity, budget; no paid activation without approval |
+| C1 | Optional cloud integration | Auth/sync, RLS, backup, device isolation, delivery, owner-approved staging after local core stable |
+| X0 | Corpus-driven expansion (parallel investigation) | Documented rights, reproducible segmentation and heldout coverage; no coverage claims before actual analysis |
+| X1 | Product expansion | More reviewed vocabulary, Lab, Immersion, Challenges; owner decision after evaluation |
+| G6 | Release candidate | Approved content/audio, accessibility, privacy/security, deployment and store requirements as applicable |
 
-No schedule estimates promised. Development phases may overlap but do not bypass release gates. First seed 80–100, first full content around 500 provisional. Do not implement all mature features before evaluation opportunity. Corpus output determines expansion size. Deployment and docs are not evidence of efficacy.
+The local text milestone is not the full listening experience. Native audio review and proper licenses remain required. No dependency on commercial subtitle rights for original starter content. Actual corpus coverage can inform expansion, not block local learning. No requirement to finish cloud setup before developing the core. No production release or efficacy claim from engineering tests.
+
+The prior 24 scored item cap stays pending owner reconciliation with archived 36 scored plus retries. Preserve B-1–B-8, first look and reserved voice C; see 22.
