@@ -44,3 +44,12 @@ Run 12 weeks × 5 practice days, seeded repetitions: uniform 4-choice guesser, f
 
 ## UI extensions
 See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) for UI33–UI39. T10's 24 scored-attempt cap remains in force; 36 total items is an unresolved composition question, not an approved increase. Validate contrast for both themes, including control boundaries, visible focus and semantic feedback; report actual results separately from requirements.
+
+## Restored and additional V0 acceptance requirements
+- T33: not_sure remains separate in committed events, counts and feedback; neutral row and box, correct answer green only after practice/check completion. Legacy demo choice migration preserves IDs and correct=null for uncertainty/skips.
+- T34: feedback focus and live announcement after both input modalities; amber feedback ring only with keyboard; verify screen reader and keyboard access on real device.
+- T35: Finish now in practice produces review of confirmed responses and meaningful early completion; unconfirmed input creates no event. Finish now pauses probes; exact resume and no premature feedback.
+- T36: B-1–B-8 and forbidden whole-word UI copy scan; no notifications in V0; optional weekly plan and positive-only previous-week summary.
+- T37: first scored isolated target is appropriate probe; no target practice before eligible completed set; voice C never practice; A/B never scored audio probe; E0 uses A.
+- T38: local core and authored reviewed starter pack run without cloud credentials or corpus data. Drafts cannot be released. 24 scored cap remains pending owner resolution of archived 36.
+These are requirements, not claims that all have passed. See 22 and tests/UI_SEMANTICS_RESULTS.json for targeted browser results.

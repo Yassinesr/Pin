@@ -24,3 +24,6 @@ Show real Chinese or audio. Hint 1: target words; hint 2: construction; hint 3: 
 
 ## Examples (draft, review before release)
 `我昨天没去学校。` → I didn't go to school yesterday. Contrast with `我昨天去了学校。` New context: `他今天没去医院。` Guided construction prompt accepts `我今天没去医院` and `今天我没去医院` where suitable. Avoid labelling `不` always invalid for past events; context matters. For `你好`, canonical and sandhi pinyin accepted where intended; `不是` similarly. Validate meanings and all distractors with reviewer.
+
+## Confirmed response semantics
+Not sure is recorded as not_sure, not incorrect, with neutral feedback and a correct-answer explanation. Four choices plus Not sure. Use explicit confirmation and distinct outcome counts. First-look and other probes never reveal correctness before full set completion.

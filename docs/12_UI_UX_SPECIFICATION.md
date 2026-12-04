@@ -27,3 +27,6 @@ One Start/Resume action, no session-size picker. Four choices plus Not sure as a
 
 ## Color semantics — owner-approved
 Paper/ink neutrals and yellow-amber accent are stable across exercises. Amber indicates selection, primary action, and focus (use dark amber on light surfaces), not correctness. Green indicates confirmed correct responses; red indicates confirmed incorrect responses. Use the matching low-chroma tonal surface and readable foreground token for each theme. Feedback must include an explicit text label, with icons where useful; hue alone never conveys state. Once confirmed, semantic status overrides selection tint. Independent checks remain neutral until completion. No global green theme or red error screens. Verify all contrast pairings and color-vision-independent interpretation.
+
+## V0 restoration
+Neutral Not sure feedback, green correct row, separate uncertainty counts; no red unless a committed incorrect choice. Programmatic focus and live announcements remain; amber feedback outline only for keyboard modality. Finish now reachable during every practice and probe state; meaningful practice ends with review, probe pauses. Enforce B-1–B-8 and forbidden-copy rules in 22.
