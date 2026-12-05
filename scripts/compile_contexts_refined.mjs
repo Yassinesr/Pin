@@ -1,0 +1,13 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileContexts} from './context_core.mjs';
+import {refineBank} from './context_refined.mjs';
+import {refinedQueue,checkRefinedReviews} from './context_refined_review.mjs';
+import {validateReviews} from './context_review.mjs';
+const root=new URL('../',import.meta.url),source=JSON.parse(readFileSync(new URL('content/context_frames_refined.json',root),'utf8'));
+const args=process.argv.slice(2);if(args.length!==0&&(args.length!==2||args[0]!=='--reviews'))throw Error('Usage: node scripts/compile_contexts_refined.mjs [--reviews path.json]');
+const bank=refineBank(source,compileContexts(source)),queue=refinedQueue(source,bank,s=>createHash('sha256').update(s).digest('hex'));
+const report=checkRefinedReviews(queue,args.length?JSON.parse(readFileSync(args[1],'utf8')):[],validateReviews);
+const out=new URL('build/context-refined/',root);mkdirSync(out,{recursive:true});
+for(const [name,obj] of Object.entries({contexts_draft:bank,coverage:bank.coverage,review_queue:queue,review_report:report}))writeFileSync(new URL(name+'.json',out),JSON.stringify(obj,null,2)+'\n','utf8');
+console.log('Draft only:',bank.contexts.length,'utterances;',bank.dialogues.length,'dialogues;',JSON.stringify(report.counts));

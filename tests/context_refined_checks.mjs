@@ -1,0 +1,34 @@
+export function checkRefinement(source,compileContexts,refineBank,burden,selectPractice,refinedQueue,checkRefinedReviews,validateReviews,hash){
+ let passed=0;const check=(v,m)=>{if(!v)throw Error(m);passed++};const reject=fn=>{let yes=false;try{fn()}catch{yes=true}check(yes,"Expected rejection");};
+ const build=s=>refineBank(s,compileContexts(s));const bank=build(source);
+ check(bank.contexts.length===48&&bank.dialogues.length===3,"Refined inventory");
+ check(bank.dialogues.every(d=>d.bank==="practice"&&d.status==="draft"),"No assessment or publication");
+ check(bank.dialogues[0].turns.map(t=>t.context.text).join("|")==="你想喝咖啡吗？|我不喜欢喝咖啡。|你想喝茶吗？|好，谢谢！","Coherent authored sequence");
+ check(bank.coverage.find(s=>s.sense==="i").needsTarget&&bank.coverage.find(s=>s.sense==="i").supportVariants>0,"Support not target");
+ check(bank.coverage.find(s=>s.sense==="like").targetFamilies===2&&bank.coverage.find(s=>s.sense==="like").diversityGroups===1,"Variants and closely related frames not counted as independent");
+ const zero={characters:new Set(),written:{senses:new Set(),grammar:new Set()},audio:{senses:new Set(),grammar:new Set()}};
+ const budget={senses:1,characters:2,grammar:0,wordTokens:2,clauseSegments:1};
+ check(selectPractice(bank,zero,{target:"hello",budget,limit:1}).selected[0].context.text==="你好！","Zero knowledge entry");
+ const full={characters:new Set(bank.contexts.flatMap(c=>c.characters)),written:{senses:new Set(source.senses.map(s=>s.id)),grammar:new Set(source.grammar.map(g=>g.id))},audio:zero.audio};
+ const long=bank.contexts.find(c=>c.family==="concession");
+ check(burden(long,full).unknownGrammar.length===0&&burden(long,zero).unknownGrammar.length===4,"Multiple grammar requirements");
+ check(burden(long,full,"audio").unknownSenses.length>0&&burden(long,full,"audio").unknownCharacters.length===0,"Written skill does not transfer to audio");
+ const broad={senses:99,characters:99,grammar:99,wordTokens:99,clauseSegments:99};
+ const sel=selectPractice(bank,full,{target:"coffee",budget:broad,limit:10});
+ check(new Set(sel.selected.map(c=>c.context.diversityGroup)).size===sel.selected.length&&sel.shortfall>0,"Diverse selection and explicit shortfall");
+ check(selectPractice(bank,full,{target:"coffee",budget:broad,usedGroups:sel.selected.map(c=>c.context.diversityGroup)}).selected.length===0,"No repeated groups");
+ check(selectPractice(bank,full,{target:"coffee",budget:{...broad,wordTokens:2}}).selected.length===0,"Length cap");
+ reject(()=>selectPractice(bank,zero,{target:"hello",budget:{senses:1}}));
+ const edited=JSON.parse(JSON.stringify(source));edited.frames[0].grammar=["missing"];reject(()=>build(edited));
+ const bad=JSON.parse(JSON.stringify(source));bad.dialogues[0].turns[1].speaker="A";reject(()=>build(bad));
+ const queue=refinedQueue(source,bank,hash),approve=q=>({key:q.key,sha256:q.sha256,decision:"approved",reviewer:"SYNTHETIC TEST ONLY",date:"2026-12-05",notes:"Test only",checks:Object.fromEntries(q.criteria.map(c=>[c,true]))});
+ const dialogue=queue.find(q=>q.key==="dialogue:cafe-choice"),children=dialogue.dependencies.map(d=>queue.find(q=>q.key===d.key));
+ const report=checkRefinedReviews(queue,[approve(dialogue),...children.map(approve)],validateReviews);
+ check(report.rows.find(r=>r.key===dialogue.key).state==="blocked","Transitive dependency blocked");
+ const all=checkRefinedReviews(queue,queue.map(approve),validateReviews);check(all.counts["review-attested"]===queue.length,"Complete synthetic attestation");
+ const changed=JSON.parse(JSON.stringify(source));changed.grammar.find(g=>g.id==="desire").description+=" Revised.";
+ const next=refinedQueue(changed,build(changed),hash);
+ check(next.find(q=>q.key===dialogue.key).sha256!==dialogue.sha256,"Grammar changes invalidate dialogue");
+ reject(()=>checkRefinedReviews(next,[approve(dialogue)],validateReviews));
+ return {passed,contexts:bank.contexts.length,dialogues:bank.dialogues.length,grammar:source.grammar.length,queue:queue.length,missingTargets:bank.coverage.filter(c=>c.needsTarget).length,belowThreeGroups:bank.coverage.filter(c=>c.needsDiversity).length};
+}
