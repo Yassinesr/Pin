@@ -68,3 +68,6 @@ The actual ts-fsrs 6.0.1 / FSRS-7 scheduler replaces the fixed-interval baseline
 
 ## Language content engine draft
 Run `npm run content:build` and `npm run test:content` for the expanded starter bank, reviewer queue and audio manifest under `build/content/`. See [30_STARTER_CONTENT_ENGINE.md](docs/30_STARTER_CONTENT_ENGINE.md). Existing playable profile stays on local-draft-3. No linguistic approvals or recordings for this bank. Do not install it over existing learning data.
+
+## Adaptive corpus foundation
+Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.

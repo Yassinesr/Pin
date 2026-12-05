@@ -25,3 +25,6 @@ Actual FSRS integration and the specified local text regression/persistence test
 
 ## Starter bank draft checkpoint
 L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](30_STARTER_CONTENT_ENGINE.md).
+
+## Adaptive corpus foundation
+Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
