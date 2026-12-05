@@ -18,6 +18,13 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(out["summary"]["eligible_observed_word_types"],1)
         self.assertEqual(out["words"][0]["word"],"学校")
         self.assertEqual(out["words"][0]["raw_count"],4)
+    def test_distinct_fragment_callback_and_frequency_bands(self):
+        seen={}
+        out=census(lambda:iter([('我。茶。',3),('茶。',1)]),list,1,lambda s,r:seen.update({s:r}))
+        self.assertEqual(len(seen),2)
+        self.assertEqual(out['summary']['raw_fragments'],7)
+        self.assertEqual(out['summary']['eligible_word_frequency_bands'][0]['types'],1)
+        self.assertEqual(out['summary']['eligible_word_frequency_bands'][1]['types'],0)
     def test_token_conservation(self):
         with self.assertRaises(ValueError):
             census(lambda:iter([("学校",1)]),lambda s:["学"])

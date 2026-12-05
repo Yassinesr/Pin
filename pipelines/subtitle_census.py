@@ -1,6 +1,6 @@
 """Local research-only Mandarin character and segmented-word census.
 
-No raw subtitles or ranked results are shipped with Pīn. Input must be a local
+No raw subtitles or ranked results are shipped with Pīn. Results can include rare names and segmentation artifacts. Input must be a local
 Parquet snapshot the operator is permitted to analyze. No network access.
 """
 from collections import Counter
@@ -10,7 +10,8 @@ from importlib.metadata import version
 
 HAN_RANGES=((0x3400,0x4DBF),(0x4E00,0x9FFF),(0xF900,0xFAFF),(0x20000,0x2A6DF),(0x2A700,0x2B73F),(0x2B740,0x2B81F),(0x2B820,0x2CEAF),(0x2CEB0,0x2EBEF),(0x2EBF0,0x2EE5F),(0x2F800,0x2FA1F),(0x30000,0x3134F),(0x31350,0x323AF))
 def han(c):
-    return any(a<=ord(c)<=b for a,b in HAN_RANGES)
+    n=ord(c)
+    return 0x4E00<=n<=0x9FFF or (n>=0x3400 and any(a<=n<=b for a,b in HAN_RANGES))
 def normalize(s):
     return " ".join(unicodedata.normalize("NFC",s).split())
 def runs(s):
@@ -31,7 +32,7 @@ def order(counter):
     return sorted(counter,key=lambda x:(-counter[x],x))
 def ratio(n,d):
     return n/d if d else None
-def census(rows, tokenize, k=3000):
+def census(rows, tokenize, k=3000, fragment_sink=None):
     """rows yields (normalized unique Chinese row, original multiplicity).
     Counts both observed occurrences and normalized exact-row-adjusted counts.
     Never call an exact-row adjustment a film-level holdout.
@@ -73,13 +74,14 @@ def census(rows, tokenize, k=3000):
             raw_fragments+=n;unique_row_fragments+=1
             frag_hist_raw[fneed]+=n;frag_hist_unique[fneed]+=1
             if not mixed(f): pure_fragments[fneed]+=n
+            if fragment_sink is not None: fragment_sink(f,fneed)
     def covered(h,k):return sum(v for i,v in h.items() if i<=k)
     nchar=sum(cf.values());nword=sum(wf.values())
     curve=[]
     for x in sorted(set([min(k,len(rank))]+[i for i in [100,250,500,1000,1500,2000,2500,3000] if i<=k and i<=len(rank)])):
         selected=set(rank[:x]); e=[w for w in word_rank if all(c in selected for c in w)]
         curve.append(dict(characters=x,han_token_coverage=ratio(sum(cf[c] for c in selected),nchar),adjusted_han_token_coverage=ratio(sum(cu[c] for c in selected),sum(cu.values())),word_types=len(e),word_token_coverage=ratio(sum(wf[w] for w in e),nword),adjusted_word_token_coverage=ratio(sum(wu[w] for w in e),sum(wu.values())),han_covered_rows=covered(row_hist_raw,x),row_coverage=ratio(covered(row_hist_raw,x),raw_rows),covered_unique_rows=covered(row_hist_unique,x),unique_row_coverage=ratio(covered(row_hist_unique,x),unique_rows),han_only_covered_rows=covered(pure_rows,x),covered_fragments=covered(frag_hist_raw,x),fragment_coverage=ratio(covered(frag_hist_raw,x),raw_fragments),covered_unique_row_fragments=covered(frag_hist_unique,x),han_only_covered_fragments=covered(pure_fragments,x)))
-    return dict(summary=dict(status="research_descriptive_not_release_approved",target_characters=k,observed_characters=len(rank),selected_characters=len(top),raw_han_rows=raw_rows,unique_normalized_han_rows=unique_rows,raw_han_tokens=nchar,adjusted_han_tokens=sum(cu.values()),raw_segmented_han_word_tokens=nword,adjusted_segmented_han_word_tokens=sum(wu.values()),observed_segmented_word_types=len(wf),raw_fragments=raw_fragments,unique_row_fragments=unique_row_fragments,eligible_observed_word_types=len(eligible),top_character_overlap_raw_adjusted=len(top_set&set(adjusted[:k])),scope="Han runs only; mixed letters/digits not counted as Han word tokens; row/fragment coverage ignores non-Han unless explicitly Han-only. Fragments are punctuation-split within rows, not verified complete sentences. Exact normalized Chinese row dedup, no work IDs or independent holdout.",curve=curve),characters=[dict(rank=i+1,hanzi=c,raw_count=cf[c],unique_row_count=cu[c],unique_row_rank=adjusted_ranks[c]) for i,c in enumerate(top)],words=[dict(rank_within_inventory=i+1,overall_rank=word_ranks[w],word=w,raw_count=wf[w],unique_row_count=wu[w],unique_row_dispersion=df[w],overall_unique_row_rank=adjusted_word_rank[w],characters=len(w)) for i,w in enumerate(eligible)],all_word_counts=wf)
+    return dict(summary=dict(status="research_descriptive_not_release_approved",target_characters=k,observed_characters=len(rank),selected_characters=len(top),raw_han_rows=raw_rows,unique_normalized_han_rows=unique_rows,raw_han_tokens=nchar,adjusted_han_tokens=sum(cu.values()),raw_segmented_han_word_tokens=nword,adjusted_segmented_han_word_tokens=sum(wu.values()),observed_segmented_word_types=len(wf),raw_fragments=raw_fragments,unique_row_fragments=unique_row_fragments,eligible_observed_word_types=len(eligible),eligible_word_frequency_bands=[dict(min_raw_count=n,min_unique_rows=m,types=sum(wf[w]>=n and df[w]>=m for w in eligible),word_token_coverage=ratio(sum(wf[w] for w in eligible if wf[w]>=n and df[w]>=m),nword)) for n,m in [(1,1),(5,3),(10,5),(100,20),(1000,100)]],top_character_overlap_raw_adjusted=len(top_set&set(adjusted[:k])),scope="Han runs only; mixed letters/digits not counted as Han word tokens; row/fragment coverage ignores non-Han unless explicitly Han-only. Fragments are punctuation-split within rows, not verified complete sentences. Exact normalized Chinese row dedup, no work IDs or independent holdout.",curve=curve),characters=[dict(rank=i+1,hanzi=c,raw_count=cf[c],unique_row_count=cu[c],unique_row_rank=adjusted_ranks[c]) for i,c in enumerate(top)],words=[dict(rank_within_inventory=i+1,overall_rank=word_ranks[w],word=w,raw_count=wf[w],unique_row_count=wu[w],unique_row_dispersion=df[w],overall_unique_row_rank=adjusted_word_rank[w],characters=len(w)) for i,w in enumerate(eligible)],all_word_counts=wf)
 def write_csv(path,rows,fields=None):
     with path.open("w",encoding="utf-8-sig",newline="") as f:
         cols=fields or (list(rows[0]) if rows else [])
@@ -118,7 +120,21 @@ def main():
                 if scanned%327680==0:print(f"Scanned {scanned:,} rows",flush=True)
                 if a.max_rows is not None and scanned>=a.max_rows:break
             def rows():return db.execute("SELECT text,n FROM rows ORDER BY text")
-            result=census(rows,lambda s:tokenizer.cut(s,HMM=False),a.characters)
+            db.execute('CREATE TABLE fragments (text TEXT PRIMARY KEY, need INTEGER NOT NULL) WITHOUT ROWID')
+            pending={}
+            def flush_fragments():
+                db.executemany('INSERT OR IGNORE INTO fragments VALUES (?,?)',pending.items())
+                pending.clear()
+            def fragment_sink(text,need):
+                pending[text]=need
+                if len(pending)>=32768:flush_fragments()
+            result=census(rows,lambda s:tokenizer.cut(s,HMM=False),a.characters,fragment_sink)
+            flush_fragments()
+            distinct_hist=dict(db.execute('SELECT need,COUNT(*) FROM fragments GROUP BY need'))
+            result['summary']['distinct_normalized_fragments']=sum(distinct_hist.values())
+            for row in result['summary']['curve']:
+                row['covered_distinct_fragments']=sum(n for rank,n in distinct_hist.items() if rank<=row['characters'])
+                row['distinct_fragment_coverage']=ratio(row['covered_distinct_fragments'],sum(distinct_hist.values()))
     summary=result["summary"]
     summary.update(source_file=a.parquet.name,source_sha256=digest.hexdigest(),dataset_rows=file.metadata.num_rows,scanned_rows=scanned,excluded_no_han_rows=excluded,complete_file_scan=scanned==file.metadata.num_rows,tokenizer="jieba default dictionary HMM=False; research segmentation, not gold annotation",jieba_version=version("jieba"),pyarrow_version=version("pyarrow"),unicode_version=unicodedata.unidata_version,release_eligible=False)
     write_csv(a.out/"characters_ranked.csv",result["characters"])
