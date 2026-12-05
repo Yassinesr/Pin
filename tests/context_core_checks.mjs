@@ -1,0 +1,33 @@
+export function runChecks(compileContexts,contextBurden,reachableContexts,source){
+ let passed=0;
+ const check=(x,m)=>{if(!x)throw Error(m);passed++};
+ const rejects=(mutate)=>{const s=JSON.parse(JSON.stringify(source));mutate(s);let rejected=false;try{compileContexts(s)}catch{rejected=true}check(rejected,"Expected rejection")};
+ const bank=compileContexts(source);
+ check(bank.contexts.length===18,"18 original draft variants");
+ check(bank.contexts.every(c=>c.bank==="practice"&&c.status==="draft"),"Draft practice only");
+ check(bank.contexts.every(c=>c.tokens.map(t=>t.text).join("")===c.text),"Exact token reconstruction");
+ check(bank.coverage.find(s=>s.sense==="want").families===6,"Six desire families");
+ check(bank.coverage.find(s=>s.sense==="think").families===1,"Distinct homographic sense");
+ check(bank.contexts.filter(c=>c.family==="request").length===3,"Three beverage variants");
+ check(bank.coverage.find(s=>s.sense==="coffee").families===5,"Diverse families not variant count");
+ const zero={senses:new Set(),characters:new Set(),constructions:new Set()};
+ const first=reachableContexts(bank,zero,{senses:1,characters:2,grammar:1});
+ check(first.length===1&&first[0].context.text==="你好！","Zero knowledge has meaningful supported context");
+ const coffee=bank.contexts.find(c=>c.id==="request--beverage-coffee");
+ const learner={senses:new Set(["i","want","drink"]),characters:new Set(["我","想","喝","咖","啡"]),constructions:new Set(["desire"])};
+ const burden=contextBurden(coffee,learner);
+ check(burden.unfamiliarSenses.join()==="coffee"&&burden.unfamiliarCharacters.length===0,"Known characters do not imply known word");
+ const other=bank.contexts.find(c=>c.family==="consider");
+ check(contextBurden(other,learner).unfamiliarSenses.includes("think"),"Same written form does not imply same sense");
+ check(reachableContexts(bank,learner,{senses:0,characters:0,grammar:0}).length===0,"No unsupported new meanings");
+ check(JSON.stringify(compileContexts(source))===JSON.stringify(bank),"Deterministic");
+ rejects(s=>s.status="approved");
+ rejects(s=>s.frames[1].slots.beverage.values[0].sense="home");
+ rejects(s=>s.frames[1].sequence.push("unregistered"));
+ rejects(s=>s.frames[1].targets.push("think"));
+ rejects(s=>s.frames[1].translation="No placeholders.");
+ rejects(s=>s.frames.push({...s.frames[0],id:"duplicate"}));
+ rejects(s=>s.frames[1].slots.beverage.values.push(s.frames[1].slots.beverage.values[0]));
+ rejects(s=>s.senses.push(s.senses[0]));
+ return {passed,variants:bank.contexts.length,families:new Set(bank.contexts.map(c=>c.family)).size,scenes:new Set(bank.contexts.map(c=>c.scene)).size,senses:source.senses.length};
+}
