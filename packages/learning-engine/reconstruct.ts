@@ -1,13 +1,21 @@
 /** Optional local character encoding experiment. Original schematic stroke guides, not reviewed reference data. */
+import {strokeData} from './stroke-data.js';
 import {strokeCue,pathPoints,type StrokeCue} from './stroke-guide.js';
 import type {Snapshot,Run} from './session.js';
 import type {Release} from './content.js';
-export const GUIDES=[
+const legacyGuides=[
  {id:'he',version:'draft-1',hanzi:'他',pinyin:'tā',meaning:'he / him',paths:['M31 13 Q23 33 11 46','M23 32 L23 88','M38 44 L80 31 L77 58 L69 61','M57 17 L57 66','M39 25 L39 76 Q39 86 51 86 L82 86 Q90 85 90 74'],context:'他想喝茶。',translation:'He wants to drink tea.'},
  {id:'she',version:'draft-1',hanzi:'她',pinyin:'tā',meaning:'she / her',paths:['M27 12 L13 49 L37 78','M36 29 Q32 65 10 85','M6 39 L43 35','M48 44 L86 31 L82 58 L74 61','M66 17 L66 66','M49 24 L49 76 Q49 86 61 86 L88 86 Q95 85 95 75'],context:'她想喝水。',translation:'She wants to drink water.'},
  {id:'book',version:'draft-1',hanzi:'书',pinyin:'shū',meaning:'book',paths:['M21 26 L72 26 L68 45','M14 47 L83 47 L78 74 Q76 80 67 74','M48 10 L48 91','M73 13 L83 26'],context:'我的书在家。',translation:'My book is at home.'},
  {id:'listen',version:'draft-1',hanzi:'听',pinyin:'tīng',meaning:'to listen',paths:['M12 29 L12 69','M12 30 L36 30 L34 63','M12 64 L35 64','M84 12 Q66 23 52 25','M52 26 L50 55 Q46 77 37 87','M53 43 L94 43','M75 43 L75 91'],context:'请听我说。',translation:'Please listen to me.'}
 ] as const;
+export interface Guide {id:string;version:string;hanzi:string;pinyin:string;meaning:string;paths:readonly string[];context:string;translation:string;outlines?:readonly string[]}
+export const LEGACY_GUIDES:readonly Guide[]=legacyGuides;
+export const GUIDES:readonly Guide[]=legacyGuides.map(g=>{
+ const data=strokeData[g.hanzi];if(!data||data.strokes.length!==data.medians.length)throw Error('Missing local stroke data');
+ const paths=data.medians.map(m=>m.map(([x,y],i)=>(i?'L':'M')+(x*100/1024)+' '+((900-y)*100/1024)).join(' '));
+ return {...g,version:'font-draft-2',paths,outlines:data.strokes};
+});
 export type Point=readonly [number,number];
 export type Ink=readonly (readonly Point[])[];
 export type Phase='observe'|'trace'|'choice'|'recall'|'compare'|'context'|'trace_complete';
@@ -19,7 +27,7 @@ export interface ReconstructionEvent {protocol?:Protocol;kind?:ReconstructionKin
 export interface Reconstruction {active:Activity|null;history:readonly ReconstructionEvent[]}
 export const RECONSTRUCT_MAX_STROKES=24,RECONSTRUCT_MAX_POINTS=160,RECONSTRUCT_MAX_HISTORY=2000;
 export const reconstruction=(s:Snapshot):Reconstruction=>s.reconstruct??{active:null,history:[]};
-export const guide=(id:string)=>GUIDES.find(g=>g.id===id);
+export const guide=(id:string,version?:string)=>[...GUIDES,...LEGACY_GUIDES].find(g=>g.id===id&&(!version||g.version===version));
 const validDate=(x:unknown):x is string=>typeof x==='string'&&Number.isFinite(Date.parse(x));
 const text=(x:unknown):x is string=>typeof x==='string'&&x.length>0&&x.length<=200;
 const ensure=(ok:unknown,msg:string)=>{if(!ok)throw Error(msg)};
@@ -59,7 +67,7 @@ export function startReconstruction(s:Snapshot,r:Release,id:string,guideId:strin
 }
 function update(s:Snapshot,fn:(a:Activity)=>Activity):Snapshot{const state=reconstruction(s);if(!state.active)throw Error('No character practice');return {...s,reconstruct:{...state,active:fn(state.active)}}}
 function fillGuided(a:Activity,assisted=false):Activity{
- const g=guide(a.guideId)!;ensure(a.phase==='trace'&&a.ink.length<g.paths.length,'Guided stroke unavailable');
+ const g=guide(a.guideId,a.guideVersion)!;ensure(a.phase==='trace'&&a.ink.length<g.paths.length,'Guided stroke unavailable');
  // Snap to the exact reference geometry. No learner ink is kept for guided tracing.
  const ink=[...a.ink,pathPoints(g.paths[a.ink.length])],next={...a,ink,cue:null,assistedSteps:Math.min(MAX_COUNTER,(a.assistedSteps??0)+(assisted?1:0))};
  return ink.length===g.paths.length?{...next,traces:a.traces+1,phase:'trace_complete'}:next;
@@ -67,7 +75,7 @@ function fillGuided(a:Activity,assisted=false):Activity{
 export function addStroke(s:Snapshot,stroke:readonly Point[]):Snapshot{return update(s,a=>{
  ensure(['trace','recall'].includes(a.phase)&&validInk([stroke])&&a.ink.length<RECONSTRUCT_MAX_STROKES,'Invalid ink');
  if(a.phase==='trace'&&a.protocol==='stroke-step-v1'){
-  const result=strokeCue(stroke,guide(a.guideId)!.paths,a.ink.length);
+  const result=strokeCue(stroke,guide(a.guideId,a.guideVersion)!.paths,a.ink.length);
   if(result!=='accepted')return {...a,cue:result,guidedHints:Math.min(MAX_COUNTER,(a.guidedHints??0)+1)};
   return fillGuided(a);
  }
@@ -97,14 +105,14 @@ export function validateReconstruction(s:Snapshot,r:Release):void{
  const v=s.reconstruct;ensure(v&&Array.isArray(v.history)&&v.history.length<=RECONSTRUCT_MAX_HISTORY&&(v.active===null||typeof v.active==='object'),'Invalid character history');
  const ids=new Set<string>(),parents=new Set<string>();
  const common=(a:Activity|ReconstructionEvent,active:boolean)=>{
-  const g=guide(a?.guideId);ensure(a&&text(a.id)&&!ids.has(a.id)&&g?.version===a.guideVersion&&validDate(a.startedAt)&&Number.isInteger(a.traces)&&a.traces>=0&&a.traces<=3&&(a.reflection===null||reflect(a.reflection))&&validOrigin(a,s,r,active),'Invalid character activity');
+  const g=guide(a?.guideId,a?.guideVersion);ensure(a&&text(a.id)&&!ids.has(a.id)&&g?.version===a.guideVersion&&validDate(a.startedAt)&&Number.isInteger(a.traces)&&a.traces>=0&&a.traces<=3&&(a.reflection===null||reflect(a.reflection))&&validOrigin(a,s,r,active),'Invalid character activity');
   ensure(a.protocol===undefined?a.kind===undefined&&a.guidedHints===undefined&&a.assistedSteps===undefined:a.protocol==='stroke-step-v1'&&['encoding','delayed'].includes(a.kind as string)&&bounded(a.guidedHints)&&bounded(a.assistedSteps)&&(!isDelayed(a)||a.traces===0&&a.parentRunId===null&&a.guidedHints===0&&a.assistedSteps===0),'Invalid character protocol');
   ensure(a.parentRunId===null||!parents.has(a.parentRunId),'Repeated character invitation');ids.add(a.id);if(a.parentRunId!==null)parents.add(a.parentRunId);
  };
  for(const e of v.history){common(e,false);ensure(validDate(e.endedAt)&&Date.parse(e.endedAt)>=Date.parse(e.startedAt)&&['completed','ended'].includes(e.status)&&typeof e.recallSubmitted==='boolean'&&typeof e.contextSeen==='boolean'&&(!e.recallSubmitted||isDelayed(e)||e.traces>=2)&&(!e.reflection||e.recallSubmitted)&&e.contextSeen===(e.reflection!==null)&& (e.status!=='completed'||e.contextSeen),'Invalid character observation');}
  if(v.active!==null){const a=v.active;common(a,true);ensure(['observe','trace','choice','trace_complete','recall','compare','context'].includes(a.phase)&&validInk(a.ink)&&(a.recall===null||validInk(a.recall)&&a.recall.length>0),'Invalid character ink');
   ensure(isDelayed(a)?['recall','compare','context'].includes(a.phase)&&a.traces===0:a.phase==='observe'?a.traces===0:a.phase==='trace'?a.traces<=2:a.phase==='choice'?!a.protocol&&a.traces===2:a.phase==='trace_complete'?!!a.protocol&&a.traces>=1:a.traces>=2,'Invalid character stage');
-  if(a.protocol){ensure(a.cue===null||a.phase==='trace'&&cues.includes(a.cue as string),'Invalid guided cue');if(a.phase==='trace'||a.phase==='trace_complete'){const paths=guide(a.guideId)!.paths;ensure((a.phase==='trace'?a.ink.length<paths.length:a.ink.length===paths.length)&&a.ink.every((stroke,i)=>JSON.stringify(stroke)===JSON.stringify(pathPoints(paths[i]))),'Invalid saved canonical ink');}}
+  if(a.protocol){ensure(a.cue===null||a.phase==='trace'&&cues.includes(a.cue as string),'Invalid guided cue');if(a.phase==='trace'||a.phase==='trace_complete'){const paths=guide(a.guideId,a.guideVersion)!.paths;ensure((a.phase==='trace'?a.ink.length<paths.length:a.ink.length===paths.length)&&a.ink.every((stroke,i)=>JSON.stringify(stroke)===JSON.stringify(pathPoints(paths[i]))),'Invalid saved canonical ink');}}
   ensure(['trace','trace_complete','recall'].includes(a.phase)||a.ink.length===0,'Ink outside drawing');ensure((a.phase==='compare'||a.phase==='context')===(a.recall!==null)&&(a.phase==='context')===(a.reflection!==null),'Invalid recall state');
  }
 }
