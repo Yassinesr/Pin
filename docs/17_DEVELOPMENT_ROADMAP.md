@@ -22,3 +22,6 @@ Owner approved the maximum 24 scored items per session, four intervening prompts
 
 ## Local acceptance checkpoint — 2026-12-05
 Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](29_FSRS_ACCEPTANCE.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The generated npm lockfile is still pending repository retention.
+
+## Starter bank draft checkpoint
+L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](30_STARTER_CONTENT_ENGINE.md).

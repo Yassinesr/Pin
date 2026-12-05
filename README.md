@@ -65,3 +65,6 @@ Close all Pīn tabs, stop the previous server, pull the latest main and run `npm
 
 ## Current checkpoint — FSRS local acceptance (2026-12-05)
 The actual ts-fsrs 6.0.1 / FSRS-7 scheduler replaces the fixed-interval baseline for newly planned runs. Node.js >=24, TypeScript 6.0.3 and esbuild 0.28.2 are pinned as described in [29_FSRS_ACCEPTANCE.md](docs/29_FSRS_ACCEPTANCE.md). Owner-reported acceptance on Windows: 45/45 core tests, 8/8 identity flows, 8/8 assessment flows, dev server recovery and real-origin resume/atomic commit/stale-tab/offline shell passed. Use `npm install` and `npm run dev` at http://localhost:8000/apps/web/. The tested dependency lockfile is still to be committed from the owner's checkout; no fabricated lockfile. Prior checkpoints above are historical. Offline practice retrieval beyond the tested shell path, audio, full content approval, native accessibility, and educational evaluation remain open.
+
+## Language content engine draft
+Run `npm run content:build` and `npm run test:content` for the expanded starter bank, reviewer queue and audio manifest under `build/content/`. See [30_STARTER_CONTENT_ENGINE.md](docs/30_STARTER_CONTENT_ENGINE.md). Existing playable profile stays on local-draft-3. No linguistic approvals or recordings for this bank. Do not install it over existing learning data.
