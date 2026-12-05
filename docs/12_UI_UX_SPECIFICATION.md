@@ -30,3 +30,6 @@ Paper/ink neutrals and yellow-amber accent are stable across exercises. Amber in
 
 ## V0 restoration
 Neutral Not sure feedback, green correct row, separate uncertainty counts; no red unless a committed incorrect choice. Programmatic focus and live announcements remain; amber feedback outline only for keyboard modality. Finish now reachable during every practice and probe state; meaningful practice ends with review, probe pauses. Enforce B-1–B-8 and forbidden-copy rules in 22.
+
+## Assessment screens
+Use the approved layout and palette with an optional check introduction, one primary Begin action, Not now, neutral progress and explicit confirmation. Finish now pauses. No feedback or hint area before eligible completion. Completed observations grouped by task/modality; optional answer review uses approved outcome colors. Incomplete sets end neutrally without results. See 27. Preserve mobile-first layout and keyboard/live status behavior.

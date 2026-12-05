@@ -59,3 +59,10 @@ These are requirements, not claims that all have passed. See 22 and tests/UI_SEM
 - T40: skipped or technically failed check or first-look prompt invalidates the entire set; no results, adaptation, first-look evidence or new completed-check timestamp; retain raw events/exposure. Not sure is valid. Incomplete sets cannot contribute through a stale completion flag.
 - T41: local dev workflow rebuilds and reloads successful generations, preserves previous successful assets on error and bypasses service workers. Actual browser live reload and storage verification remain required.
 See [sprint verification](26_APPROVED_POLICY_SPRINT.md); these requirements do not imply full assessment or release readiness.
+
+## Behavioral assessment extensions
+- T42: decline changes only preference, no run, events or exposures; same-day Today invitation suppressed, manual eligible Explore entry remains.
+- T43: check intro shows actual candidate count, no timer; explicit Begin commits same plan. Selection alone does not record answers; pause resumes same item, no pre-completion feedback.
+- T44: unavailable probe ends invalid set immediately, no subsequent exposure or eligible observations; neutral closure.
+- T45: complete check displays separate task/modality denominators and uncertainty, optional answer review; no composite grade; partial check cannot display results.
+See [27](27_BEHAVIORAL_ASSESSMENT.md) and tests/assessment_behavior.test.mjs, tests/ui_assessment.py. Browser storage is simulated; real-origin/audio gates remain.

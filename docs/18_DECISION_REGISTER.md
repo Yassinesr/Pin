@@ -35,5 +35,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D27 | 24 maximum scored items per session, not 36; first-look responses count toward practice cap; unscored activities separate | Owner approved 2026-12-05 |
 | D28 | Four intervening prompts between matched written/audio probes where feasible; maximize gap in small sets | Owner approved 2026-12-05 |
 
+| D29 | Behaviorally aligned check-in: explicit invitation/Begin, voluntary decline, neutral immediate invalidation, task-specific observations and optional review | Implemented per owner direction; one-day deferral is an unvalidated engineering default |
+
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.

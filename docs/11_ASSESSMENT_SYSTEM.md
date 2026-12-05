@@ -18,3 +18,6 @@ Persist committed responses and exposures immediately. Pause preserves the run; 
 
 ## First look and distinct uncertainty
 Restore archived §8.2: first scored isolated target appearance is a probe. Pair eligible: matched written/audio; otherwise isolated written only. Up to six unmeasured words at start of relevant session, complete required probe evidence before practice; no feedback until set complete. Use voice C for audio probes. Report not_sure separately; do not conflate it with incorrect or omitted responses. Finish now pauses all probe sets; explicit end remains separate. Full-set exclusion is owner-approved; the archived 24-hour completed-pair exception is superseded. See 26.
+
+## Behavioral assessment interaction (2026-12-05)
+See [27](27_BEHAVIORAL_ASSESSMENT.md). An invitation is not an attempt; freeze the offered plan and commit it only on explicit Begin. Decline changes preferences only. A skipped or unavailable probe ends immediately with neutral closure, no result and no further exposures. Complete reports separate task/modality and uncertainty, with no composite grade; answer review collapsed by default. First-look review explains its purpose and continues to practice. The daily deferral is an unvalidated implementation default, not a retention parameter. All previously approved measurement constraints remain binding.

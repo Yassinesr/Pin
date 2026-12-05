@@ -20,3 +20,6 @@ Track start-to-first-response time, task completion, abandon by step, hint use, 
 
 ## Restored V0 rules
 See [B-1–B-8 and copy contract](22_V0_RECONCILIATION.md). Distinguish incorrect and not_sure outcomes, with neutral uncertainty feedback; Finish now completes meaningful practice and pauses probes. Restore first look at start of relevant practice and focus sessions.
+
+## Assessment behavior
+Apply the same autonomy, competence and clarity principles to independent assessments. An eligible check-in is optional, explains its actual effort and purpose, and can be declined without starting another activity. Defer invitations for the rest of the local day; manual entry remains available. No timers, grades, rankings or pressure. Give neutral task-specific observations and optional explanations only after eligible completion. See [27](27_BEHAVIORAL_ASSESSMENT.md).
