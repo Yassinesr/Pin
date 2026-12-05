@@ -18,4 +18,4 @@
 
 The local text milestone is not the full listening experience. Native audio review and proper licenses remain required. No dependency on commercial subtitle rights for original starter content. Actual corpus coverage can inform expansion, not block local learning. No requirement to finish cloud setup before developing the core. No production release or efficacy claim from engineering tests.
 
-The prior 24 scored item cap stays pending owner reconciliation with archived 36 scored plus retries. Preserve B-1–B-8, first look and reserved voice C; see 22.
+Owner approved the maximum 24 scored items per session, four intervening prompts between matched probes where feasible, and whole-set exclusion for incomplete independent assessments. Preserve B-1–B-8, first look and reserved voice C; see [26](26_APPROVED_POLICY_SPRINT.md).

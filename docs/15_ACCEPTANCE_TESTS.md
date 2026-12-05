@@ -12,7 +12,7 @@ Each test is a requirement, not a reported passing result. Unit fixtures use syn
 | T04 | Every V01–V17 validator rejects its own negative fixture |
 | T05 | Practice/check/research sentence families and reserved distractors never overlap |
 | T06 | Removing retry events leaves independent evidence and FSRS unchanged |
-| T07 | Matched pairs same four glosses, counterbalanced, separated, no feedback before set end |
+| T07 | Matched pairs same four glosses, counterbalanced, four intervening prompts where feasible (maximize for smaller sets), no feedback before eligible set completion |
 | T08 | Ineligible homophones/particles excluded; accepted pronunciation variants checked |
 | T09 | Same state, seed, config and content reproduce session plan |
 | T10 | No >24 scored items; repeated guard ends session; additional practice cannot consume holdout |
@@ -20,7 +20,7 @@ Each test is a requirement, not a reported passing result. Unit fixtures use syn
 | T12 | Focus exits on 2 unassisted successes different days; re-enters via new probe |
 | T13 | No percentage n<20; all stats denominators/dates; coverage never called comprehension |
 | T14 | Check timing and decline follow policy; exhausted families omit block |
-| T15 | Interrupted placement resumes exactly; incomplete pairs excluded; no answer duplication |
+| T15 | Interrupted placement resumes exactly; entire incomplete/invalid sets excluded; no answer duplication |
 | T16 | Playback failure unscored; previously heard recording never marked unheard |
 | T17 | Pinyin sandhi/ü variants accepted; construction alternatives reviewed |
 | T18 | Audio review/rights/version checksum fails closed; production rejects drafts |
@@ -43,7 +43,7 @@ Each test is a requirement, not a reported passing result. Unit fixtures use syn
 Run 12 weeks × 5 practice days, seeded repetitions: uniform 4-choice guesser, flat written .8/audio .5, asym .95/.3, reverse .3/.95, noisy .5/.5, ceiling, floor, speaker-specific, interrupted, inattentive, learner improving audio .1 per relevant practice day capped .95. Validate policy, counts and invariants; do not interpret simulated improvement as efficacy.
 
 ## UI extensions
-See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) for UI33–UI39. T10's 24 scored-attempt cap remains in force; 36 total items is an unresolved composition question, not an approved increase. Validate contrast for both themes, including control boundaries, visible focus and semantic feedback; report actual results separately from requirements.
+See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) for UI33–UI39. T10's 24 scored-item cap is owner-approved; the archived 36 scored-item alternative is superseded. Validate contrast for both themes, including control boundaries, visible focus and semantic feedback; report actual results separately from requirements.
 
 ## Restored and additional V0 acceptance requirements
 - T33: not_sure remains separate in committed events, counts and feedback; neutral row and box, correct answer green only after practice/check completion. Legacy demo choice migration preserves IDs and correct=null for uncertainty/skips.
@@ -51,5 +51,11 @@ See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) for UI33–UI39. T10's 24
 - T35: Finish now in practice produces review of confirmed responses and meaningful early completion; unconfirmed input creates no event. Finish now pauses probes; exact resume and no premature feedback.
 - T36: B-1–B-8 and forbidden whole-word UI copy scan; no notifications in V0; optional weekly plan and positive-only previous-week summary.
 - T37: first scored isolated target is appropriate probe; no target practice before eligible completed set; voice C never practice; A/B never scored audio probe; E0 uses A.
-- T38: local core and authored reviewed starter pack run without cloud credentials or corpus data. Drafts cannot be released. 24 scored cap remains pending owner resolution of archived 36.
+- T38: local core and authored reviewed starter pack run without cloud credentials or corpus data. Drafts cannot be released. Owner-approved maximum 24 scored responses per session.
 These are requirements, not claims that all have passed. See 22 and tests/UI_SEMANTICS_RESULTS.json for targeted browser results.
+
+## Approved policy extensions (2026-12-05)
+- T39: exhaustive small/large first-look probe mixes maximize separation and meet four intervening prompts whenever feasible; check planner reserves complete pairs only and uses unexposed families.
+- T40: skipped or technically failed check or first-look prompt invalidates the entire set; no results, adaptation, first-look evidence or new completed-check timestamp; retain raw events/exposure. Not sure is valid. Incomplete sets cannot contribute through a stale completion flag.
+- T41: local dev workflow rebuilds and reloads successful generations, preserves previous successful assets on error and bypasses service workers. Actual browser live reload and storage verification remain required.
+See [sprint verification](26_APPROVED_POLICY_SPRINT.md); these requirements do not imply full assessment or release readiness.

@@ -16,7 +16,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 
 ## Requirements
 - PR-01: learner can start a sample challenge without an account. No signup gate.
-- PR-02: resumable placement uses 20 matched eligible words by default; each pair includes written and audio prompts. User may defer it; recommendation must state insufficient evidence, not guess ability.
+- PR-02: optional resumable placement targets 20 matched eligible words by default across bounded sets of no more than 12 pairs (24 scored responses); each pair includes written and audio prompts. Placement-block UX remains pending implementation. User may defer it; recommendation must state insufficient evidence, not guess ability.
 - PR-03: recommended session balances reviews, opportunities, introductions and contextual application; log first attempt, hints, retries, item versions and task mode.
 - PR-04: explicit no-answer option, no timer penalty, correct explanation after ordinary practice; probe feedback withheld until both modalities and set completed.
 - PR-05: new-context application must use different sentence families where feasible; reserved assessment never enters practice.
@@ -33,3 +33,5 @@ Subscriptions, live AI tutor, automatic speech grading, handwriting engine, mand
 First complete experience supports a novice-to-Pīn learner through attempt, feedback, transfer, later reassessment and resume. Engineering release gates in [roadmap](17_DEVELOPMENT_ROADMAP.md); educational gate remains open until authorized trials.
 
 PR-11: Restore first look, Finish now, explicit not_sure outcome, reserved probe voice C and V0 copy rules. See [reconciliation](22_V0_RECONCILIATION.md). Starter content review is independent of corpus analysis.
+
+PR-12: Owner-approved 2026-12-05: maximum 24 scored responses per session; matched probes separated by four intervening prompts where feasible; incomplete/invalid independent sets quarantined from results and adaptation. See 26.
