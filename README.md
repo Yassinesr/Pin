@@ -68,3 +68,6 @@ The actual ts-fsrs 6.0.1 / FSRS-7 scheduler replaces the fixed-interval baseline
 
 ## Language content engine draft
 Run `npm run content:build` and `npm run test:content` for the expanded starter bank, reviewer queue and audio manifest under `build/content/`. See [30_STARTER_CONTENT_ENGINE.md](docs/30_STARTER_CONTENT_ENGINE.md). Existing playable profile stays on local-draft-3. No linguistic approvals or recordings for this bank. Do not install it over existing learning data.
+
+## Optional Reconstruct experiment
+See [31_RECONSTRUCT.md](docs/31_RECONSTRUCT.md). Explore → Reconstruct a character, or accept an optional invitation after an uncertain/incorrect independent written recognition practice response. Four original schematic draft guides; no external assets or automatic grading. Two guided attempts, optional third, blank drawing, comparison and context. Current learner data and FSRS remain unchanged. Run `npm run test:core` and `python tests/ui_reconstruct.py` locally. Candidate branch acceptance pending.

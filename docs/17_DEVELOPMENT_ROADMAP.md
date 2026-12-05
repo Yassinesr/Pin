@@ -25,3 +25,6 @@ Actual FSRS integration and the specified local text regression/persistence test
 
 ## Starter bank draft checkpoint
 L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](30_STARTER_CONTENT_ENGINE.md).
+
+## Reconstruct experimental workstream
+Build optional character-form encoding and separate evidence before broader context-first activation. Four draft guide fixtures; full reviewed character graph, rights-cleared assets, delayed evaluation, content integration and listening remain open. See 31.

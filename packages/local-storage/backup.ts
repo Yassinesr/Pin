@@ -1,3 +1,4 @@
+import {validateReconstruction} from '../learning-engine/reconstruct.js';
 import {classifyItem} from '../learning-engine/content.js';
 import type {Release} from '../learning-engine/content.js';
 import {CAP,item,introductionPending,type Snapshot,type Run} from '../learning-engine/session.js';
@@ -20,6 +21,7 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
   if(['practice','first_look','check'].includes(r.stage)){const q=item(release,r.plan[r.cursor]);if(!introductionPending(r)&&!s.exposures.includes(q.family))throw Error('Missing exposure');const mode=r.stage;const committed=r.events.filter(e=>e.mode===mode);if(committed.length!==r.cursor+(r.feedback?1:0)||committed.some((e,i)=>e.itemId!==r.plan[i]?.itemId)||r.feedback&&mode!=='practice')throw Error('Cursor and history disagree');}
  }
  for(const r of s.history)validateRun(r,true);if(s.run!==null)validateRun(s.run,false);
+ validateReconstruction(s,release);
  return s;
 }
 async function digest(text:string){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');}

@@ -39,5 +39,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 
 | D30 | ts-fsrs 6.0.1 / FSRS-7, immutable eligible recognition replay, 0.90 desired retention, deterministic no-fuzz policy, old active-run version preserved | Implemented; owner-reported local acceptance passed; scheduler defaults uncalibrated, lockfile pending. See 29 |
 
+| D31 | Optional character reconstruction: guided tracing twice, optional third, blind freehand recall, learner-led comparison and contextual association; evidence separate from lexical FSRS | Owner agreed to prototype; protocol, geometry and learning benefit unvalidated. See 31 |
+
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.
