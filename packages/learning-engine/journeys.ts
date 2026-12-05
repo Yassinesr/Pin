@@ -23,7 +23,7 @@ export function chooseJourney(items:readonly Item[],observations:readonly Journe
   const eligible=ready||unaided(latest.get(j.opening));
   const repeat=last&&members(j).includes(last.itemId);
   const due=!!end&&elapsed>=86400000;
-  const rank=!end?0:!unaided(end)?1:due?2:3;
+  const rank=!end?0:due?(!unaided(end)?1:2):3;
   return {j,eligible,rank,repeat:!!repeat,elapsed};
  }).filter(x=>x.eligible&&x.rank<3);
  candidates.sort((a,b)=>a.rank-b.rank||Number(a.repeat)-Number(b.repeat)||b.j.priority*Number(b.j.readiness.length>0)-a.j.priority*Number(a.j.readiness.length>0)||a.j.priority-b.j.priority);
@@ -37,7 +37,7 @@ export function nextJourney(j:Journey,events:readonly JourneyObservation[]):stri
  const route=unaided(opening)?j.stretch:j.support;
  const used=new Set(events.map(e=>e.itemId));
  // Two unresolved attempts are enough: finish with the same practical situation, with Reveal available.
- const difficulty=events.filter(e=>e.outcome!=='correct'||e.hintLevel>0).length;
+ const difficulty=events.filter(e=>e.outcome!=='correct').length;
  if(difficulty>=2)return j.closing;
  return route.find(id=>!used.has(id))??j.closing;
 }
@@ -46,3 +46,20 @@ export function journeyResult(j:Journey,events:readonly JourneyObservation[]){
  const opening=events.find(e=>e.itemId===j.opening),closing=events.find(e=>e.itemId===j.closing);
  return {opening,closing,status:!closing?'unfinished':unaided(closing)?'independent-practice':closing.outcome==='correct'?'supported-practice':'needs-revisit'};
 }
+
+const prompts:Readonly<Record<string,string>>={
+ 'v2-request--beverage-water':'A guest at a café says this. What do they want?',
+ 'v2-drink-water':'Someone hands you a glass and says this. What are they asking you to do?',
+ 'v2-i-drink-water':'A friend tells you what they drink. What are they saying?',
+ 'v2-you-drink-water':'A friend asks about drinking water. What exactly are they asking?',
+ 'v2-greeting':'Someone greets you as you arrive. What did they say?',
+ 'v2-thanks':'You hold the door open. They say this. What do they mean?',
+ 'v2-agreement':'You offer to help and hear this. Did they accept?',
+ 'v2-preference--beverage-water':'A friend describes their preference. What do they like?',
+ 'v2-negative-preference--beverage-water':'Your friend corrects a misunderstanding about their preference. What do they mean?',
+ 'v2-request--beverage-tea':'Another customer orders a drink. What would they like?',
+ 'v2-request--beverage-coffee':'You hear another order at the café. What is being requested?',
+ 'v2-decline--beverage-water':'A friend replies when you offer water. What are they telling you?',
+ 'v2-reason':'Your friend explains their choice. What is the reason?'
+};
+export function journeyPrompt(q:Item){return prompts[q.id]??q.prompt;}
