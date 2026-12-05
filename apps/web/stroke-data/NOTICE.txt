@@ -1,0 +1,6 @@
+Character stroke data from Hanzi Writer Data v2.0.1 (https://github.com/chanind/hanzi-writer-data/tree/ad1a9905cada18d07630acc27d438b070d753ec0), based on Make Me a Hanzi (https://github.com/skishore/makemeahanzi) and Arphic fonts. Copyright (C) 1999 Arphic Technology Co., Ltd. Data redistributed under the Arphic Public License; see the unaltered ARPHICPL.TXT. Upstream JSON files are unmodified. On 2026-12-05 Pīn added a TypeScript wrapper containing the same outlines and medians, and a display-coordinate transform. The wrapper/data derivatives are available under the same Arphic Public License. Source copies accompany the license and in the Pīn source tree. No warranty; users may redistribute the data under the license. Independent application code is separate.
+data/他.json git blob fc534bc5a5464ec7bdeb0e268160715ceb29fd6f
+data/她.json git blob f61a798767d01b0f3ad8e1fcd220abd7a303924a
+data/书.json git blob b9b14512b921ea477c129e558eb5a81ce1ecc691
+data/听.json git blob efbf9afbd2d5e566b2ef94bfe494e743620127f9
+ARPHICPL.TXT git blob de7491ae3d4e485c9667d95bcde031dd54b42392

@@ -30,3 +30,5 @@ Runtime-shaped Release JSON deliberately not loaded by app. Current planner requ
 
 ## Verification
 The actual buildBank function ran against the full authored source and six negative mutations in the repository-editing environment; all structural checks and negative rejections passed. Node CLI export, four Node test groups, runtime integration and native linguistic review have not been executed here. Owner can run commands above. No new dependencies, corpus acquisition, paid synthesis, cloud mutations or learning-data migration. Keep source and compiler together when reverting.
+
+The Reconstruct candidate adds `starter_character_graph.json`, positional orthographic membership only. No inferred character definitions or linguistic approvals. See 31.

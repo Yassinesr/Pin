@@ -23,3 +23,6 @@ See [B-1–B-8 and copy contract](22_V0_RECONCILIATION.md). Distinguish incorrec
 
 ## Assessment behavior
 Apply the same autonomy, competence and clarity principles to independent assessments. An eligible check-in is optional, explains its actual effort and purpose, and can be declined without starting another activity. Defer invitations for the rest of the local day; manual entry remains available. No timers, grades, rankings or pressure. Give neutral task-specific observations and optional explanations only after eligible completion. See [27](27_BEHAVIORAL_ASSESSMENT.md).
+
+## Optional character reconstruction
+Owner agreed to prototype guided tracing followed by unaided blank-grid drawing and contextual association. See 31. No requirement to trace for normal practice; no handwriting grading, no changes to word recognition or independent check evidence. Two traces plus optional third is an unvalidated engineering protocol.
