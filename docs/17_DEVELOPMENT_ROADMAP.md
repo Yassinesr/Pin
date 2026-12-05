@@ -19,3 +19,6 @@
 The local text milestone is not the full listening experience. Native audio review and proper licenses remain required. No dependency on commercial subtitle rights for original starter content. Actual corpus coverage can inform expansion, not block local learning. No requirement to finish cloud setup before developing the core. No production release or efficacy claim from engineering tests.
 
 Owner approved the maximum 24 scored items per session, four intervening prompts between matched probes where feasible, and whole-set exclusion for incomplete independent assessments. Preserve B-1–B-8, first look and reserved voice C; see [26](26_APPROVED_POLICY_SPRINT.md).
+
+## Local acceptance checkpoint — 2026-12-05
+Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](29_FSRS_ACCEPTANCE.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The generated npm lockfile is still pending repository retention.

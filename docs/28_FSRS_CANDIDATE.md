@@ -1,6 +1,6 @@
 # FSRS integration candidate — 2026-12-05
 
-Status: **candidate; actual dependency acceptance pending**. Owner reported npm resolves ts-fsrs 6.0.1 and reported the local real-origin draft resume, atomic commit, stale-tab rejection and offline shell checks passed. These are owner-reported results for the preceding baseline build, not independent results from this environment or this FSRS candidate.
+Status: **historical candidate record; superseded by owner-reported acceptance in [29](29_FSRS_ACCEPTANCE.md)**. Owner reported npm resolves ts-fsrs 6.0.1 and reported the local real-origin draft resume, atomic commit, stale-tab rejection and offline shell checks passed. These are owner-reported results for the preceding baseline build, not independent results from this environment or this FSRS candidate.
 
 ## Integration decisions
 - Exact ts-fsrs 6.0.1; Node >=24 required by upstream. Use the v6 asynchronous DefaultScheduler factory, explicit FSRS-7 model, desired retention 0.90, learning steps 1m/10m, relearning 10m, graduating interval 1 day, model override true, fuzz off, max interval 36500 days. These are unvalidated engineering defaults, not an educational efficacy claim. Official docs: https://open-spaced-repetition.github.io/ts-fsrs/guide/quick-start and https://open-spaced-repetition.github.io/ts-fsrs/guide/scheduler/default-scheduler .
@@ -20,3 +20,6 @@ Owner reported successful installation (Node 26.14.0, zero vulnerabilities repor
 
 ## Owner acceptance update — Windows portability
 Owner reported 45/45 core tests passed with no failures, skips or cancellations after the Temporal compiler correction. The next three Python acceptance scripts encountered GBK decoding errors on Windows/Python 3.13 before completing. Explicit UTF-8 file and subprocess decoding is now used in these scripts; browser launch defaults to Playwright-managed Chromium instead of a Linux-only binary path, with CHROMIUM_PATH optional. These fixes change the test harness only. Full development-server and browser acceptance still pending; main remains unchanged. Install Playwright Chromium if necessary with `python -m playwright install chromium`.
+
+## Final acceptance
+Owner subsequently reported all dev-server, identity UI, assessment UI and real-origin acceptance commands passed after the Windows portability correction. See 29 for exact reported scope and remaining gates. The tested code is promoted to main without implementation changes; the lockfile is still pending from the owner checkout.
