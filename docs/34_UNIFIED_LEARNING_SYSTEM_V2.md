@@ -30,3 +30,9 @@ Reference engine in scripts/learning_system_v2.mjs joins actual v3 context fixtu
 4. Simulate diverse learners, sparse content, no audio, interruptions, uncertainty and repeated families. Human evaluation only when authorized. Delayed independent comprehension per training time is a proposed evaluation objective, not validated.
 
 Run node --test tests/learning_system_v2.test.mjs. 15 reference assertions executed against actual fixture in JS editing environment; actual Node and integration tests pending. Stable main and both prior candidates retained. No audio, learner state, or UI mutations.
+
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism and evidence; retain safeguards and disclose uncertainty. Read docs/35_GOVERNING_LEARNING_CRITERION.md. This applies recursively even when older specifications use different priorities.
