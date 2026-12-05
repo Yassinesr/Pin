@@ -750,6 +750,219 @@ const contextualItems: readonly Item[] = [
       "intent": "explain",
       "entryOrder": 16
     }
+  },
+  {
+    "id": "v2-journey-water-close",
+    "version": "1",
+    "family": "v2-offer",
+    "bank": "practice",
+    "kind": "sentence",
+    "targetId": "v2:want",
+    "modality": "written",
+    "prompt": "Your host offers you a drink. You want water. Which reply fits?",
+    "stimulus": "你想喝水吗？",
+    "options": [
+      "我想喝水。",
+      "我不想喝水。",
+      "我想喝茶。",
+      "我想喝咖啡。"
+    ],
+    "answer": 0,
+    "explanation": "我想喝水。 — I'd like some water. This reply answers the host's question.",
+    "hints": [
+      "想 = want to; 喝 = drink; 水 = water; 茶 = tea; 咖啡 = coffee; 不 = not.",
+      "The host is asking whether you want water. Reply with what you want to drink.",
+      "我想喝水。 — I'd like some water."
+    ],
+    "context": {
+      "required": [
+        "v2:you",
+        "v2:want",
+        "v2:drink",
+        "v2:water",
+        "v2:ma",
+        "v2:i",
+        "v2:not",
+        "v2:tea",
+        "v2:coffee"
+      ],
+      "characters": [
+        "你",
+        "想",
+        "喝",
+        "水",
+        "吗",
+        "我",
+        "不",
+        "茶",
+        "咖",
+        "啡"
+      ],
+      "grammar": [
+        "desire",
+        "yes-no",
+        "negation"
+      ],
+      "group": "drink-reply",
+      "scene": "hospitality",
+      "intent": "respond-to-offer",
+      "entryOrder": 11
+    }
+  },
+  {
+    "id": "v2-journey-social-close",
+    "version": "1",
+    "family": "v2-accept-thanks",
+    "bank": "practice",
+    "kind": "sentence",
+    "targetId": "v2:thanks",
+    "modality": "written",
+    "prompt": "You offer to help someone. They say this. How did they respond?",
+    "stimulus": "好，谢谢！",
+    "options": [
+      "They accepted and thanked you.",
+      "They refused and asked you to leave.",
+      "They apologized for being late.",
+      "They asked for directions."
+    ],
+    "answer": 0,
+    "explanation": "好，谢谢！ — Okay, thank you! They are accepting and thanking you.",
+    "hints": [
+      "好 = okay; 谢谢 = thank you.",
+      "The two expressions together accept an offer and acknowledge the help.",
+      "They accepted and thanked you."
+    ],
+    "context": {
+      "required": [
+        "v2:okay",
+        "v2:thanks"
+      ],
+      "characters": [
+        "好",
+        "谢"
+      ],
+      "grammar": [],
+      "group": "social-contact",
+      "scene": "hospitality",
+      "intent": "interpret-polite-response",
+      "entryOrder": 4
+    }
+  },
+  {
+    "id": "v2-journey-preference-close",
+    "version": "1",
+    "family": "v2-offer",
+    "bank": "practice",
+    "kind": "sentence",
+    "targetId": "v2:want",
+    "modality": "written",
+    "prompt": "At a café, someone offers tea. You want coffee instead. Which reply asks for coffee?",
+    "stimulus": "你想喝茶吗？",
+    "options": [
+      "我想喝咖啡。",
+      "我想喝茶。",
+      "我不想喝咖啡。",
+      "我想喝水。"
+    ],
+    "answer": 0,
+    "explanation": "我想喝咖啡。 — I'd like coffee. This tells them which drink you want instead.",
+    "hints": [
+      "茶 = tea; 咖啡 = coffee; 水 = water; 不 = not.",
+      "Use 我想喝 followed by the drink you want.",
+      "我想喝咖啡。 — I'd like coffee."
+    ],
+    "context": {
+      "required": [
+        "v2:you",
+        "v2:want",
+        "v2:drink",
+        "v2:tea",
+        "v2:ma",
+        "v2:i",
+        "v2:coffee",
+        "v2:not",
+        "v2:water"
+      ],
+      "characters": [
+        "你",
+        "想",
+        "喝",
+        "茶",
+        "吗",
+        "我",
+        "咖",
+        "啡",
+        "不",
+        "水"
+      ],
+      "grammar": [
+        "desire",
+        "yes-no",
+        "negation"
+      ],
+      "group": "drink-choice",
+      "scene": "cafe",
+      "intent": "request-alternative",
+      "entryOrder": 11
+    }
+  },
+  {
+    "id": "v2-journey-reason-close",
+    "version": "1",
+    "family": "v2-reason",
+    "bank": "practice",
+    "kind": "sentence",
+    "targetId": "v2:because",
+    "modality": "written",
+    "prompt": "A friend sends you this message while you're preparing drinks. What should you offer?",
+    "stimulus": "我今天不想喝水，因为我想喝茶。",
+    "options": [
+      "Tea",
+      "Water",
+      "Coffee",
+      "No drink"
+    ],
+    "answer": 0,
+    "explanation": "They don't want water today because they want tea. Offer tea.",
+    "hints": [
+      "今天 = today; 不想 = don't want; 水 = water; 因为 = because; 茶 = tea.",
+      "The part after 因为 explains why they decline water.",
+      "They want tea instead of water."
+    ],
+    "context": {
+      "required": [
+        "v2:i",
+        "v2:today",
+        "v2:not",
+        "v2:want",
+        "v2:drink",
+        "v2:water",
+        "v2:because",
+        "v2:tea"
+      ],
+      "characters": [
+        "我",
+        "今",
+        "天",
+        "不",
+        "想",
+        "喝",
+        "水",
+        "因",
+        "为",
+        "茶"
+      ],
+      "grammar": [
+        "time",
+        "negation",
+        "desire",
+        "reason"
+      ],
+      "group": "explain-drink-choice",
+      "scene": "daily-life",
+      "intent": "interpret-reason",
+      "entryOrder": 16
+    }
   }
 ];
 

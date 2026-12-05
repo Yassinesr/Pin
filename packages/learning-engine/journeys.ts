@@ -1,0 +1,48 @@
+// Pīn governing criterion: Does this make something the learner previously couldn't understand or use become genuinely accessible?
+// A journey is a bounded real-life intent, not a level, streak, or mastery claim.
+import type {Item} from './content.js';
+export interface Journey {id:string;title:string;scene:string;purpose:string;opening:string;support:readonly string[];stretch:readonly string[];closing:string;priority:number;readiness:readonly string[];}
+export interface JourneyObservation {itemId:string;outcome:string;hintLevel:number;occurredAt:string;}
+export const JOURNEYS:readonly Journey[]=[
+ {id:'get-a-drink',title:'Getting a drink',scene:'At a café or someone’s home',purpose:'Understand a request for water and choose a fitting reply.',opening:'v2-request--beverage-water',support:['v2-drink-water','v2-i-drink-water','v2-you-drink-water'],stretch:['v2-you-drink-water'],closing:'v2-journey-water-close',priority:0,readiness:[]},
+ {id:'friendly-encounter',title:'A friendly encounter',scene:'Meeting someone and offering help',purpose:'Understand a greeting, acknowledge someone and recognize a polite acceptance.',opening:'v2-greeting',support:['v2-thanks','v2-agreement'],stretch:['v2-thanks'],closing:'v2-journey-social-close',priority:1,readiness:[]},
+ {id:'choose-a-drink',title:'Choose what you actually want',scene:'Ordering a different drink',purpose:'Express a preference and choose a different drink when offered one.',opening:'v2-preference--beverage-water',support:['v2-negative-preference--beverage-water','v2-request--beverage-tea','v2-request--beverage-coffee'],stretch:['v2-request--beverage-coffee'],closing:'v2-journey-preference-close',priority:2,readiness:['v2-journey-water-close','v2-request--beverage-water']},
+ {id:'explain-a-choice',title:'Explain a change of plan',scene:'Making drinks with a friend',purpose:'Understand a refusal and its reason so you can respond appropriately.',opening:'v2-decline--beverage-water',support:['v2-negative-preference--beverage-water','v2-reason'],stretch:['v2-reason'],closing:'v2-journey-reason-close',priority:3,readiness:['v2-journey-preference-close','v2-decline--beverage-water','v2-reason']}
+];
+export const journeyById=(id:string|undefined)=>JOURNEYS.find(j=>j.id===id);
+export const unaided=(e:JourneyObservation|undefined)=>e?.outcome==='correct'&&e.hintLevel===0;
+export const members=(j:Journey)=>[j.opening,...new Set([...j.support,...j.stretch]),j.closing];
+export function chooseJourney(items:readonly Item[],observations:readonly JourneyObservation[],at:string):Journey|undefined{
+ const available=new Set(items.filter(q=>q.context&&q.bank==='practice'&&q.modality==='written').map(q=>q.id));
+ const latest=new Map(observations.map(e=>[e.itemId,e]));
+ const last=observations.at(-1);
+ const candidates=JOURNEYS.filter(j=>members(j).every(id=>available.has(id))).map(j=>{
+  const end=latest.get(j.closing),ready=!j.readiness.length||j.readiness.some(id=>unaided(latest.get(id)));
+  const elapsed=end?Date.parse(at)-Date.parse(end.occurredAt):Infinity;
+  // A hard goal remains discoverable through relevant observed evidence, not an assigned proficiency label.
+  const eligible=ready||unaided(latest.get(j.opening));
+  const repeat=last&&members(j).includes(last.itemId);
+  const due=!!end&&elapsed>=86400000;
+  const rank=!end?0:!unaided(end)?1:due?2:3;
+  return {j,eligible,rank,repeat:!!repeat,elapsed};
+ }).filter(x=>x.eligible&&x.rank<3);
+ candidates.sort((a,b)=>a.rank-b.rank||Number(a.repeat)-Number(b.repeat)||b.j.priority*Number(b.j.readiness.length>0)-a.j.priority*Number(a.j.readiness.length>0)||a.j.priority-b.j.priority);
+ return candidates[0]?.j;
+}
+export function nextJourney(j:Journey,events:readonly JourneyObservation[]):string|undefined{
+ if(!events.length)return j.opening;
+ if(events.some(e=>e.itemId===j.closing))return undefined;
+ const opening=events.find(e=>e.itemId===j.opening);
+ if(!opening)return undefined;
+ const route=unaided(opening)?j.stretch:j.support;
+ const used=new Set(events.map(e=>e.itemId));
+ // Two unresolved attempts are enough: finish with the same practical situation, with Reveal available.
+ const difficulty=events.filter(e=>e.outcome!=='correct'||e.hintLevel>0).length;
+ if(difficulty>=2)return j.closing;
+ return route.find(id=>!used.has(id))??j.closing;
+}
+export function journeyPhase(j:Journey,id:string){return id===j.opening?'encounter':id===j.closing?'apply':'connect';}
+export function journeyResult(j:Journey,events:readonly JourneyObservation[]){
+ const opening=events.find(e=>e.itemId===j.opening),closing=events.find(e=>e.itemId===j.closing);
+ return {opening,closing,status:!closing?'unfinished':unaided(closing)?'independent-practice':closing.outcome==='correct'?'supported-practice':'needs-revisit'};
+}
