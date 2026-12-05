@@ -59,3 +59,6 @@ From root: `npm install` (once), `npm run dev`, then open **http://localhost:800
 
 ## Behavioral assessment checkpoint
 See [27_BEHAVIORAL_ASSESSMENT.md](docs/27_BEHAVIORAL_ASSESSMENT.md). Optional check-in introduction, respectful decline, immediate invalidation of unusable checks, and task-specific observation summary. Run `npm run test:core` (41 tests), `python tests/ui_assessment.py`, and `python tests/ui_identity.py`. Local development stays at http://localhost:8000/apps/web/. Actual audio, real-origin persistence, placement and educational validation remain pending.
+
+## Chrome shows an old build
+Close all Pīn tabs, stop the previous server, pull the latest main and run `npm run dev`. Open http://localhost:8000/__pin_dev/recover and choose Refresh development assets. This removes the exact Pīn /apps/web/ worker registration and Pīn shell caches, not IndexedDB or localStorage. The development server also serves a retirement worker at the old script URL, rather than returning 404. The static offline server is unchanged. Compare http://localhost:8000/__pin_dev/status with the terminal build generation; a missing status endpoint indicates the wrong server. HTTP-level development tests passed; real browser service-worker lifecycle remains to be verified locally.

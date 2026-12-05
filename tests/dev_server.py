@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory() as td:
   first=wait(lambda s:s['generation'] and not s['error']);html,headers=request('/apps/web/');assert headers['Cache-Control']=='no-store';assert 'name="pin-dev"' in html and first['generation'] in html
   assert '/__pin_dev/client.js' in html;assert 'location.reload()' in request('/__pin_dev/client.js')[0]
   js,_=request('/build/apps/web/main.js');assert 'meta[name=pin-dev]' in js
+  recovery,rh=request('/__pin_dev/recover');assert rh['Cache-Control']=='no-store';assert 'getRegistrations()' in recovery and 'r.scope===scope' in recovery and 'caches.delete(key)' in recovery and 'indexedDB' not in recovery and 'localStorage' not in recovery
+  retire,wh=request('/apps/web/sw.js');assert wh['Cache-Control']=='no-store';assert 'skipWaiting()' in retire and 'self.registration.unregister()' in retire and 'indexedDB' not in retire and 'fetch' not in retire
+  assert 'Refresh development assets' in recovery
   css=root/'apps/web/style.css';css.write_text(css.read_text()+'\n/* dev-test */\n');second=wait(lambda s:s['generation']!=first['generation'] and not s['error']);assert 'dev-test' in request('/apps/web/style.css')[0]
   ts=root/'apps/web/main.ts';original=ts.read_text();ts.write_text(original+'\nconst devBroken: number = "x";\n');bad=wait(lambda s:s['error']);assert bad['generation']==second['generation'];assert request('/build/apps/web/main.js')[0]==js
   ts.write_text(original+'\n// dev recovery\n');wait(lambda s:s['generation']!=second['generation'] and not s['error']);print('Dev server: initial build, no-store, reload generation, change detection, failed-build retention, recovery passed')
