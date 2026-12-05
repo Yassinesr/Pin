@@ -35,3 +35,6 @@ First complete experience supports a novice-to-Pīn learner through attempt, fee
 PR-11: Restore first look, Finish now, explicit not_sure outcome, reserved probe voice C and V0 copy rules. See [reconciliation](22_V0_RECONCILIATION.md). Starter content review is independent of corpus analysis.
 
 PR-12: Owner-approved 2026-12-05: maximum 24 scored responses per session; matched probes separated by four intervening prompts where feasible; incomplete/invalid independent sets quarantined from results and adaptation. See 26.
+
+## Owner-approved expansion (32)
+No entry-level restriction: absolute beginners through experienced learners use one adaptive frontier, not separate fixed courses. Character-first inventory does not require mastering all characters before word/context use. Difficulty depends on evidence for character forms, words/senses, constructions, listening and transfer. Optional Reconstruct is recognition-focused encoding, superseding the earlier handwriting-engine non-goal only for this mechanism. Existing constraints and release gates remain.

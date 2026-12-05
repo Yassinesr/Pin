@@ -7,7 +7,10 @@
     "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs tests/adaptive.test.mjs tests/identity.test.mjs tests/policy.test.mjs tests/assessment_behavior.test.mjs tests/fsrs.test.mjs tests/starter_bank.test.mjs",
     "dev": "node scripts/dev.mjs",
     "content:build": "node scripts/compile_starter.mjs",
-    "test:content": "node --test tests/starter_bank.test.mjs"
+    "test:content": "node --test tests/starter_bank.test.mjs",
+    "test:corpus": "node --test tests/corpus_intelligence.test.mjs",
+    "corpus:fixture": "node pipelines/analyze_corpus.mjs --fixture",
+    "corpus:analyze": "node --max-old-space-size=6144 pipelines/analyze_corpus.mjs"
   },
   "devDependencies": {
     "typescript": "6.0.3",

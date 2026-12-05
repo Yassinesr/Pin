@@ -47,3 +47,6 @@ See [corpus source register](19_CORPUS_SOURCE_REGISTER.md). OpenSubtitles-en-zh-
 
 ## Local starter content independence
 Original handpicked draft starter candidates can be reviewed and used for local development without corpus acquisition, permission to use third-party data, or a measured ranking. No corpus-based coverage claim for this starter bank. Rights gate applies to external corpus processing and derived-data publication, not original authored items.
+
+## Approved character inventory and descriptive analysis
+See 32. Top 3,000 corpus-ranked Hanzi, independent word-form ranks and attested membership graph, original learning material only. A corpus with no reliable work IDs cannot support the grouped independent holdout in this specification; descriptive analysis is separately labelled, not a substitute for independent validation. Existing source permission gate applies. Actual word inventory and coverage remain unknown.

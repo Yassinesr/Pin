@@ -25,3 +25,6 @@ Actual FSRS integration and the specified local text regression/persistence test
 
 ## Starter bank draft checkpoint
 L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](30_STARTER_CONTENT_ENGINE.md).
+
+## Owner-approved corpus/frontier workstream
+Prioritize X0 statistical inventory and personal frontier architecture before scaling the manually selected bank; existing playable local core is not blocked. See 32 for F0–F5 gates. Reconstruct candidate remains separate pending full acceptance. New kernel and adapter are isolated; no production activation.

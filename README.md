@@ -68,3 +68,6 @@ The actual ts-fsrs 6.0.1 / FSRS-7 scheduler replaces the fixed-interval baseline
 
 ## Language content engine draft
 Run `npm run content:build` and `npm run test:content` for the expanded starter bank, reviewer queue and audio manifest under `build/content/`. See [30_STARTER_CONTENT_ENGINE.md](docs/30_STARTER_CONTENT_ENGINE.md). Existing playable profile stays on local-draft-3. No linguistic approvals or recordings for this bank. Do not install it over existing learning data.
+
+## Corpus frontier candidate
+Read [32](docs/32_CORPUS_FRONTIER.md). `npm run test:corpus` and `npm run corpus:fixture` exercise the new statistical kernel. Local full analysis requires pinned Python dependencies, documented source authorization and a complete dataset download. Outputs are local aggregates in ignored `build/corpus/`; no raw subtitle text is used in lessons. Runtime unchanged.
