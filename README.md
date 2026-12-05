@@ -62,3 +62,6 @@ See [27_BEHAVIORAL_ASSESSMENT.md](docs/27_BEHAVIORAL_ASSESSMENT.md). Optional ch
 
 ## Chrome shows an old build
 Close all Pīn tabs, stop the previous server, pull the latest main and run `npm run dev`. Open http://localhost:8000/__pin_dev/recover and choose Refresh development assets. This removes the exact Pīn /apps/web/ worker registration and Pīn shell caches, not IndexedDB or localStorage. The development server also serves a retirement worker at the old script URL, rather than returning 404. The static offline server is unchanged. Compare http://localhost:8000/__pin_dev/status with the terminal build generation; a missing status endpoint indicates the wrong server. HTTP-level development tests passed; real browser service-worker lifecycle remains to be verified locally.
+
+## FSRS candidate branch (not yet merged)
+See [28_FSRS_CANDIDATE.md](docs/28_FSRS_CANDIDATE.md). Node.js >=24, `npm install`, `npm run test:core`, `python tests/real_origin.py`, `python tests/dev_server.py`, and current UI tests are required before merging. Browser build includes real ts-fsrs locally; no CDN. Main remains usable with its previous baseline until acceptance.

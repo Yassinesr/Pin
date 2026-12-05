@@ -2,6 +2,7 @@ import {classify,firstLookNeeded,type Observation,type Outcome,type ProbeEvidenc
 import {validateRelease,classifyItem,type Response,type Release,type Item} from './content.js';
 import {buildFirstLook,buildMatchedCheck,audioReady} from './probes.js';
 import {baseline,deriveCards,cardKey} from './scheduler.js';
+import {fsrsScheduler} from './fsrs.js';
 import type {Preferences} from './preferences.js';
 export const CAP=24;
 /** Probe observations must be valid first answers for every frozen slot. */
@@ -48,7 +49,7 @@ function evidence(s:Snapshot,r:Release):ProbeEvidence[]{return [...s.history,...
 function eligible(s:Snapshot,r:Release):Set<string>{return new Set(r.targets.filter(t=>t.isolated&&!firstLookNeeded(t,evidence(s,r)).length).map(t=>t.id));}
 const eligibleItem=(q:Item,ids:Set<string>)=>(q.targetIds??[q.targetId]).every(id=>ids.has(id));
 const clash=(a:Item|undefined,b:Item|undefined)=>!!a&&!!b&&(a.family===b.family||(a.targetIds??[a.targetId]).some(x=>(b.targetIds??[b.targetId]).includes(x)));
-export function cards(s:Snapshot,r:Release){return deriveCards(events(s),e=>r.items.some(q=>q.id===e.itemId&&q.version===e.itemVersion&&q.kind==='recognition'&&q.bank==='practice'),baseline);}
+export function cards(s:Snapshot,r:Release){const version=s.run?.schedulerVersion;const scheduler=s.run&&(!version||version===baseline.version)?baseline:fsrsScheduler;if(version&&version!==baseline.version&&version!==fsrsScheduler.version)throw Error('Unknown saved scheduler version');return deriveCards(events(s),e=>r.items.some(q=>q.id===e.itemId&&q.version===e.itemVersion&&q.kind==='recognition'&&q.bank==='practice'),scheduler);}
 function planPractice(s:Snapshot,r:Release,seed:string,remaining:number,at:string,availableAudio:readonly string[],focus?:Focus):Slot[]{
  const allowed=eligible(s,r),history=eligibleObservations(s,r),deck=cards(s,r),last=new Map<string,Event>();const key=(q:Item)=>JSON.stringify([q.targetId,q.modality,q.kind,q.constructionId??null]);for(const e of history){const q=r.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);if(q&&!e.hintLevel)last.set(key(q),e);}
  const pool=r.items.filter(q=>q.bank==='practice'&&focusMatch(q,focus)&&available(q,availableAudio)&&eligibleItem(q,allowed)&&(q.kind!=='recognition'||!deck.has(cardKey(q))||Date.parse(deck.get(cardKey(q))!.dueAt)<=Date.parse(at)));
@@ -59,7 +60,7 @@ function planPractice(s:Snapshot,r:Release,seed:string,remaining:number,at:strin
 }
 function currentExposure(s:Snapshot,r:Release):Snapshot{const run=s.run;if(!run||introductionPending(run)||!['first_look','practice','check'].includes(run.stage)||!run.plan[run.cursor])return s;const f=item(r,run.plan[run.cursor]).family;return s.exposures.includes(f)?s:{...s,exposures:[...s.exposures,f]};}
 function replace(s:Snapshot,r:Release,run:Run):Snapshot{return currentExposure({...s,run},r);}
-function fresh(id:string,seed:string,stage:Stage,plan:Slot[],availableAudio:readonly string[]):Run{return {id,seed,stage,plan,cursor:0,events:[],probeComplete:false,feedback:false,hint:0,draft:null,early:false,guards:0,guardAt:0,heard:false,replays:0,availableAudio:[...availableAudio],schedulerVersion:baseline.version};}
+function fresh(id:string,seed:string,stage:Stage,plan:Slot[],availableAudio:readonly string[]):Run{return {id,seed,stage,plan,cursor:0,events:[],probeComplete:false,feedback:false,hint:0,draft:null,early:false,guards:0,guardAt:0,heard:false,replays:0,availableAudio:[...availableAudio],schedulerVersion:fsrsScheduler.version};}
 export function start(s:Snapshot,r:Release,id:string,seed:string,at='1970-01-01T00:00:00Z',availableAudio:readonly string[]=[],focus?:Focus):Snapshot{validateRelease(r,true);validTime(at);if(s.releaseId!==r.id)throw Error('Release mismatch');if(s.run)return s;
  if(!id||s.history.some(x=>x.id===id))throw Error('Duplicate session');
  const ready={...r,items:r.items.filter(q=>available(q,availableAudio))};

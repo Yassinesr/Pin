@@ -5,6 +5,8 @@ with tempfile.TemporaryDirectory() as td:
  root=pathlib.Path(td)
  for n in ('apps','packages','scripts'):shutil.copytree(P/n,root/n)
  shutil.copy2(P/'tsconfig.json',root/'tsconfig.json')
+ shutil.copy2(P/'package.json',root/'package.json')
+ shutil.copytree(P/'node_modules',root/'node_modules',symlinks=True)
  tsc=os.environ.get('PIN_TSC_PATH') or str(P/'node_modules/typescript/bin/tsc')
  port=os.environ.get('PIN_DEV_TEST_PORT','8000'); url='http://127.0.0.1:'+port
  env={**os.environ,'PIN_TSC_PATH':tsc}

@@ -30,3 +30,6 @@ Use pinned maintained TypeScript implementation. One card per eligible retrieval
 
 ## V0 constraints restored
 First look precedes ordinary target practice; matched pair for eligible isolated target, written only otherwise, context-only eligibility separate. Required probes count toward 24 scored responses; do not consume practice/check families incorrectly. Preserve uncertainty distinctly in evidence; retain existing incorrect-response guard until a distinct uncertainty policy is approved. Finish now runs review of confirmed practice responses; pauses probes. No cloud service required for core logic. See 22.
+
+## FSRS candidate integration
+See [28](28_FSRS_CANDIDATE.md). The candidate pins ts-fsrs 6.0.1 and FSRS-7, retains the transparent comparison baseline, and replays existing eligible recognition events. This is not yet accepted on main. Desired retention is an uncalibrated engineering target, not a measured outcome.

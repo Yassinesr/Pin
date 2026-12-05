@@ -1,0 +1,16 @@
+# FSRS integration candidate — 2026-12-05
+
+Status: **candidate; actual dependency acceptance pending**. Owner reported npm resolves ts-fsrs 6.0.1 and reported the local real-origin draft resume, atomic commit, stale-tab rejection and offline shell checks passed. These are owner-reported results for the preceding baseline build, not independent results from this environment or this FSRS candidate.
+
+## Integration decisions
+- Exact ts-fsrs 6.0.1; Node >=24 required by upstream. Use the v6 asynchronous DefaultScheduler factory, explicit FSRS-7 model, desired retention 0.90, learning steps 1m/10m, relearning 10m, graduating interval 1 day, model override true, fuzz off, max interval 36500 days. These are unvalidated engineering defaults, not an educational efficacy claim. Official docs: https://open-spaced-repetition.github.io/ts-fsrs/guide/quick-start and https://open-spaced-repetition.github.io/ts-fsrs/guide/scheduler/default-scheduler .
+- Only independent first-attempt practice recognition enters scheduler replay; Good for correct, Again for incorrect/not_sure, no Hard/Easy inferred. Separate target/modality keys. No assessment, sentence, construction, assisted, skipped or technical-failure update. The baseline remains an explicit comparison implementation.
+- Existing events remain immutable. Derived native FSRS card state is reconstructed from the actual recorded events, not converted from fixed intervals or fabricated stability values. The scheduler version is pinned on new runs; already-open baseline sessions retain their plan and policy until completion. A newly planned run uses FSRS replay, so due dates may change after upgrade. No database namespace or content release change. No new data exported.
+- TypeScript compilation for Node tests plus local single-module esbuild browser bundle (exact esbuild 0.28.2), no CDN. Dev server remains on 8000, offline shell updated. Existing memory-browser tests bundle actual FSRS and substitute only storage.
+- No release lockfile was generated here; owner should generate and retain package-lock.json on the candidate branch before acceptance.
+
+## Verification boundary
+This execution environment has Node 22 and registry EAI_AGAIN. Official v6 API checked against documentation, but dependency installation, typecheck, runtime parity, browser bundling and browser acceptance have NOT been executed here. Candidate branch intentionally isolated from main. Tests include direct-library parity, independent evidence filters, modality separation, clock clamping and replay; they must be run with actual package. No synthetic implementation substitutes FSRS.
+
+## Local acceptance
+Stop dev server, export a backup of existing local data, ensure clean working tree, install Node 24+, fetch and switch to candidate branch, run npm install and npm run test:core. Run python tests/dev_server.py, python tests/ui_identity.py, python tests/ui_assessment.py and python tests/real_origin.py with Playwright installed. Run npm run dev and use localhost:8000; recover stale static cache only if needed. Do not delete IndexedDB. Inspect npm ls ts-fsrs esbuild, retain the lockfile, and report output. If any test fails leave main unchanged; switch back to main and reinstall dependencies. No merge before acceptance. No human trials or paid/cloud changes.

@@ -1,6 +1,6 @@
 import {retrievalRating,type Observation} from './index.js';
 export type Rating='Good'|'Again';
-export interface Card {key:string;dueAt:string;intervalDays:number;repetitions:number;lastAt:string}
+export interface Card {key:string;dueAt:string;intervalDays:number;repetitions:number;lastAt:string;native?:unknown;nativeScheduler?:string}
 export interface Scheduler {readonly version:string;step(prior:Card|undefined,key:string,rating:Rating,at:string):Card}
 /** Transparent, provisional comparison baseline; NOT FSRS. No fitted parameters. */
 export const baseline:Scheduler={version:'fixed-interval-baseline-v1',step(prior,key,rating,at){
