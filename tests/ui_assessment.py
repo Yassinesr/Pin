@@ -3,15 +3,15 @@ import json, os, pathlib, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 P=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as td:
-    script=subprocess.check_output(['node','scripts/build-ui-fixture.mjs'],cwd=P,text=True)
-    html=(P/'apps/web/index.html').read_text().replace('<link rel="manifest" href="manifest.webmanifest">','').replace('<link rel="stylesheet" href="style.css">','<style>'+(P/'apps/web/style.css').read_text()+'</style>').replace('<script type="module" src="../../build/apps/web/main.js"></script>','')
+    script=subprocess.check_output(['node','scripts/build-ui-fixture.mjs'],cwd=P,encoding='utf-8')
+    html=(P/'apps/web/index.html').read_text(encoding='utf-8').replace('<link rel="manifest" href="manifest.webmanifest">','').replace('<link rel="stylesheet" href="style.css">','<style>'+(P/'apps/web/style.css').read_text(encoding='utf-8')+'</style>').replace('<script type="module" src="../../build/apps/web/main.js"></script>','')
     # Build a valid past history with actual reducer operations, not fabricated UI state.
     seed_script="""import {identityRelease as r} from './build/packages/learning-engine/content.js';import * as E from './build/packages/learning-engine/session.js';let s=E.initial(r),n=0;for(let i=0;i<3;i++){const at=`2026-01-0${i+1}T12:00:00Z`;s=E.start(s,r,'past'+i,'seed'+i,at);while(s.run.stage==='first_look')s=E.confirm(E.draft(s,'not_sure'),r,'past-event'+(++n),at);if(s.run.stage==='probe_review')s=E.next(s,r,at);while(E.introductionPending(s.run))s=E.acknowledgeIntroduction(s,r);s=E.confirm(E.draft(s,'not_sure'),r,'past-event'+(++n),at);s=E.closeReview(E.finish(s,at));}console.log(JSON.stringify({...s,sampleSeen:true,preferences:{theme:'light',asked:true,weeklyPlan:null,summaryWeek:null}}));"""
     subprocess.run(['node','scripts/build.mjs'],check=True,cwd=P)
-    seed=json.loads(subprocess.check_output(['node','--input-type=module','-e',seed_script],cwd=P,text=True))
+    seed=json.loads(subprocess.check_output(['node','--input-type=module','-e',seed_script],cwd=P,encoding='utf-8'))
     results=[]
     with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or '/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
         for width,height in [(320,740),(390,844),(768,1024),(1440,900)]:
             for theme in ['light','dark']:
                 pg=b.new_page(viewport={'width':width,'height':height});pg.set_default_timeout(4000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
@@ -33,4 +33,4 @@ with tempfile.TemporaryDirectory() as td:
                 pg.locator('.answer-review summary').click();assert pg.locator('.answer-review').get_attribute('open') is not None;assert pg.locator('.answer-review article.bad').count()==0;click('close');pg.locator('[data-action=start]').wait_for();assert snap()['run'] is None;assert len(snap()['completedPracticeDates'])==3;assert not errors,errors
                 results.append({'width':width,'theme':theme,'passed':True,'storage':'test-memory adapter','audio':'not exercised','errors':errors});pg.close()
         b.close()
-    (P/'tests/UI_ASSESSMENT_RESULTS.json').write_text(json.dumps(results,indent=2)+'\n');print(f'{len(results)}/{len(results)} assessment browser flows passed (memory adapter)')
+    (P/'tests/UI_ASSESSMENT_RESULTS.json').write_text(json.dumps(results,indent=2)+'\n',encoding='utf-8');print(f'{len(results)}/{len(results)} assessment browser flows passed (memory adapter)')

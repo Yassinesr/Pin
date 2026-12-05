@@ -3,11 +3,11 @@ import json, os, pathlib, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 P=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as td:
-    script=subprocess.check_output(['node','scripts/build-ui-fixture.mjs'],cwd=P,text=True)
-    html=(P/'apps/web/index.html').read_text().replace('<link rel="manifest" href="manifest.webmanifest">','').replace('<link rel="stylesheet" href="style.css">','<style>'+(P/'apps/web/style.css').read_text()+'</style>').replace('<script type="module" src="../../build/apps/web/main.js"></script>','')
+    script=subprocess.check_output(['node','scripts/build-ui-fixture.mjs'],cwd=P,encoding='utf-8')
+    html=(P/'apps/web/index.html').read_text(encoding='utf-8').replace('<link rel="manifest" href="manifest.webmanifest">','').replace('<link rel="stylesheet" href="style.css">','<style>'+(P/'apps/web/style.css').read_text(encoding='utf-8')+'</style>').replace('<script type="module" src="../../build/apps/web/main.js"></script>','')
     results=[]
     with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or '/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
         for width,height in [(320,740),(390,844),(768,1024),(1440,900)]:
             for theme in ['light','dark']:
                 pg=b.new_page(viewport={'width':width,'height':height});pg.set_default_timeout(4000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
@@ -52,4 +52,4 @@ with tempfile.TemporaryDirectory() as td:
                 assert not errors,errors
                 results.append({'width':width,'theme':theme,'passed':True,'storage':'test-memory adapter','errors':errors,'audio':'not exercised','offline':'not exercised'});pg.close()
         b.close()
-    (P/'tests/UI_IDENTITY_RESULTS.json').write_text(json.dumps(results,indent=2)+'\n');print(f'{len(results)}/{len(results)} browser flows passed (memory adapter)')
+    (P/'tests/UI_IDENTITY_RESULTS.json').write_text(json.dumps(results,indent=2)+'\n',encoding='utf-8');print(f'{len(results)}/{len(results)} browser flows passed (memory adapter)')
