@@ -31,3 +31,13 @@ export function strokeCue(ink:readonly Point[],paths:readonly string[],index:num
  return "shape";
 }
 export const cueText:Record<StrokeCue,string>={order:'Try the highlighted stroke first. The later strokes will follow.',direction:'Start at the dot and follow the direction of this stroke.',start:'Begin at the highlighted dot.',length:'Follow the highlighted stroke all the way to its end.',shape:'Follow the highlighted path. A rough shape is enough.',manual:'Watch the highlighted stroke, then start at the dot.'};
+
+/** Bounded capture preserves start and latest point instead of truncating a slow stroke. */
+export function appendInk(points:readonly Point[],p:Point,max:number):readonly Point[]{
+ if(!Number.isInteger(max)||max<4)throw Error('Invalid capture bound');
+ if(points.length===0)return [p];
+ const last=points.at(-1)!;
+ if(last[0]===p[0]&&last[1]===p[1])return points;
+ const compact=points.length>=max?points.filter((_,i)=>i===0||i===points.length-1||i%2===0):points;
+ return [...compact,p];
+}

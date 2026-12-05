@@ -1,4 +1,4 @@
-import {pathPoints,cueText} from '../../packages/learning-engine/stroke-guide.js';
+import {pathPoints,cueText,appendInk} from '../../packages/learning-engine/stroke-guide.js';
 import {GUIDES,guide,type Activity,type Ink,type Point,RECONSTRUCT_MAX_POINTS,RECONSTRUCT_MAX_STROKES} from '../../packages/learning-engine/reconstruct.js';
 type Button=(label:string,action:string,primary?:boolean,disabled?:boolean)=>string;
 const grid='<path class="reconstruct-grid" d="M50 0V100 M0 50H100 M0 0L100 100 M100 0L0 100"/>';
@@ -33,12 +33,12 @@ export function reconstructView(a:Activity,btn:Button){
 }
 export function bindInk(root:HTMLElement,isBusy:()=>boolean,commit:(stroke:readonly Point[])=>void){
  const pad=root.querySelector<SVGSVGElement>('#reconstruct-pad'),line=root.querySelector<SVGPolylineElement>('#reconstruct-live');if(!pad||!line)return;
- let pointer:number|null=null,points:Point[]=[];
+ let pointer:number|null=null,points:readonly Point[]=[];
  const point=(e:PointerEvent):Point=>{const m=pad.getScreenCTM();if(!m)throw Error('Writing area unavailable');const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return [Math.round(Math.max(0,Math.min(100,p.x))*10)/10,Math.round(Math.max(0,Math.min(100,p.y))*10)/10]};
  const draw=()=>line.setAttribute('points',points.map(p=>p.join(',')).join(' '));
- pad.addEventListener('pointerdown',e=>{if(isBusy()||pointer!==null||e.button!==0||pad.querySelectorAll('.reconstruct-ink polyline').length>=RECONSTRUCT_MAX_STROKES)return;e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);points=[point(e)];draw();});
- pad.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const p=point(e),last=points.at(-1)!;if(points.length<RECONSTRUCT_MAX_POINTS&&Math.hypot(last[0]-p[0],last[1]-p[1])>=.35){points.push(p);draw()}});
- pad.addEventListener('pointerup',e=>{if(pointer!==e.pointerId)return;const p=point(e);if(points.length<RECONSTRUCT_MAX_POINTS)points.push(p);const saved=points;pointer=null;points=[];commit(saved);});
+ pad.addEventListener('pointerdown',e=>{if(isBusy()||pad.getAttribute('aria-disabled')==='true'||pointer!==null||e.button!==0||pad.querySelectorAll('.reconstruct-ink polyline').length>=RECONSTRUCT_MAX_STROKES)return;e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);points=[point(e)];draw();});
+ pad.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const p=point(e),last=points.at(-1)!;if(Math.hypot(last[0]-p[0],last[1]-p[1])>=.35){points=appendInk(points,p,RECONSTRUCT_MAX_POINTS);draw()}});
+ pad.addEventListener('pointerup',e=>{if(pointer!==e.pointerId)return;const p=point(e);points=appendInk(points,p,RECONSTRUCT_MAX_POINTS);const saved=points;pointer=null;points=[];commit(saved);});
  const cancel=(e:PointerEvent)=>{if(pointer!==e.pointerId)return;pointer=null;points=[];draw()};
  pad.addEventListener('pointercancel',cancel);pad.addEventListener('lostpointercapture',cancel);
 }

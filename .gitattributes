@@ -1,0 +1,4 @@
+# Preserve the exact upstream source and license bytes on Windows and Unix.
+apps/web/stroke-data/*.json -text
+apps/web/stroke-data/ARPHICPL.TXT -text
+apps/web/stroke-data/NOTICE.txt text eol=lf
