@@ -1,9 +1,16 @@
 import {classify,firstLookNeeded,type Observation,type Outcome,type ProbeEvidence} from './index.js';
 import {validateRelease,classifyItem,type Response,type Release,type Item} from './content.js';
-import {buildFirstLook,audioReady} from './probes.js';
+import {buildFirstLook,buildMatchedCheck,audioReady} from './probes.js';
 import {baseline,deriveCards,cardKey} from './scheduler.js';
 import type {Preferences} from './preferences.js';
 export const CAP=24;
+/** Probe observations must be valid first answers for every frozen slot. */
+function validProbeEvent(e:Event,mode:'first_look'|'check'):boolean{return e.mode===mode&&e.firstAttempt&&e.hintLevel===0&&['correct','incorrect','not_sure'].includes(e.outcome);}
+function validProbePlan(run:Run,mode:'first_look'|'check'):boolean{return run.plan.length>0&&run.events.length===run.plan.length&&run.events.every((e,i)=>validProbeEvent(e,mode)&&e.itemId===run.plan[i].itemId&&e.itemVersion===run.plan[i].itemVersion);}
+export function completeCheck(run:Run):boolean{return !!run.checkComplete&&run.stage==='review'&&validProbePlan(run,'check');}
+// A completed first-look flag survives the transition to the practice plan. Historical
+// runs with invalid observations are still quarantined, including previously stored flags.
+function completeFirstLook(run:Run):boolean{const probe=run.events.filter(e=>e.mode==='first_look');return !!run.probeComplete&&probe.length>0&&probe.every(e=>validProbeEvent(e,'first_look'));}
 export type Stage='first_look'|'probe_review'|'practice'|'check'|'review';
 export interface Slot {itemId:string;itemVersion:string;options:readonly number[];transfer?:boolean;guard?:boolean}
 export interface Event extends Observation {releaseId:string;itemVersion:string;familyId:string;response:Response;occurredAt:string;recordingId?:string;voice?:'A'|'B'|'C';replayCount?:number;transfer?:boolean;guard?:boolean;}
@@ -21,8 +28,8 @@ const events=(s:Snapshot)=>[...s.history.flatMap(r=>r.events),...(s.run?.events?
 export function eligibleObservations(s:Snapshot,r:Release):Event[]{return [...s.history,...(s.run?[s.run]:[])].flatMap(run=>run.events.filter(e=>{
  if(e.outcome==='skipped'||e.outcome==='technical_failure'||!e.firstAttempt)return false;
  if(e.mode==='practice')return true;
- if(e.mode==='check')return !!run.checkComplete;
- if(e.mode!=='first_look'||!run.probeComplete)return false;
+ if(e.mode==='check')return completeCheck(run);
+ if(e.mode!=='first_look'||!completeFirstLook(run))return false;
  const t=r.targets.find(t=>t.id===e.targetId);const own=run.events.filter(x=>x.mode==='first_look'&&x.targetId===e.targetId&&x.outcome!=='skipped'&&x.outcome!=='technical_failure');
  return !!t&&own.some(x=>x.modality==='written')&&(!t.pairEligible||own.some(x=>x.modality==='audio'));
 }));}
@@ -37,7 +44,7 @@ export function acknowledgeIntroduction(s:Snapshot,r:Release):Snapshot{const run
 
 const available=(q:Item,ids:readonly string[])=>q.modality==='written'||audioReady(q)&&ids.includes(q.recordingId!);
 const validTime=(at:string)=>{if(!Number.isFinite(Date.parse(at)))throw Error('Invalid event time');};
-function evidence(s:Snapshot,r:Release):ProbeEvidence[]{return [...s.history,...(s.run?[s.run]:[])].flatMap(run=>{if(!run.probeComplete)return [];const e=run.events.filter(e=>e.mode==='first_look'&&e.outcome!=='skipped'&&e.outcome!=='technical_failure');return r.targets.flatMap(t=>{const own=e.filter(x=>x.targetId===t.id);if(!own.some(x=>x.modality==='written')||t.pairEligible&&!own.some(x=>x.modality==='audio'))return [];return own.map(x=>({targetId:x.targetId,modality:x.modality,outcome:x.outcome,completedSet:true}));});});}
+function evidence(s:Snapshot,r:Release):ProbeEvidence[]{return [...s.history,...(s.run?[s.run]:[])].flatMap(run=>{if(!completeFirstLook(run))return [];const e=run.events.filter(e=>e.mode==='first_look'&&e.outcome!=='skipped'&&e.outcome!=='technical_failure');return r.targets.flatMap(t=>{const own=e.filter(x=>x.targetId===t.id);if(!own.some(x=>x.modality==='written')||t.pairEligible&&!own.some(x=>x.modality==='audio'))return [];return own.map(x=>({targetId:x.targetId,modality:x.modality,outcome:x.outcome,completedSet:true}));});});}
 function eligible(s:Snapshot,r:Release):Set<string>{return new Set(r.targets.filter(t=>t.isolated&&!firstLookNeeded(t,evidence(s,r)).length).map(t=>t.id));}
 const eligibleItem=(q:Item,ids:Set<string>)=>(q.targetIds??[q.targetId]).every(id=>ids.has(id));
 const clash=(a:Item|undefined,b:Item|undefined)=>!!a&&!!b&&(a.family===b.family||(a.targetIds??[a.targetId]).some(x=>(b.targetIds??[b.targetId]).includes(x)));
@@ -78,11 +85,11 @@ function adapt(s:Snapshot,r:Release):Run{let run=s.run!;const q=item(r,run.plan[
  for(const c of candidates){for(let offset=2;offset<=4;offset++){const dest=run.cursor+offset;const rest=[...plan];const already=rest.findIndex((p,i)=>i>run.cursor&&p.itemId===c.id);if(already>=0){if(rest[already].transfer)continue;rest.splice(already,1);}if(dest>rest.length||run.events.filter(x=>x.mode==='first_look').length+rest.length+1>CAP)continue;if(clash(c,rest[dest-1]&&item(r,rest[dest-1]))||clash(c,rest[dest]&&item(r,rest[dest])))continue;rest.splice(dest,0,{...slot(c,run.seed),transfer:true});if(rest.some((p,i)=>i>run.cursor&&clash(item(r,rest[i-1]),item(r,p))))continue;return {...run,plan:rest};}}}
  return run;
 }
-function advance(s:Snapshot,r:Release,at:string):Snapshot{const run=s.run!;if(run.cursor+1<run.plan.length)return replace(s,r,{...run,cursor:run.cursor+1,draft:null,hint:0,feedback:false,heard:false,replays:0});if(run.stage==='first_look')return {...s,run:{...run,stage:'probe_review',probeComplete:true,draft:null,feedback:false}};if(run.stage==='check')return {...s,run:{...run,stage:'review',feedback:false,draft:null,checkComplete:true},lastCheckAt:at};return finish(s,at);}
+function advance(s:Snapshot,r:Release,at:string):Snapshot{const run=s.run!;if(run.cursor+1<run.plan.length)return replace(s,r,{...run,cursor:run.cursor+1,draft:null,hint:0,feedback:false,heard:false,replays:0});if(run.stage==='first_look'){const valid=validProbePlan(run,'first_look');return {...s,run:{...run,stage:valid?'probe_review':'review',probeComplete:valid,draft:null,feedback:false}};}if(run.stage==='check'){const candidate:Run={...run,stage:'review',feedback:false,draft:null,checkComplete:true};const valid=completeCheck(candidate);return {...s,run:{...candidate,checkComplete:valid},lastCheckAt:valid?at:s.lastCheckAt};}return finish(s,at);}
 export function next(s:Snapshot,r:Release,at:string):Snapshot{validTime(at);const run=s.run;if(!run)throw Error('No session');if(run.stage==='probe_review'){const plan=planPractice(s,r,run.seed,CAP-run.events.length,at,run.availableAudio??[],run.focus);if(!plan.length)return finish(s,at);return replace(s,r,withIntroductions(s,r,{...run,stage:'practice',plan,cursor:0,draft:null,hint:0,feedback:false,heard:false,replays:0}));}if(run.stage!=='practice'||introductionPending(run)||!run.feedback)throw Error('Confirm first');if(run.stopAfterNext)return finish(s,at);return advance({...s,run:adapt(s,r)},r,at);}
 export function finish(s:Snapshot,at:string):Snapshot{validTime(at);const run=s.run;if(!run)return s;if(run.stage==='first_look'||run.stage==='check')return s;
  if(run.stage==='review')return s;const meaningful=run.events.some(e=>e.mode==='practice'&&e.outcome!=='skipped'&&e.outcome!=='technical_failure');return {...s,run:{...run,stage:'review',early:run.cursor+1<run.plan.length||!run.feedback,draft:null,feedback:false},completedPracticeDates:meaningful?[...s.completedPracticeDates,at]:s.completedPracticeDates};}
 export function closeReview(s:Snapshot):Snapshot{if(s.run?.stage!=='review')throw Error('Review not complete');return {...s,history:[...s.history,s.run],run:null};}
 export function abandonProbe(s:Snapshot):Snapshot{if(!s.run||!['first_look','check'].includes(s.run.stage))throw Error('No unfinished probe');return {...s,history:[...s.history,{...s.run,early:true,draft:null,probeComplete:false,checkComplete:false}],run:null};}
 export function checkEligible(s:Snapshot,at:string):boolean{if(s.run||!Number.isFinite(Date.parse(at)))return false;const base=s.lastCheckAt??s.completedPracticeDates[0];if(!base)return false;const n=s.completedPracticeDates.filter(x=>(!s.lastCheckAt||x>s.lastCheckAt)&&Date.parse(x)<=Date.parse(at)).length;return n>=3&&Date.parse(at)-Date.parse(base)>=6*86400000;}
-export function startCheck(s:Snapshot,r:Release,id:string,seed:string,at:string,availableAudio:readonly string[]=[]):Snapshot{if(!checkEligible(s,at)||s.releaseId!==r.id||!id||s.history.some(x=>x.id===id))throw Error('Check not due or invalid');validateRelease(r,true);const allowed=eligible(s,r);const candidates=order(r.items.filter(q=>q.bank==='check'&&available(q,availableAudio)&&eligibleItem(q,allowed)&&!s.exposures.includes(q.family)),seed,q=>q.id);const families=new Set<string>();const plan=candidates.filter(q=>{if(families.has(q.family))return false;families.add(q.family);return true;}).slice(0,5).map(q=>slot(q,seed));if(!plan.length)throw Error('No unseen check items');return replace(s,r,fresh(id,seed,'check',plan,availableAudio));}
+export function startCheck(s:Snapshot,r:Release,id:string,seed:string,at:string,availableAudio:readonly string[]=[]):Snapshot{if(!checkEligible(s,at)||s.releaseId!==r.id||!id||s.history.some(x=>x.id===id))throw Error('Check not due or invalid');validateRelease(r,true);const allowed=eligible(s,r);const candidates=order(r.items.filter(q=>q.bank==='check'&&available(q,availableAudio)&&eligibleItem(q,allowed)&&!s.exposures.includes(q.family)),seed,q=>q.id);const plan=buildMatchedCheck(order(r.targets.filter(t=>allowed.has(t.id)),seed,t=>t.id),candidates).map(q=>slot(q,seed));if(plan.length>CAP)throw Error('Check cap exceeded');if(!plan.length)throw Error('No unseen check items');return replace(s,r,fresh(id,seed,'check',plan,availableAudio));}

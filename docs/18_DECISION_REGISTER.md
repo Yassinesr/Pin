@@ -27,12 +27,13 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D20 | Everyday layout + Guided Sheet response list and segmented progress; same layout in dark theme | Owner approved |
 | D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, green/red semantic feedback (owner revision) | Owner approved |
 | D22 | Explicit confirmation for all scored responses; keyboard focus and separate independent check mode | Adopted from owner review |
-| D23 | Partial checks retain responses/exposure but do not score; no adaptive update | Prototype implemented; production proposal pending |
+| D23 | Incomplete, abandoned or invalid independent assessment sets retain responses/exposure but contribute no assessment result or adaptive update; no completed-pair exception | Owner approved 2026-12-05 |
 
 | D24 | Local core first; accounts/cloud/corpus expansion independent of local starter bank | Adopted from owner review |
 | D25 | Not sure distinct neutral outcome, separate counts and keyboard-only feedback outline | Adopted from owner review |
 | D26 | Restore B-1–B-8, first look, reserved probe voice C | Adopted from owner review; defaults/conflicts in 22 |
-| D27 | 24 scored cap vs archived 36 scored plus retries | Unresolved; retain current cap pending owner decision |
+| D27 | 24 maximum scored items per session, not 36; first-look responses count toward practice cap; unscored activities separate | Owner approved 2026-12-05 |
+| D28 | Four intervening prompts between matched written/audio probes where feasible; maximize gap in small sets | Owner approved 2026-12-05 |
 
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.

@@ -1,5 +1,5 @@
 {
-  "status": "unvalidated engineering defaults",
+  "status": "Owner-approved cap, probe separation and incomplete-assessment policy; other engineering defaults remain unvalidated",
   "coverageTargets": [
     0.8,
     0.9,
@@ -11,7 +11,7 @@
   "corpusHoldoutFraction": 0.2,
   "placementPairs": 20,
   "placementRequired": false,
-  "pairMinInterveningPrompts": 3,
+  "pairMinInterveningPrompts": 4,
   "sessionMinutes": 10,
   "maxScoredItems": 24,
   "maxRetriesPerItem": 1,
@@ -47,5 +47,13 @@
     "A",
     "B"
   ],
-  "probeVoice": "C"
+  "probeVoice": "C",
+  "incompleteAssessmentPolicy": "exclude",
+  "ownerApprovedPolicy": {
+    "date": "2026-12-05",
+    "maxScoredItems": 24,
+    "pairMinInterveningPrompts": 4,
+    "smallSetSeparation": "maximize_feasible",
+    "incompleteAssessmentPolicy": "exclude"
+  }
 }

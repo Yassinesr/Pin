@@ -1,0 +1,30 @@
+"""Local HTTP-level acceptance for dev rebuild/error recovery, no browser data."""
+import os, pathlib, subprocess, sys, time, json, urllib.request, tempfile, shutil
+P=pathlib.Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory() as td:
+ root=pathlib.Path(td)
+ for n in ('apps','packages','scripts'):shutil.copytree(P/n,root/n)
+ shutil.copy2(P/'tsconfig.json',root/'tsconfig.json')
+ tsc=os.environ.get('PIN_TSC_PATH') or str(P/'node_modules/typescript/bin/tsc')
+ port=os.environ.get('PIN_DEV_TEST_PORT','5174'); url='http://127.0.0.1:'+port
+ env={**os.environ,'PIN_TSC_PATH':tsc,'PIN_DEV_PORT':port}
+ server=subprocess.Popen(['node',str(root/'scripts/dev.mjs')],cwd=root,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ def request(path):
+  with urllib.request.urlopen(url+path,timeout=2) as r:return r.read().decode(),r.headers
+ def status():return json.loads(request('/__pin_dev/status')[0])
+ def wait(predicate):
+  for _ in range(100):
+   try:
+    s=status()
+    if predicate(s):return s
+   except OSError:pass
+   time.sleep(.2)
+  raise AssertionError('Dev server status did not reach expected state')
+ try:
+  first=wait(lambda s:s['generation'] and not s['error']);html,headers=request('/apps/web/');assert headers['Cache-Control']=='no-store';assert 'name="pin-dev"' in html and first['generation'] in html
+  assert '/__pin_dev/client.js' in html;assert 'location.reload()' in request('/__pin_dev/client.js')[0]
+  js,_=request('/build/apps/web/main.js');assert 'meta[name=pin-dev]' in js
+  css=root/'apps/web/style.css';css.write_text(css.read_text()+'\n/* dev-test */\n');second=wait(lambda s:s['generation']!=first['generation'] and not s['error']);assert 'dev-test' in request('/apps/web/style.css')[0]
+  ts=root/'apps/web/main.ts';original=ts.read_text();ts.write_text(original+'\nconst devBroken: number = "x";\n');bad=wait(lambda s:s['error']);assert bad['generation']==second['generation'];assert request('/build/apps/web/main.js')[0]==js
+  ts.write_text(original+'\n// dev recovery\n');wait(lambda s:s['generation']!=second['generation'] and not s['error']);print('Dev server: initial build, no-store, reload generation, change detection, failed-build retention, recovery passed')
+ finally:server.terminate();server.wait(timeout=10)
