@@ -28,3 +28,6 @@ L1 expanded draft bank and deterministic review export implemented; actual revie
 
 ## Reconstruct experimental workstream
 Build optional character-form encoding and separate evidence before broader context-first activation. Four draft guide fixtures; full reviewed character graph, rights-cleared assets, delayed evaluation, content integration and listening remain open. See 31.
+
+## Character encoding sprint candidate
+Optional guided stroke-step tracing, canonical font-outline filling, printed-glyph completion, separate blind recall/self-reflection, optional delayed revisit and orthographic starter graph implemented on reconstruct-candidate. Local font data source/license retained. Current bank remains four playable guide fixtures, 80-entry graph is draft only. Full acceptance, native review, complete contextual progression and broader release integration remain open. See 31.

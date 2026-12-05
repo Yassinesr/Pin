@@ -75,3 +75,5 @@ See [31_RECONSTRUCT.md](docs/31_RECONSTRUCT.md). Explore → Reconstruct a chara
 `npm run content:build` also emits `build/content/starter_character_graph.json`, containing draft character nodes and positional membership edges to starter lexeme/sense IDs. No character semantic inference or automatic knowledge propagation.
 
 Reconstruct candidate now has numbered auto-advancing guided strokes, exact canonical fills, a printed-glyph completion stage, nonpunitive skipped-stroke cues and optional delayed blank recall. Test `npm run test:core` and `python tests/ui_reconstruct.py`. See 31.
+
+Current Reconstruct candidate: locally bundled font-derived outline assets for four characters, exact source JSON and original Arphic Public License retained. Accepted strokes fill actual shapes; a full printed glyph follows each trace. Test `npm run test:core` (59 expected), `python tests/ui_reconstruct.py`, `python tests/real_origin_reconstruct.py`, and existing regression suite. No new npm dependency. See 31.
