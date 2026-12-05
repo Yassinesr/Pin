@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const port=Number(process.env.PIN_DEV_PORT||5173);
+const port=Number(process.env.PIN_DEV_PORT||8000);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid PIN_DEV_PORT');
 const tsc=process.env.PIN_TSC_PATH||resolve(root,'node_modules/typescript/bin/tsc');
 if(!existsSync(tsc))throw Error('Run npm install first (or set PIN_TSC_PATH to the TypeScript CLI).');
@@ -22,6 +22,6 @@ const server=createServer((req,res)=>{res.setHeader('Cache-Control','no-store');
  if(path==='/'){res.writeHead(302,{Location:'/apps/web/'});return res.end();}if(path==='/__pin_dev/status'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({generation,error}));}if(path==='/__pin_dev/client.js'){res.setHeader('Content-Type',mime['.js']);return res.end(client);}
  if(path==='/apps/web/')path+="index.html";if(path==='/apps/web/sw.js'){res.writeHead(404);return res.end();}let data=snapshot.get(path);if(!data){res.writeHead(404);return res.end('Not found');}
  if(path==='/apps/web/index.html')data=Buffer.from(data.toString().replace('</head>',`<meta name="pin-dev" content="1"><meta name="pin-build" content="${generation}"></head>`).replace('</body>','<script type="module" src="/__pin_dev/client.js"></script></body>'));res.setHeader('Content-Type',mime[extname(path)]||'application/octet-stream');res.end(req.method==='HEAD'?undefined:data);});
-server.listen(port,'127.0.0.1',()=>console.log(`Pīn development: http://localhost:${port}/apps/web/ (separate local profile; no service worker)`));
+server.listen(port,'127.0.0.1',()=>console.log(`Pīn development: http://localhost:${port}/apps/web/ (local development; no service worker registration)`));
 const timer=setInterval(()=>{try{rebuild()}catch(e){error=String(e);console.error(e)}},800);
 server.on('close',()=>clearInterval(timer));

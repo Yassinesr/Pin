@@ -6,8 +6,10 @@ with tempfile.TemporaryDirectory() as td:
  for n in ('apps','packages','scripts'):shutil.copytree(P/n,root/n)
  shutil.copy2(P/'tsconfig.json',root/'tsconfig.json')
  tsc=os.environ.get('PIN_TSC_PATH') or str(P/'node_modules/typescript/bin/tsc')
- port=os.environ.get('PIN_DEV_TEST_PORT','5174'); url='http://127.0.0.1:'+port
- env={**os.environ,'PIN_TSC_PATH':tsc,'PIN_DEV_PORT':port}
+ port=os.environ.get('PIN_DEV_TEST_PORT','8000'); url='http://127.0.0.1:'+port
+ env={**os.environ,'PIN_TSC_PATH':tsc}
+ env.pop('PIN_DEV_PORT',None)
+ if 'PIN_DEV_TEST_PORT' in os.environ:env['PIN_DEV_PORT']=port
  server=subprocess.Popen(['node',str(root/'scripts/dev.mjs')],cwd=root,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
  def request(path):
   with urllib.request.urlopen(url+path,timeout=2) as r:return r.read().decode(),r.headers
