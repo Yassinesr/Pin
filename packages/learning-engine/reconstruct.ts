@@ -63,7 +63,7 @@ export function offerGuide(s:Snapshot,r:Release){
 }
 export function startReconstruction(s:Snapshot,r:Release,id:string,guideId:string,at:string,kind:ReconstructionKind='encoding'):Snapshot{
  const state=reconstruction(s),g=guide(guideId);
- ensure(r.status==='draft'&&r.id==='local-draft-3'&&s.releaseId===r.id&&g&&r.targets.some(t=>t.id===guideId)&&text(id)&&validDate(at)&&!state.active&&state.history.length<RECONSTRUCT_MAX_HISTORY&&!state.history.some(e=>e.id===id),'Unavailable character practice');
+ ensure(r.status==='draft'&&(r.id==='local-draft-3'||r.id==='local-context-v2-draft-1')&&s.releaseId===r.id&&g&&r.targets.some(t=>t.id===guideId)&&text(id)&&validDate(at)&&!state.active&&state.history.length<RECONSTRUCT_MAX_HISTORY&&!state.history.some(e=>e.id===id),'Unavailable character practice');
  const offered=offerGuide(s,r);ensure(!s.run||offered?.id===guideId,'Finish or resume the current activity first');
  ensure(kind==='encoding'||kind==='delayed'&&!s.run&&delayedReviews(s,at).some(x=>x.guide.id===guideId),'Character revisit is not available');
  return {...s,reconstruct:{...state,active:{id,guideId,guideVersion:g!.version,startedAt:at,parentRunId:s.run?.id??null,parentEventId:s.run?.events.at(-1)?.id??null,protocol:'canonical-recall-v2',kind,guidedHints:0,assistedSteps:0,cue:null,recallRetries:0,recallRetry:false,phase:kind==='delayed'?'recall':'observe',traces:0,ink:[],recall:null,reflection:null}}};

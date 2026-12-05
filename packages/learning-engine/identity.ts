@@ -9,7 +9,7 @@ export function describePlan(run:Run,r:Release):{label:string;count:number}[]{
  if(run.feedback)counts.set('Review current answer',1);return [...counts].map(([label,count])=>({label,count}));
 }
 export function languageEvidence(s:Snapshot,r:Release){
- const e=eligibleObservations(s,r);const rows=r.targets.map(t=>{const q=r.items.find(q=>q.targetId===t.id&&q.kind==='recognition'&&q.modality==='written');return {id:t.id,hanzi:q?.stimulus??t.id,meaning:q?.options[q.answer]??'',introduced:!!s.introducedTargets?.includes(t.id),observations:e.filter(x=>x.targetId===t.id&&r.items.some(q=>q.id===x.itemId&&q.version===x.itemVersion&&q.kind==='recognition'))};});
+ const e=eligibleObservations(s,r);const rows=r.targets.map(t=>{const q=r.items.find(q=>q.targetId===t.id&&q.kind==='recognition'&&q.modality==='written');return {id:t.id,hanzi:q?.stimulus??r.vocabulary?.[t.id]?.hanzi??r.introductions?.[t.id]?.hanzi??t.id,meaning:q?.options[q.answer]??r.vocabulary?.[t.id]?.meaning??r.introductions?.[t.id]?.meaning??'',introduced:!!s.introducedTargets?.includes(t.id),observations:e.filter(x=>x.targetId===t.id&&r.items.some(q=>q.id===x.itemId&&q.version===x.itemVersion&&q.kind==='recognition'))};});
  const constructions=[...new Set(r.items.map(q=>q.constructionId).filter((x):x is string=>!!x))].map(id=>({id,observations:e.filter(x=>r.items.some(q=>q.id===x.itemId&&q.version===x.itemVersion&&q.constructionId===id)).map(x=>({...x,task:taskLabel(r.items.find(q=>q.id===x.itemId&&q.version===x.itemVersion)!)}))}));
  return {rows,constructions};
 }
@@ -28,3 +28,6 @@ export function checkSummary(run:Run,r:Release){
  for(const p of pairs.values()){if(!p.written||!p.audio)continue;matched.total++;if(p.written==='not_sure'||p.audio==='not_sure')matched.uncertain++;else if(p.written==='correct'&&p.audio==='correct')matched.both++;else if(p.written==='correct')matched.writtenOnly++;else if(p.audio==='correct')matched.audioOnly++;else matched.neither++;}
  return {groups:[...groups.values()],matched};
 }
+
+/** Context responses are comprehension observations; never assign them to every constituent word or construction. */
+export function contextEvidence(s:Snapshot,r:Release){const rows=new Map<string,{group:string;scene:string;intent:string;events:import('./session.js').Event[]}>();for(const e of eligibleObservations(s,r)){const q=r.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);if(!q?.context)continue;const c=q.context;const k=JSON.stringify([c.group,c.intent]);const row=rows.get(k)??{group:c.group,scene:c.scene,intent:c.intent,events:[]};row.events.push(e);rows.set(k,row);}return [...rows.values()];}
