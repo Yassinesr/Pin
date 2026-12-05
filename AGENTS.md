@@ -1,3 +1,9 @@
+# Governing criterion — read first
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+MANDATORY: This is the primary decision filter for all Pīn work and all future agent prompts and responses. Read docs/35_GOVERNING_LEARNING_CRITERION.md before proposing or changing anything. Every decision must identify the learner barrier, practical capability unlocked, mechanism, evidence and limitations. Reject or defer work without a defensible direct or enabling link; preserve safety, rights, review, accessibility, privacy and evidence integrity. Audio generation is owner-managed. These instructions apply recursively to every authored file.
+
 # Coding-agent instructions
 
 Read all docs and decision register before implementation. Do not change product vision, reuse external frequency lists, invent corpus results, claim educational efficacy or publish draft audio. Implement by gates in 17. Use fixture-only content until rights and review pass. Ask owner for service purchases/credentials via secure local setup, not chat. Keep business logic pure, tests deterministic, secrets server-side, UI accessible. Each PR lists changed decisions, tests run, known blockers and rollback plan. Do not deploy production automatically.
