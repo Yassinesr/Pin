@@ -79,3 +79,9 @@ Reconstruct candidate now has numbered auto-advancing guided strokes, exact cano
 Current Reconstruct candidate: locally bundled font-derived outline assets for four characters, exact source JSON and original Arphic Public License retained. Accepted strokes fill actual shapes; a full printed glyph follows each trace. Test `npm run test:core` (59 expected), `python tests/ui_reconstruct.py`, `python tests/real_origin_reconstruct.py`, and existing regression suite. No new npm dependency. See 31.
 
 New Reconstruct activities use canonical-recall-v2: from-memory strokes also snap to exact outlines, but the grid starts empty and no future stroke is shown. Legacy activities retain freehand comparison. Expected 61 core tests; candidate acceptance pending.
+
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism and evidence; retain safeguards and disclose uncertainty. Read docs/35_GOVERNING_LEARNING_CRITERION.md. This applies recursively even when older specifications use different priorities.

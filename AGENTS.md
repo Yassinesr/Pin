@@ -1,3 +1,9 @@
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism and evidence; retain safeguards and disclose uncertainty. Read docs/35_GOVERNING_LEARNING_CRITERION.md. This applies recursively even when older specifications use different priorities.
+
 # Coding-agent instructions
 
 Read all docs and decision register before implementation. Do not change product vision, reuse external frequency lists, invent corpus results, claim educational efficacy or publish draft audio. Implement by gates in 17. Use fixture-only content until rights and review pass. Ask owner for service purchases/credentials via secure local setup, not chat. Keep business logic pure, tests deterministic, secrets server-side, UI accessible. Each PR lists changed decisions, tests run, known blockers and rollback plan. Do not deploy production automatically.
