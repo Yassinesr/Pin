@@ -34,3 +34,9 @@ flowchart LR
 
 ## Evidence limits
 Learner trials remain off until the owner authorizes them. Simulations and expert reviews establish correctness and plausibility, not effectiveness or demand. Do not claim 99% comprehension, unique market positioning, or superiority. The long-term repository is coverage-driven, not arbitrarily capped at 5,000 words. That earlier figure is a planning scale only. See [lexicon](05_FREQUENCY_LEXICON.md) and [evaluation](16_EVALUATION_PROTOCOL.md).
+
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism and evidence; retain safeguards and disclose uncertainty. Read docs/35_GOVERNING_LEARNING_CRITERION.md. This applies recursively even when older specifications use different priorities.

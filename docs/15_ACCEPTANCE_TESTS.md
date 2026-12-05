@@ -66,3 +66,9 @@ See [sprint verification](26_APPROVED_POLICY_SPRINT.md); these requirements do n
 - T44: unavailable probe ends invalid set immediately, no subsequent exposure or eligible observations; neutral closure.
 - T45: complete check displays separate task/modality denominators and uncertainty, optional answer review; no composite grade; partial check cannot display results.
 See [27](27_BEHAVIORAL_ASSESSMENT.md) and tests/assessment_behavior.test.mjs, tests/ui_assessment.py. Browser storage is simulated; real-origin/audio gates remain.
+
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism and evidence; retain safeguards and disclose uncertainty. Read docs/35_GOVERNING_LEARNING_CRITERION.md. This applies recursively even when older specifications use different priorities.
