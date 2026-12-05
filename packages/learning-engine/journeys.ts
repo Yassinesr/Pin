@@ -21,7 +21,7 @@ export function chooseJourney(items:readonly Item[],observations:readonly Journe
   const elapsed=end?Date.parse(at)-Date.parse(end.occurredAt):Infinity;
   // A hard goal remains discoverable through relevant observed evidence, not an assigned proficiency label.
   const eligible=ready||unaided(latest.get(j.opening));
-  const repeat=last&&members(j).includes(last.itemId);
+  const repeat=last?.itemId===j.closing;
   const due=!!end&&elapsed>=86400000;
   const rank=!end?0:due?(!unaided(end)?1:2):3;
   return {j,eligible,rank,repeat:!!repeat,elapsed};
