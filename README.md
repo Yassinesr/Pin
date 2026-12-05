@@ -77,3 +77,5 @@ See [31_RECONSTRUCT.md](docs/31_RECONSTRUCT.md). Explore → Reconstruct a chara
 Reconstruct candidate now has numbered auto-advancing guided strokes, exact canonical fills, a printed-glyph completion stage, nonpunitive skipped-stroke cues and optional delayed blank recall. Test `npm run test:core` and `python tests/ui_reconstruct.py`. See 31.
 
 Current Reconstruct candidate: locally bundled font-derived outline assets for four characters, exact source JSON and original Arphic Public License retained. Accepted strokes fill actual shapes; a full printed glyph follows each trace. Test `npm run test:core` (59 expected), `python tests/ui_reconstruct.py`, `python tests/real_origin_reconstruct.py`, and existing regression suite. No new npm dependency. See 31.
+
+New Reconstruct activities use canonical-recall-v2: from-memory strokes also snap to exact outlines, but the grid starts empty and no future stroke is shown. Legacy activities retain freehand comparison. Expected 61 core tests; candidate acceptance pending.

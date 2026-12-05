@@ -2,6 +2,8 @@
 import os,sys,pathlib,subprocess,time,json
 from playwright.sync_api import sync_playwright
 P=pathlib.Path(__file__).resolve().parents[1]
+medians=json.loads((P/'apps/web/stroke-data/书.json').read_text(encoding='utf-8'))['medians']
+recall_paths=[[[x*100/1024,(900-y)*100/1024] for x,y in m] for m in medians]
 subprocess.run(['npm','run','build'],cwd=P,check=True,shell=sys.platform=='win32')
 port=int(os.environ.get('PIN_RECONSTRUCT_TEST_PORT','8766'))
 server=subprocess.Popen([sys.executable,'-m','http.server',str(port),'--bind','127.0.0.1'],cwd=P,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -33,10 +35,14 @@ try:
   click('reconstruct-next');ready()
   for _ in range(4):step()
   pg.locator('.reconstruct-printed').wait_for();click('reconstruct-next');ready();assert pg.locator('.reconstruct-outline,.reconstruct-printed,.reconstruct-current,[data-action=reconstruct-hint]').count()==0
-  draw([[20,20],[60,60]]);before=read();assert len(before['reconstruct']['active']['ink'])==1
-  pg.reload();click('reconstruct-resume');assert pg.locator('.reconstruct-ink polyline').count()==1 and read()['reconstruct']['active']['ink']==before['reconstruct']['active']['ink']
+  draw(recall_paths[1]);assert read()['reconstruct']['active']['recallRetry'] is True;assert pg.locator('.reconstruct-outline').count()==0
+  draw(recall_paths[0]);before=read();assert len(before['reconstruct']['active']['ink'])==1
+  pg.reload();click('reconstruct-resume');assert pg.locator('.reconstruct-outline.reconstruct-filled').count()==1 and read()['reconstruct']['active']['ink']==before['reconstruct']['active']['ink']
+  assert pg.locator('.reconstruct-placeholder,.reconstruct-current,.reconstruct-dot,.reconstruct-arrow,.reconstruct-progress').count()==0
+  for points in recall_paths[1:]:draw(points)
+  assert pg.locator('.reconstruct-outline.reconstruct-filled').count()==4 and pg.locator('#reconstruct-pad').count()==0
   click('reconstruct-next');ready();click('reconstruct-reflect-not_sure');ready();click('reconstruct-complete');ready()
-  s=read();assert s['reconstruct']['active'] is None and s['reconstruct']['history'][0]['status']=='completed';assert not s['history'] and not s['completedPracticeDates'] and not s['exposures']
+  s=read();assert s['reconstruct']['active'] is None and s['reconstruct']['history'][0]['status']=='completed';assert s['reconstruct']['history'][0]['recallMatched']==4 and s['reconstruct']['history'][0]['recallRetries']>=1;assert not s['history'] and not s['completedPracticeDates'] and not s['exposures']
   ctx.set_offline(False);ctx.close();b.close()
   print('Real-origin guided stroke resume, stale-tab rejection, offline outline/recall and separate history checks passed')
 finally:server.terminate()
