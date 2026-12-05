@@ -41,11 +41,17 @@ def dependencies():
         if importlib.metadata.version(name) != expected:
             raise ValueError("Unpinned dependency: " + name)
 
+def tokenizer_dictionary_sha(tokenizer):
+    with tokenizer.get_dict_file() as dictionary:
+        return hashlib.sha256(dictionary.read()).hexdigest()
+
 def prepare(auth):
     authorization(auth)
     dependencies()
     from huggingface_hub import hf_hub_download
     import pyarrow.parquet as pq
+    import jieba
+    dictionary_hash = tokenizer_dictionary_sha(jieba.Tokenizer())
     RAW.mkdir(parents=True, exist_ok=True)
     for filename in (FILE, "README.md"):
         hf_hub_download(repo_id=SOURCE, repo_type="dataset", revision=REVISION, filename=filename, local_dir=RAW, token=False)
@@ -55,7 +61,7 @@ def prepare(auth):
         raise ValueError("Unexpected source schema or row count")
     data = {"source": SOURCE, "revision": REVISION, "file": FILE, "sha256": digest(path),
             "cardSha256": digest(RAW / "README.md"), "rows": EXPECTED_ROWS,
-            "versions": VERSIONS, "python": sys.version.split()[0],
+            "versions": VERSIONS, "python": sys.version.split()[0], "dictionarySha256": dictionary_hash,
             "authorizationSha256": digest(pathlib.Path(auth)), "purpose": "local_aggregate_analysis_only"}
     tmp = MANIFEST.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -96,8 +102,9 @@ def stream(auth):
         raise ValueError("Snapshot checksum mismatch")
     tokenizer = jieba.Tokenizer()
     tokenizer.initialize()
-    with tokenizer.get_dict_file() as dictionary:
-        dictionary_hash = hashlib.sha256(dictionary.read()).hexdigest()
+    dictionary_hash = tokenizer_dictionary_sha(tokenizer)
+    if m.get('dictionarySha256') != dictionary_hash or m.get('python') != sys.version.split()[0]:
+        raise ValueError('Tokenizer dictionary or interpreter changed; prepare again')
     print("Tokenizer dictionary SHA256: " + dictionary_hash, file=sys.stderr)
     han = regex.compile(r"[\p{Unified_Ideograph}〇]+")
     cut = lambda s: tokenizer.cut(s, HMM=False)

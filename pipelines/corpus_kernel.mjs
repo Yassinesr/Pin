@@ -23,10 +23,10 @@ export function freeze(s,cap=3000){
  const wordMax=w=>Math.max(...[...w].map(c=>ranks.get(c)??Infinity));
  return {chars,words:words.map(w=>({...w,requiredCharacterRank:wordMax(w.form)})),ranks,cap,wordMax};
 }
-export const emptyCoverage=()=>({rows:0,hanRows:0,spans:0,rowMax:new Map(),spanMax:new Map(),chars:new Map(),words:new Map(),hanTokens:0,wordTokens:0,nonHan:0});
-export function coverageRow(s,row,frozen){
+export const emptyCoverage=()=>({rows:0,hanRows:0,spans:0,rowMax:new Map(),spanMax:new Map(),chars:new Map(),words:new Map(),hanTokens:0,wordTokens:0,nonHan:0,spanLengths:new Map(),pairs:new Map()});
+export function coverageRow(s,row,frozen,pairVocabulary=new Set()) {
  validateRow(row);s.rows++;s.nonHan+=row.nonHan;if(!row.spans.length)return;s.hanRows++;let maxRow=0;
- for(const span of row.spans){let maxSpan=0;s.spans++;for(const run of span)for(const w of run){inc(s.words,w);s.wordTokens++;for(const ch of w){inc(s.chars,ch);s.hanTokens++;maxSpan=Math.max(maxSpan,frozen.ranks.get(ch)??Infinity);}}inc(s.spanMax,maxSpan);maxRow=Math.max(maxRow,maxSpan);}
+ for(const span of row.spans){let maxSpan=0,spanLength=0;s.spans++;for(const run of span){for(let i=0;i<run.length;i++){const w=run[i];inc(s.words,w);s.wordTokens++;for(const ch of w){inc(s.chars,ch);s.hanTokens++;spanLength++;maxSpan=Math.max(maxSpan,frozen.ranks.get(ch)??Infinity);}if(i>0&&pairVocabulary.has(run[i-1])&&pairVocabulary.has(w))inc(s.pairs,run[i-1]+'\t'+w);}}inc(s.spanLengths,spanLength);inc(s.spanMax,maxSpan);maxRow=Math.max(maxRow,maxSpan);}
  inc(s.rowMax,maxRow);
 }
 const sumPrefix=(m,k)=>[...m].reduce((n,[r,c])=>n+(r<=k?c:0),0);
@@ -40,8 +40,8 @@ export function report(frozen,evalStats,prefixes=DEFAULT_PREFIXES,minCount=20){
    fullyHanCoveredRecords:sumPrefix(evalStats.rowMax,k),hanRecords:evalStats.hanRows,fullyHanCoveredSpans:sumPrefix(evalStats.spanMax,k),hanSpans:evalStats.spans};
  });
  let cumulative=0;const minima=Object.fromEntries([80,90,95,98,99,99.5].map(x=>[x,null]));
- for(const c of chars){cumulative+=evalStats.chars.get(c.form)??0;for(const t of Object.keys(minima))if(minima[t]===null&&cumulative*100>=Number(t)*evalStats.hanTokens)minima[t]=c.rank;}
- return {prefixes:rows,characterThresholdMinima:minima};
+ for(const c of chars){cumulative+=evalStats.chars.get(c.form)??0;for(const t of Object.keys(minima))if(evalStats.hanTokens>0&&minima[t]===null&&cumulative*100>=Number(t)*evalStats.hanTokens)minima[t]=c.rank;}
+ return {prefixes:rows,characterThresholdMinima:minima,spanLengths:[...evalStats.spanLengths].sort((a,b)=>a[0]-b[0]).map(([hanLength,count])=>({hanLength,count})),adjacentPairs:[...evalStats.pairs].filter(([,count])=>count>=minCount).sort((a,b)=>b[1]-a[1]||compare(a[0],b[0])).map(([key,count])=>{const [left,right]=key.split('\t');return {left,right,count};})};
 }
 export function graph(frozen,minCount=20){
  if(!Number.isInteger(minCount)||minCount<1)throw Error('Invalid cutoff');
