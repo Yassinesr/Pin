@@ -1,5 +1,5 @@
-"""Actual browser drawing interactions and memory adapter; local test only."""
-import os, pathlib, subprocess
+"""Browser pointer/step/hint/printed-glyph/blank-recall regression with memory storage."""
+import os,pathlib,subprocess
 from playwright.sync_api import sync_playwright
 P=pathlib.Path(__file__).resolve().parents[1]
 script=subprocess.check_output(['node','scripts/build-ui-fixture.mjs'],cwd=P,encoding='utf-8')
@@ -12,22 +12,37 @@ with sync_playwright() as pw:
    pg=b.new_page(viewport={'width':width,'height':900});pg.set_default_timeout(8000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
    pg.set_content(html);pg.add_script_tag(content=script,type='module')
    def click(a):pg.locator('[data-action="'+a+'"]').first.click()
-   def phase(a):pg.wait_for_function("(phase)=>window.__snapshot.reconstruct.active.phase===phase",arg=a)
-   def draw():
-    pad=pg.locator('#reconstruct-pad');pad.scroll_into_view_if_needed();x=pad.bounding_box()
-    pg.mouse.move(x['x']+x['width']*.25,x['y']+x['height']*.25);pg.mouse.down();pg.mouse.move(x['x']+x['width']*.7,x['y']+x['height']*.7,steps=12);pg.mouse.up()
-    pg.wait_for_function("window.__snapshot.reconstruct.active.ink.length===1 && !document.querySelector('#app').hasAttribute('aria-busy')")
+   def phase(a):pg.wait_for_function("(phase)=>window.__snapshot.reconstruct.active.phase===phase && !document.querySelector('#app').hasAttribute('aria-busy')",arg=a)
+   def draw(points):
+    pad=pg.locator('#reconstruct-pad');pad.scroll_into_view_if_needed()
+    coords=pad.evaluate("(p,points)=>points.map(([x,y])=>{const q=new DOMPoint(x,y).matrixTransform(p.getScreenCTM());return [q.x,q.y]})",points)
+    pg.mouse.move(*coords[0]);pg.mouse.down()
+    for p in coords[1:]:pg.mouse.move(*p,steps=2)
+    pg.mouse.up()
+    pg.wait_for_function("!document.querySelector('#app').hasAttribute('aria-busy')")
+   def guided():
+    points=pg.locator('.reconstruct-current').evaluate("(p)=>Array.from({length:25},(_,i)=>{const q=p.getPointAtLength(i*p.getTotalLength()/24);return [q.x,q.y]})")
+    draw(points)
    pg.locator('[data-action=start]').wait_for()
-   if theme=='dark':click('go-settings');click('theme');pg.wait_for_function("document.documentElement.dataset.theme==='dark'")
+   if theme=='dark':click('go-settings');click('theme');pg.wait_for_function("document.documentElement.dataset.theme==='dark' && !document.querySelector('#app').hasAttribute('aria-busy')")
    click('go-explore');click('reconstruct-start-book');phase('observe');click('reconstruct-next');phase('trace')
-   draw();click('reconstruct-next');pg.wait_for_function("window.__snapshot.reconstruct.active.traces===1")
-   draw();click('reconstruct-next');phase('choice');click('reconstruct-next');phase('recall')
-   assert pg.locator('.reconstruct-ghost,.reconstruct-model,.reconstruct-animate').count()==0
+   draw([[48,10],[48,91]]);pg.wait_for_function("window.__snapshot.reconstruct.active.cue==='order'");assert 'highlighted stroke first' in pg.locator('#reconstruct-cue').inner_text()
+   assert 'Stroke 1 of 4' in pg.locator('#reconstruct-step').inner_text()
+   guided();pg.wait_for_function("window.__snapshot.reconstruct.active.ink.length===1");assert 'Stroke 2 of 4' in pg.locator('#reconstruct-step').inner_text()
+   assert pg.locator('.reconstruct-filled').count()==1 and pg.locator('.reconstruct-ink polyline').count()==0
+   click('reconstruct-pause');pg.locator('[data-action=reconstruct-resume]').wait_for();click('reconstruct-resume');assert 'Stroke 2 of 4' in pg.locator('#reconstruct-step').inner_text()
+   click('reconstruct-hint');pg.wait_for_function("window.__snapshot.reconstruct.active.cue==='manual' && !document.querySelector('#app').hasAttribute('aria-busy')")
+   for _ in range(3):guided()
+   phase('trace_complete');assert pg.locator('.reconstruct-printed').inner_text()=='书';click('reconstruct-next');phase('trace')
+   for _ in range(4):guided()
+   phase('trace_complete');assert pg.locator('.reconstruct-printed').inner_text()=='书';click('reconstruct-next');phase('recall')
+   assert pg.locator('.reconstruct-ghost,.reconstruct-model,.reconstruct-animate,.reconstruct-current,.reconstruct-dot,.reconstruct-arrow,.reconstruct-progress,.reconstruct-printed,[data-action=reconstruct-hint]').count()==0
    assert '书' not in pg.locator('.reconstruct').inner_text()
-   draw();click('reconstruct-pause');pg.locator('[data-action=reconstruct-resume]').wait_for();click('reconstruct-resume');assert pg.locator('.reconstruct-ink polyline').count()==1
+   draw([[25,25],[70,70]]);pg.wait_for_function("window.__snapshot.reconstruct.active.ink.length===1")
+   click('reconstruct-pause');pg.locator('[data-action=reconstruct-resume]').wait_for();click('reconstruct-resume');assert pg.locator('.reconstruct-ink polyline').count()==1
    click('reconstruct-next');phase('compare');assert pg.locator('.reconstruct-pair svg').count()==2;click('reconstruct-reflect-not_sure');phase('context');click('reconstruct-complete')
-   pg.wait_for_function("window.__snapshot.reconstruct.active===null")
-   snap=pg.evaluate('window.__snapshot');assert not snap['history'] and not snap['completedPracticeDates'];assert snap['reconstruct']['history'][0]['reflection']=='not_sure'
+   pg.wait_for_function("window.__snapshot.reconstruct.active===null && !document.querySelector('#app').hasAttribute('aria-busy')")
+   snap=pg.evaluate('window.__snapshot');assert not snap['history'] and not snap['completedPracticeDates'];assert snap['reconstruct']['history'][0]['reflection']=='not_sure';assert snap['reconstruct']['history'][0]['guidedHints']>=2
    assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth');assert not errors,errors
    pg.close();count+=1
  b.close()
