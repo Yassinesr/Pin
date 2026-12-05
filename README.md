@@ -71,3 +71,5 @@ Run `npm run content:build` and `npm run test:content` for the expanded starter 
 
 ## Optional Reconstruct experiment
 See [31_RECONSTRUCT.md](docs/31_RECONSTRUCT.md). Explore → Reconstruct a character, or accept an optional invitation after an uncertain/incorrect independent written recognition practice response. Four original schematic draft guides; no external assets or automatic grading. Two guided attempts, optional third, blank drawing, comparison and context. Current learner data and FSRS remain unchanged. Run `npm run test:core` and `python tests/ui_reconstruct.py` locally. Candidate branch acceptance pending.
+
+`npm run content:build` also emits `build/content/starter_character_graph.json`, containing draft character nodes and positional membership edges to starter lexeme/sense IDs. No character semantic inference or automatic knowledge propagation.
