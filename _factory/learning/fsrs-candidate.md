@@ -1,6 +1,6 @@
 # FSRS integration candidate — 2026-12-05
 
-Status: **historical candidate record; superseded by owner-reported acceptance in [29](29_FSRS_ACCEPTANCE.md)**. Owner reported npm resolves ts-fsrs 6.0.1 and reported the local real-origin draft resume, atomic commit, stale-tab rejection and offline shell checks passed. These are owner-reported results for the preceding baseline build, not independent results from this environment or this FSRS candidate.
+Status: **historical candidate record; superseded by owner-reported acceptance in [29](fsrs-acceptance.md)**. Owner reported npm resolves ts-fsrs 6.0.1 and reported the local real-origin draft resume, atomic commit, stale-tab rejection and offline shell checks passed. These are owner-reported results for the preceding baseline build, not independent results from this environment or this FSRS candidate.
 
 ## Integration decisions
 - Exact ts-fsrs 6.0.1; Node >=24 required by upstream. Use the v6 asynchronous DefaultScheduler factory, explicit FSRS-7 model, desired retention 0.90, learning steps 1m/10m, relearning 10m, graduating interval 1 day, model override true, fuzz off, max interval 36500 days. These are unvalidated engineering defaults, not an educational efficacy claim. Official docs: https://open-spaced-repetition.github.io/ts-fsrs/guide/quick-start and https://open-spaced-repetition.github.io/ts-fsrs/guide/scheduler/default-scheduler .

@@ -37,12 +37,6 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
    ```
    Compiles with minification, generates hashes, outputs to `build/`
 
-3. **UI fixture build** (for testing without backend)
-   ```powershell
-   npm run build:ui-fixture
-   ```
-   Runs `scripts/build-ui-fixture.mjs` → standalone testing artifact
-
 ## Outputs
 
 ### Development (to `build/`, gitignored at root)

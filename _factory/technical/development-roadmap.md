@@ -18,13 +18,13 @@
 
 The local text milestone is not the full listening experience. Native audio review and proper licenses remain required. No dependency on commercial subtitle rights for original starter content. Actual corpus coverage can inform expansion, not block local learning. No requirement to finish cloud setup before developing the core. No production release or efficacy claim from engineering tests.
 
-Owner approved the maximum 24 scored items per session, four intervening prompts between matched probes where feasible, and whole-set exclusion for incomplete independent assessments. Preserve B-1–B-8, first look and reserved voice C; see [26](26_APPROVED_POLICY_SPRINT.md).
+Owner approved the maximum 24 scored items per session, four intervening prompts between matched probes where feasible, and whole-set exclusion for incomplete independent assessments. Preserve B-1–B-8, first look and reserved voice C; see [26](../learning/approved-policy-sprint.md).
 
 ## Local acceptance checkpoint — 2026-12-05
-Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](29_FSRS_ACCEPTANCE.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The generated npm lockfile is still pending repository retention.
+Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](../learning/fsrs-acceptance.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The generated npm lockfile is still pending repository retention.
 
 ## Starter bank draft checkpoint
-L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](30_STARTER_CONTENT_ENGINE.md).
+L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](../content/starter-content-engine.md).
 
 ## Adaptive corpus foundation
 Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
@@ -39,8 +39,8 @@ Apply this as the primary decision and acceptance filter for every Pīn change, 
 Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin by helping the learner navigate a coherent everyday situation. One adaptive system from absolute beginner through experienced learners. The learner's practical goal determines the needed language and support, not an arbitrary lesson order or game mechanic. Encounter → discover/understand → guided practice where needed → fitting action/reply → delayed unfamiliar application. Skip unnecessary activities; distinguish a hypothesis about a barrier from observed evidence. The 3,000-character inventory is a statistical starting point, not a prerequisite or proficiency scale. No forced writing, no composite mastery, no independent-transfer claim from repeated or guided practice. Use original reviewed contextual material; subtitle data only for aggregate statistics. Owner handles audio generation. Preserve evidence eligibility, independent completed assessments, local storage, and explicit review gates. Current implementation and limitations: docs/34–39 and docs/40_MAIN_CONSOLIDATION.md.
 
 ### Next gates
-1. **ICM reconciliation** ✅ — Contracts match executable paths, root-level working directories documented
-2. Native regression and real-origin verification of consolidated runtime.
+1. **ICM reconciliation** ✅ — Contracts match executable paths, root-level working directories documented (commit 1297a70)
+2. **Native runtime verification** ✅ — 78 core tests + 8 identity + 8 assessment + real-origin persistence/reconstruction browser tests pass. Both profiles load, identity design preserved, assessment policy enforced. See pipelines/03_runtime/output/check.md (commit pending)
 3. Source integrity, permissions and aggregate analysis; audit segmentation and inventory.
 4. Demand-driven original context production, variant coverage and review. Resolve known beginner and confident-learner content gaps.
 5. Long-term continuity and delayed unfamiliar-context transfer; distinct character, lexical, grammatical and modality evidence. Owner-managed audio; no learner trials until authorized.

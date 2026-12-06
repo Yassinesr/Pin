@@ -1,6 +1,6 @@
 # Local milestone 02 — versioned content, frozen plans, local persistence
 
-Development-only slice; no external corpus, cloud or billable generation. Follow docs/22_V0_RECONCILIATION.md. The approved HTML remains the full visual reference. The TypeScript harness is deliberately minimal, not a production React/Vite application.
+Development-only slice; no external corpus, cloud or billable generation. Follow docs/../_factory/_archive/milestones/22_V0_RECONCILIATION.md. The approved HTML remains the full visual reference. The TypeScript harness is deliberately minimal, not a production React/Vite application.
 
 ## Implemented
 - Draft content release local-draft-1: 6 target definitions and 18 items, including a separately reserved check bank. Four written-only targets (他, 她, 书, 听) illustrate homophone exclusions; two pair-eligible targets deferred because no reviewed audio exists. All draft classifications and distractors require linguistic review; the original 80-word candidate file remains unchanged. Do not approve or publish these fixtures.

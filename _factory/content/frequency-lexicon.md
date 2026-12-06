@@ -43,7 +43,7 @@ For passage p, modality m: count tokens linked to senses with sufficient relevan
 Hand-count a tiny fixture including repeated words, unknown tokens, ties and multiple genres; exact curve and k_min must match. Heldout cannot affect ranks. Rights fail-closed; source manifest complete; reruns with pinned seed/tokenizer reproduce hashes. Publish no statistics from synthetic fixtures as real coverage.
 
 ## Candidate source status
-See [corpus source register](19_CORPUS_SOURCE_REGISTER.md). OpenSubtitles-en-zh-cn-20m is the owner-preferred first subtitle candidate, pending upstream permission. No corpus source is approved by this specification alone.
+See [corpus source register](../../docs/19_CORPUS_SOURCE_REGISTER.md). OpenSubtitles-en-zh-cn-20m is the owner-preferred first subtitle candidate, pending upstream permission. No corpus source is approved by this specification alone.
 
 ## Local starter content independence
 Original handpicked draft starter candidates can be reviewed and used for local development without corpus acquisition, permission to use third-party data, or a measured ranking. No corpus-based coverage claim for this starter bank. Rights gate applies to external corpus processing and derived-data publication, not original authored items.

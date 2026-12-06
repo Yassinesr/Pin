@@ -25,4 +25,4 @@ Separate lexical meaning recognition (text/audio), retrieval (typed meaning or p
 These are broad methodological anchors; a Mandarin-specific literature and measurement review remains a release research task. Never claim that adopting a mechanism alone establishes better learning.
 
 ## Baseline comparison
-Eventually compare adaptive selection with fixed, frequency-informed contextual practice plus the same retrieval scheduler, equal time and content exposure. Use delayed unseen family tests; report missingness and uncertainty. See [evaluation](16_EVALUATION_PROTOCOL.md).
+Eventually compare adaptive selection with fixed, frequency-informed contextual practice plus the same retrieval scheduler, equal time and content exposure. Use delayed unseen family tests; report missingness and uncertainty. See [evaluation](../../docs/16_EVALUATION_PROTOCOL.md).

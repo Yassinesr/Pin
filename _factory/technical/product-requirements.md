@@ -30,9 +30,9 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 Subscriptions, live AI tutor, automatic speech grading, handwriting engine, mandatory social features, full native app store launch, high-stakes proficiency claims, user-generated content in shared checks.
 
 ## Core acceptance
-First complete experience supports a novice-to-Pīn learner through attempt, feedback, transfer, later reassessment and resume. Engineering release gates in [roadmap](17_DEVELOPMENT_ROADMAP.md); educational gate remains open until authorized trials.
+First complete experience supports a novice-to-Pīn learner through attempt, feedback, transfer, later reassessment and resume. Engineering release gates in [roadmap](development-roadmap.md); educational gate remains open until authorized trials.
 
-PR-11: Restore first look, Finish now, explicit not_sure outcome, reserved probe voice C and V0 copy rules. See [reconciliation](22_V0_RECONCILIATION.md). Starter content review is independent of corpus analysis.
+PR-11: Restore first look, Finish now, explicit not_sure outcome, reserved probe voice C and V0 copy rules. See [reconciliation](../_archive/milestones/22_V0_RECONCILIATION.md). Starter content review is independent of corpus analysis.
 
 PR-12: Owner-approved 2026-12-05: maximum 24 scored responses per session; matched probes separated by four intervening prompts where feasible; incomplete/invalid independent sets quarantined from results and adaptation. See 26.
 

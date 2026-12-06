@@ -7,7 +7,7 @@ How Pin is built: architecture, database, UI/UX, testing, evaluation, and develo
 
 ### Architecture
 - **architecture.md** — Technical architecture overview
-- **runtime.md** — Unified runtime implementation
+- **technical/technical-architecture.md** — Unified runtime implementation
 - **database-schema.md** — IndexedDB schema and storage contracts
 - **consolidation.md** — Main branch consolidation status
 

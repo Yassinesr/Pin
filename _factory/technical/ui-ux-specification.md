@@ -3,7 +3,7 @@
 Version 1.0 | 2026-12-04 | Implementation baseline
 
 ## Design direction
-Modern, playful through interaction, not ornament. Use clean sans-serif, approved Ink & Amber accent with neutral surfaces, high contrast, whitespace, rounded functional controls, native interaction patterns. One signature: Pīn Reveal. Everyday layout, Guided Sheet vertical native radio rows and segmented progress; Night Focus as dark theme, not a separate layout. See [selected UI addendum](20_UI_DECISION_ADDENDUM.md) and [tokens](../config/ui_tokens.json). No presentation-style hero slogans, decorative progress rings, grid of oversized cards, competing colors or fake stats. One primary action per screen/state. Icons paired with labels. Design tokens and accessible semantics shared across web/mobile.
+Modern, playful through interaction, not ornament. Use clean sans-serif, approved Ink & Amber accent with neutral surfaces, high contrast, whitespace, rounded functional controls, native interaction patterns. One signature: Pīn Reveal. Everyday layout, Guided Sheet vertical native radio rows and segmented progress; Night Focus as dark theme, not a separate layout. See [selected UI addendum](../../docs/20_UI_DECISION_ADDENDUM.md) and [tokens](../config/../../config/ui_tokens.json). No presentation-style hero slogans, decorative progress rings, grid of oversized cards, competing colors or fake stats. One primary action per screen/state. Icons paired with labels. Design tokens and accessible semantics shared across web/mobile.
 
 ## Screens
 | Screen | Primary task | Secondary functions |

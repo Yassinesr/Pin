@@ -19,10 +19,10 @@ Micro: encounter meaningful Chinese → attempt → get informative feedback or 
 Track start-to-first-response time, task completion, abandon by step, hint use, successful resume, independent transfer, return after interruption, accessibility defects, optional satisfaction feedback. Compare against earlier UI; no retention claim until real consented data. Do not optimize engagement at cost of learning, or implement punitive streaks.
 
 ## Restored V0 rules
-See [B-1–B-8 and copy contract](22_V0_RECONCILIATION.md). Distinguish incorrect and not_sure outcomes, with neutral uncertainty feedback; Finish now completes meaningful practice and pauses probes. Restore first look at start of relevant practice and focus sessions.
+See [B-1–B-8 and copy contract](../_archive/milestones/22_V0_RECONCILIATION.md). Distinguish incorrect and not_sure outcomes, with neutral uncertainty feedback; Finish now completes meaningful practice and pauses probes. Restore first look at start of relevant practice and focus sessions.
 
 ## Assessment behavior
-Apply the same autonomy, competence and clarity principles to independent assessments. An eligible check-in is optional, explains its actual effort and purpose, and can be declined without starting another activity. Defer invitations for the rest of the local day; manual entry remains available. No timers, grades, rankings or pressure. Give neutral task-specific observations and optional explanations only after eligible completion. See [27](27_BEHAVIORAL_ASSESSMENT.md).
+Apply the same autonomy, competence and clarity principles to independent assessments. An eligible check-in is optional, explains its actual effort and purpose, and can be declined without starting another activity. Defer invitations for the rest of the local day; manual entry remains available. No timers, grades, rankings or pressure. Give neutral task-specific observations and optional explanations only after eligible completion. See [27](behavioral-assessment.md).
 
 ## Optional character reconstruction
 Owner agreed to prototype guided tracing followed by unaided blank-grid drawing and contextual association. See 31. No requirement to trace for normal practice; no handwriting grading, no changes to word recognition or independent check evidence. Two traces plus optional third is an unvalidated engineering protocol.

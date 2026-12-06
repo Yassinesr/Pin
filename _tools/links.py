@@ -7,7 +7,7 @@ def check_links(root="."):
     root = Path(root)
     broken = []
     for md in root.rglob("*.md"):
-        with open(md) as f:
+        with open(md, encoding='utf-8') as f:
             for i, line in enumerate(f, 1):
                 # Check markdown links [text](path)
                 import re

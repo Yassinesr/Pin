@@ -89,7 +89,7 @@ No automatic migration. Same host:port required for IndexedDB identity.
    - Pinned journey policies replay correctly
    - Backup validation before writes
 
-4. **Behavioral gates** (from [../_factory/learning/assessment.md](../_factory/learning/assessment.md)):
+4. **Behavioral gates** (from [../_factory/learning/assessment-system.md](../_factory/learning/assessment-system.md)):
    - Optional check-in with actual plan
    - Explicit Begin, no auto-start after decline
    - Pause/resume exact state
@@ -111,10 +111,10 @@ Removes only Pīn cache assets, leaves IndexedDB intact.
 
 ## Related documentation
 
-- Architecture: [../_factory/technical/architecture.md](../_factory/technical/architecture.md)
-- UI decisions: [../pipelines/03_runtime/references/ui-decisions.md](../pipelines/03_runtime/references/ui-decisions.md)
+- Architecture: [../_factory/technical/technical-architecture.md](../_factory/technical/technical-architecture.md)
+- UI decisions: [../_factory/technical/ui-ux-specification.md](../_factory/technical/ui-ux-specification.md)
 - Learning system: [../_factory/learning/](../_factory/learning/)
-- Roadmap: [../_factory/technical/roadmap.md](../_factory/technical/roadmap.md)
+- Roadmap: [../_factory/technical/development-roadmap.md](../_factory/technical/development-roadmap.md)
 
 ## Status
 

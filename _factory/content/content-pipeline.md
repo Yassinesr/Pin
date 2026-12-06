@@ -17,4 +17,4 @@ V01 IDs unique; V02 refs resolve; V03 NFC/token offsets roundtrip; V04 senses an
 The initial 80 draft candidates in `content/starter_candidates.tsv` are not ranked, not approved and not a release bank. Add sense/eligibility/partition metadata and review before use outside development. External corpus acquisition remains independently gated.
 
 ## Expanded draft bank
-See [30](30_STARTER_CONTENT_ENGINE.md): authored contexts, candidate senses, explicit token offsets and support references, grammar/tile variants, reserved checks, draft audio roles and deterministic review exports. Structural checks do not establish linguistic or near-duplicate approval. Approval import and release activation remain pending.
+See [30](starter-content-engine.md): authored contexts, candidate senses, explicit token offsets and support references, grammar/tile variants, reserved checks, draft audio roles and deterministic review exports. Structural checks do not establish linguistic or near-duplicate approval. Approval import and release activation remain pending.

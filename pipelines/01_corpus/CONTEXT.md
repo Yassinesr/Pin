@@ -32,7 +32,6 @@ One job: Transform raw bilingual subtitle corpus into ranked character/word stat
 
 2. **Run aggregate-only analysis**
    ```powershell
-   cd C:\Users\hp\Desktop\Pin
    python pipelines/corpus_intelligence.py --manifest pipelines/01_corpus/input/manifest.json --out pipelines/01_corpus/output raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet
    
    # Or with Node prototype (fixture mode):
