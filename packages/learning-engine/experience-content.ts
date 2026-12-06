@@ -35,7 +35,9 @@ export const experienceItems:readonly Item[]=[
         "水",
         "吗"
       ],
-      "grammar": [],
+      "grammar": [
+        "yes-no"
+      ],
       "group": "life-water-home-open",
       "scene": "A friend offers you water",
       "intent": "get-a-drink",
@@ -175,7 +177,10 @@ export const experienceItems:readonly Item[]=[
         "水",
         "吗"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "yes-no"
+      ],
       "group": "life-water-cafe-open",
       "scene": "A server offers you a drink",
       "intent": "get-a-drink",
@@ -218,7 +223,9 @@ export const experienceItems:readonly Item[]=[
         "喝",
         "茶"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire"
+      ],
       "group": "life-water-cafe-help",
       "scene": "A server offers you a drink",
       "intent": "get-a-drink",
@@ -558,7 +565,10 @@ export const experienceItems:readonly Item[]=[
         "茶",
         "吗"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "yes-no"
+      ],
       "group": "life-choice-cafe-open",
       "scene": "A café offers you tea",
       "intent": "choose-a-drink",
@@ -602,7 +612,9 @@ export const experienceItems:readonly Item[]=[
         "咖",
         "啡"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire"
+      ],
       "group": "life-choice-cafe-help",
       "scene": "A café offers you tea",
       "intent": "choose-a-drink",
@@ -707,7 +719,10 @@ export const experienceItems:readonly Item[]=[
         "啡",
         "吗"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "yes-no"
+      ],
       "group": "life-choice-home-open",
       "scene": "A friend offers coffee",
       "intent": "choose-a-drink",
@@ -750,7 +765,9 @@ export const experienceItems:readonly Item[]=[
         "喝",
         "茶"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire"
+      ],
       "group": "life-choice-home-help",
       "scene": "A friend offers coffee",
       "intent": "choose-a-drink",
@@ -858,7 +875,11 @@ export const experienceItems:readonly Item[]=[
         "咖",
         "啡"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "negation",
+        "time"
+      ],
       "group": "life-reason-friend-open",
       "scene": "You're preparing drinks for a friend",
       "intent": "explain-a-choice",
@@ -908,7 +929,10 @@ export const experienceItems:readonly Item[]=[
         "真",
         "渴"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "reason"
+      ],
       "group": "life-reason-friend-help",
       "scene": "You're preparing drinks for a friend",
       "intent": "explain-a-choice",
@@ -962,7 +986,12 @@ export const experienceItems:readonly Item[]=[
         "为",
         "水"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "negation",
+        "time",
+        "reason"
+      ],
       "group": "life-reason-friend-close",
       "scene": "You're preparing drinks for a friend",
       "intent": "explain-a-choice",
@@ -1010,7 +1039,11 @@ export const experienceItems:readonly Item[]=[
         "喝",
         "茶"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "negation",
+        "time"
+      ],
       "group": "life-reason-cafe-open",
       "scene": "You're meeting a friend at a café",
       "intent": "explain-a-choice",
@@ -1054,7 +1087,9 @@ export const experienceItems:readonly Item[]=[
         "咖",
         "啡"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire"
+      ],
       "group": "life-reason-cafe-help",
       "scene": "You're meeting a friend at a café",
       "intent": "explain-a-choice",
@@ -1108,7 +1143,12 @@ export const experienceItems:readonly Item[]=[
         "咖",
         "啡"
       ],
-      "grammar": [],
+      "grammar": [
+        "desire",
+        "negation",
+        "time",
+        "reason"
+      ],
       "group": "life-reason-cafe-close",
       "scene": "You're meeting a friend at a café",
       "intent": "explain-a-choice",

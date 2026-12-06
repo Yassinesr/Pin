@@ -293,6 +293,238 @@ const CONTRASTS:Readonly<Record<string,ContrastSpec>>={
         ]
       }
     ]
+  },
+  "life-water-home-open": {
+    "version": "1",
+    "options": [
+      "Would you like some water?",
+      "Would you like tea?",
+      "Are you hungry?",
+      "Do you like coffee?"
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "drink-choice",
+        "note": "水 means water, whereas 茶 means tea.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "action",
+        "note": "喝水 means drink water, not eat food.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "drink-choice",
+        "note": "The offer mentions 水, water, not coffee.",
+        "support": []
+      }
+    ]
+  },
+  "life-water-cafe-open": {
+    "version": "1",
+    "options": [
+      "Water",
+      "Tea",
+      "Coffee",
+      "Rice"
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "drink-choice",
+        "note": "水 means water; 茶 means tea.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "drink-choice",
+        "note": "The question mentions 水, not 咖啡.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "drink-choice",
+        "note": "水 is water, not rice.",
+        "support": []
+      }
+    ]
+  },
+  "life-choice-cafe-open": {
+    "version": "1",
+    "options": [
+      "Tea",
+      "Coffee",
+      "Water",
+      "No drink"
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "drink-choice",
+        "note": "茶 is tea; 咖啡 is coffee.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "drink-choice",
+        "note": "茶 is tea, not 水.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "question",
+        "note": "吗 marks a question about whether you want tea.",
+        "support": []
+      }
+    ]
+  },
+  "life-choice-home-open": {
+    "version": "1",
+    "options": [
+      "Coffee",
+      "Tea",
+      "Water",
+      "Nothing"
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "drink-choice",
+        "note": "咖啡 is coffee; 茶 is tea.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "drink-choice",
+        "note": "咖啡 is coffee, not 水.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "question",
+        "note": "吗 marks a question about whether you want coffee.",
+        "support": []
+      }
+    ]
+  },
+  "life-reason-friend-open": {
+    "version": "1",
+    "options": [
+      "They don't want coffee today.",
+      "They want coffee today.",
+      "They don't want tea today.",
+      "They want coffee tomorrow."
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "negation",
+        "note": "不想 means do not want.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "drink-choice",
+        "note": "咖啡 refers to coffee, not tea.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "time",
+        "note": "今天 means today, not tomorrow.",
+        "support": []
+      }
+    ]
+  },
+  "life-reason-cafe-open": {
+    "version": "1",
+    "options": [
+      "They don't want tea today.",
+      "They want tea today.",
+      "They don't want coffee today.",
+      "They want tea tomorrow."
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "negation",
+        "note": "不想 means do not want.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "drink-choice",
+        "note": "茶 means tea, not coffee.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "time",
+        "note": "今天 means today, not tomorrow.",
+        "support": []
+      }
+    ]
+  },
+  "life-social-door-open": {
+    "version": "1",
+    "options": [
+      "Hello!",
+      "Thank you!",
+      "Sorry!",
+      "Goodbye!"
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "social-response",
+        "note": "你好 greets someone; 谢谢 thanks them.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "social-response",
+        "note": "你好 is a greeting, not an apology.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "social-response",
+        "note": "你好 starts an encounter rather than ending it.",
+        "support": []
+      }
+    ]
+  },
+  "life-social-shop-open": {
+    "version": "1",
+    "options": [
+      "Hello!",
+      "Sorry!",
+      "Goodbye!",
+      "Thank you!"
+    ],
+    "choices": [
+      {
+        "index": 1,
+        "kind": "social-response",
+        "note": "你好 is a greeting, not an apology.",
+        "support": []
+      },
+      {
+        "index": 2,
+        "kind": "social-response",
+        "note": "你好 opens an encounter rather than ending it.",
+        "support": []
+      },
+      {
+        "index": 3,
+        "kind": "social-response",
+        "note": "你好 greets someone; 谢谢 thanks them.",
+        "support": []
+      }
+    ]
   }
 };
 export interface LearnerResponse {itemId:string;itemVersion?:string;outcome:string;hintLevel:number;response?:unknown;occurredAt:string}

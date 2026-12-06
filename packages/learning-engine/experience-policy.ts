@@ -57,6 +57,9 @@ export function selectExperience(r:Release,eligible:readonly Event[],history:rea
    if(now-last.time<wait*DAY)return [];
   }else if(bridge)reason='connected-discovery';
   const novel=members(j).every(id=>!exposed.has(available.get(id)!.family)&&!events.some(e=>e.itemId===id));
+  // Two successive unresolved variants are a content/teaching gap, not a reason to loop forever.
+  const previous=own.at(-2);const exhausted=!!last&&!!previous&&last.id!==previous.id&&!unaided(last.closing)&&!unaided(previous.closing);
+  if(exhausted&&!novel)return [];
   const rank=reason==='unfinished'||reason==='revisit-with-support'?0:reason==='connected-discovery'?1:reason==='first-discovery'?2:3;
   return [{journey:j,reason,rank,novel,last: last?.id===j.id,lastAt:last?.time??-Infinity}];
  });
