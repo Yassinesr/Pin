@@ -4,7 +4,8 @@ import {buildFirstLook,buildMatchedCheck,audioReady} from './probes.js';
 import {baseline,deriveCards,cardKey} from './scheduler.js';
 import {fsrsScheduler} from './fsrs.js';
 import {chooseContext} from './context-frontier.js';
-import {chooseJourney,journeyById,nextJourney,nextIntelligentJourney} from './journeys.js';
+import {journeyById,nextJourney,nextIntelligentJourney} from './journeys.js';
+import {selectPracticalJourney,type JourneyReason} from './adaptive-journeys.js';
 import type {Preferences} from './preferences.js';
 export const CAP=24;
 /** Probe observations must be valid first answers for every frozen slot. */
@@ -19,7 +20,7 @@ export interface Slot {itemId:string;itemVersion:string;options:readonly number[
 export interface Event extends Observation {releaseId:string;itemVersion:string;familyId:string;response:Response;occurredAt:string;recordingId?:string;voice?:'A'|'B'|'C';replayCount?:number;transfer?:boolean;guard?:boolean;}
 export type Focus='recognition'|'sentence'|'grammar'|'construction'|'listening';
 export type Draft=number|'not_sure'|readonly string[]|null;
-export interface Run {journeyPolicy?:'learner-v1';journeyId?:string;focus?:Focus;introductions?:readonly string[];introductionCursor?:number;id:string;seed:string;stage:Stage;plan:readonly Slot[];cursor:number;events:readonly Event[];probeComplete:boolean;feedback:boolean;hint:0|1|2|3;draft:Draft;early:boolean;guards?:number;guardAt?:number;stopAfterNext?:boolean;heard?:boolean;replays?:number;checkComplete?:boolean;availableAudio?:readonly string[];schedulerVersion?:string;}
+export interface Run {journeyReason?:JourneyReason;journeyPolicy?:'learner-v1';journeyId?:string;focus?:Focus;introductions?:readonly string[];introductionCursor?:number;id:string;seed:string;stage:Stage;plan:readonly Slot[];cursor:number;events:readonly Event[];probeComplete:boolean;feedback:boolean;hint:0|1|2|3;draft:Draft;early:boolean;guards?:number;guardAt?:number;stopAfterNext?:boolean;heard?:boolean;replays?:number;checkComplete?:boolean;availableAudio?:readonly string[];schedulerVersion?:string;}
 export interface Snapshot {reconstruct?:import('./reconstruct.js').Reconstruction;sampleSeen?:boolean;introducedTargets?:readonly string[];preferences?:Preferences;schema:1;releaseId:string;revision:number;run:Run|null;history:readonly Run[];exposures:readonly string[];completedPracticeDates:readonly string[];lastCheckAt:string|null;}
 export const initial=(release:Release):Snapshot=>({schema:1,releaseId:release.id,revision:0,run:null,history:[],exposures:[],completedPracticeDates:[],lastCheckAt:null});
 function hash(s:string):number{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
@@ -72,9 +73,9 @@ export function start(s:Snapshot,r:Release,id:string,seed:string,at='1970-01-01T
  const ready={...r,items:r.items.filter(q=>available(q,availableAudio))};
  const relevant=new Set(ready.items.filter(q=>q.bank==='practice'&&focusMatch(q,focus)).flatMap(q=>q.targetIds??[q.targetId]));
  const probes=isContextPath(r,focus)?[]:buildFirstLook(order(r.targets.filter(t=>!focus||relevant.has(t.id)),seed,t=>t.id),ready,evidence(s,r)).map(q=>slot(q,seed));
- const journey=isContextPath(r,focus)?chooseJourney(r.items,eligibleObservations(s,r),at):undefined;if(isContextPath(r,focus)&&!journey)throw Error('No suitable practical journey available');
+ const recommendation=isContextPath(r,focus)?selectPracticalJourney(r,eligibleObservations(s,r),s.history,at):undefined;const journey=recommendation?.journey;if(isContextPath(r,focus)&&!journey)throw Error('No suitable practical journey available');
  const opening=journey?r.items.find(q=>q.id===journey.opening):undefined;
- const plan=journey&&opening?[slot(opening,seed)]:probes.length?probes:planPractice(s,r,seed,CAP,at,availableAudio,focus);if(!plan.length)throw Error('No eligible local items');const run={...fresh(id,seed,probes.length?'first_look':'practice',plan,availableAudio),...(focus?{focus}:{}),...(journey?{journeyId:journey.id,journeyPolicy:'learner-v1' as const}:{})};return replace(s,r,journey||probes.length?run:withIntroductions(s,r,run));}
+ const plan=journey&&opening?[slot(opening,seed)]:probes.length?probes:planPractice(s,r,seed,CAP,at,availableAudio,focus);if(!plan.length)throw Error('No eligible local items');const run={...fresh(id,seed,probes.length?'first_look':'practice',plan,availableAudio),...(focus?{focus}:{}),...(journey?{journeyId:journey.id,journeyPolicy:'learner-v1' as const,journeyReason:recommendation!.reason}:{})};return replace(s,r,journey||probes.length?run:withIntroductions(s,r,run));}
 export function draft(s:Snapshot,value:number|'not_sure'):Snapshot{const run=s.run;if(!run||introductionPending(run)||run.feedback||!['first_look','practice','check'].includes(run.stage))throw Error('No active response');if(value!=='not_sure'&&(!Number.isInteger(value)||value<0||value>3))throw Error('Invalid selection');return {...s,run:{...run,draft:value}};}
 export function draftTiles(s:Snapshot,r:Release,tiles:readonly string[]):Snapshot{const run=s.run;if(!run||run.stage!=='practice'||run.feedback||introductionPending(run))throw Error('No construction response');const q=item(r,run.plan[run.cursor]);if(q.kind!=='construction'||new Set(tiles).size!==tiles.length||tiles.some(t=>!q.tiles?.includes(t)))throw Error('Invalid tiles');return {...s,run:{...run,draft:[...tiles]}};}
 export function reveal(s:Snapshot,r:Release):Snapshot{const run=s.run;if(!run||run.stage!=='practice'||run.feedback||introductionPending(run))throw Error('Reveal unavailable');const q=item(r,run.plan[run.cursor]);if(!['sentence','grammar','construction'].includes(q.kind??'')||run.hint>=Math.min(3,q.hints.length)||q.modality==='audio'&&!run.heard)throw Error('No additional cue');return {...s,run:{...run,hint:(run.hint+1) as Run['hint']}};}
