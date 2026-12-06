@@ -1,6 +1,7 @@
 // Pīn governing criterion: Does this make something the learner previously couldn't understand or use become genuinely accessible?
 // A journey is a bounded real-life intent, not a level, streak, or mastery claim.
 import type {Item} from './content.js';
+import {prioritizedSupport,type LearnerResponse} from './learner-intelligence.js';
 export interface Journey {id:string;title:string;scene:string;purpose:string;opening:string;support:readonly string[];stretch:readonly string[];closing:string;priority:number;readiness:readonly string[];}
 export interface JourneyObservation {itemId:string;outcome:string;hintLevel:number;occurredAt:string;}
 export const JOURNEYS:readonly Journey[]=[
@@ -63,3 +64,10 @@ const prompts:Readonly<Record<string,string>>={
  'v2-reason':'Your friend explains their choice. What is the reason?'
 };
 export function journeyPrompt(q:Item){return prompts[q.id]??q.prompt;}
+
+/** Pinned v2 path; legacy journey plans continue using nextJourney. */
+export function nextIntelligentJourney(j:Journey,events:readonly LearnerResponse[],items:readonly Item[]):string|undefined{
+ const normal=nextJourney(j,events);if(!normal||normal===j.opening||normal===j.closing)return normal;
+ const opening=events.find(e=>e.itemId===j.opening);const route=unaided(opening)?j.stretch:j.support;
+ return prioritizedSupport(items,route,events)??j.closing;
+}
