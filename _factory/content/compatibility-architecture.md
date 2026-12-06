@@ -445,30 +445,255 @@ Production could accidentally generate journey ID that already exists in catalog
 
 **Critical path:** Schema → Evidence → Journeys → Integration → Slice
 
+## Invariant corrections
+
+### 1. Content retirement vs. evidence invalidation
+
+**Challenge accepted.** Item resolution already distinguishes these:
+
+**Retired content:** Item omitted from catalog. Historical events resolve to `undefined`. Projection skips event (no skill row, no FSRS card update). Evidence metadata can track "N observations from retired content" for transparency.
+
+**Invalidated evidence:** Requires explicit snapshot schema migration (increment schema version) OR compatibility break (new lineageId). Never silent. Examples:
+- Assessment policy changed retroactively (24-cap → 30-cap affects comparability)
+- Evidence eligibility rules changed (incomplete probes previously counted)
+- Item answer changed (correctness inverted)
+
+**Implementation:** Retirement is automatic (item lookup fails). Invalidation is manual (requires new schema or lineage).
+
+**Simpler alternative rejected:** Marking items as "retired" in catalog still requires item resolution, adding field without benefit.
+
+### 2. Compatibility validation beyond metadata
+
+**Challenge accepted.** Lineage metadata is necessary but insufficient. Validation must check:
+
+**Manifest validation:**
+- Item ID uniqueness within catalog
+- Target ID uniqueness within catalog  
+- Family ID → bank consistency
+- Journey ID uniqueness within catalog
+- Target references in items resolve
+- Journey references to items resolve
+
+**Historical item versions:**
+- If item ID exists in prior catalog (loaded for validation), version must match OR increment
+- If target ID exists, flags (`isolated`, `pairEligible`) must match
+- If family ID exists, bank must match
+
+**Semantic definitions:**
+- Learning policy unchanged (practical-v2 stays practical-v2)
+- Schema version unchanged
+- Assessment policy unchanged (24-cap, four-prompt spacing)
+
+**Event provenance:**
+- Events record `releaseId` as provenance metadata (catalog they came from)
+- Item resolution by `(itemId, version)` determines eligibility
+- If item missing, event skipped (retired content)
+
+**`compatibleFrom` semantics:**
+- Declares minimum supported lineageVersion
+- Validation: `r.compatibleFrom <= s.minLineageVersion`
+- Allows forward skips: draft-1 → draft-5 if compatibleFrom=1
+- Prevents backward incompatibility: draft-5 (compatibleFrom=3) refuses snapshot from draft-1
+
+**Implementation:** Integration script loads prior catalog, runs manifest diff, validates compatibility constraints. Not just metadata comparison.
+
+**Simpler alternative rejected:** Pure metadata comparison would miss item version collisions, broken references, semantic policy changes.
+
+### 3. Active-run preservation beyond item pinning
+
+**Challenge partially accepted.** Item-level pinning is insufficient for three elements:
+
+**Journey definitions:**
+- Run pins `journeyId` string (e.g., "life-water-home")
+- Journey definition (opening/support/closing item IDs) must resolve in new catalog
+- **Risk:** New catalog changes journey membership → run breaks
+
+**Solution:** Journey IDs are immutable within lineage. If `journeyId` exists in catalog, its structure must match prior definition OR be a compatible extension (added support items allowed, changed opening/closing forbidden).
+
+**Policy continuity:**
+- Run stores `journeyPolicy: 'practical-v2'` and `schedulerVersion: '1.0.0'`
+- New catalog must have same `learningPolicy` and `schedulerVersion`
+- **Risk:** Policy change mid-run → behavior mismatch
+
+**Solution:** Compatibility validation rejects policy/scheduler changes. New lineageId required for breaking changes.
+
+**Backup replay:**
+- Backup restoration replays event sequence to reconstruct FSRS state
+- Requires all pinned `(itemId, version)` tuples resolve
+- **Risk:** Retired content breaks replay
+
+**Solution:** Forward compatibility guarantee: snapshot from version N works on version N+K only if all historical items remain available. Catalog cannot retire items below `compatibleFrom` threshold.
+
+**Implementation:**
+- Validation: If item ID existed in catalog at lineageVersion < compatibleFrom, it must exist in new catalog
+- Journey validation: Compare journey structure across catalogs
+- Policy validation: Reject learning policy, scheduler version, or assessment policy changes
+
+**Simpler alternative considered:** Accept that some backups fail restoration if too much content retired. **Rejected:** Breaks forward-compatibility guarantee. Learner loses work.
+
+## Canonical implementation plan (Opus)
+
+### Phase 1: Schema and validation (2 days)
+
+**Day 1: Core schema**
+- [ ] Add to `Release` interface: `lineageId:string`, `lineageVersion:number`, `compatibleFrom:number`, `journeys?:readonly ExperienceJourney[]`
+- [ ] Add to `Snapshot` interface: `catalogId:string`, `lineageId:string`, `minLineageVersion:number` (replace `releaseId`)
+- [ ] Update `identityRelease`, `contextualRelease`, `experienceRelease` with lineage fields
+- [ ] Update `initial()` to set catalogId/lineageId/minLineageVersion from release
+- [ ] Compile test: existing fixtures compile with new fields
+
+**Day 2: Compatibility validation**
+- [ ] Implement `validateCompatibility(s:Snapshot, r:Release)`:
+  - Check `s.lineageId === r.lineageId` (else Error: incompatible lineage)
+  - Check `r.lineageVersion >= s.minLineageVersion` (else Error: release too old)
+  - Check `r.compatibleFrom <= s.minLineageVersion` (else Error: forward compatibility broken)
+- [ ] Update `session.ts:72, 85`: replace `if(s.releaseId !== r.id)` with `validateCompatibility(s, r)`
+- [ ] Unit tests:
+  - Same lineage, version >= min → pass
+  - Different lineage → fail
+  - Version < min → fail
+  - compatibleFrom > minLineageVersion → fail
+  - Backup from draft-1 restores on draft-3 → pass
+
+### Phase 2: Evidence projection (1 day)
+
+- [ ] Update `learner-intelligence.ts:547`: remove `e.releaseId !== r.id || ` from filter
+- [ ] Item resolution becomes sole filter: `const q = r.items.find(...); if(!q) continue;`
+- [ ] Add counter: `retiredObservations` (events where item lookup failed)
+- [ ] Update evidence display: show retired observation count if >0
+- [ ] Tests:
+  - Event from available item → included in projection
+  - Event from retired item (missing from catalog) → excluded, counter incremented
+  - FSRS card lookup by `(targetId, modality)` → unchanged (uses target, not item)
+
+### Phase 3: Content-defined journeys (1 day)
+
+- [ ] Add `journeys?:readonly ExperienceJourney[]` to `Release` interface (already in Phase 1)
+- [ ] Implement `allJourneys(r:Release)`: `r.journeys ?? EXPERIENCE_JOURNEYS`
+- [ ] Update `selectExperience()`: replace `EXPERIENCE_JOURNEYS.filter(...)` with `allJourneys(r).filter(...)`
+- [ ] Update `journeyById(id)`: search `r.journeys` if provided, else `JOURNEYS` and `EXPERIENCE_JOURNEYS`
+- [ ] Tests:
+  - Legacy release (no journeys field) → falls back to hardcoded
+  - Release with journeys field → uses catalog journeys
+  - Journey references resolve to items in catalog → validation passes
+
+### Phase 4: Catalog integration with validation (3 days)
+
+**Day 1: Integration script**
+- [ ] Create `pipelines/integrate_production.mjs`:
+  - Load current catalog from `_releases/local-context-v2-draft-N/content.json`
+  - Parse approved production batch (items + journeys)
+  - Validate no ID collisions (items, targets, families, journeys)
+  - Validate item versions: if ID exists in current catalog, version must match or increment
+  - Validate target flags: if ID exists, flags must match
+  - Validate family banks: if ID exists, bank must match
+  - Create new catalog: union of current + approved
+  - Increment `lineageVersion`: N → N+1
+  - Set `compatibleFrom`: current.compatibleFrom (unchanged)
+  - Write to `_releases/local-context-v2-draft-N+1/content.json`
+
+**Day 2: Validation depth**
+- [ ] Load prior catalog for historical validation (not just current)
+- [ ] Check retired items: if item existed at lineageVersion < compatibleFrom, it must exist in new catalog
+- [ ] Check journey structure: if journeyId existed, opening/closing items must resolve, structure compatible
+- [ ] Check policy stability: learningPolicy, schema version, schedulerVersion unchanged
+- [ ] Refuse integration if any validation fails; report exact failure reason
+
+**Day 3: Hash-bound review integration**
+- [ ] Read approved production frames from `content/production_frames_refined.json`
+- [ ] Generate review queue using existing `refinedQueue()` logic (content_refined_review.mjs)
+- [ ] Import review records from `--reviews approved_hashes.json` (not TSV)
+- [ ] Validate: all production frames have `review-attested` state
+- [ ] Refuse integration if any frame pending or rejected
+- [ ] Write review report to `build/production_review_report.json`
+- [ ] Add `npm run production:integrate --reviews path.json` command
+- [ ] Tests:
+  - Approved frames → integration succeeds
+  - Pending frame → integration fails
+  - Item ID collision → integration fails
+  - Retired item below compatibleFrom → integration fails
+
+### Phase 5: Minimal vertical slice (3 days)
+
+**Day 1: Audit and planning**
+- [ ] Implement `pipelines/audit_coverage.mjs`:
+  - Load `local-context-v2-draft-1` catalog
+  - Parse `experienceRelease.journeys` (or hardcoded EXPERIENCE_JOURNEYS)
+  - Count diversity groups per journey goal: `journeys.filter(j => j.goal === 'get-a-drink').map(j => j.id)`
+  - Emit gap: `{kind:'diversity', goal:'get-a-drink', current:2, needed:3, ...}`
+- [ ] Create `pipelines/02_content/output/manual_demand.json` (fixture)
+- [ ] Implement `pipelines/production_planner.mjs` (minimal):
+  - Read gap JSON, generate one `ProductionOrder`
+  - Check existing journey IDs in draft-1
+  - Assign new journey ID: `"life-water-restaurant"`
+  - Assign new item IDs: `"life-water-restaurant-open"`, `"-help"`, `"-close"`
+
+**Day 2: Authoring and review**
+- [ ] Author `content/production_frames_manual.json`:
+  - 1 journey definition: `{id:'life-water-restaurant', goal:'get-a-drink', ...}`
+  - 3 context frames: opening, help, closing items
+- [ ] Run `compile_contexts_refined.mjs`: generate `build/review_queue.json`
+- [ ] **Test-only synthetic approval:** Create `tests/fixtures/approved_production.json`:
+  - Review records with decision='approved' for 3 frames
+  - SHA256 hashes matching compiled content
+  - **NOT for genuine linguistic approval**
+- [ ] Run `production:integrate --reviews tests/fixtures/approved_production.json`
+- [ ] Verify draft-2 created: lineageVersion=2, 3 new items + 1 journey
+
+**Day 3: Runtime test**
+- [ ] Create synthetic test `tests/production_vertical_slice.test.mjs`:
+  - Build snapshot: `{catalogId:'draft-1', lineageId:'local-context-v2', minLineageVersion:1, history:[...]}`
+  - History: 2 exhausted journeys (café, home) for get-a-drink goal
+  - Load draft-2 catalog: `{lineageVersion:2, compatibleFrom:1, journeys:[...]}`
+  - Call `validateCompatibility(snapshot, draft2)` → succeeds
+  - Update snapshot: `catalogId='draft-2'`
+  - Call `selectExperience(draft2, eligibleObservations(snapshot, draft2), ...)` → returns restaurant journey
+  - Verify: journey not suspended, third diversity group eligible
+  - Verify: historical events from draft-1 resolve in draft-2 (item lookup by `(itemId, version)`)
+- [ ] Run test: `npm test -- production_vertical_slice`
+- [ ] Success criteria: all assertions pass, no errors
+
+### Phase 6: Documentation and acceptance tests (1 day)
+
+- [ ] Update `demand-driven-production.md`:
+  - Stage 5: Reference hash-bound review (not TSV)
+  - Stage F: Final implementation notes
+  - Minimal slice: Mark complete with test reference
+- [ ] Write 10 acceptance tests in `tests/catalog_lineage.test.mjs`:
+  - Test 1: Compatibility validation (same lineage, version >= min)
+  - Test 2: Incompatible lineage rejected
+  - Test 3: Retired content excluded from projection
+  - Test 4: Journey loading from catalog
+  - Test 5: Integration with approved frames
+  - Test 6: Integration rejects pending frames
+  - Test 7: Item ID collision rejected
+  - Test 8: Journey resume after catalog update
+  - Test 9: Backup restoration forward-compatible
+  - Test 10: Policy change rejected
+- [ ] Update `docs/17_DEVELOPMENT_ROADMAP.md`: mark gate P1 as designed, implementation ready
+
+**Total: 11 days** (adjusted from 9-10 for validation depth and hash-bound review integration)
+
+**Critical path:** Schema (2d) → Evidence (1d) → Journeys (1d) → Integration (3d) → Slice (3d) → Docs (1d)
+
 ## Summary
 
-**Disagreements with composite merge:**
-1. `compatibleReleases` array unnecessary; lineage versioning uses `minLineageVersion` range
-2. Multi-release loading adds complexity; single catalog simpler
-3. `startsWith()` fragile; semantic version comparison robust
-4. Audio additions cleaner as catalog revisions
-5. Content withdrawal not addressed in original; natural with lineage
+**Catalog lineage with cumulative immutable catalogs accepted.**
 
-**Selected architecture:** Catalog lineage with item-version stability
+**Three invariant corrections incorporated:**
 
-Three concepts: learner identity (snapshot namespace), compatibility lineage (validated range), catalog revision (immutable file).
+1. **Content retirement vs. invalidation:** Item resolution distinguishes naturally. Retirement automatic (item missing). Invalidation explicit (schema/lineage change).
 
-**Key mechanisms:**
-- Compatibility: `s.lineageId === r.lineageId && r.lineageVersion >= s.minLineageVersion`
-- Item resolution: `(itemId, version)` lookup in current catalog (unchanged)
-- Evidence projection: item resolution is the filter (remove releaseId check)
-- Journeys: move from code to `Release.journeys` field
-- Integration: create full catalog with incremented lineageVersion
+2. **Validation beyond metadata:** Integration validates manifests, historical item versions, semantic definitions, event provenance. `compatibleFrom` enforces forward-compatibility threshold.
 
-**Remaining risks:**
-1. Catalog file size growth (accepted, mitigate with lazy-load)
-2. Lineage breaks require new namespace (expected for major changes)
-3. Item version discipline (validate at integration)
-4. Journey ID collisions (validate at planning)
+3. **Active-run preservation:** Journey structure, policy continuity, backup replay validated. Items below `compatibleFrom` cannot be retired.
 
-**Implementation:** 9-10 days, Opus-driven, six phases
+**Hash-bound JSON review retained:** Existing `refinedQueue()` and SHA256 validation infrastructure reused. TSV approvals only in test fixtures, never genuine review.
+
+**FSRS identity preserved:** Target/modality pairs unchanged. Cards keyed by `(targetId, modality)`, not releaseId.
+
+**Telemetry deferred:** Minimal slice uses manual demand JSON, no runtime instrumentation.
+
+**Implementation:** 11 days, Opus-driven, six phases
+
+**Next assignment:** Opus implementation of minimal vertical slice (Phase 5)
