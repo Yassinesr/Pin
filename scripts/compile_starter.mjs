@@ -45,19 +45,32 @@ function buildBank(s){
 }
 export {buildBank};
 export function loadSource(){return JSON.parse(readFileSync(resolve(root,'content/starter_bank_source.json'),'utf8'));}
+/** Orthographic membership only. No character semantics or automatic word knowledge inference. */
+export function characterGraph(entries){
+ const nodes=new Map(),edges=[];
+ for(const e of entries){
+  [...e.hanzi.normalize('NFC')].forEach((hanzi,position)=>{
+   if(!/\p{Script=Han}/u.test(hanzi))throw Error('Non-Han character in starter lexeme '+e.id);
+   const id='hanzi-'+hanzi.codePointAt(0).toString(16);
+   if(!nodes.has(id))nodes.set(id,{id,hanzi,version:'1',status:'draft'});
+   edges.push({id:e.id+'-char-'+position,characterId:id,lexemeId:e.id,senseId:e.senseId,position,relation:'written_component',status:'draft'});
+  });
+ }
+ return {version:'1',status:'draft',characters:[...nodes.values()],edges};
+}
 export function compile(source){
- const b=buildBank(source);
+ const b=buildBank(source),characters=characterGraph(b.entries);
  const release={id:b.id,status:'draft',targets:b.entries.map(e=>({id:e.id,isolated:e.isolatedCandidate,pairEligible:false})),introductions:Object.fromEntries(b.entries.map(e=>[e.id,{hanzi:e.hanzi,pinyin:e.pinyin,meaning:e.gloss,example:e.example,translation:e.translation}])),items:b.items.map(q=>({id:q.id,version:q.version,family:q.family,bank:q.bank,kind:q.kind,targetId:q.targetId,targetIds:q.targetIds,modality:'written',prompt:q.prompt??(q.kind==='recognition'?'Choose the meaning.':'What does this sentence mean?'),stimulus:q.stimulus,options:q.options,answer:q.answer,explanation:q.explanation,hints:q.hints,...(q.constructionId?{constructionId:q.constructionId}:{}),...(q.tiles?{tiles:q.tiles,acceptedOrders:q.acceptedOrders}:{}),contextWords:q.tokens?.filter(t=>t.supportId).map(t=>t.surface)??[]}))};
  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
  const queue=[...b.entries.map(x=>['sense',x]),...b.support.map(x=>['support',x]),...b.constructions.map(x=>['construction',x]),...b.items.map(x=>['item',x]),...b.audio.map(x=>['audio',{...x,version:x.entityVersion}])].map(([type,entity])=>({entity_type:type,entity_id:entity.id,version:entity.version,sha256:hash(entity),status:'pending_review',reviewer:'',reviewed_at:'',reason:'',payload:JSON.stringify(entity)}));
  const cell=v=>'"'+String(v).replaceAll('"','""')+'"',columns=Object.keys(queue[0]);
  const queueCSV=[columns.map(cell).join(','),...queue.map(r=>columns.map(k=>cell(r[k])).join(','))].join('\n')+'\n';
- return {bank:b,release,queueCSV,manifest:{id:b.id,status:'draft',sourceSha256:hash(source),releaseSha256:hash(release),stats:b.stats,reviewQueueRows:queue.length,releaseEligible:false,blockers:['linguistic review','near-duplicate partition review','context-only progression','reviewed pair eligibility','approved audio and rights','release integration']}};
+ return {bank:b,characters,release,queueCSV,manifest:{id:b.id,status:'draft',sourceSha256:hash(source),releaseSha256:hash(release),stats:b.stats,characterNodes:characters.characters.length,characterEdges:characters.edges.length,characterGuideCoverage:{availableDraft:characters.characters.filter(c=>['他','她','书','听'].includes(c.hanzi)).length,total:characters.characters.length,status:'draft'},reviewQueueRows:queue.length,releaseEligible:false,blockers:['linguistic review','near-duplicate partition review','context-only progression','reviewed pair eligibility','approved audio and rights','release integration']}};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--require-approved'))throw Error('Draft bank is not release eligible; approval import not implemented');
  const out=compile(loadSource()),folder=resolve(root,'build/content');mkdirSync(folder,{recursive:true});
- for(const [name,value] of Object.entries({starter_bank_draft:out.bank,starter_release_draft:out.release,starter_audio_manifest:out.bank.audio,starter_manifest:out.manifest}))writeFileSync(resolve(folder,name+'.json'),JSON.stringify(value,null,2)+'\n','utf8');
+ for(const [name,value] of Object.entries({starter_bank_draft:out.bank,starter_character_graph:out.characters,starter_release_draft:out.release,starter_audio_manifest:out.bank.audio,starter_manifest:out.manifest}))writeFileSync(resolve(folder,name+'.json'),JSON.stringify(value,null,2)+'\n','utf8');
  writeFileSync(resolve(folder,'starter_review_queue.csv'),'\ufeff'+out.queueCSV,'utf8');
  console.log(JSON.stringify(out.manifest,null,2));
 }

@@ -72,3 +72,6 @@ See [27](27_BEHAVIORAL_ASSESSMENT.md) and tests/assessment_behavior.test.mjs, te
 **Does this make something the learner previously couldn't understand or use become genuinely accessible?**
 
 Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism, and evidence; retain safeguards and disclose uncertainty. See [Pīn governing criterion](https://github.com/Yassinesr/Pin/blob/main/docs/35_GOVERNING_LEARNING_CRITERION.md). This requirement applies even when older specifications use different priorities.
+
+## Integrated practical experience acceptance
+Preserve old pinned sessions and backups; validate all new journey-policy states, guided hints, construction vs comprehension evidence and assessment exclusion. Run npm run test:all plus local browser and Python checks. Do not infer learning from simulations. No corpus-derived content without measured and reviewed input.

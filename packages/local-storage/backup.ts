@@ -1,3 +1,8 @@
+import {nextExperienceStep,experienceHint} from '../learning-engine/experience-policy.js';
+import {EXPERIENCE_JOURNEYS} from '../learning-engine/journeys.js';
+import {journeyReasonText} from '../learning-engine/adaptive-journeys.js';
+import {journeyById,nextJourney,nextIntelligentJourney} from '../learning-engine/journeys.js';
+import {validateReconstruction} from '../learning-engine/reconstruct.js';
 import {classifyItem} from '../learning-engine/content.js';
 import type {Release} from '../learning-engine/content.js';
 import {CAP,item,introductionPending,type Snapshot,type Run} from '../learning-engine/session.js';
@@ -16,10 +21,14 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
   if(archived&&r.stage!=='review'&&!(r.early&&['first_look','check'].includes(r.stage)&&!r.probeComplete&&!r.checkComplete))throw Error('Invalid archived session');
   const planned=new Set<string>();for(const p of r.plan){const q=item(release,p);if(planned.has(q.id)||!Array.isArray(p.options)||p.options.length!==4||new Set(p.options).size!==4||p.options.some((v:unknown)=>!integer(v,0,3)))throw Error('Invalid plan');planned.add(q.id);}
   const answered=new Set<string>();for(const e of r.events){const q=release.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);if(!q||!e.id||ids.has(e.id)||answered.has(e.itemId)||e.sessionId!==r.id||e.releaseId!==release.id||e.targetId!==q.targetId||e.familyId!==q.family||e.modality!==q.modality||!validDate(e.occurredAt)||!integer(e.hintLevel,0,3)||!e.firstAttempt||!['correct','incorrect','not_sure','skipped','technical_failure'].includes(e.outcome)||!['practice','first_look','check'].includes(e.mode)||q.bank!==(e.mode==='first_look'?'probe':e.mode)||classifyItem(q,e.response)!==e.outcome||!s.exposures.includes(q.family))throw Error('Invalid answer history');if(q.modality==='audio'&&(e.recordingId!==q.recordingId||e.voice!==q.voice))throw Error('Invalid audio history');ids.add(e.id);answered.add(e.itemId);}
+  if(r.journeyReason!==undefined&&(!r.journeyId||!['learner-v1','practical-v2'].includes(r.journeyPolicy??'')||!Object.hasOwn(journeyReasonText,r.journeyReason)))throw Error('Invalid journey recommendation');
+  if(r.journeyPolicy!==undefined&&(!['learner-v1','practical-v2'].includes(r.journeyPolicy)||!r.journeyId))throw Error('Invalid journey policy');
+  if(r.journeyId!==undefined){const j=journeyById(r.journeyId);if((r.journeyPolicy==='practical-v2')!==EXPERIENCE_JOURNEYS.some(x=>x.id===r.journeyId)||r.journeyPolicy==='practical-v2'&&release.experiencePolicy!=='practical-v2')throw Error('Invalid journey catalog');if(!j||release.learningPolicy!=='context-v2'||!['practice','review'].includes(r.stage)||r.probeComplete||r.checkComplete||r.introductions?.length||r.plan.length>6||r.events.some(e=>e.mode!=='practice')||r.events.length>r.plan.length||r.events.some((e,i)=>e.itemId!==r.plan[i]?.itemId)||r.plan.some((p,i)=>(r.journeyPolicy==='practical-v2'?nextExperienceStep(j,r.events.slice(0,i)):r.journeyPolicy==='learner-v1'?nextIntelligentJourney(j,r.events.slice(0,i),release.items):nextJourney(j,r.events.slice(0,i)))!==p.itemId))throw Error('Invalid saved practical journey');if(r.journeyPolicy==='practical-v2'&&(r.events.some((e,i)=>e.hintLevel<experienceHint(j,e.itemId,r.events.slice(0,i),r.journeyReason))||r.stage==='practice'&&r.hint<experienceHint(j,r.plan[r.cursor].itemId,r.events.slice(0,r.cursor),r.journeyReason)))throw Error('Invalid guided support history');}
   if(r.probeComplete&&!r.events.some(e=>e.mode==='first_look'))throw Error('Invalid completed probe');if(r.checkComplete&&(r.stage!=='review'||r.events.length!==r.plan.length||r.events.some(e=>e.mode!=='check')))throw Error('Invalid completed check');
   if(['practice','first_look','check'].includes(r.stage)){const q=item(release,r.plan[r.cursor]);if(!introductionPending(r)&&!s.exposures.includes(q.family))throw Error('Missing exposure');const mode=r.stage;const committed=r.events.filter(e=>e.mode===mode);if(committed.length!==r.cursor+(r.feedback?1:0)||committed.some((e,i)=>e.itemId!==r.plan[i]?.itemId)||r.feedback&&mode!=='practice')throw Error('Cursor and history disagree');}
  }
  for(const r of s.history)validateRun(r,true);if(s.run!==null)validateRun(s.run,false);
+ validateReconstruction(s,release);
  return s;
 }
 async function digest(text:string){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');}

@@ -39,6 +39,12 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 
 | D30 | ts-fsrs 6.0.1 / FSRS-7, immutable eligible recognition replay, 0.90 desired retention, deterministic no-fuzz policy, old active-run version preserved | Implemented; owner-reported local acceptance passed; scheduler defaults uncalibrated, lockfile pending. See 29 |
 
+| D33 | 3,000-character starting inventory, independent observed word-form ranking, original reviewed contexts; subtitles for aggregate statistics only | Owner approved direction, actual counts and permissions pending |
+| D34 | One adaptive frontier from absolute beginners through experienced learners; optional Reconstruct; distinct evidence dimensions | Owner approved direction, outcomes unvalidated |
+| D35 | Governing learning criterion in doc 35 controls all decisions | Owner mandated |
+| D36 | Real-life practical journeys over fixed lessons and gamification | Owner approved direction; current draft practical-v2, see 36–39 |
+| D37 | Author alternative situations, guided reply building, support without inferred mastery; avoid exhausted loops | Implemented development policy; review and native acceptance pending |
+
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.
 

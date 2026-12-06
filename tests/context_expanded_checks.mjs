@@ -1,0 +1,34 @@
+export function checkExpanded(source,compileContexts,contextBurden,reachableContexts,buildQueue,validateReviews,hash){
+ let passed=0;const check=(v,m)=>{if(!v)throw Error(m);passed++};const reject=fn=>{let yes=false;try{fn()}catch{yes=true}check(yes,"Expected rejection");};
+ const bank=compileContexts(source);
+ check(source.senses.length===50,"50 senses");check(source.frames.length===24,"24 frames");
+ check(bank.contexts.length===46,"46 contexts");check(bank.contexts.every(c=>c.bank==="practice"&&c.status==="draft"),"Draft only");
+ check(bank.contexts.every(c=>c.tokens.map(t=>t.text).join("")===c.text),"Token reconstruction");
+ check(bank.contexts.some(c=>c.text==="我们明天想回家。"),"Natural return construction");
+ const zero={senses:new Set(),characters:new Set(),constructions:new Set()};
+ const eligible=reachableContexts(bank,zero,{senses:1,characters:2,grammar:1});
+ check(eligible.some(x=>x.context.text==="你好！")&&eligible.some(x=>x.context.text==="好。")&&eligible.every(x=>x.burden.unfamiliarSenses.length===1),"Zero-knowledge support");
+ const queue=buildQueue(source,bank,hash);
+ check(queue.length===96,"Every sense and context reviewable");
+ check(validateReviews(queue,[]).counts.pending===96,"No invented review");
+ const context=queue.find(q=>q.key==="context:greeting"),sense=queue.find(q=>q.key==="sense:hello");
+ const approve=q=>({key:q.key,sha256:q.sha256,decision:"approved",reviewer:"SYNTHETIC TEST ONLY",date:"2026-12-05",notes:"Test fixture, never real approval",checks:Object.fromEntries(q.criteria.map(x=>[x,true]))});
+ const a=approve(context),b=approve(sense);
+ check(validateReviews(queue,[a]).counts.blocked===1,"Missing sense review blocks");
+ check(validateReviews(queue,[a,b]).counts["review-attested"]===2,"Dependent attestation accepted");
+ check(validateReviews(queue,[a,{...b,decision:"rejected"}]).counts.blocked===1,"Rejected sense blocks");
+ reject(()=>validateReviews(queue,[a,a]));
+ reject(()=>validateReviews(queue,[{...a,sha256:"0".repeat(64)}]));
+ reject(()=>validateReviews(queue,[{...a,checks:{}}]));
+ reject(()=>validateReviews(queue,[{...a,date:"2026-02-31"}]));
+ reject(()=>validateReviews(queue,[{...a,key:"context:missing"}]));
+ const edited=JSON.parse(JSON.stringify(source));edited.senses.find(s=>s.id==="hello").gloss="greeting";
+ const changed=buildQueue(edited,compileContexts(edited),hash);
+ check(changed.find(q=>q.key===context.key).sha256!==context.sha256,"Sense revision invalidates context");
+ reject(()=>validateReviews(changed,[a,b]));
+ const frameEdit=JSON.parse(JSON.stringify(source));frameEdit.frames.find(f=>f.id==="greeting").translation="Hi!";
+ const changed2=buildQueue(frameEdit,compileContexts(frameEdit),hash);
+ reject(()=>validateReviews(changed2,[a]));
+ check(bank.coverage.some(x=>x.families===0),"Coverage gaps visible");
+ return {passed,contexts:bank.contexts.length,senses:source.senses.length,frames:source.frames.length,scenes:new Set(bank.contexts.map(c=>c.scene)).size,zeroFamily:bank.coverage.filter(x=>x.families===0).map(x=>x.sense),reviewEntries:queue.length};
+}

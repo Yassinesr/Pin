@@ -1,0 +1,11 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileContexts} from './context_core.mjs';
+const root=new URL('../',import.meta.url);
+const source=JSON.parse(readFileSync(new URL('content/context_frames_fixture.json',root),'utf8'));
+const bank=compileContexts(source);
+const out=new URL('build/context-fixture/',root);mkdirSync(out,{recursive:true});
+const write=(name,obj)=>writeFileSync(new URL(name,out),JSON.stringify(obj,null,2)+'\n','utf8');
+write('contexts_draft.json',bank);
+write('review_queue.json',bank.contexts.map(c=>({id:c.id,status:'draft',sha256:createHash('sha256').update(JSON.stringify({source:source.id,senses:source.senses.filter(s=>c.required.includes(s.id)),context:c})).digest('hex'),context:c})));
+console.log('Draft only:',bank.contexts.length,'contexts; no approvals or activation');

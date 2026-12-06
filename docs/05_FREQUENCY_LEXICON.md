@@ -50,3 +50,6 @@ Original handpicked draft starter candidates can be reviewed and used for local 
 
 ## Adaptive corpus foundation
 Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
+
+## Corpus research reconciliation
+Top 3,000 Han characters and independently ranked attested word forms are descriptive candidates, not approved senses. No reliable work IDs means no grouped independent holdout. The primary pipeline is 32_ADAPTIVE_CORPUS_FOUNDATION; 32_SUBTITLE_CENSUS and 32_CORPUS_FRONTIER are supplementary research, not substitute permission or integrity gates.
