@@ -10,7 +10,130 @@ export const JOURNEYS:readonly Journey[]=[
  {id:'choose-a-drink',title:'Choose what you actually want',scene:'Ordering a different drink',purpose:'Express a preference and choose a different drink when offered one.',opening:'v2-preference--beverage-water',support:['v2-negative-preference--beverage-water','v2-request--beverage-tea','v2-request--beverage-coffee'],stretch:['v2-request--beverage-coffee'],closing:'v2-journey-preference-close',priority:2,readiness:['v2-journey-water-close','v2-request--beverage-water']},
  {id:'explain-a-choice',title:'Explain a change of plan',scene:'Making drinks with a friend',purpose:'Understand a refusal and its reason so you can respond appropriately.',opening:'v2-decline--beverage-water',support:['v2-negative-preference--beverage-water','v2-reason'],stretch:['v2-reason'],closing:'v2-journey-reason-close',priority:3,readiness:['v2-journey-preference-close','v2-decline--beverage-water','v2-reason']}
 ];
-export const journeyById=(id:string|undefined)=>JOURNEYS.find(j=>j.id===id);
+export interface ExperienceJourney extends Journey {goal:string}
+export const EXPERIENCE_JOURNEYS:readonly ExperienceJourney[]=[
+  {
+    "id": "life-water-home",
+    "goal": "get-a-drink",
+    "title": "A drink at a friend's home",
+    "scene": "A friend offers you water",
+    "purpose": "Understand the offer and ask for water.",
+    "opening": "life-water-home-open",
+    "support": [
+      "life-water-home-help"
+    ],
+    "stretch": [],
+    "closing": "life-water-home-close",
+    "priority": 0,
+    "readiness": []
+  },
+  {
+    "id": "life-water-cafe",
+    "goal": "get-a-drink",
+    "title": "Ask for water at a café",
+    "scene": "A server offers you a drink",
+    "purpose": "Recognize the offer and request water.",
+    "opening": "life-water-cafe-open",
+    "support": [
+      "life-water-cafe-help"
+    ],
+    "stretch": [],
+    "closing": "life-water-cafe-close",
+    "priority": 1,
+    "readiness": []
+  },
+  {
+    "id": "life-social-door",
+    "goal": "friendly-encounter",
+    "title": "A small act of kindness",
+    "scene": "You hold a door open",
+    "purpose": "Recognize a greeting and a polite acceptance.",
+    "opening": "life-social-door-open",
+    "support": [
+      "life-social-door-help"
+    ],
+    "stretch": [],
+    "closing": "life-social-door-close",
+    "priority": 2,
+    "readiness": []
+  },
+  {
+    "id": "life-social-shop",
+    "goal": "friendly-encounter",
+    "title": "A friendly shop visit",
+    "scene": "A shopkeeper helps you",
+    "purpose": "Recognize a greeting and thank someone.",
+    "opening": "life-social-shop-open",
+    "support": [
+      "life-social-shop-help"
+    ],
+    "stretch": [],
+    "closing": "life-social-shop-close",
+    "priority": 3,
+    "readiness": []
+  },
+  {
+    "id": "life-choice-cafe",
+    "goal": "choose-a-drink",
+    "title": "Choose a different drink",
+    "scene": "A café offers you tea",
+    "purpose": "Understand an offer and request coffee instead.",
+    "opening": "life-choice-cafe-open",
+    "support": [
+      "life-choice-cafe-help"
+    ],
+    "stretch": [],
+    "closing": "life-choice-cafe-close",
+    "priority": 4,
+    "readiness": []
+  },
+  {
+    "id": "life-choice-home",
+    "goal": "choose-a-drink",
+    "title": "Choose what to drink with a friend",
+    "scene": "A friend offers coffee",
+    "purpose": "Request tea instead of coffee.",
+    "opening": "life-choice-home-open",
+    "support": [
+      "life-choice-home-help"
+    ],
+    "stretch": [],
+    "closing": "life-choice-home-close",
+    "priority": 5,
+    "readiness": []
+  },
+  {
+    "id": "life-reason-friend",
+    "goal": "explain-a-choice",
+    "title": "Understand a change of plan",
+    "scene": "You're preparing drinks for a friend",
+    "purpose": "Work out what to bring when someone changes their mind.",
+    "opening": "life-reason-friend-open",
+    "support": [
+      "life-reason-friend-help"
+    ],
+    "stretch": [],
+    "closing": "life-reason-friend-close",
+    "priority": 6,
+    "readiness": []
+  },
+  {
+    "id": "life-reason-cafe",
+    "goal": "explain-a-choice",
+    "title": "A message before meeting",
+    "scene": "You're meeting a friend at a café",
+    "purpose": "Understand a preference and its explanation.",
+    "opening": "life-reason-cafe-open",
+    "support": [
+      "life-reason-cafe-help"
+    ],
+    "stretch": [],
+    "closing": "life-reason-cafe-close",
+    "priority": 7,
+    "readiness": []
+  }
+];
+export const journeyById=(id:string|undefined)=>[...JOURNEYS,...EXPERIENCE_JOURNEYS].find(j=>j.id===id);
 export const unaided=(e:JourneyObservation|undefined)=>e?.outcome==='correct'&&e.hintLevel===0;
 export const members=(j:Journey)=>[j.opening,...new Set([...j.support,...j.stretch]),j.closing];
 export function chooseJourney(items:readonly Item[],observations:readonly JourneyObservation[],at:string):Journey|undefined{
