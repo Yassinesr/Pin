@@ -238,56 +238,65 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 
 ### Stage 5: Release integration (automated with manual trigger)
 
-**Objection 4 response:** Explicitly preserve IndexedDB continuity and existing learner state through compatible extension.
+**Objection 4 response:** Explicitly preserve IndexedDB continuity and existing learner state through catalog lineage.
 
-**See:** `_factory/content/release-compatibility-resolution.md` for architectural design.
+**See:** `_factory/content/compatibility-architecture.md` for architectural design.
 
-**Input:** Approved production batch, existing base release  
-**Output:** New compatible release addition with version increment
+**Input:** Approved production batch, current catalog revision  
+**Output:** New catalog revision with incremented lineageVersion
 
 **Mechanism:**
 1. Assign immutable item IDs using existing convention: `life-{journey}-{intent}-{group}-{n}`
-2. Increment release version: `local-context-v2-draft-2` → `draft-3`
-3. Create release as **compatible addition** (delta, not full re-export):
-   - New items only (no existing item IDs)
-   - New journey definitions (no existing journey IDs)
-   - Same `learningPolicy` as base release
-   - Same `schema` version as base release
+2. Load current catalog (e.g., `local-context-v2-draft-1`, lineageVersion=1)
+3. Create new catalog revision:
+   - Increment `lineageVersion`: 1 → 2
+   - Same `lineageId` ("local-context-v2")
+   - Same `compatibleFrom`: 1
+   - Same `learningPolicy` and `schema` version
+   - Union of items: existing + new approved items
+   - Union of journeys: existing + new journey definitions
 4. Validate compatibility constraints:
-   - No item ID collisions with base or prior additions
+   - No item ID collisions (same ID must have same version OR incremented version)
    - No target redefinitions (existing target IDs must have matching flags)
+   - No family bank crossings (family IDs remain in same bank)
    - Learning policy unchanged
    - Schema version unchanged
-5. Write delta to `_releases/local-context-v2-draft-N/content.json`
-6. Preserve ALL prior release versions unchanged on disk
-7. Update learner snapshots: append `draft-N` to `compatibleReleases` array
-8. Run full content validation on merged release: `npm run test:content`
+5. Write full catalog to `_releases/local-context-v2-draft-2/content.json`
+6. Preserve prior catalog unchanged on disk
+7. Update learner snapshots: set `catalogId` to new draft-2
+8. `minLineageVersion` unchanged (always 1 for forward compatibility)
+9. Run full content validation: `npm run test:content`
 
 **IndexedDB continuity guarantees (objection 4):**
-- Learner events store `releaseId`: old events remain pinned to their original release IDs
-- New release creates new `releaseId` string; does NOT mutate old release files
+- Learner events store `releaseId`: old events remain pinned to their original catalog ID (provenance metadata)
+- New catalog creates new `id` string; does NOT mutate old catalog files
 - Learner state schema unchanged: no migration needed
-- **Compatible releases merged at load time:** runtime loads base + all compatible additions, unions items/targets/journeys
-- **Active sessions continue seamlessly:** compatibility check (`r.id.startsWith(s.baseReleaseId)`) replaces exact match
-- **Evidence projection includes all compatible releases:** `eligibleObservations()` filters events where `s.compatibleReleases.includes(e.releaseId)`
+- **Active sessions continue seamlessly:** compatibility check (`s.lineageId === r.lineageId && r.lineageVersion >= s.minLineageVersion`) replaces exact match
+- **Evidence projection automatic:** item resolution by `(itemId, version)` naturally includes/excludes events based on item availability
 - **FSRS state continuous:** existing cards retain state; new items treated as new cards
-- Item IDs in new release do NOT collide with item IDs in prior releases (enforced by compatibility validation)
+- **Content withdrawal:** omit items from new catalog; historical events skipped when item lookup fails
+- **Backup restoration:** forward-compatible within lineage (old snapshot works on newer catalog)
 
 **Release policy:**
 - New contexts added to `practice` bank only
-- **Automatic adoption:** compatible additions merge with base; no opt-in needed
-- Old runs continue seamlessly (compatibility check passes for base + additions)
-- Family IDs remain distinct across all releases (no assessment leakage)
+- **Automatic adoption:** learner snapshot updated to new catalogId; all historical evidence preserved
+- Old runs continue seamlessly (compatibility check: same lineageId, version >= min)
+- Family IDs remain distinct within lineage (no assessment leakage)
 - Voice assignments: practice items use A/B, never C (D26)
-- Journey definitions move from code (`journeys.ts`) to `Release.journeys` field
+- Journey definitions in `Release.journeys` field (not hardcoded in journeys.ts)
+
+**Audio additions (addresses versioned metadata):**
+- Audio metadata (audioPath, voice, recordingId) added to existing items WITHOUT incrementing item version
+- New catalog revision with extended metadata, same item versions
+- Historical events resolve successfully (item version unchanged)
 
 **Breaking change detection:** 
 - If schema migration required → abort, refuse integration
-- If learning policy changes → abort, refuse integration
-- If item/target ID collision detected → abort, refuse integration
-- Breaking changes require new IndexedDB namespace (out of scope)
+- If learning policy changes → abort, refuse integration (new lineageId required)
+- If item ID collision with different content → abort (or increment item version)
+- Breaking changes require new lineageId (new IndexedDB namespace)
 
-**Files:** `pipelines/integrate_production.mjs` (new, with compatibility validation); extend `content.ts` with `loadCompatibleReleases()`
+**Files:** `pipelines/integrate_production.mjs` (new, with lineage validation); extend `content.ts` with `validateCompatibility()`
 
 ### Stage 6: Adaptive integration (runtime)
 
@@ -372,14 +381,20 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 3. **Planning:** Generate one production order for new get-a-drink journey variant (new diversity group)
 4. **Authoring:** Write one journey definition + 3 context frame JSONs (opening + help + closing items, not isolated item); 2-3 slot values per frame where applicable
 5. **Synthetic approval fixture:** Owner manually approves in TSV (temporary fixture, not hash-bound review infrastructure yet)
-6. **Compatible integration:** Run script to create `local-context-v2-draft-2` as **compatible addition** (delta: 1 journey + 3 items only); validate compatibility (no collisions, same policy/schema); preserve draft-1 unchanged
-7. **Runtime test with merged release:** 
-   - Create synthetic learner state: baseReleaseId='draft-1', history shows 2 exhausted get-a-drink journeys (café, home), journey suspended
-   - Load merged release (draft-1 + draft-2): `loadCompatibleReleases(draft1, [draft2])`
-   - Update snapshot: `compatibleReleases=['draft-1','draft-2']`
+6. **Catalog integration:** Run script to create `local-context-v2-draft-2`:
+   - `lineageId`: "local-context-v2" (unchanged)
+   - `lineageVersion`: 2 (incremented from 1)
+   - `compatibleFrom`: 1 (unchanged)
+   - Full catalog: draft-1 items + 1 new journey + 3 new items
+   - Validate: no ID collisions, same lineageId, same learningPolicy
+7. **Runtime test with catalog lineage:** 
+   - Create synthetic learner state: catalogId='draft-1', lineageId='local-context-v2', minLineageVersion=1, history shows 2 exhausted get-a-drink journeys (café, home), journey suspended
+   - Load draft-2 catalog: lineageVersion=2, compatibleFrom=1
+   - Validate compatibility: `s.lineageId === r.lineageId && r.lineageVersion >= s.minLineageVersion` ✓
+   - Update snapshot: `catalogId='draft-2'` (minLineageVersion unchanged)
    - Call `selectExperience()`: confirm third diversity group (new journey from draft-2) now eligible
    - Verify journey no longer suspended (resume results from new eligible content, not forgotten evidence)
-   - Verify historical evidence from draft-1 preserved (events remain in eligibleObservations with draft-1 releaseId)
+   - Verify historical evidence from draft-1 preserved: events with releaseId='draft-1' resolve via item lookup in draft-2 catalog
 
 **Files touched:**
 - `pipelines/audit_coverage.mjs` (new: derive gaps from actual release content)
@@ -387,24 +402,23 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 - `pipelines/production_planner.mjs` (minimal: one order from one gap)
 - `content/production_frames_manual.json` (1 journey def + 3 frames)
 - `pipelines/02_content/source/manual_review.tsv` (synthetic approval, not genuine)
-- `pipelines/integrate_production.mjs` (compatibility validation, delta creation)
-- `packages/learning-engine/content.ts` (loadCompatibleReleases, compatibility checks)
-- `packages/learning-engine/session.ts` (update compatibility check at line 72)
-- `packages/learning-engine/learner-intelligence.ts` (update evidence filter at line 547)
-- `tests/production_vertical_slice.test.mjs` (synthetic learner, merged release, journey resume)
+- `pipelines/integrate_production.mjs` (lineage validation, full catalog creation)
+- `packages/learning-engine/content.ts` (validateCompatibility, lineage fields)
+- `packages/learning-engine/session.ts` (update compatibility check at lines 72, 85)
+- `packages/learning-engine/learner-intelligence.ts` (remove releaseId filter at line 547)
+- `tests/production_vertical_slice.test.mjs` (synthetic learner, catalog lineage, journey resume)
 
 **Success criteria:**
 - Audit correctly identifies diversity gap from actual draft-1 content (not hardcoded assumption)
-- New release `draft-2` created as compatible addition (delta only: 1 journey + 3 items)
+- New catalog `draft-2` created with lineageVersion=2, full contents (draft-1 + new items)
 - draft-1 unchanged on disk (immutability verified)
-- Merged release (draft-1 + draft-2) validates successfully
-- Synthetic learner state: compatibleReleases updated to ['draft-1','draft-2']
+- Synthetic learner state: catalogId updated to 'draft-2', minLineageVersion=1
+- Compatibility validation succeeds: same lineageId, version 2 >= 1
 - Journey resume: third get-a-drink journey (from draft-2) now eligible
-- Historical evidence: all draft-1 events remain in eligibleObservations
-- Compatibility check: `start()` accepts merged release with synthetic snapshot
-- `npm run test:content` passes with merged release
+- Historical evidence: all draft-1 events resolve via item lookup in draft-2 catalog
+- `npm run test:content` passes with draft-2 catalog
 
-**Timeline:** 3-4 days to implement minimal slice with architectural additions (was 2-3 days with flawed design)
+**Timeline:** 3-4 days to implement minimal slice with lineage architecture
 
 **Objection response:** 
 - ✅ Derives coverage gap from actual content, not hardcoded result
@@ -479,21 +493,25 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 - [ ] Tests: Review import, status tracking, batch approval constraints, individual-review enforcement
 - [ ] **Acceptance:** Approved production contexts marked for integration; rejected contexts excluded; batch approval limited to slot reuse only; review manifest complete
 
-### Stage F: Release integration with IndexedDB continuity (3–4 days)
-- [ ] Extend Snapshot schema: add `baseReleaseId` and `compatibleReleases` fields
-- [ ] Implement `loadCompatibleReleases()` in `content.ts`: merge base + compatible additions
-- [ ] Validate compatibility constraints: learningPolicy, schema version, item/target ID uniqueness
-- [ ] Update `session.ts:72` compatibility check: `r.id.startsWith(s.baseReleaseId)` replaces exact match
-- [ ] Update `learner-intelligence.ts:547` evidence filter: `s.compatibleReleases.includes(e.releaseId)`
-- [ ] Move journey definitions from `journeys.ts` arrays to `Release.journeys` field
-- [ ] Create `pipelines/integrate_production.mjs` with compatibility validation
-- [ ] Add approved production contexts to new draft-N release (delta only, not full export)
-- [ ] Update learner snapshots: append draft-N to compatibleReleases array
-- [ ] Preserve all prior releases unchanged on disk
-- [ ] Run full content validation on merged release
+### Stage F: Release integration with catalog lineage (2–3 days)
+- [ ] Extend Release schema: add `lineageId`, `lineageVersion`, `compatibleFrom` fields
+- [ ] Extend Snapshot schema: replace `releaseId` with `catalogId`, add `lineageId`, `minLineageVersion`
+- [ ] Implement `validateCompatibility(s, r)` in `content.ts`: check same lineageId, version >= min
+- [ ] Update `session.ts:72, 85` compatibility checks: call `validateCompatibility()` instead of exact match
+- [ ] Update `initial()` to set catalogId/lineageId/minLineageVersion from release
+- [ ] Update `learner-intelligence.ts:547`: remove `e.releaseId !== r.id` filter, rely on item resolution
+- [ ] Add `journeys?: readonly ExperienceJourney[]` to Release interface
+- [ ] Implement `allJourneys(r)` with fallback to `EXPERIENCE_JOURNEYS` for legacy releases
+- [ ] Update `selectExperience()` to use `allJourneys(r)`
+- [ ] Create `pipelines/integrate_production.mjs` with lineage validation
+- [ ] Load current catalog, validate no ID collisions, create new catalog with incremented lineageVersion
+- [ ] Write full catalog (existing + new items) to new draft-N file
+- [ ] Update learner snapshots: set catalogId to new draft-N
+- [ ] Preserve all prior catalogs unchanged on disk
+- [ ] Run full content validation on new catalog
 - [ ] Add `npm run production:integrate` command
-- [ ] Tests: Compatibility validation (accept/reject), merged release loading, snapshot update, historical evidence preservation, FSRS state continuity, journey resume with new variants
-- [ ] **Acceptance:** New release draft-N created as compatible addition; prior releases unchanged; learner snapshots updated with compatibleReleases; active sessions continue seamlessly; evidence projection includes all compatible releases; FSRS state preserved; `npm run test:content` passes on merged release
+- [ ] Tests: Compatibility validation (same lineage OK, different lineage fails, too old fails), lineage versioning, item resolution filter, withdrawn content handling, journey loading from release
+- [ ] **Acceptance:** New catalog draft-N created with incremented lineageVersion; prior catalogs unchanged; learner snapshots updated with new catalogId; active sessions continue seamlessly; evidence projection via item resolution (no releaseId filter); FSRS state preserved; journeys loaded from Release.journeys field; `npm run test:content` passes
 
 ### Stage G: Runtime integration (2–3 days)
 ### Stage G: Runtime integration (2–3 days)
@@ -515,7 +533,7 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 - [ ] Update roadmap with production gate status
 - [ ] **Acceptance:** Full production cycle demonstrated with synthetic multi-session telemetry; learner continues adaptive learning with new content; all gates passed; IndexedDB continuity verified
 
-**Total estimate:** 17–24 days for complete pipeline implementation (includes 3–4 day vertical slice proving loop first; Stage F expanded to 3–4 days for compatibility architecture)
+**Total estimate:** 15–22 days for complete pipeline implementation (includes 3–4 day vertical slice proving loop first; Stage F reduced to 2–3 days with simpler lineage architecture)
 
 ## Acceptance tests
 
@@ -559,30 +577,30 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 **When:** Review imported with `--reviews` flag  
 **Then:** Production order status → approved, contexts marked for integration, review hash recorded
 
-### Test 6: IndexedDB continuity with compatible release addition
-**Given:** Learner snapshot with `baseReleaseId='draft-1'`, observations and skill state; `draft-2` integrated as compatible addition  
-**When:** Snapshot updated to `compatibleReleases=['draft-1','draft-2']`; merged release loaded; `start()` called  
-**Then:** Compatibility check passes (`r.id.startsWith(s.baseReleaseId)`); old observations remain pinned to draft-1 releaseId; new content from draft-2 available; FSRS state preserved; no schema migration
+### Test 6: Catalog lineage compatibility
+**Given:** Learner snapshot with `catalogId='draft-1'`, `lineageId='local-context-v2'`, `minLineageVersion=1`; draft-2 catalog with `lineageVersion=2`, `compatibleFrom=1`  
+**When:** `start()` called with draft-2 catalog  
+**Then:** Compatibility validation succeeds (`s.lineageId === r.lineageId && r.lineageVersion >= s.minLineageVersion`); old observations resolve via item lookup; new content available; FSRS state preserved
 
-### Test 7: Release integration with compatibility validation
-**Given:** Approved production contexts for "get-a-drink" journey (1 journey + 3 items)  
+### Test 7: Catalog integration with lineage validation
+**Given:** Approved production contexts for "get-a-drink" journey (1 journey + 3 items); current catalog is draft-1 (lineageVersion=1)  
 **When:** `npm run production:integrate` runs  
-**Then:** New release `draft-3` created as compatible addition (delta only); compatibility validated (no ID collisions, same policy/schema); draft-1 and draft-2 unchanged on disk; `npm run test:content` passes on merged release
+**Then:** New catalog `draft-2` created (lineageVersion=2, full contents: draft-1 + new items); lineage validated (no ID collisions, same lineageId); draft-1 unchanged on disk; `npm run test:content` passes on draft-2
 
-### Test 8: Journey resume with merged release
-**Given:** Learner had "get-a-drink" suspended (exhausted 2 variants in draft-1); `draft-2` adds third variant; snapshot updated with `compatibleReleases=['draft-1','draft-2']`  
-**When:** Merged release loaded; `selectExperience()` called  
-**Then:** Third get-a-drink journey (from draft-2) eligible; journey no longer suspended; historical exhaustion evidence from draft-1 preserved
+### Test 8: Journey resume with catalog lineage
+**Given:** Learner had "get-a-drink" suspended (exhausted 2 variants in draft-1); draft-2 adds third variant; snapshot updated with `catalogId='draft-2'`  
+**When:** draft-2 catalog loaded; `selectExperience()` called  
+**Then:** Third get-a-drink journey eligible; journey no longer suspended; historical exhaustion evidence from draft-1 preserved via item resolution
 
-### Test 9: Evidence preservation across compatible releases
-**Given:** Learner has 8 observations before production cycle (all from draft-1)  
-**When:** draft-2 integrated; merged release loaded; `eligibleObservations()` called  
-**Then:** All 8 prior observations included (filter: `compatibleReleases.includes(e.releaseId)`); new contexts from draft-2 treated as unexposed; FSRS state unchanged; skill projection includes historical evidence
+### Test 9: Evidence preservation via item resolution
+**Given:** Learner has 8 observations before production cycle (all from draft-1 with releaseId='draft-1')  
+**When:** draft-2 catalog loaded; `eligibleObservations()` called  
+**Then:** All 8 prior observations resolve via `(itemId, version)` lookup in draft-2 catalog; releaseId filter removed; new contexts from draft-2 treated as unexposed; FSRS state unchanged
 
-### Test 10: Incompatible release rejected
-**Given:** Attempt to integrate draft-3 with learning policy change (`context-v2` → `context-v3`)  
+### Test 10: Incompatible lineage rejected
+**Given:** Attempt to load draft-X with lineageId='local-context-v3' into snapshot with lineageId='local-context-v2'  
 **When:** Compatibility validation runs  
-**Then:** Integration aborted; error: "Incompatible learning policy change"; no files written; existing releases unchanged
+**Then:** Integration aborted; error: "Incompatible lineage: snapshot from local-context-v2, release is local-context-v3"
 
 ## Limitations and safeguards
 
