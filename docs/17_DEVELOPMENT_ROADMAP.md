@@ -41,5 +41,5 @@ Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin 
 ### Next gates
 1. Native regression and real-origin verification of consolidated runtime.
 2. Source integrity, permissions and aggregate analysis; audit segmentation and inventory.
-3. Demand-driven original context production, variant coverage and review. Resolve known beginner and confident-learner content gaps.
+3. **Demand-driven context production engine** (gate P1): Proactive coverage audit, aggregated learner demand (≥5 sessions), deduplication, linguistic review, versioned immutable releases and runtime resume without breaking evidence continuity. See [demand-driven-production.md](_factory/content/demand-driven-production.md).
 4. Long-term continuity and delayed unfamiliar-context transfer; distinct character, lexical, grammatical and modality evidence. Owner-managed audio; no learner trials until authorized.
