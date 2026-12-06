@@ -543,9 +543,10 @@ interface SkillRow {dimension:SkillDimension;id:string;correct:number;incorrect:
 export function projectLearner(r:Release,eligible:readonly Event[]){
  const rows=new Map<string,SkillRow>(),signals=new Map<Barrier,{kind:Barrier;observations:number;last:string;note:string;support:readonly string[]}>();
  const seen=new Set<string>();
+ let retiredObservations=0;
  for(const e of eligible){
-  if(seen.has(e.id)||e.releaseId!==r.id||!e.firstAttempt||!['correct','incorrect','not_sure'].includes(e.outcome))continue;seen.add(e.id);
-  const q=r.items.find(x=>x.id===e.itemId&&x.version===e.itemVersion&&x.family===e.familyId&&x.modality===e.modality&&x.targetId===e.targetId);if(!q)continue;
+  if(seen.has(e.id)||!e.firstAttempt||!['correct','incorrect','not_sure'].includes(e.outcome))continue;seen.add(e.id);
+  const q=r.items.find(x=>x.id===e.itemId&&x.version===e.itemVersion&&x.family===e.familyId&&x.modality===e.modality&&x.targetId===e.targetId);if(!q){retiredObservations++;continue;}
   const written=q.modality==='written';
   let dimension:SkillDimension,id:string;
   if(q.kind==='recognition'){dimension=written?'written-word':'spoken-word';id=q.targetId;}
@@ -561,5 +562,5 @@ export function projectLearner(r:Release,eligible:readonly Event[]){
   const c=contrastFor(q,e);if(c){const before=signals.get(c.kind);signals.set(c.kind,{kind:c.kind,observations:(before?.observations??0)+1,last:e.occurredAt,note:c.note,support:c.support});}
  }
  // Historical signals remain hypotheses; later correct context answers do not prove component resolution.
- return {skills:[...rows.values()],contrastHypotheses:[...signals.values()],unobservedDimensions:(['written-word','spoken-word','written-grammar-contrast','spoken-grammar-contrast','guided-construction','written-context','spoken-context','character-recognition','character-reconstruction'] as const).filter(d=>![...rows.values()].some(r=>r.dimension===d))};
+ return {skills:[...rows.values()],contrastHypotheses:[...signals.values()],unobservedDimensions:(['written-word','spoken-word','written-grammar-contrast','spoken-grammar-contrast','guided-construction','written-context','spoken-context','character-recognition','character-reconstruction'] as const).filter(d=>![...rows.values()].some(r=>r.dimension===d)),retiredObservations};
 }
