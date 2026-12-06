@@ -5,11 +5,11 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 ## Inputs
 
 ### Working (this run)
-- `../../runtime/packages/learning-engine/*.ts` (session, journeys, intelligence, fsrs, reconstruct)
-- `../../runtime/packages/local-storage/*.ts` (IndexedDB, backup, versioning)
-- `../../runtime/apps/web/*.ts` (UI, service worker)
-- `../../runtime/apps/web/style.css` (Ink & Amber theme)
-- `../02_content/output/*_compiled.json` (reviewed content releases, when available)
+- `../../packages/learning-engine/*.ts` (session, journeys, intelligence, fsrs, reconstruct)
+- `../../packages/local-storage/*.ts` (IndexedDB, backup, versioning)
+- `../../apps/web/*.ts` (UI, service worker)
+- `../../apps/web/style.css` (Ink & Amber theme)
+- Content releases loaded from compiled JSON
 
 ### Reference (every run)
 - `references/ui-spec.md` (from docs/12_UI_UX_SPECIFICATION.md)
@@ -23,17 +23,19 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 
 ## Process
 
+**All commands run from repository root:**
+
 1. **Development build** (for local testing)
    ```powershell
    npm run dev
    ```
-   Runs `scripts/build.mjs` with watch mode → compiles to `../../runtime/build/`, starts dev server at http://localhost:8000
+   Runs `scripts/build.mjs` with watch mode → compiles to `build/`, starts dev server at http://localhost:8000
 
 2. **Production build** (when authorized)
    ```powershell
    npm run build
    ```
-   Compiles with minification, generates hashes, outputs to `output/dist/`
+   Compiles with minification, generates hashes, outputs to `build/`
 
 3. **UI fixture build** (for testing without backend)
    ```powershell
@@ -43,13 +45,13 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 
 ## Outputs
 
-### Development (to `../../runtime/build/`, gitignored)
+### Development (to `build/`, gitignored at root)
 - Compiled TypeScript → JavaScript ES modules
 - Bundled CSS
 - Service worker
 - Development reload hooks
 
-### Production (to `output/dist/`, when authorized)
+### Production (to `build/`, when authorized)
 - Minified bundles with content hashes
 - Static assets ready for hosting
 - Service worker with precache manifest
@@ -91,13 +93,12 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 - Service worker cache recovery works (`/__pin_dev/recover`)
 - Write `output/check.md` with verdict: `pass` or `fail: <reason>`
 
-**On fail:** Fix runtime code, recompile, re-test. Do not deploy broken builds.
+**On fail:** Fix root code, recompile, re-test. Do not deploy broken builds.
 
 ## Status
 
 - Source `.ts` files modified → needs rebuild
-- `../../runtime/build/` exists and dev server runs → development ready
-- `output/dist/` exists with build manifest → production build complete
+- `build/` exists and dev server runs → development ready
 - `output/check.md` first line is `pass` → gate passed, may deploy (when authorized)
 - Otherwise → blocked or needs QA
 
@@ -124,6 +125,8 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 
 ## Notes
 
+- **Executables at root:** `scripts/build.mjs`, `scripts/dev.mjs`, all tests at `tests/`
+- **Build output at root:** `build/` directory (gitignored)
 - **No automatic migration** between profiles or releases
 - **Same host:port required** for IndexedDB identity
 - **Service worker cache**: only Pīn assets removed by recovery; IndexedDB untouched

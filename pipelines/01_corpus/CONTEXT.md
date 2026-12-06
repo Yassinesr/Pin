@@ -5,8 +5,8 @@ One job: Transform raw bilingual subtitle corpus into ranked character/word stat
 ## Inputs
 
 ### Working (this run)
-- `input/raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet` (19,628,420 rows)
-- `input/raw-corpora/dict.txt` (Jieba dictionary, SHA256: 7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8)
+- `../../raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet` (19,628,420 rows, root directory)
+- `input/dict.txt` (Jieba dictionary, SHA256: 7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8)
 - `input/manifest.json` (source provenance, expected row count, file hashes, permissions evidence)
 
 ### Reference (every run)
@@ -33,7 +33,12 @@ One job: Transform raw bilingual subtitle corpus into ranked character/word stat
 2. **Run aggregate-only analysis**
    ```powershell
    cd C:\Users\hp\Desktop\Pin
-   python -m pipelines.corpus_intelligence --manifest pipelines/01_corpus/input/manifest.json --dictionary pipelines/01_corpus/input/dict.txt --out pipelines/01_corpus/output pipelines/01_corpus/input/raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet
+   python pipelines/corpus_intelligence.py --manifest pipelines/01_corpus/input/manifest.json --out pipelines/01_corpus/output raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet
+   
+   # Or with Node prototype (fixture mode):
+   npm run corpus:fixture
+   # Or full analysis:
+   npm run corpus:analyze
    ```
 
 3. **Outputs generated:**
@@ -85,6 +90,7 @@ Determine status by checking:
 
 ## Notes
 
-- Census (`subtitle_census.py`) and Node frontier (`corpus_kernel.mjs`, `learning_frontier.mjs`) are separate research prototypes with different normalization/segmentation. Do not conflate their outputs or bypass this primary pipeline's gates.
+- Executable scripts at root: `pipelines/corpus_intelligence.py`, `pipelines/analyze_corpus.mjs`, `pipelines/subtitle_census.py`
+- Census and Node frontier are separate research prototypes with different normalization/segmentation. Do not conflate their outputs or bypass this primary pipeline's gates.
 - The 3,000-character inventory is a **statistical starting point**, not a learner prerequisite or proficiency claim.
 - Subtitle dialogue is not spontaneous speech; register/genre bias requires eventual validation with broader corpora.

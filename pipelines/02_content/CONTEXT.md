@@ -5,14 +5,14 @@ One job: Compile hand-authored source JSON into versioned immutable content rele
 ## Inputs
 
 ### Working (this run)
-- `source/starter_bank_source.json` (80 original draft entries, 92 characters, 200 audio specs)
-- `source/context_frames_fixture.json` (21 written context fixtures)
-- `source/context_frames_expanded.json` (expanded dialogue frames)
-- `source/context_frames_refined.json` (refined with semantic metadata)
-- `source/context_frames_runtime.json` (runtime-ready contexts)
+- `../../content/starter_bank_source.json` (80 original draft entries, 92 characters, 200 audio specs)
+- `../../content/context_frames_fixture.json` (21 written context fixtures)
+- `../../content/context_frames_expanded.json` (expanded dialogue frames)
+- `../../content/context_frames_refined.json` (refined with semantic metadata)
+- `../../content/context_frames_runtime.json` (runtime-ready contexts)
 - `source/starter_candidates.tsv` (candidate review queue)
 - `source/starter_review.tsv` (review tracking)
-- `source/audio_benchmark.tsv` (50-example audio specification)
+- `../../content/audio_benchmark.tsv` (50-example audio specification)
 
 ### Reference (every run)
 - `references/starter-content.md` (from docs/30_STARTER_CONTENT_ENGINE.md)
@@ -30,7 +30,7 @@ One job: Compile hand-authored source JSON into versioned immutable content rele
    ```powershell
    npm run content:build
    ```
-   Runs `scripts/compile_starter.mjs` → generates typed draft items with:
+   Runs `scripts/compile_starter.mjs` from root → generates typed draft items with:
    - Immutable IDs (preserve across versions)
    - Explicit token/support references
    - Family partitions (prevent assessment leakage)
@@ -38,7 +38,7 @@ One job: Compile hand-authored source JSON into versioned immutable content rele
 
 2. **Compile context frames**
    ```powershell
-   # Context compilation scripts
+   # Context compilation scripts (run from root)
    node scripts/compile_contexts.mjs            # Basic contexts
    node scripts/compile_contexts_expanded.mjs   # Expanded dialogues
    node scripts/compile_contexts_refined.mjs    # Refined with metadata
@@ -93,7 +93,7 @@ Compiled releases to `output/`:
 
 ## Status
 
-- `source/*.json` modified since last compile → needs compilation
+- `../../content/*.json` modified since last compile → needs compilation
 - `output/*_compiled.json` exist and newer than source → compiled
 - `output/check.md` first line is `pass` → gate passed, may integrate into runtime
 - Otherwise → blocked or needs review
@@ -110,7 +110,8 @@ Compiled releases to `output/`:
 - Node >=24
 - TypeScript 6.0.3, esbuild 0.28.2
 - npm scripts: `content:build`, `test:content`
+- Source JSON at root `content/` directory
 
 ## Notes
 
-The content production engine is the central remaining bottleneck (from handover section 6). Extend the existing frame/review compiler rather than build an unrelated generator. A content-demand record should identify: practical capability, blocked distinction, evidence dimension, candidate senses/chunks/constructions, support burden, task form, novelty/family requirement, and modality. Deduplicate equivalent demand. Generate **draft** artifacts only; review before activation.
+Working source JSON files are in root `content/` directory. The `pipelines/02_content/source/` directory is for review tracking only. Executables run from repository root with `npm run` or `node scripts/`.

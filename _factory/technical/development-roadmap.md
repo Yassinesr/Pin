@@ -39,7 +39,8 @@ Apply this as the primary decision and acceptance filter for every Pīn change, 
 Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin by helping the learner navigate a coherent everyday situation. One adaptive system from absolute beginner through experienced learners. The learner's practical goal determines the needed language and support, not an arbitrary lesson order or game mechanic. Encounter → discover/understand → guided practice where needed → fitting action/reply → delayed unfamiliar application. Skip unnecessary activities; distinguish a hypothesis about a barrier from observed evidence. The 3,000-character inventory is a statistical starting point, not a prerequisite or proficiency scale. No forced writing, no composite mastery, no independent-transfer claim from repeated or guided practice. Use original reviewed contextual material; subtitle data only for aggregate statistics. Owner handles audio generation. Preserve evidence eligibility, independent completed assessments, local storage, and explicit review gates. Current implementation and limitations: docs/34–39 and docs/40_MAIN_CONSOLIDATION.md.
 
 ### Next gates
-1. Native regression and real-origin verification of consolidated runtime.
-2. Source integrity, permissions and aggregate analysis; audit segmentation and inventory.
-3. Demand-driven original context production, variant coverage and review. Resolve known beginner and confident-learner content gaps.
-4. Long-term continuity and delayed unfamiliar-context transfer; distinct character, lexical, grammatical and modality evidence. Owner-managed audio; no learner trials until authorized.
+1. **ICM reconciliation** ✅ — Contracts match executable paths, root-level working directories documented
+2. Native regression and real-origin verification of consolidated runtime.
+3. Source integrity, permissions and aggregate analysis; audit segmentation and inventory.
+4. Demand-driven original context production, variant coverage and review. Resolve known beginner and confident-learner content gaps.
+5. Long-term continuity and delayed unfamiliar-context transfer; distinct character, lexical, grammatical and modality evidence. Owner-managed audio; no learner trials until authorized.

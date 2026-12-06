@@ -13,8 +13,8 @@
 | Implement learning features | `_factory/learning/` + `runtime/CONTEXT.md` |
 | Work on content production | `_factory/content/` + `pipelines/02_content/CONTEXT.md` |
 | Run corpus analysis | `pipelines/01_corpus/CONTEXT.md` |
-| Build UI or compile runtime | `pipelines/03_runtime/CONTEXT.md` |
-| Run tests or dev environment | `runtime/CONTEXT.md` |
+| Build UI or run dev server | Root `npm run dev` / `npm run build` |
+| Run tests or dev environment | Root `package.json` + `tests/` |
 | Review technical architecture | `_factory/technical/` |
 | Access historical context | `_factory/_archive/milestones/` |
 
@@ -27,16 +27,22 @@
   - `technical/` — Architecture, roadmap, acceptance criteria
   - `_archive/` — Historical milestones and superseded docs
 
-- **`pipelines/`** — Gated production sequences
-  - `01_corpus/` — Corpus analysis: OpenSubtitles → character/word rankings
-  - `02_content/` — Content compilation: source JSON → reviewed releases
-  - `03_runtime/` — UI build: TypeScript/esbuild → bundled web app
+- **`pipelines/`** — Gated production sequences (executable scripts at root `pipelines/`)
+  - `01_corpus/` — Corpus analysis contracts, manifests, outputs
+    - Scripts: `pipelines/analyze_corpus.mjs`, `pipelines/corpus_intelligence.py`
+  - `02_content/` — Content compilation contracts
+    - Source: `content/*.json` (root level)
+    - Scripts: `scripts/compile_*.mjs`
+  - `03_runtime/` — UI build contracts (reference only)
+    - Actual build: `scripts/build.mjs`, `scripts/dev.mjs`
 
-- **`runtime/`** — Active TypeScript/Node codebase
+- **Active codebase** (root-level, no `runtime/` wrapper)
   - `packages/` — learning-engine, local-storage
   - `apps/web/` — UI, styles, service worker
   - `tests/` — Core, identity, assessment, real-origin harnesses
+  - `scripts/` — Build, dev server, content compilation
   - `build/` — Compiled output (gitignored)
+  - `content/` — Source JSON (working directory for content production)
 
 - **`_releases/`** — Versioned immutable content releases
   - `local-draft-3/` — Identity development profile
@@ -63,8 +69,9 @@ This workspace follows Interpretable Context Methodology (Van Clief & McDermott,
 ## Compatibility notes
 
 **Legacy paths during migration:**
-- Original `docs/` retained until `_factory/` verified
-- Original `scripts/` and `pipelines/` Python files retained until pipeline restructure complete
-- Original `content/*.json` retained until moved to `pipelines/02_content/source/`
+- Original `docs/` retained until `_factory/` verified complete
+- Root-level `packages/`, `apps/`, `tests/`, `scripts/` are the working directories (no `runtime/` wrapper yet)
+- Root-level `content/` contains source JSON (links to `pipelines/02_content/source/` in contracts)
+- Pipeline executables at root `pipelines/*.{mjs,py}` and `scripts/*.mjs`
 
-Agents: when in doubt, check both old and new locations. Prefer new paths for new work.
+Agents: when in doubt, check contracts for logical flow, but execute from root-level paths.
