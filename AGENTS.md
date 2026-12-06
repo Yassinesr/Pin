@@ -1,27 +1,70 @@
-# Governing criterion — read first
+# Pīn — Adaptive Mandarin Learning
 
-**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+**Identity:** Make the Chinese you know usable. One local-first, evidence-driven adaptive Mandarin learning environment.
 
-MANDATORY: This is the primary decision filter for all Pīn work and all future agent prompts and responses. Read docs/35_GOVERNING_LEARNING_CRITERION.md before proposing or changing anything. Every decision must identify the learner barrier, practical capability unlocked, mechanism, evidence and limitations. Reject or defer work without a defensible direct or enabling link; preserve safety, rights, review, accessibility, privacy and evidence integrity. Audio generation is owner-managed. These instructions apply recursively to every authored file.
+**Governing criterion:** Does this make something the learner previously couldn't understand or use become genuinely accessible? Read `_factory/vision/00_criterion.md` before proposing or changing anything.
 
-# Coding-agent instructions
+## Where to go
 
-Read all docs and decision register before implementation. Do not change product vision, reuse external frequency lists, invent corpus results, claim educational efficacy or publish draft audio. Implement by gates in 17. Use fixture-only content until rights and review pass. Ask owner for service purchases/credentials via secure local setup, not chat. Keep business logic pure, tests deterministic, secrets server-side, UI accessible. Each PR lists changed decisions, tests run, known blockers and rollback plan. Do not deploy production automatically.
+| Task | Start here |
+|---|---|
+| Understand product vision and criterion | `_factory/vision/` |
+| Find a decision or policy | `_factory/vision/02_decisions.md` |
+| Implement learning features | `_factory/learning/` + `runtime/CONTEXT.md` |
+| Work on content production | `_factory/content/` + `pipelines/02_content/CONTEXT.md` |
+| Run corpus analysis | `pipelines/01_corpus/CONTEXT.md` |
+| Build UI or compile runtime | `pipelines/03_runtime/CONTEXT.md` |
+| Run tests or dev environment | `runtime/CONTEXT.md` |
+| Review technical architecture | `_factory/technical/` |
+| Access historical context | `_factory/_archive/milestones/` |
 
-Core first: follow updated roadmap and 22. No cloud dependency or external corpus prerequisite for original starter content. Preserve distinct not_sure, B-1–B-8, first-look eligibility, reserved voice C and 24 cap until explicitly revised. Never promote draft content.
+## Repository structure
 
-Identity regression gate: read docs/25_IDENTITY_RECONCILIATION.md before changing learning UX. Keep the unscored sample challenge, real planner-derived preview, three-stage Reveal, unscored contextual introductions, task-specific evidence and separate completed assessment observations. Never let abandoned/incomplete probes affect practice priorities or learner evidence; preserve exposures. Run tests/identity.test.mjs as part of npm run test:core and tests/ui_identity.py for interface changes. No vocabulary-only reduction of the product, no decorative redesign, no draft promotion. Real-origin and audio gates remain separate.
+- **`_factory/`** — Stable rules, vision, constraints (read-only reference material)
+  - `vision/` — Always-load essentials: criterion, product vision, decisions
+  - `learning/` — Learning system design: science, behavior, assessment, FSRS
+  - `content/` — Content rules: language graph, content pipeline, audio specs
+  - `technical/` — Architecture, roadmap, acceptance criteria
+  - `_archive/` — Historical milestones and superseded docs
 
-Owner-approved 2026-12-05 policy: CAP=24 scored items; matched probes require four intervening prompts where feasible (maximize for smaller sets); incomplete, abandoned or invalid assessment sets retain raw observations/exposures but do not yield assessment results, first-look evidence or adaptive updates. Not sure is a valid observation; skipped/technical failure is not. See docs/26_APPROVED_POLICY_SPRINT.md. Run tests/policy.test.mjs and tests/dev_server.py for changes to these rules or local workflow.
+- **`pipelines/`** — Gated production sequences
+  - `01_corpus/` — Corpus analysis: OpenSubtitles → character/word rankings
+  - `02_content/` — Content compilation: source JSON → reviewed releases
+  - `03_runtime/` — UI build: TypeScript/esbuild → bundled web app
 
-Assessment behavior gate: read docs/27_BEHAVIORAL_ASSESSMENT.md. Optional check-in with actual plan, explicit Begin, no auto-start after decline, day-long deferral, exact pause/resume, immediate neutral invalidation when an item is skipped/unavailable, grouped observations and optional answer review. Do not use grades, timers, pressure or composite ratings. Run tests/assessment_behavior.test.mjs and tests/ui_assessment.py. Preserve 24/four/exclude and current draft gates.
+- **`runtime/`** — Active TypeScript/Node codebase
+  - `packages/` — learning-engine, local-storage
+  - `apps/web/` — UI, styles, service worker
+  - `tests/` — Core, identity, assessment, real-origin harnesses
+  - `build/` — Compiled output (gitignored)
 
-FSRS integration: keep evidence eligibility unchanged, use the pinned real library, deterministic policy and immutable event replay; do not change old active plans or claim a validated retention rate. Require Node >=24 and regression checks for any change. Owner-reported acceptance is recorded in 29; retain the owner-generated lockfile. The fixed-interval scheduler is a comparison and legacy active-run policy, not the new-run default. Do not infer full offline learning, audio or educational efficacy from the tested real-origin shell path.
+- **`_releases/`** — Versioned immutable content releases
+  - `local-draft-3/` — Identity development profile
+  - `local-context-v2-draft-1/` — Current practical-v2 experience
 
-Starter content gate: read docs/30_STARTER_CONTENT_ENGINE.md. Compile drafts with `npm run content:build`; run `npm run test:content`. Preserve IDs, explicit token/support references, family partitions and review hashes. No generated approvals, frequency claims, paid audio or automatic activation. Context-only progression and versioned storage integration required before adoption.
+- **`_tools/`** — Shared workspace scripts
+  - `dev-server.py` — Development HTTP server
+  - `links.py` — ICM link validation (to add)
+  - `index.py` — Documentation index generator (to add)
 
-## Adaptive corpus foundation
-Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
+## Load discipline
 
-## Current controlling direction — 2026-12-06
-Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin by helping the learner navigate a coherent everyday situation. One adaptive system from absolute beginner through experienced learners. The learner's practical goal determines the needed language and support, not an arbitrary lesson order or game mechanic. Encounter → discover/understand → guided practice where needed → fitting action/reply → delayed unfamiliar application. Skip unnecessary activities; distinguish a hypothesis about a barrier from observed evidence. The 3,000-character inventory is a statistical starting point, not a prerequisite or proficiency scale. No forced writing, no composite mastery, no independent-transfer claim from repeated or guided practice. Use original reviewed contextual material; subtitle data only for aggregate statistics. Owner handles audio generation. Preserve evidence eligibility, independent completed assessments, local storage, and explicit review gates. Current implementation and limitations: docs/34–39 and docs/40_MAIN_CONSOLIDATION.md.
+Load only what your task needs. Each working folder has its own `CONTEXT.md` contract stating exact inputs, process, outputs and checks. Contracts + their inputs stay under ~8,000 tokens each.
+
+## ICM compliance
+
+This workspace follows Interpretable Context Methodology (Van Clief & McDermott, arXiv:2603.16021):
+- One folder, one job
+- Numbered folders encode sequence
+- Factory (stable) separate from product (per-run)
+- Status lives on disk
+- Every step ends at a check
+
+## Compatibility notes
+
+**Legacy paths during migration:**
+- Original `docs/` retained until `_factory/` verified
+- Original `scripts/` and `pipelines/` Python files retained until pipeline restructure complete
+- Original `content/*.json` retained until moved to `pipelines/02_content/source/`
+
+Agents: when in doubt, check both old and new locations. Prefer new paths for new work.
