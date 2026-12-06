@@ -238,38 +238,56 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 
 ### Stage 5: Release integration (automated with manual trigger)
 
-**Objection 4 response:** Explicitly preserve IndexedDB continuity and existing learner state.
+**Objection 4 response:** Explicitly preserve IndexedDB continuity and existing learner state through compatible extension.
 
-**Input:** Approved production batch, existing release  
-**Output:** New immutable content release with version increment
+**See:** `_factory/content/release-compatibility-resolution.md` for architectural design.
+
+**Input:** Approved production batch, existing base release  
+**Output:** New compatible release addition with version increment
 
 **Mechanism:**
 1. Assign immutable item IDs using existing convention: `life-{journey}-{intent}-{group}-{n}`
 2. Increment release version: `local-context-v2-draft-2` → `draft-3`
-3. Add approved contexts to release manifest (new items only, no mutations)
-4. Preserve ALL prior release versions unchanged on disk
-5. Update content index: sense coverage, diversity group counts, journey member lists
-6. Run full content validation: `npm run test:content`
-7. Generate release manifest with review hashes
+3. Create release as **compatible addition** (delta, not full re-export):
+   - New items only (no existing item IDs)
+   - New journey definitions (no existing journey IDs)
+   - Same `learningPolicy` as base release
+   - Same `schema` version as base release
+4. Validate compatibility constraints:
+   - No item ID collisions with base or prior additions
+   - No target redefinitions (existing target IDs must have matching flags)
+   - Learning policy unchanged
+   - Schema version unchanged
+5. Write delta to `_releases/local-context-v2-draft-N/content.json`
+6. Preserve ALL prior release versions unchanged on disk
+7. Update learner snapshots: append `draft-N` to `compatibleReleases` array
+8. Run full content validation on merged release: `npm run test:content`
 
 **IndexedDB continuity guarantees (objection 4):**
-- Learner events store `releaseId` (see `learner-intelligence.ts:547`): old events remain pinned to old release IDs
-- New release creates new `releaseId` string; does NOT mutate old release
+- Learner events store `releaseId`: old events remain pinned to their original release IDs
+- New release creates new `releaseId` string; does NOT mutate old release files
 - Learner state schema unchanged: no migration needed
-- Active sessions continue with their pinned release until learner explicitly opts into new release OR starts new run
-- Evidence projection (line 547) filters by `e.releaseId === r.id`, so old evidence never mixes with new content
-- Item IDs in new release do NOT collide with item IDs in old releases (family namespace enforced per release)
+- **Compatible releases merged at load time:** runtime loads base + all compatible additions, unions items/targets/journeys
+- **Active sessions continue seamlessly:** compatibility check (`r.id.startsWith(s.baseReleaseId)`) replaces exact match
+- **Evidence projection includes all compatible releases:** `eligibleObservations()` filters events where `s.compatibleReleases.includes(e.releaseId)`
+- **FSRS state continuous:** existing cards retain state; new items treated as new cards
+- Item IDs in new release do NOT collide with item IDs in prior releases (enforced by compatibility validation)
 
 **Release policy:**
 - New contexts added to `practice` bank only
-- No automatic activation: learner must opt into new release or start new run
-- Old runs continue on pinned release (no retroactive content changes)
-- Family IDs remain distinct within each release (no assessment leakage)
+- **Automatic adoption:** compatible additions merge with base; no opt-in needed
+- Old runs continue seamlessly (compatibility check passes for base + additions)
+- Family IDs remain distinct across all releases (no assessment leakage)
 - Voice assignments: practice items use A/B, never C (D26)
+- Journey definitions move from code (`journeys.ts`) to `Release.journeys` field
 
-**Breaking change detection:** If schema migration required, abort integration and escalate to manual review.
+**Breaking change detection:** 
+- If schema migration required → abort, refuse integration
+- If learning policy changes → abort, refuse integration
+- If item/target ID collision detected → abort, refuse integration
+- Breaking changes require new IndexedDB namespace (out of scope)
 
-**Files:** `pipelines/integrate_production.mjs` (new), extend `compile_contexts_refined.mjs` output
+**Files:** `pipelines/integrate_production.mjs` (new, with compatibility validation); extend `content.ts` with `loadCompatibleReleases()`
 
 ### Stage 6: Adaptive integration (runtime)
 
@@ -346,48 +364,74 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 
 **Goal:** Prove the production loop end-to-end with smallest implementable scope. No human trials; synthetic learner profiles only.
 
-**Scope:** Single journey goal (get-a-drink), single diversity gap (need third group), one new frame, simplified review gate.
+**Scope:** Single journey goal (get-a-drink), single diversity gap identified from actual content, one new journey variant (complete 3-item journey, not isolated item), simplified review gate, compatible release extension.
 
-**Slice steps:**
-1. **Synthetic audit:** Hardcode coverage gap: "get-a-drink has 2 groups (café, home), needs 3"
-2. **Manual demand:** Create single demand JSON file (no runtime instrumentation yet)
-3. **Planning:** Generate one production order for "get-a-drink in restaurant context"
-4. **Authoring:** Write one frame JSON with 2-3 slot values (beverage variations)
-5. **Review:** Owner manually approves in TSV (no review tooling yet)
-6. **Integration:** Run script to create `local-context-v2-draft-4` with one new context
-7. **Runtime test:** Synthetic learner state (exhausted café + home) loads new release, confirms third diversity group available, journey no longer suspended
+**Revised slice steps:**
+1. **Coverage audit from actual content:** Run `audit_coverage.mjs` on `local-context-v2-draft-1` release; identify actual diversity groups per journey goal; emit gap: "get-a-drink has 2 groups (detected from content), needs ≥3"
+2. **Manual demand:** Create single demand JSON file (no runtime instrumentation yet); references audit-identified gap
+3. **Planning:** Generate one production order for new get-a-drink journey variant (new diversity group)
+4. **Authoring:** Write one journey definition + 3 context frame JSONs (opening + help + closing items, not isolated item); 2-3 slot values per frame where applicable
+5. **Synthetic approval fixture:** Owner manually approves in TSV (temporary fixture, not hash-bound review infrastructure yet)
+6. **Compatible integration:** Run script to create `local-context-v2-draft-2` as **compatible addition** (delta: 1 journey + 3 items only); validate compatibility (no collisions, same policy/schema); preserve draft-1 unchanged
+7. **Runtime test with merged release:** 
+   - Create synthetic learner state: baseReleaseId='draft-1', history shows 2 exhausted get-a-drink journeys (café, home), journey suspended
+   - Load merged release (draft-1 + draft-2): `loadCompatibleReleases(draft1, [draft2])`
+   - Update snapshot: `compatibleReleases=['draft-1','draft-2']`
+   - Call `selectExperience()`: confirm third diversity group (new journey from draft-2) now eligible
+   - Verify journey no longer suspended (resume results from new eligible content, not forgotten evidence)
+   - Verify historical evidence from draft-1 preserved (events remain in eligibleObservations with draft-1 releaseId)
 
 **Files touched:**
+- `pipelines/audit_coverage.mjs` (new: derive gaps from actual release content)
 - `pipelines/02_content/output/manual_demand.json` (fixture)
-- `pipelines/production_planner.mjs` (minimal: one order from one demand)
-- `content/production_frames_manual.json` (one frame)
-- `pipelines/02_content/source/manual_review.tsv` (one approval)
-- `pipelines/integrate_production.mjs` (version increment + validate)
-- `tests/production_vertical_slice.test.mjs` (synthetic learner, load new release, confirm eligibility)
+- `pipelines/production_planner.mjs` (minimal: one order from one gap)
+- `content/production_frames_manual.json` (1 journey def + 3 frames)
+- `pipelines/02_content/source/manual_review.tsv` (synthetic approval, not genuine)
+- `pipelines/integrate_production.mjs` (compatibility validation, delta creation)
+- `packages/learning-engine/content.ts` (loadCompatibleReleases, compatibility checks)
+- `packages/learning-engine/session.ts` (update compatibility check at line 72)
+- `packages/learning-engine/learner-intelligence.ts` (update evidence filter at line 547)
+- `tests/production_vertical_slice.test.mjs` (synthetic learner, merged release, journey resume)
 
 **Success criteria:**
-- New release created with incremented version ID
-- One new practice item with distinct diversity group
-- Synthetic learner state shows journey resume (not suspended)
-- All existing items unchanged (immutability verified)
-- `npm run test:content` passes with new release
+- Audit correctly identifies diversity gap from actual draft-1 content (not hardcoded assumption)
+- New release `draft-2` created as compatible addition (delta only: 1 journey + 3 items)
+- draft-1 unchanged on disk (immutability verified)
+- Merged release (draft-1 + draft-2) validates successfully
+- Synthetic learner state: compatibleReleases updated to ['draft-1','draft-2']
+- Journey resume: third get-a-drink journey (from draft-2) now eligible
+- Historical evidence: all draft-1 events remain in eligibleObservations
+- Compatibility check: `start()` accepts merged release with synthetic snapshot
+- `npm run test:content` passes with merged release
 
-**Timeline:** 2-3 days to implement minimal slice; demonstrates loop before committing to full instrumentation infrastructure.
+**Timeline:** 3-4 days to implement minimal slice with architectural additions (was 2-3 days with flawed design)
 
-**Objection response:** Proves capability→intervention→evidence chain with concrete example; validates IndexedDB continuity with actual learner state fixture; confirms review gate enforcement.
+**Objection response:** 
+- ✅ Derives coverage gap from actual content, not hardcoded result
+- ✅ Defers telemetry and aggregation (manual demand fixture instead)
+- ✅ Produces complete journey variant (3 items: contextual flow), not isolated item
+- ✅ Reuses existing validation infrastructure (TSV import, compilation scripts)
+- ✅ Separates synthetic approval fixture from genuine linguistic approval (TSV marked as fixture)
+- ✅ Proves journey resume results from new eligible content, not forgotten evidence (synthetic state from draft-1 preserved, new journey from draft-2 selectable)
 
 ## Implementation stages
 
-### Stage A: Proactive coverage audit + minimal slice (2–3 days)
+### Stage A: Proactive coverage audit + minimal slice (3–4 days)
 
 - [ ] Create `pipelines/audit_coverage.mjs` with structural gap detection
-- [ ] Audit diversity group counts per journey goal
+- [ ] Audit diversity group counts per journey goal from actual release content (not hardcoded)
 - [ ] Audit construction path completeness (encounter → guided → transfer)
 - [ ] Generate `CoverageGap` records with capability/barrier/intervention/evidence chains
-- [ ] Implement minimal vertical slice (see above) to prove loop
+- [ ] **Minimal slice:** Derive ONE coverage gap from actual `local-context-v2-draft-1` content
+- [ ] **Minimal slice:** Create ONE manual demand JSON (defer telemetry/aggregation)
+- [ ] **Minimal slice:** Author ONE new journey variant (3 items: open/help/close) for identified gap
+- [ ] **Minimal slice:** Manual owner approval in TSV (defer hash-bound review infrastructure)
+- [ ] **Minimal slice:** Integrate as `draft-2` compatible addition (not full re-export)
+- [ ] **Minimal slice:** Synthetic learner state from draft-1 (exhausted journey) + load merged (draft-1+draft-2)
+- [ ] **Minimal slice:** Verify journey resume results from new eligible journey, not forgotten evidence
 - [ ] Add `npm run audit:coverage` command
-- [ ] Tests: Gap detection logic, diversity counting, construction path validation
-- [ ] **Acceptance:** Audit identifies missing diversity groups; vertical slice demonstrates demand→review→integration→runtime with synthetic learner
+- [ ] Tests: Gap detection logic from actual content, diversity counting, construction path validation, synthetic approval fixture separate from genuine review, compatibility validation, merged release loading, journey resume with new variant
+- [ ] **Acceptance:** Audit identifies missing diversity groups from real content; vertical slice demonstrates demand→review→integration→runtime with synthetic learner from draft-1 continuing on merged release; new journey eligible without evidence loss; compatibility constraints enforced
 
 ### Stage B: Anonymized telemetry + aggregation (2–3 days)
 
@@ -435,17 +479,21 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 - [ ] Tests: Review import, status tracking, batch approval constraints, individual-review enforcement
 - [ ] **Acceptance:** Approved production contexts marked for integration; rejected contexts excluded; batch approval limited to slot reuse only; review manifest complete
 
-### Stage F: Release integration with IndexedDB continuity (2–3 days)
-- [ ] Create `pipelines/integrate_production.mjs`
-- [ ] Implement immutable release versioning (new `releaseId`, preserve old)
-- [ ] Verify IndexedDB schema unchanged (no migration needed)
-- [ ] Add approved production contexts to new release version
+### Stage F: Release integration with IndexedDB continuity (3–4 days)
+- [ ] Extend Snapshot schema: add `baseReleaseId` and `compatibleReleases` fields
+- [ ] Implement `loadCompatibleReleases()` in `content.ts`: merge base + compatible additions
+- [ ] Validate compatibility constraints: learningPolicy, schema version, item/target ID uniqueness
+- [ ] Update `session.ts:72` compatibility check: `r.id.startsWith(s.baseReleaseId)` replaces exact match
+- [ ] Update `learner-intelligence.ts:547` evidence filter: `s.compatibleReleases.includes(e.releaseId)`
+- [ ] Move journey definitions from `journeys.ts` arrays to `Release.journeys` field
+- [ ] Create `pipelines/integrate_production.mjs` with compatibility validation
+- [ ] Add approved production contexts to new draft-N release (delta only, not full export)
+- [ ] Update learner snapshots: append draft-N to compatibleReleases array
 - [ ] Preserve all prior releases unchanged on disk
-- [ ] Implement breaking-change detection (abort if schema migration required)
-- [ ] Run full content validation on integrated release
+- [ ] Run full content validation on merged release
 - [ ] Add `npm run production:integrate` command
-- [ ] Tests: Version increment, IndexedDB continuity, immutability, family ID uniqueness, evidence isolation by releaseId
-- [ ] **Acceptance:** New release version created; prior releases unchanged; existing learner sessions continue on pinned release; `npm run test:content` passes; evidence projection confirmed isolated per release
+- [ ] Tests: Compatibility validation (accept/reject), merged release loading, snapshot update, historical evidence preservation, FSRS state continuity, journey resume with new variants
+- [ ] **Acceptance:** New release draft-N created as compatible addition; prior releases unchanged; learner snapshots updated with compatibleReleases; active sessions continue seamlessly; evidence projection includes all compatible releases; FSRS state preserved; `npm run test:content` passes on merged release
 
 ### Stage G: Runtime integration (2–3 days)
 ### Stage G: Runtime integration (2–3 days)
@@ -467,7 +515,7 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 - [ ] Update roadmap with production gate status
 - [ ] **Acceptance:** Full production cycle demonstrated with synthetic multi-session telemetry; learner continues adaptive learning with new content; all gates passed; IndexedDB continuity verified
 
-**Total estimate:** 15–22 days for complete pipeline implementation (includes 2-3 day vertical slice proving loop first)
+**Total estimate:** 17–24 days for complete pipeline implementation (includes 3–4 day vertical slice proving loop first; Stage F expanded to 3–4 days for compatibility architecture)
 
 ## Acceptance tests
 
@@ -511,37 +559,30 @@ productionOrderId | contextId | sha256 | decision | reviewer | date | notes | ch
 **When:** Review imported with `--reviews` flag  
 **Then:** Production order status → approved, contexts marked for integration, review hash recorded
 
-### Test 6: IndexedDB continuity
-**Given:** Existing learner state with `releaseId: 'local-context-v2-draft-2'`, observations and skill state  
-**When:** New release `draft-3` integrated, learner session continues  
-**Then:** Old observations remain pinned to `draft-2`; new content only available after opt-in; evidence projection filters by `releaseId`; no schema migration
+### Test 6: IndexedDB continuity with compatible release addition
+**Given:** Learner snapshot with `baseReleaseId='draft-1'`, observations and skill state; `draft-2` integrated as compatible addition  
+**When:** Snapshot updated to `compatibleReleases=['draft-1','draft-2']`; merged release loaded; `start()` called  
+**Then:** Compatibility check passes (`r.id.startsWith(s.baseReleaseId)`); old observations remain pinned to draft-1 releaseId; new content from draft-2 available; FSRS state preserved; no schema migration
 
-### Test 7: Release integration
-**Given:** Reviewer approves production frame with checklist complete  
-**When:** Review imported with `--reviews` flag  
-**Then:** Production order status → approved, contexts marked for integration, review hash recorded
-
-### Test 7: Release integration
-**Given:** Approved production contexts for "get-a-drink" journey  
+### Test 7: Release integration with compatibility validation
+**Given:** Approved production contexts for "get-a-drink" journey (1 journey + 3 items)  
 **When:** `npm run production:integrate` runs  
-**Then:** New release version created (`draft-3`), approved contexts added, prior `draft-2` unchanged on disk, `npm run test:content` passes
+**Then:** New release `draft-3` created as compatible addition (delta only); compatibility validated (no ID collisions, same policy/schema); draft-1 and draft-2 unchanged on disk; `npm run test:content` passes on merged release
 
-### Test 8: Runtime resume with opt-in
-### Test 8: Runtime resume with opt-in
-**Given:** Learner had "get-a-drink" suspended (exhausted), new release `draft-3` integrated  
-**When:** Learner opts into new release OR starts new session with `draft-3`  
-**Then:** `selectExperience()` returns "get-a-drink" recommendation with new variant from draft-3, journey no longer suspended
+### Test 8: Journey resume with merged release
+**Given:** Learner had "get-a-drink" suspended (exhausted 2 variants in draft-1); `draft-2` adds third variant; snapshot updated with `compatibleReleases=['draft-1','draft-2']`  
+**When:** Merged release loaded; `selectExperience()` called  
+**Then:** Third get-a-drink journey (from draft-2) eligible; journey no longer suspended; historical exhaustion evidence from draft-1 preserved
 
-### Test 9: Evidence preservation
-### Test 9: Evidence preservation
-**Given:** Learner has existing observations before production cycle  
-**When:** New content integrated and runtime resumed with opt-in  
-**Then:** All prior event IDs, outcomes, skill state unchanged; new contexts treated as unexposed; FSRS state preserved
+### Test 9: Evidence preservation across compatible releases
+**Given:** Learner has 8 observations before production cycle (all from draft-1)  
+**When:** draft-2 integrated; merged release loaded; `eligibleObservations()` called  
+**Then:** All 8 prior observations included (filter: `compatibleReleases.includes(e.releaseId)`); new contexts from draft-2 treated as unexposed; FSRS state unchanged; skill projection includes historical evidence
 
-### Test 10: Family isolation
-**Given:** Original "get-a-drink" contexts in families `life-water-home`, `life-water-cafe`  
-**When:** New production contexts integrated  
-**Then:** New contexts have distinct family IDs, no family crosses practice/check banks
+### Test 10: Incompatible release rejected
+**Given:** Attempt to integrate draft-3 with learning policy change (`context-v2` → `context-v3`)  
+**When:** Compatibility validation runs  
+**Then:** Integration aborted; error: "Incompatible learning policy change"; no files written; existing releases unchanged
 
 ## Limitations and safeguards
 
