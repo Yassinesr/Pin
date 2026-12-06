@@ -320,7 +320,7 @@ export function projectLearner(r:Release,eligible:readonly Event[]){
   else if(q.kind==='grammar'&&q.constructionId){dimension=written?'written-grammar-contrast':'spoken-grammar-contrast';id=q.constructionId;}
   else if(q.kind==='construction'&&q.constructionId){dimension='guided-construction';id=q.constructionId;}
   else {dimension=written?'written-context':'spoken-context';id=q.context?JSON.stringify([q.context.group,q.context.intent]):q.id;}
-  const key=JSON.stringify([dimension,id]),p=rows.get(key)??{dimension,id,correct:0,incorrect:0,uncertain:0,assisted:0,families:[],dates:[],last:e.occurredAt,state:'uncertain'};
+  const key=JSON.stringify([dimension,id]),p:SkillRow=rows.get(key)??{dimension,id,correct:0,incorrect:0,uncertain:0,assisted:0,families:[],dates:[],last:e.occurredAt,state:'uncertain'};
   if(e.hintLevel>0){p.assisted++;if(!p.correct&&!p.incorrect&&!p.uncertain)p.state='supported';}
   else {if(e.outcome==='correct'){p.correct++;p.state='observed';if(!p.families.includes(q.family))p.families.push(q.family);const day=e.occurredAt.slice(0,10);if(!p.dates.includes(day))p.dates.push(day);}
   else if(e.outcome==='incorrect'){p.incorrect++;p.state='fragile';}
