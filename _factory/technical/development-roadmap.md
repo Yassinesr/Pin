@@ -40,7 +40,7 @@ Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin 
 
 ### Next gates
 1. **ICM reconciliation** ✅ — Contracts match executable paths, root-level working directories documented (commit 1297a70)
-2. **Native runtime verification** ✅ — 78 core tests + 8 identity + 8 assessment + real-origin persistence/reconstruction browser tests pass. Both profiles load, identity design preserved, assessment policy enforced. See pipelines/03_runtime/output/check.md (commit pending)
-3. Source integrity, permissions and aggregate analysis; audit segmentation and inventory.
-4. Demand-driven original context production, variant coverage and review. Resolve known beginner and confident-learner content gaps.
+2. **Native runtime verification** ✅ — 78 core tests + 8 identity + 8 assessment + real-origin persistence/reconstruction browser tests pass. Both profiles load, identity design preserved, assessment policy enforced. See pipelines/03_runtime/output/check.md (commit 9859422)
+3. **Corpus intelligence** — Source integrity, permissions and aggregate analysis; audit segmentation and inventory. See pipelines/01_corpus/CONTEXT.md (owner-gated: requires subtitle source or processing permission)
+4. **Demand-driven context production** — Six-stage pipeline: runtime demand identification → production planning → frame authoring → linguistic review → release integration → adaptive resume. Staged implementation (12–19 days estimated). Design: _factory/content/demand-driven-production.md. Addresses exhausted journey variants and diversity gaps without breaking immutable evidence or review gates. Text-only; audio remains owner-managed.
 5. Long-term continuity and delayed unfamiliar-context transfer; distinct character, lexical, grammatical and modality evidence. Owner-managed audio; no learner trials until authorized.
