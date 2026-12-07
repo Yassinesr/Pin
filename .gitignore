@@ -19,3 +19,6 @@ _factory/_index.md
 pipelines/*/output/*
 !pipelines/*/output/.gitkeep
 _tools/__pycache__/
+
+# Hill Climb execution state
+.climb/

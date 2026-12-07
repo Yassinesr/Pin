@@ -17,6 +17,7 @@
 | Run tests or dev environment | Root `package.json` + `tests/` |
 | Review technical architecture | `_factory/technical/` |
 | Access historical context | `_factory/_archive/milestones/` |
+| Execute scored improvement climb | `.claude/skills/hill-climb/` + `_factory/technical/engineering-verification.md` |
 
 ## Repository structure
 
