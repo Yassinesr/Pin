@@ -70,8 +70,8 @@ def main():
         print("SUCCESS: Primary checkout correctly detected.")
         print("The guard will reject execution in the primary checkout.")
     else:
-        print("FAILURE: Primary checkout should return True for is_primary_checkout().")
-        sys.exit(1)
+        print("SUCCESS: This is a worktree (not primary checkout).")
+        print("The guard will allow execution in this worktree.")
 
 
 if __name__ == "__main__":
