@@ -4,7 +4,7 @@ import type {Item,Release} from './content.js';
 import {prioritizedSupport,type LearnerResponse} from './learner-intelligence.js';
 export interface Journey {id:string;title:string;scene:string;purpose:string;opening:string;support:readonly string[];stretch:readonly string[];closing:string;priority:number;readiness:readonly string[];}
 export interface JourneyObservation {itemId:string;outcome:string;hintLevel:number;occurredAt:string;}
-export function allJourneys(r:Release):readonly ExperienceJourney[]{return r.journeys??EXPERIENCE_JOURNEYS;}
+export function allJourneys(r:Release):readonly ExperienceJourney[]{return r.journeys?[...EXPERIENCE_JOURNEYS,...r.journeys]:EXPERIENCE_JOURNEYS;}
 export const JOURNEYS:readonly Journey[]=[
  {id:'get-a-drink',title:'Getting a drink',scene:'At a café or someone’s home',purpose:'Understand a request for water and choose a fitting reply.',opening:'v2-request--beverage-water',support:['v2-drink-water','v2-i-drink-water','v2-you-drink-water'],stretch:['v2-you-drink-water'],closing:'v2-journey-water-close',priority:0,readiness:[]},
  {id:'friendly-encounter',title:'A friendly encounter',scene:'Meeting someone and offering help',purpose:'Understand a greeting, acknowledge someone and recognize a polite acceptance.',opening:'v2-greeting',support:['v2-thanks','v2-agreement'],stretch:['v2-thanks'],closing:'v2-journey-social-close',priority:1,readiness:[]},

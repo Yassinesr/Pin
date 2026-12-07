@@ -1,16 +1,28 @@
 import {nextExperienceStep,experienceHint} from '../learning-engine/experience-policy.js';
-import {EXPERIENCE_JOURNEYS} from '../learning-engine/journeys.js';
+import {EXPERIENCE_JOURNEYS,allJourneys} from '../learning-engine/journeys.js';
 import {journeyReasonText} from '../learning-engine/adaptive-journeys.js';
 import {journeyById,nextJourney,nextIntelligentJourney} from '../learning-engine/journeys.js';
 import {validateReconstruction} from '../learning-engine/reconstruct.js';
 import {classifyItem} from '../learning-engine/content.js';
+import {validateCompatibility,migrateLegacySnapshot} from '../learning-engine/compatibility.js';
 import type {Release} from '../learning-engine/content.js';
 import {CAP,item,introductionPending,type Snapshot,type Run} from '../learning-engine/session.js';
 const validDate=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 const integer=(v:unknown,lo:number,hi:number)=>typeof v==='number'&&Number.isInteger(v)&&v>=lo&&v<=hi;
 /** Defensive local backup validation. Integrity is not authenticity or proof of learner behavior. */
 export function validateSnapshot(raw:unknown,release:Release):Snapshot{
- const s=raw as Snapshot;if(!s||s.schema!==1||s.catalogId!==release.id||s.lineageId!==release.lineageId||!Number.isInteger(s.minLineageVersion)||s.minLineageVersion<1||s.minLineageVersion>release.lineageVersion||!integer(s.revision,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(s.history)||!Array.isArray(s.exposures)||!Array.isArray(s.completedPracticeDates)||!(s.lastCheckAt===null||validDate(s.lastCheckAt)))throw Error('Unsupported saved data');
+ // Support legacy schema-1 snapshots with releaseId
+ let s = raw as Snapshot;
+ if (s?.schema === 1 && !s.lineageId) {
+  s = migrateLegacySnapshot(raw, release);
+ }
+
+ if(!s||s.schema!==1||s.catalogId!==release.id||s.lineageId!==release.lineageId||!Number.isInteger(s.minLineageVersion)||s.minLineageVersion<1||s.minLineageVersion>release.lineageVersion||!integer(s.revision,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(s.history)||!Array.isArray(s.exposures)||!Array.isArray(s.completedPracticeDates)||!(s.lastCheckAt===null||validDate(s.lastCheckAt)))throw Error('Unsupported saved data');
+
+ // Validate compatibility
+ const compat = validateCompatibility(s, release);
+ if (!compat.compatible) throw Error(compat.reason);
+
  const families=new Set(release.items.map(q=>q.family));if(s.exposures.some(f=>!families.has(f))||new Set(s.exposures).size!==s.exposures.length||s.completedPracticeDates.some(x=>!validDate(x)))throw Error('Invalid saved history');
  if(s.preferences){const p=s.preferences;if(!['light','dark'].includes(p.theme)||typeof p.asked!=='boolean'||p.weeklyPlan!==null&&!integer(p.weeklyPlan,3,7)||p.summaryWeek!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(p.summaryWeek)||p.checkDeferredOn!==undefined&&(typeof p.checkDeferredOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.checkDeferredOn)))throw Error('Invalid preferences');}
  if(s.sampleSeen!==undefined&&typeof s.sampleSeen!=='boolean'||s.introducedTargets!==undefined&&(!Array.isArray(s.introducedTargets)||new Set(s.introducedTargets).size!==s.introducedTargets.length||s.introducedTargets.some(t=>!release.introductions?.[t])))throw Error('Invalid learning metadata');
@@ -23,7 +35,7 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
   const answered=new Set<string>();for(const e of r.events){const q=release.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);if(!q||!e.id||ids.has(e.id)||answered.has(e.itemId)||e.sessionId!==r.id||e.releaseId!==release.id||e.targetId!==q.targetId||e.familyId!==q.family||e.modality!==q.modality||!validDate(e.occurredAt)||!integer(e.hintLevel,0,3)||!e.firstAttempt||!['correct','incorrect','not_sure','skipped','technical_failure'].includes(e.outcome)||!['practice','first_look','check'].includes(e.mode)||q.bank!==(e.mode==='first_look'?'probe':e.mode)||classifyItem(q,e.response)!==e.outcome||!s.exposures.includes(q.family))throw Error('Invalid answer history');if(q.modality==='audio'&&(e.recordingId!==q.recordingId||e.voice!==q.voice))throw Error('Invalid audio history');ids.add(e.id);answered.add(e.itemId);}
   if(r.journeyReason!==undefined&&(!r.journeyId||!['learner-v1','practical-v2'].includes(r.journeyPolicy??'')||!Object.hasOwn(journeyReasonText,r.journeyReason)))throw Error('Invalid journey recommendation');
   if(r.journeyPolicy!==undefined&&(!['learner-v1','practical-v2'].includes(r.journeyPolicy)||!r.journeyId))throw Error('Invalid journey policy');
-  if(r.journeyId!==undefined){const j=journeyById(r.journeyId);if((r.journeyPolicy==='practical-v2')!==EXPERIENCE_JOURNEYS.some(x=>x.id===r.journeyId)||r.journeyPolicy==='practical-v2'&&release.experiencePolicy!=='practical-v2')throw Error('Invalid journey catalog');if(!j||release.learningPolicy!=='context-v2'||!['practice','review'].includes(r.stage)||r.probeComplete||r.checkComplete||r.introductions?.length||r.plan.length>6||r.events.some(e=>e.mode!=='practice')||r.events.length>r.plan.length||r.events.some((e,i)=>e.itemId!==r.plan[i]?.itemId)||r.plan.some((p,i)=>(r.journeyPolicy==='practical-v2'?nextExperienceStep(j,r.events.slice(0,i)):r.journeyPolicy==='learner-v1'?nextIntelligentJourney(j,r.events.slice(0,i),release.items):nextJourney(j,r.events.slice(0,i)))!==p.itemId))throw Error('Invalid saved practical journey');if(r.journeyPolicy==='practical-v2'&&(r.events.some((e,i)=>e.hintLevel<experienceHint(j,e.itemId,r.events.slice(0,i),r.journeyReason))||r.stage==='practice'&&r.hint<experienceHint(j,r.plan[r.cursor].itemId,r.events.slice(0,r.cursor),r.journeyReason)))throw Error('Invalid guided support history');}
+  if(r.journeyId!==undefined){const j=journeyById(r.journeyId,release);const experienceJourneys=allJourneys(release);if((r.journeyPolicy==='practical-v2')!==experienceJourneys.some(x=>x.id===r.journeyId)||r.journeyPolicy==='practical-v2'&&release.experiencePolicy!=='practical-v2')throw Error('Invalid journey catalog');if(!j||release.learningPolicy!=='context-v2'||!['practice','review'].includes(r.stage)||r.probeComplete||r.checkComplete||r.introductions?.length||r.plan.length>6||r.events.some(e=>e.mode!=='practice')||r.events.length>r.plan.length||r.events.some((e,i)=>e.itemId!==r.plan[i]?.itemId)||r.plan.some((p,i)=>(r.journeyPolicy==='practical-v2'?nextExperienceStep(j,r.events.slice(0,i)):r.journeyPolicy==='learner-v1'?nextIntelligentJourney(j,r.events.slice(0,i),release.items):nextJourney(j,r.events.slice(0,i)))!==p.itemId))throw Error('Invalid saved practical journey');if(r.journeyPolicy==='practical-v2'&&(r.events.some((e,i)=>e.hintLevel<experienceHint(j,e.itemId,r.events.slice(0,i),r.journeyReason))||r.stage==='practice'&&r.hint<experienceHint(j,r.plan[r.cursor].itemId,r.events.slice(0,r.cursor),r.journeyReason)))throw Error('Invalid guided support history');}
   if(r.probeComplete&&!r.events.some(e=>e.mode==='first_look'))throw Error('Invalid completed probe');if(r.checkComplete&&(r.stage!=='review'||r.events.length!==r.plan.length||r.events.some(e=>e.mode!=='check')))throw Error('Invalid completed check');
   if(['practice','first_look','check'].includes(r.stage)){const q=item(release,r.plan[r.cursor]);if(!introductionPending(r)&&!s.exposures.includes(q.family))throw Error('Missing exposure');const mode=r.stage;const committed=r.events.filter(e=>e.mode===mode);if(committed.length!==r.cursor+(r.feedback?1:0)||committed.some((e,i)=>e.itemId!==r.plan[i]?.itemId)||r.feedback&&mode!=='practice')throw Error('Cursor and history disagree');}
  }

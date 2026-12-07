@@ -1,12 +1,14 @@
 // Governing criterion: Does this make something the learner previously couldn't understand or use become genuinely accessible?
 import type {Release} from './content.js';
 import {classifyItem} from './content.js';
+import {validateEventProvenance} from './compatibility.js';
 import type {Event,Run} from './session.js';
 import {EXPERIENCE_JOURNEYS,JOURNEYS,journeyById,members,unaided,allJourneys,type Journey,type ExperienceJourney,type JourneyObservation} from './journeys.js';
 import type {Recommendation,JourneyReason} from './adaptive-journeys.js';
 const DAY=86400000;
 const links:Readonly<Record<string,string>>={'choose-a-drink':'get-a-drink','explain-a-choice':'choose-a-drink'};
-export function practicalGoal(id:string|undefined):string|undefined{
+export function practicalGoal(id:string|undefined,r?:Release):string|undefined{
+ if(r?.journeys){const found=r.journeys.find(j=>j.id===id);if(found)return found.goal;}
  return EXPERIENCE_JOURNEYS.find(j=>j.id===id)?.goal??JOURNEYS.find(j=>j.id===id)?.id;
 }
 export function nextExperienceStep(j:Journey,events:readonly JourneyObservation[]):string|undefined{
@@ -26,8 +28,9 @@ export function selectExperience(r:Release,eligible:readonly Event[],history:rea
  const available=new Map(r.items.filter(q=>q.context&&q.bank==='practice'&&q.modality==='written').map(q=>[q.id,q]));
  const seen=new Set<string>();
  const events=eligible.filter(e=>{
+  if(!validateEventProvenance(e,r))return false;
   const q=available.get(e.itemId),when=Date.parse(e.occurredAt);
-  if(!q||e.releaseId!==r.id||e.itemVersion!==q.version||e.familyId!==q.family||e.targetId!==q.targetId||e.modality!==q.modality||e.mode!=='practice'||!e.firstAttempt||!['correct','incorrect','not_sure'].includes(e.outcome)||!Number.isInteger(e.hintLevel)||e.hintLevel<0||e.hintLevel>3||!Number.isFinite(when)||when>now||seen.has(e.id))return false;
+  if(!q||e.itemVersion!==q.version||e.familyId!==q.family||e.targetId!==q.targetId||e.modality!==q.modality||e.mode!=='practice'||!e.firstAttempt||!['correct','incorrect','not_sure'].includes(e.outcome)||!Number.isInteger(e.hintLevel)||e.hintLevel<0||e.hintLevel>3||!Number.isFinite(when)||when>now||seen.has(e.id))return false;
   try{if(classifyItem(q,e.response)!==e.outcome)return false;}catch{return false;}
   seen.add(e.id);return true;
  });
