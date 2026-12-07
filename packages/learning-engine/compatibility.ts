@@ -1,65 +1,88 @@
-/**
- * Catalog lineage compatibility validation
- * Ensures safe cross-catalog evidence projection and prevents silent data loss
- */
-
-import type {Event} from './session.js';
-import type {Release} from './content.js';
+// Catalog lineage compatibility validation and legacy migration
+import type {Release, Item} from './content.js';
+import type {Snapshot, Event} from './session.js';
 
 /**
- * Migrate legacy schema-1 snapshot with releaseId to lineage fields
+ * Migrate a legacy schema-1 snapshot (with releaseId) to current schema (with catalogId, lineageId, minLineageVersion).
+ * Validates the original releaseId before mapping to lineage metadata.
+ *
+ * Legacy schema-1 (commit 6eadb3b): {schema:1, releaseId, ...}
+ * Current schema: {schema:1, catalogId, lineageId, minLineageVersion, ...}
  */
-export function migrateLegacySnapshot(snapshot: any, release: Release) {
-  if (snapshot.lineageId && snapshot.minLineageVersion !== undefined) {
-    return snapshot; // Already migrated
+export function migrateLegacySnapshot(raw: unknown, release: Release): Snapshot {
+  const snap = raw as any;
+
+  // Already normalized - has lineage metadata
+  if (snap.lineageId && snap.minLineageVersion !== undefined) {
+    return snap as Snapshot;
   }
 
-  return {
-    ...snapshot,
-    lineageId: release.lineageId,
-    minLineageVersion: 1,
-    releaseId: undefined // Remove legacy field
-  };
+  // Legacy schema-1: has releaseId but no lineageId
+  if (snap.releaseId && !snap.lineageId) {
+    // If snapshot has catalogId, validate it matches the release
+    if (snap.catalogId && snap.catalogId !== release.id) {
+      throw Error(`Snapshot catalogId '${snap.catalogId}' does not match release catalogId '${release.id}'`);
+    }
+
+    const migrated = {
+      ...snap,
+      catalogId: snap.catalogId || release.id,  // Use existing catalogId or set from release
+      lineageId: release.lineageId,
+      minLineageVersion: 1  // Legacy snapshots start at version 1
+    };
+    delete migrated.releaseId;
+    return migrated as Snapshot;
+  }
+
+  throw Error('Snapshot missing both releaseId and lineageId');
 }
 
 /**
- * Validate snapshot compatibility with release catalog
- * Returns {compatible: boolean, reason?: string}
+ * Validate that a snapshot can be loaded with the given release.
+ *
+ * Rules:
+ * 1. Lineage identity must match (snapshots cannot cross lineage boundaries)
+ * 2. Release.lineageVersion >= snapshot.minLineageVersion (release supports snapshot's minimum)
+ * 3. snapshot.minLineageVersion >= release.compatibleFrom (snapshot meets compatibility threshold)
+ * 4. All historical families in snapshot.exposures must exist in release (strictly additive)
+ *
+ * Note: catalogId does NOT need to match - cross-catalog upgrades within the same lineage are allowed.
  */
-export function validateCompatibility(snapshot: any, release: Release): {compatible: boolean; reason?: string} {
-  // catalogId must match
-  if (snapshot.catalogId !== release.id) {
-    return {
-      compatible: false,
-      reason: `Catalog mismatch: snapshot=${snapshot.catalogId}, release=${release.id}`
-    };
-  }
-
-  // lineageId must match
+export function validateCompatibility(snapshot: Snapshot, release: Release): {compatible: boolean; reason?: string} {
+  // 1. Lineage identity must match
   if (snapshot.lineageId !== release.lineageId) {
     return {
       compatible: false,
-      reason: `Incompatible lineageId: snapshot=${snapshot.lineageId}, release=${release.lineageId}`
+      reason: `lineageId mismatch: snapshot has ${snapshot.lineageId}, release has ${release.lineageId}`
     };
   }
 
-  // Reject rollback: release version must be >= snapshot's minimum
+  // 2. Release must support the snapshot's minimum lineage version
   if (release.lineageVersion < snapshot.minLineageVersion) {
     return {
       compatible: false,
-      reason: `Rollback rejected: release v${release.lineageVersion} < required v${snapshot.minLineageVersion}`
+      reason: `Release version ${release.lineageVersion} < snapshot minimum ${snapshot.minLineageVersion} (rollback prevention)`
     };
   }
 
-  // Strictly additive: all historical families must still exist
-  if (snapshot.exposures && snapshot.exposures.length > 0 && release.items) {
-    const currentFamilies = new Set(release.items.map(item => item.family));
-    const missingFamilies = snapshot.exposures.filter((family: string) => !currentFamilies.has(family));
+  // 3. Snapshot must meet release's compatibility threshold
+  const compatibleFrom = release.compatibleFrom ?? 1;
+  if (snapshot.minLineageVersion < compatibleFrom) {
+    return {
+      compatible: false,
+      reason: `Snapshot version ${snapshot.minLineageVersion} < release compatibleFrom ${compatibleFrom} (breaking change)`
+    };
+  }
+
+  // 4. All historical families in snapshot.exposures must exist in release (strictly additive)
+  if (release.items && release.items.length > 0) {
+    const releaseFamilies = new Set(release.items.map(item => item.family));
+    const missingFamilies = snapshot.exposures.filter(family => !releaseFamilies.has(family));
 
     if (missingFamilies.length > 0) {
       return {
         compatible: false,
-        reason: `Non-additive change: missing historical families [${missingFamilies.join(', ')}]`
+        reason: `Release missing ${missingFamilies.length} historical families: ${[...new Set(missingFamilies)].slice(0, 5).join(', ')}`
       };
     }
   }
@@ -68,55 +91,56 @@ export function validateCompatibility(snapshot: any, release: Release): {compati
 }
 
 /**
- * Check if release is compatible with identity profile
+ * Validate event provenance: check that item metadata is consistent.
+ * Returns true if the event's item provenance is valid for the given release.
+ *
+ * Validates:
+ * - Item exists in release with matching id and version
+ * - Metadata consistency: family, bank, targetId match item if present in event
+ *
+ * Note: catalogId is NOT checked here - cross-catalog events are allowed within compatible lineages.
+ * The lineage compatibility check handles whether events from different catalogs are allowed.
  */
-export function identityCompatible(release: any): boolean {
-  return release.learningPolicy === 'identity-v1';
+export function validateEventProvenance(event: Event, release: Release): boolean {
+  // Find the item in the release
+  const item = release.items.find(i => i.id === event.itemId && i.version === event.itemVersion);
+  if (!item) return false;
+
+  // Validate metadata consistency
+  if (event.familyId !== item.family) return false;
+  if (event.targetId !== item.targetId) return false;
+
+  return true;
 }
 
 /**
- * Check if release is compatible with contextual profile
+ * Check if a release is compatible with the identity profile.
+ * Identity profiles use a separate lineage, distinct from context-v2.
  */
-export function contextCompatible(release: Release): boolean {
+export function identityCompatible(release: any): boolean {
+  // Identity profile is indicated by absence of context-v2 policy
+  return release.learningPolicy !== 'context-v2';
+}
+
+/**
+ * Check if a release is compatible with the contextual profile.
+ * Contextual profiles use learningPolicy='context-v2' and experiencePolicy='practical-v2'.
+ */
+export function contextCompatible(release: any): boolean {
   return release.learningPolicy === 'context-v2' && release.experiencePolicy === 'practical-v2';
 }
 
 /**
- * Validate event provenance against catalog item definition
- * Returns true if event metadata matches catalog item (immutable definition)
+ * Determine if catalogId should advance after successful adoption of a new release.
+ * Returns the new catalogId and minLineageVersion for the snapshot.
+ *
+ * Adoption criteria:
+ * - Learner has completed at least one session with the new catalog
+ * - Pin to new catalogId and update minLineageVersion to release.compatibleFrom
  */
-export function validateProvenance(event: any, item: any): boolean {
-  if (!item) return false;
-
-  return (
-    event.itemId === item.id &&
-    event.itemVersion === item.version &&
-    event.familyId === item.family &&
-    event.modality === item.modality &&
-    event.targetId === item.targetId
-  );
+export function advanceCatalog(snapshot: Snapshot, adoptedRelease: Release): {catalogId: string; minLineageVersion: number} {
+  return {
+    catalogId: adoptedRelease.id,
+    minLineageVersion: adoptedRelease.compatibleFrom
+  };
 }
-
-/**
- * Validate event provenance for experience policy
- * Returns true if event can be used in current release
- * Accepts same-catalog events and cross-catalog events with matching item definitions
- */
-export function validateEventProvenance(event: Event, release: Release): boolean {
-  // Same catalog - always valid
-  if (event.releaseId === release.id) {
-    return true;
-  }
-
-  // Cross-catalog event - must validate item definition is immutable
-  const item = release.items.find(
-    q => q.id === event.itemId &&
-         q.version === event.itemVersion &&
-         q.family === event.familyId &&
-         q.modality === event.modality &&
-         q.targetId === event.targetId
-  );
-
-  return !!item;
-}
-

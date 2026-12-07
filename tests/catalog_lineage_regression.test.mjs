@@ -55,6 +55,33 @@ describe('Catalog Lineage Compatibility', ()=>{
    assert.equal(result.lineageId,'lineage-1','Should preserve existing lineageId');
    assert.equal(result.minLineageVersion,2,'Should preserve existing minLineageVersion');
   });
+
+  it('rejects legacy snapshot from unrelated release', ()=>{
+   const legacy={
+    schema:1,
+    catalogId:'unrelated-catalog',
+    releaseId:'unrelated-release-99',
+    revision:5,
+    history:[],
+    exposures:[],
+    completedPracticeDates:[],
+    lastCheckAt:null,
+    run:null
+   };
+
+   const release={
+    id:'catalog-2',
+    lineageId:'lineage-2',
+    lineageVersion:1
+   };
+
+   // Should throw because catalogId doesn't match release.id
+   assert.throws(
+    ()=>migrateLegacySnapshot(legacy,release),
+    /catalogId.*does not match/,
+    'Should reject snapshot from unrelated catalog'
+   );
+  });
  });
 
  describe('Compatibility validation', ()=>{
@@ -234,10 +261,10 @@ describe('Catalog Lineage Compatibility', ()=>{
    assert.ok(result.compatible,'Should accept forward-compatible backup');
   });
 
-  it('rejects backup with forged catalogId', ()=>{
+  it('allows catalog upgrade within same lineage', ()=>{
    const backup={
     schema:1,
-    catalogId:'forged-catalog', // Doesn't match release
+    catalogId:'catalog-1', // Old catalog
     lineageId:'lineage-1',
     minLineageVersion:1,
     revision:0,
@@ -249,15 +276,80 @@ describe('Catalog Lineage Compatibility', ()=>{
    };
 
    const release={
-    id:'catalog-1',
+    id:'catalog-2', // New catalog in same lineage
     lineageId:'lineage-1',
-    lineageVersion:1
+    lineageVersion:2,
+    compatibleFrom:1,
+    items:[]
    };
 
    const result=validateCompatibility(backup,release);
 
-   assert.ok(!result.compatible,'Should reject mismatched catalogId');
-   assert.ok(result.reason.toLowerCase().includes('catalog'),'Should mention catalogId in reason');
+   assert.ok(result.compatible,'Should allow cross-catalog upgrade in same lineage');
+  });
+
+  it('restores backup with cross-catalog historical events', async ()=>{
+   const {validateSnapshot,validateEventProvenance}=await import('../build/packages/learning-engine/compatibility.js');
+
+   const backup={
+    schema:1,
+    catalogId:'catalog-1',
+    lineageId:'lineage-1',
+    minLineageVersion:1,
+    revision:5,
+    history:[
+     {id:'evt-1',itemId:'item-1',itemVersion:1,familyId:'fam-1',targetId:'tgt-1',modality:'written',releaseId:'catalog-1',occurredAt:'2024-01-01T00:00:00Z',outcome:'correct',hintLevel:0,firstAttempt:true,responseClassification:'native-fluent'},
+     {id:'evt-2',itemId:'item-2',itemVersion:1,familyId:'fam-2',targetId:'tgt-2',modality:'written',releaseId:'catalog-2',occurredAt:'2024-01-02T00:00:00Z',outcome:'correct',hintLevel:0,firstAttempt:true,responseClassification:'native-fluent'} // cross-catalog event
+    ],
+    exposures:['fam-1','fam-2'],
+    completedPracticeDates:[],
+    lastCheckAt:null,
+    run:null
+   };
+
+   const release={
+    id:'catalog-3',
+    lineageId:'lineage-1',
+    lineageVersion:3,
+    compatibleFrom:1,
+    items:[
+     {id:'item-1',version:1,family:'fam-1',bank:'practice',targetId:'tgt-1',modality:'written',kind:'recognition'},
+     {id:'item-2',version:1,family:'fam-2',bank:'practice',targetId:'tgt-2',modality:'written',kind:'recognition'}
+    ]
+   };
+
+   // Snapshot compatibility should pass
+   const compat=validateCompatibility(backup,release);
+   assert.ok(compat.compatible,'Should accept backup with cross-catalog events');
+
+   // Event provenance validation should pass for both same-catalog and cross-catalog events
+   assert.ok(validateEventProvenance(backup.history[0],release),'Should validate same-catalog event');
+   assert.ok(validateEventProvenance(backup.history[1],release),'Should validate cross-catalog event if item still exists');
+  });
+
+  it('rejects forged event metadata', async ()=>{
+   const {validateEventProvenance}=await import('../build/packages/learning-engine/compatibility.js');
+
+   const release={
+    id:'catalog-1',
+    lineageId:'lineage-1',
+    lineageVersion:1,
+    items:[
+     {id:'item-1',version:1,family:'fam-1',bank:'practice',targetId:'tgt-1',modality:'written',kind:'recognition'}
+    ]
+   };
+
+   // Event with wrong familyId
+   const badFamily={id:'evt-1',itemId:'item-1',itemVersion:1,familyId:'wrong-family',targetId:'tgt-1',modality:'written',releaseId:'catalog-1',occurredAt:'2024-01-01T00:00:00Z',outcome:'correct',hintLevel:0,firstAttempt:true,responseClassification:'native-fluent'};
+   assert.ok(!validateEventProvenance(badFamily,release),'Should reject forged familyId');
+
+   // Event with wrong targetId
+   const badTarget={id:'evt-2',itemId:'item-1',itemVersion:1,familyId:'fam-1',targetId:'wrong-target',modality:'written',releaseId:'catalog-1',occurredAt:'2024-01-01T00:00:00Z',outcome:'correct',hintLevel:0,firstAttempt:true,responseClassification:'native-fluent'};
+   assert.ok(!validateEventProvenance(badTarget,release),'Should reject forged targetId');
+
+   // Event for non-existent item
+   const badItem={id:'evt-3',itemId:'non-existent',itemVersion:1,familyId:'fam-1',targetId:'tgt-1',modality:'written',releaseId:'catalog-1',occurredAt:'2024-01-01T00:00:00Z',outcome:'correct',hintLevel:0,firstAttempt:true,responseClassification:'native-fluent'};
+   assert.ok(!validateEventProvenance(badItem,release),'Should reject event for non-existent item');
   });
  });
 
