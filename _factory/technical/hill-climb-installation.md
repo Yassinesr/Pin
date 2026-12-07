@@ -209,11 +209,10 @@ Python 3.10.12
 
 ## Next steps (awaiting user review)
 
-1. **Review this installation report** — Confirm ICM compliance and proposed first climb
-2. **Choose first climb goal** — TypeScript strict mode vs test coverage vs other
-3. **Establish worktree workflow** — Manual commands vs automated wrapper
-4. **Execute first climb** — Prove full pipeline with review-free target
-5. **Document baseline metrics** — Review capacity, climb velocity, guard reliability
-6. **Authorize catalog lineage implementation** — Unblock compatibility architecture climb
+1. **Review this installation report** — Confirm ICM compliance
+2. **Establish worktree workflow** — Manual commands (git worktree add/remove)
+3. **Execute first climb** — Prove full pipeline
+4. **Document baseline metrics** — Review capacity, climb velocity, guard reliability
+5. **Authorize catalog lineage implementation** — Unblock compatibility architecture climb
 
 **Do not start first climb until installation reviewed.**

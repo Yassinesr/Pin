@@ -179,8 +179,7 @@ Rules for judges:
 - Never show judges which version is new. They grade the candidate against
   the references and the rubric, nothing else.
 - Every judge call costs tokens on every step. Capture at most 1280 px wide,
-  and only the states the rubric names. Pick a cheaper model with `--model`
-  when it agrees with the default on 3 sample states.
+  and only the states the rubric names.
 - Lock the rubric and references. If the rubric is wrong, say so and relock.
 - Look at the result yourself every few kept steps. Judges drift too.
 

@@ -35,7 +35,7 @@ All acceptance tests added or modified during a climb MUST undergo independent r
 - New tests added during setup are committed separately before the first `try`
 - Tests modified during the climb trigger a review gate
 - A separate reviewer (human or independent agent) validates test rigor before the first `try`
-- All changes to test files require explicit approval with `--review approved`
+- Approval must be an explicit independent review gate, not encoded in CLI syntax
 
 ### 3. Authorization for relocking
 
