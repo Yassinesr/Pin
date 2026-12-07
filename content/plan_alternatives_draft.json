@@ -1,0 +1,556 @@
+{
+  "id": "plan-alternatives-draft-1",
+  "status": "draft",
+  "purpose": "Enable learners to express future plans in varied authentic contexts beyond beverage-destination",
+  "diversityGroup": "plan-alternatives",
+  "created": "2026-12-07",
+  "senses": [
+    {
+      "id": "weekend",
+      "hanzi": "周末",
+      "pinyin": "zhōumò",
+      "gloss": "weekend",
+      "roles": ["time"]
+    },
+    {
+      "id": "saturday",
+      "hanzi": "星期六",
+      "pinyin": "xīngqīliù",
+      "gloss": "Saturday",
+      "roles": ["time"]
+    },
+    {
+      "id": "evening",
+      "hanzi": "晚上",
+      "pinyin": "wǎnshang",
+      "gloss": "evening",
+      "roles": ["time"]
+    },
+    {
+      "id": "afternoon",
+      "hanzi": "下午",
+      "pinyin": "xiàwǔ",
+      "gloss": "afternoon",
+      "roles": ["time"]
+    },
+    {
+      "id": "meet",
+      "hanzi": "见",
+      "pinyin": "jiàn",
+      "gloss": "meet / see",
+      "roles": ["action"]
+    },
+    {
+      "id": "rest",
+      "hanzi": "休息",
+      "pinyin": "xiūxi",
+      "gloss": "rest / take a break",
+      "roles": ["action"]
+    },
+    {
+      "id": "work",
+      "hanzi": "工作",
+      "pinyin": "gōngzuò",
+      "gloss": "work",
+      "roles": ["action"]
+    },
+    {
+      "id": "friend",
+      "hanzi": "朋友",
+      "pinyin": "péngyou",
+      "gloss": "friend",
+      "roles": ["person"]
+    },
+    {
+      "id": "colleague",
+      "hanzi": "同事",
+      "pinyin": "tóngshì",
+      "gloss": "colleague",
+      "roles": ["person"]
+    },
+    {
+      "id": "classmate",
+      "hanzi": "同学",
+      "pinyin": "tóngxué",
+      "gloss": "classmate",
+      "roles": ["person"]
+    },
+    {
+      "id": "watch",
+      "hanzi": "看",
+      "pinyin": "kàn",
+      "gloss": "watch / see",
+      "roles": ["action"]
+    },
+    {
+      "id": "movie",
+      "hanzi": "电影",
+      "pinyin": "diànyǐng",
+      "gloss": "movie / film",
+      "roles": ["activity"]
+    },
+    {
+      "id": "together",
+      "hanzi": "一起",
+      "pinyin": "yīqǐ",
+      "gloss": "together",
+      "roles": ["manner"]
+    },
+    {
+      "id": "need",
+      "hanzi": "需要",
+      "pinyin": "xūyào",
+      "gloss": "need to",
+      "roles": ["modal"]
+    },
+    {
+      "id": "must",
+      "hanzi": "得",
+      "pinyin": "děi",
+      "gloss": "must / have to",
+      "roles": ["modal"]
+    },
+    {
+      "id": "prepare",
+      "hanzi": "准备",
+      "pinyin": "zhǔnbèi",
+      "gloss": "prepare",
+      "roles": ["action"]
+    },
+    {
+      "id": "document",
+      "hanzi": "文件",
+      "pinyin": "wénjiàn",
+      "gloss": "document / file",
+      "roles": ["object"]
+    },
+    {
+      "id": "material",
+      "hanzi": "材料",
+      "pinyin": "cáiliào",
+      "gloss": "material",
+      "roles": ["object"]
+    },
+    {
+      "id": "maybe",
+      "hanzi": "可能",
+      "pinyin": "kěnéng",
+      "gloss": "maybe / possibly",
+      "roles": ["modal"]
+    },
+    {
+      "id": "plan",
+      "hanzi": "打算",
+      "pinyin": "dǎsuàn",
+      "gloss": "plan to",
+      "roles": ["modal"]
+    },
+    {
+      "id": "can",
+      "hanzi": "可以",
+      "pinyin": "kěyǐ",
+      "gloss": "can / may",
+      "roles": ["modal"]
+    },
+    {
+      "id": "arrange",
+      "hanzi": "安排",
+      "pinyin": "ānpái",
+      "gloss": "arrange / schedule",
+      "roles": ["action"]
+    },
+    {
+      "id": "meeting",
+      "hanzi": "会议",
+      "pinyin": "huìyì",
+      "gloss": "meeting",
+      "roles": ["event"]
+    }
+  ],
+  "frames": [
+    {
+      "id": "weekend-plan-rest",
+      "scene": "weekend",
+      "construction": "time-desire",
+      "sequence": [
+        "i",
+        "weekend",
+        "want",
+        "rest"
+      ],
+      "translation": "I want to rest this weekend.",
+      "targets": [
+        "weekend",
+        "want",
+        "rest"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "plan-alternatives",
+      "difficulty": "beginner",
+      "grammar": ["time", "desire"],
+      "context": "Expressing basic weekend intentions",
+      "alternatives": [
+        {
+          "sequence": ["i", "saturday", "want", "rest"],
+          "translation": "I want to rest on Saturday.",
+          "note": "More specific time reference"
+        },
+        {
+          "sequence": ["we", "weekend", "want", "rest"],
+          "translation": "We want to rest this weekend.",
+          "note": "Plural subject variant"
+        }
+      ],
+      "audioRequirements": {
+        "voices": ["neutral"],
+        "context": "casual plan announcement",
+        "pace": "moderate"
+      }
+    },
+    {
+      "id": "meeting-arrangement",
+      "scene": "social",
+      "construction": "time-modal-action-object",
+      "sequence": [
+        "we",
+        "can",
+        "tomorrow",
+        "evening",
+        "meet"
+      ],
+      "translation": "We can meet tomorrow evening.",
+      "targets": [
+        "can",
+        "tomorrow",
+        "evening",
+        "meet"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "plan-alternatives",
+      "difficulty": "beginner",
+      "grammar": ["modal", "time", "compound-time"],
+      "context": "Proposing a meeting time",
+      "alternatives": [
+        {
+          "sequence": ["we", "can", "tomorrow", "afternoon", "meet"],
+          "translation": "We can meet tomorrow afternoon.",
+          "note": "Different time of day"
+        },
+        {
+          "sequence": ["we", "can", "saturday", "meet"],
+          "translation": "We can meet on Saturday.",
+          "note": "Weekend arrangement"
+        }
+      ],
+      "audioRequirements": {
+        "voices": ["neutral", "friendly"],
+        "context": "coordination conversation",
+        "pace": "moderate"
+      }
+    },
+    {
+      "id": "weekend-activity-together",
+      "scene": "leisure",
+      "construction": "time-subject-modal-together-action-object",
+      "sequence": [
+        "weekend",
+        "we",
+        "can",
+        "together",
+        "watch",
+        "movie"
+      ],
+      "translation": "We can watch a movie together this weekend.",
+      "targets": [
+        "weekend",
+        "can",
+        "together",
+        "watch",
+        "movie"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "plan-alternatives",
+      "difficulty": "intermediate",
+      "grammar": ["time-fronting", "modal", "manner", "verb-object"],
+      "context": "Proposing shared leisure activity",
+      "alternatives": [
+        {
+          "sequence": ["tomorrow", "we", "can", "together", "eat", "meal"],
+          "translation": "We can have a meal together tomorrow.",
+          "note": "Different activity type"
+        },
+        {
+          "sequence": ["saturday", "evening", "we", "can", "together", "watch", "movie"],
+          "translation": "We can watch a movie together Saturday evening.",
+          "note": "More specific timing"
+        }
+      ],
+      "audioRequirements": {
+        "voices": ["friendly"],
+        "context": "casual invitation",
+        "pace": "moderate"
+      }
+    },
+    {
+      "id": "work-obligation-plan",
+      "scene": "work",
+      "construction": "time-modal-action-object",
+      "sequence": [
+        "i",
+        "tomorrow",
+        "must",
+        "prepare",
+        "document"
+      ],
+      "translation": "I have to prepare documents tomorrow.",
+      "targets": [
+        "tomorrow",
+        "must",
+        "prepare",
+        "document"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "announce-plan",
+      "diversityGroup": "plan-alternatives",
+      "difficulty": "intermediate",
+      "grammar": ["time", "modal-obligation", "verb-object"],
+      "context": "Stating work obligation",
+      "alternatives": [
+        {
+          "sequence": ["i", "tomorrow", "must", "prepare", "material"],
+          "translation": "I have to prepare materials tomorrow.",
+          "note": "Different object"
+        },
+        {
+          "sequence": ["i", "afternoon", "must", "prepare", "document"],
+          "translation": "I have to prepare documents in the afternoon.",
+          "note": "Different time specificity"
+        }
+      ],
+      "audioRequirements": {
+        "voices": ["neutral", "formal"],
+        "context": "work coordination",
+        "pace": "moderate"
+      }
+    },
+    {
+      "id": "meeting-person-plan",
+      "scene": "social",
+      "construction": "time-desire-action-slot",
+      "sequence": [
+        "i",
+        "tomorrow",
+        "want",
+        "meet",
+        "$person"
+      ],
+      "translation": "I want to meet {person} tomorrow.",
+      "targets": [
+        "tomorrow",
+        "want",
+        "meet",
+        "$person"
+      ],
+      "slots": {
+        "person": {
+          "role": "person",
+          "values": [
+            {
+              "sense": "friend",
+              "english": "a friend"
+            },
+            {
+              "sense": "colleague",
+              "english": "a colleague"
+            },
+            {
+              "sense": "classmate",
+              "english": "a classmate"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "plan-alternatives",
+      "difficulty": "intermediate",
+      "grammar": ["time", "desire", "verb-object"],
+      "context": "Expressing meeting intentions with varied social relationships",
+      "audioRequirements": {
+        "voices": ["neutral"],
+        "context": "stating personal plans",
+        "pace": "moderate"
+      }
+    }
+  ],
+  "practiceVariants": [
+    {
+      "baseFrame": "weekend-plan-rest",
+      "type": "practice",
+      "mandarin": "我周末想休息。",
+      "interpretation": "I want to rest this weekend.",
+      "alternatives": [
+        "I want to rest on Saturday.",
+        "We want to rest this weekend.",
+        "I want to work this weekend."
+      ],
+      "context": "Basic weekend plan expression",
+      "difficulty": "beginner"
+    },
+    {
+      "baseFrame": "meeting-arrangement",
+      "type": "practice",
+      "mandarin": "我们可以明天晚上见。",
+      "interpretation": "We can meet tomorrow evening.",
+      "alternatives": [
+        "We can meet tomorrow afternoon.",
+        "We can meet tomorrow morning.",
+        "We must meet tomorrow evening."
+      ],
+      "context": "Flexible meeting time proposal",
+      "difficulty": "beginner"
+    },
+    {
+      "baseFrame": "weekend-activity-together",
+      "type": "practice",
+      "mandarin": "周末我们可以一起看电影。",
+      "interpretation": "We can watch a movie together this weekend.",
+      "alternatives": [
+        "We can watch a movie together tomorrow.",
+        "We can have a meal together this weekend.",
+        "This weekend we have to watch a movie."
+      ],
+      "context": "Joint leisure activity proposal",
+      "difficulty": "intermediate"
+    },
+    {
+      "baseFrame": "work-obligation-plan",
+      "type": "practice",
+      "mandarin": "我明天得准备文件。",
+      "interpretation": "I have to prepare documents tomorrow.",
+      "alternatives": [
+        "I have to prepare materials tomorrow.",
+        "I want to prepare documents tomorrow.",
+        "I have to prepare documents today."
+      ],
+      "context": "Work obligation with necessity modal",
+      "difficulty": "intermediate"
+    },
+    {
+      "baseFrame": "meeting-person-plan",
+      "type": "practice",
+      "mandarin": "我明天想见朋友。",
+      "interpretation": "I want to meet a friend tomorrow.",
+      "alternatives": [
+        "I want to meet a colleague tomorrow.",
+        "I want to meet a classmate tomorrow.",
+        "I have to meet a friend tomorrow."
+      ],
+      "context": "Meeting plan with varied relationships",
+      "difficulty": "intermediate"
+    }
+  ],
+  "checkVariants": [
+    {
+      "baseFrame": "weekend-plan-rest",
+      "type": "assessment",
+      "mandarin": "她周末想休息。",
+      "interpretation": "She wants to rest this weekend.",
+      "alternatives": [
+        "She wants to rest on Saturday.",
+        "She needs to rest this weekend.",
+        "They want to rest this weekend."
+      ],
+      "context": "Weekend plan with third-person subject",
+      "difficulty": "beginner"
+    },
+    {
+      "baseFrame": "meeting-arrangement",
+      "type": "assessment",
+      "mandarin": "我们可以星期六见。",
+      "interpretation": "We can meet on Saturday.",
+      "alternatives": [
+        "We can meet on Sunday.",
+        "We can meet tomorrow.",
+        "You can meet on Saturday."
+      ],
+      "context": "Weekend meeting arrangement",
+      "difficulty": "beginner"
+    },
+    {
+      "baseFrame": "weekend-activity-together",
+      "type": "assessment",
+      "mandarin": "明天我们可以一起吃饭。",
+      "interpretation": "We can have a meal together tomorrow.",
+      "alternatives": [
+        "We can eat together today.",
+        "We can have a meal together this weekend.",
+        "We must have a meal together tomorrow."
+      ],
+      "context": "Joint meal arrangement",
+      "difficulty": "intermediate"
+    },
+    {
+      "baseFrame": "work-obligation-plan",
+      "type": "assessment",
+      "mandarin": "他下午得准备材料。",
+      "interpretation": "He has to prepare materials in the afternoon.",
+      "alternatives": [
+        "He has to prepare documents in the afternoon.",
+        "He wants to prepare materials in the afternoon.",
+        "He has to prepare materials tomorrow."
+      ],
+      "context": "Work obligation with specific timing",
+      "difficulty": "intermediate"
+    },
+    {
+      "baseFrame": "meeting-person-plan",
+      "type": "assessment",
+      "mandarin": "我明天想见同事。",
+      "interpretation": "I want to meet a colleague tomorrow.",
+      "alternatives": [
+        "I want to meet a friend tomorrow.",
+        "I want to meet a classmate tomorrow.",
+        "I have to meet a colleague tomorrow."
+      ],
+      "context": "Professional meeting plan",
+      "difficulty": "intermediate"
+    }
+  ],
+  "linguisticReviewRequirements": {
+    "status": "draft",
+    "needsReview": true,
+    "reviewScope": [
+      "Natural Mandarin expression verification",
+      "Collocation accuracy (得 vs 需要 vs 想 appropriateness)",
+      "Register appropriateness for contexts",
+      "Alternative plausibility verification"
+    ],
+    "hashBindingRequired": true,
+    "approvalGate": "Must receive native-speaker linguistic review before production use"
+  },
+  "coverageAnalysis": {
+    "capabilitiesEnabled": [
+      "Express weekend plans",
+      "Propose meeting times with flexibility",
+      "Suggest joint activities",
+      "State work obligations with necessity",
+      "Arrange meetings with varied social relationships"
+    ],
+    "linguisticCoverage": {
+      "timeExpressions": ["周末", "星期六", "晚上", "下午", "明天"],
+      "modals": ["想", "可以", "得", "需要", "打算", "可能"],
+      "activities": ["休息", "见", "工作", "看电影", "准备", "安排"],
+      "socialRoles": ["朋友", "同事", "同学"]
+    },
+    "difficultyProgression": "beginner (time + desire) → intermediate (modals, compound times, manner adverbs)",
+    "contextualDiversity": "weekend leisure, social coordination, work obligations"
+  }
+}
