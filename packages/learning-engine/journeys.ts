@@ -1,9 +1,10 @@
 // Pīn governing criterion: Does this make something the learner previously couldn't understand or use become genuinely accessible?
 // A journey is a bounded real-life intent, not a level, streak, or mastery claim.
-import type {Item} from './content.js';
+import type {Item,Release} from './content.js';
 import {prioritizedSupport,type LearnerResponse} from './learner-intelligence.js';
 export interface Journey {id:string;title:string;scene:string;purpose:string;opening:string;support:readonly string[];stretch:readonly string[];closing:string;priority:number;readiness:readonly string[];}
 export interface JourneyObservation {itemId:string;outcome:string;hintLevel:number;occurredAt:string;}
+export function allJourneys(r:Release):readonly ExperienceJourney[]{return r.journeys??EXPERIENCE_JOURNEYS;}
 export const JOURNEYS:readonly Journey[]=[
  {id:'get-a-drink',title:'Getting a drink',scene:'At a café or someone’s home',purpose:'Understand a request for water and choose a fitting reply.',opening:'v2-request--beverage-water',support:['v2-drink-water','v2-i-drink-water','v2-you-drink-water'],stretch:['v2-you-drink-water'],closing:'v2-journey-water-close',priority:0,readiness:[]},
  {id:'friendly-encounter',title:'A friendly encounter',scene:'Meeting someone and offering help',purpose:'Understand a greeting, acknowledge someone and recognize a polite acceptance.',opening:'v2-greeting',support:['v2-thanks','v2-agreement'],stretch:['v2-thanks'],closing:'v2-journey-social-close',priority:1,readiness:[]},
@@ -133,9 +134,17 @@ export const EXPERIENCE_JOURNEYS:readonly ExperienceJourney[]=[
     "readiness": []
   }
 ];
-export const journeyById=(id:string|undefined)=>[...JOURNEYS,...EXPERIENCE_JOURNEYS].find(j=>j.id===id);
+export function journeyById(id:string|undefined,r?:Release):Journey|ExperienceJourney|undefined{
+  if(r?.journeys){
+    const found=r.journeys.find(j=>j.id===id);
+    if(found)return found;
+  }
+  return [...JOURNEYS,...EXPERIENCE_JOURNEYS].find(j=>j.id===id);
+}
 export const unaided=(e:JourneyObservation|undefined)=>e?.outcome==='correct'&&e.hintLevel===0;
 export const members=(j:Journey)=>[j.opening,...new Set([...j.support,...j.stretch]),j.closing];
+
+
 export function chooseJourney(items:readonly Item[],observations:readonly JourneyObservation[],at:string):Journey|undefined{
  const available=new Set(items.filter(q=>q.context&&q.bank==='practice'&&q.modality==='written').map(q=>q.id));
  const latest=new Map(observations.map(e=>[e.itemId,e]));

@@ -2,7 +2,7 @@
 import type {Release} from './content.js';
 import {classifyItem} from './content.js';
 import type {Event,Run} from './session.js';
-import {EXPERIENCE_JOURNEYS,JOURNEYS,journeyById,members,unaided,type Journey,type ExperienceJourney,type JourneyObservation} from './journeys.js';
+import {EXPERIENCE_JOURNEYS,JOURNEYS,journeyById,members,unaided,allJourneys,type Journey,type ExperienceJourney,type JourneyObservation} from './journeys.js';
 import type {Recommendation,JourneyReason} from './adaptive-journeys.js';
 const DAY=86400000;
 const links:Readonly<Record<string,string>>={'choose-a-drink':'get-a-drink','explain-a-choice':'choose-a-drink'};
@@ -33,14 +33,14 @@ export function selectExperience(r:Release,eligible:readonly Event[],history:rea
  });
  const byId=new Map(events.map(e=>[e.id,e]));
  const attempts=history.flatMap(run=>{
-  const goal=practicalGoal(run.journeyId),j=journeyById(run.journeyId);
+  const goal=practicalGoal(run.journeyId),j=journeyById(run.journeyId,r);
   if(!goal||!j||run.stage!=='review')return [];
   const own=run.events.flatMap(e=>{const found=byId.get(e.id);return found&&found.sessionId===run.id&&members(j).includes(found.itemId)?[found]:[];});
   const last=own.at(-1);if(!last)return [];
   return [{goal,id:j.id,time:Date.parse(last.occurredAt),closing:own.find(e=>e.itemId===j.closing)}];
  }).sort((a,b)=>a.time-b.time);
  const exposed=new Set(exposures);
- const options=EXPERIENCE_JOURNEYS.filter(j=>members(j).every(id=>available.has(id))).flatMap(j=>{
+ const options=allJourneys(r).filter(j=>members(j).every(id=>available.has(id))).flatMap(j=>{
   const own=attempts.filter(a=>a.goal===j.goal),last=own.at(-1),bridge=links[j.goal];
   const linked=bridge?attempts.filter(a=>a.goal===bridge).at(-1):undefined;
   const ready=!bridge||!!last||!!linked&&!!unaided(linked.closing);
