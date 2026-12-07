@@ -14,6 +14,22 @@ of real data, go under `.hill-climb/<name>/data/`, which kits skip.
 
 `$JUDGE` below is the absolute path of `scripts/judge.py`, next to `climb.py`.
 
+## Correct CLI usage
+
+All Hill Climb commands use `python3 climb.py` (not `climb.py` directly) with the full path:
+
+```bash
+python3 "$CLIMB" init <name> --goal "..." --check "<command>" --direction min|max
+python3 "$CLIMB" try <idea>
+python3 "$CLIMB" status [name]
+python3 "$CLIMB" holdout <name>
+python3 "$CLIMB" relock [name] --why "<reason>"
+```
+
+The `--check` argument is required and repeatable. The `--direction` argument
+must be `min` (lower is better) or `max` (higher is better). The `--goal` is
+a human-readable description of what the check measures.
+
 ## Exact match: ports, rewrites, clones
 
 This is the strongest check there is. Run the same inputs through the real
