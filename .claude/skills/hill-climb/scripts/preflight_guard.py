@@ -10,72 +10,59 @@ Never deletes files or directories.
 Never modifies Git branches.
 """
 
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 
 def is_primary_checkout():
-    """Check if we're in the primary checkout (not a linked worktree)."""
-    # Get repository root
-    result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        capture_output=True,
-        text=True,
-        check=True
-    )
-    repo_root = Path(result.stdout.strip())
+    """
+    Detect primary checkout by comparing git directories.
 
-    # Get the current worktree path
-    result = subprocess.run(
-        ["git", "rev-parse", "--show-prefix"],
-        capture_output=True,
-        text=True,
-        check=True
-    )
-    prefix = result.stdout.strip()
+    In a linked worktree:
+    - .git is a file pointing to commondir
+    - git-common-dir returns the shared objects directory
 
-    # In primary checkout, the worktree root == repo root and prefix is empty
-    # In a linked worktree, prefix contains the worktree path component
-    return prefix == ""
+    In the primary checkout:
+    - .git is a directory
+    - git-common-dir equals git-dir
 
-
-def get_worktree_info():
-    """Get information about the current worktree from Git metadata."""
+    Returns True if we're in the primary checkout, False if in a linked worktree.
+    """
     try:
+        # Get the absolute path to .git directory
         result = subprocess.run(
-            ["git", "worktree", "list", "--porcelain"],
+            ["git", "rev-parse", "--absolute-git-dir"],
             capture_output=True,
-            text=True
+            text=True,
+            check=True
         )
-        if result.returncode != 0:
-            return None
+        git_dir = Path(result.stdout.strip()).resolve()
 
-        # Parse worktree list output
-        worktrees = []
-        current = {}
-        for line in result.stdout.strip().split('\n'):
-            if line.startswith('worktree '):
-                if current:
-                    worktrees.append(current)
-                current = {'path': line[len('worktree '):].strip()}
-            elif line.startswith('HEAD '):
-                current['head'] = line[len('HEAD '):].strip()
-            elif line.startswith('branch '):
-                current['branch'] = line[len('branch '):].strip()
-        if current:
-            worktrees.append(current)
+        # Get the absolute path to the common directory
+        result = subprocess.run(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        git_common_dir = Path(result.stdout.strip()).resolve()
 
-        return worktrees
-    except Exception:
-        return None
+        # In primary checkout, git-dir and git-common-dir are the same
+        # In a linked worktree, git-dir points to a per-worktree location
+        # and git-common-dir points to the shared objects directory
+        return git_dir == git_common_dir
+    except subprocess.CalledProcessError as e:
+        print(f"Error: Git command failed: {e.stderr.strip()}", file=sys.stderr)
+        sys.exit(1)
+    except Exception as e:
+        print(f"Error: Failed to detect worktree: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 def main():
-    # Get script directory (where this guard is located)
+    # Get script directory (where this guard and climb.py are located)
     script_dir = Path(__file__).resolve().parent
-    # climb.py is in the same directory as this guard
     climb_script = script_dir / "climb.py"
 
     if not climb_script.exists():
@@ -91,20 +78,52 @@ def main():
         print("  python3 .claude/skills/hill-climb/scripts/preflight_guard.py init ...", file=sys.stderr)
         sys.exit(1)
 
-    # Verify we're in a linked worktree by checking for .git reference
+    # Verify we're in a linked worktree by checking .git is a file
     git_dir = Path(".git")
-    if not git_dir.is_dir() or not (git_dir / "commondir").exists():
-        # Check if .git is a file pointing to a worktree
-        if not git_dir.is_file():
-            print("Error: Not in a Git repository or worktree.", file=sys.stderr)
+    if not git_dir.exists():
+        print("Error: Not in a Git repository.", file=sys.stderr)
+        sys.exit(1)
+    if not git_dir.is_file():
+        # Could still be a worktree with .git as directory pointing elsewhere
+        # Check if it's a gitdir file (for worktrees created before 2.5)
+        try:
+            with open(git_dir, 'r') as f:
+                content = f.read().strip()
+                if content.startswith("gitdir:"):
+                    # This is a gitdir file, we're in a worktree
+                    pass
+                else:
+                    print("Error: .git is not a valid git directory or worktree reference.", file=sys.stderr)
+                    sys.exit(1)
+        except Exception:
+            print("Error: Cannot read .git directory.", file=sys.stderr)
             sys.exit(1)
 
-    # Get worktree information
-    worktrees = get_worktree_info()
-    if worktrees:
-        for wt in worktrees:
-            print(f"Worktree: {wt.get('path', 'unknown')}")
-            print(f"  Branch: {wt.get('branch', 'detached')}")
+    # Get worktree information for logging
+    try:
+        result = subprocess.run(
+            ["git", "worktree", "list", "--porcelain"],
+            capture_output=True,
+            text=True
+        )
+        if result.returncode == 0:
+            worktree_path = None
+            branch = None
+            for line in result.stdout.strip().split('\n'):
+                if line.startswith('worktree '):
+                    worktree_path = line[len('worktree '):].strip()
+                elif line.startswith('HEAD '):
+                    head = line[len('HEAD '):].strip()
+                    branch = head if not head.startswith("ref:") else head[4:]
+                elif line.startswith('branch '):
+                    branch = line[len('branch '):].strip()
+            if worktree_path:
+                print(f"Worktree: {worktree_path}")
+                if branch:
+                    print(f"  Branch: {branch}")
+    except Exception:
+        # Non-fatal, just don't print worktree info
+        pass
 
     # Invoke climb.py with all arguments forwarded
     cmd = [sys.executable, str(climb_script)] + sys.argv[1:]
