@@ -1,0 +1,719 @@
+{
+  "version": "practical-v2-audio-requirements",
+  "generatedDate": "2026-12-07",
+  "sourceContent": "practical_expansion_v2_expanded.json",
+  "totalRecordings": 56,
+  "voiceRoles": {
+    "A": "Practice voice (conversational, clear)",
+    "B": "Reserved for dialogues",
+    "C": "Reserved for assessment probes"
+  },
+  "recordings": [
+    {
+      "id": "practical-v2-001",
+      "frameId": "ask-price",
+      "slotValues": {},
+      "transcript": "这个多少钱？",
+      "pinyin": "zhège duōshao qián",
+      "translation": "How much is this?",
+      "voice": "A",
+      "scene": "shopping",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-002",
+      "frameId": "request-two-bottles",
+      "slotValues": {
+        "beverage": "water"
+      },
+      "transcript": "我要两瓶水。",
+      "pinyin": "wǒ yào liǎng píng shuǐ",
+      "translation": "I need two bottles of water.",
+      "voice": "A",
+      "scene": "convenience-store",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-003",
+      "frameId": "request-two-bottles",
+      "slotValues": {
+        "beverage": "juice"
+      },
+      "transcript": "我要两瓶果汁。",
+      "pinyin": "wǒ yào liǎng píng guǒzhī",
+      "translation": "I need two bottles of juice.",
+      "voice": "A",
+      "scene": "convenience-store",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-004",
+      "frameId": "request-two-bottles",
+      "slotValues": {
+        "beverage": "milk"
+      },
+      "transcript": "我要两瓶牛奶。",
+      "pinyin": "wǒ yào liǎng píng niúnǎi",
+      "translation": "I need two bottles of milk.",
+      "voice": "A",
+      "scene": "convenience-store",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-005",
+      "frameId": "request-give-three-cups",
+      "slotValues": {
+        "beverage": "coffee"
+      },
+      "transcript": "给我三杯咖啡。",
+      "pinyin": "gěi wǒ sān bēi kāfēi",
+      "translation": "Give me three cups of coffee.",
+      "voice": "A",
+      "scene": "cafe",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-006",
+      "frameId": "request-give-three-cups",
+      "slotValues": {
+        "beverage": "tea"
+      },
+      "transcript": "给我三杯茶。",
+      "pinyin": "gěi wǒ sān bēi chá",
+      "translation": "Give me three cups of tea.",
+      "voice": "A",
+      "scene": "cafe",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-007",
+      "frameId": "request-give-three-cups",
+      "slotValues": {
+        "beverage": "milk"
+      },
+      "transcript": "给我三杯牛奶。",
+      "pinyin": "gěi wǒ sān bēi niúnǎi",
+      "translation": "Give me three cups of milk.",
+      "voice": "A",
+      "scene": "cafe",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-008",
+      "frameId": "too-expensive",
+      "slotValues": {},
+      "transcript": "太贵了。",
+      "pinyin": "tài guì le",
+      "translation": "It's too expensive.",
+      "voice": "A",
+      "scene": "shopping",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-009",
+      "frameId": "food-order-request",
+      "slotValues": {
+        "food": "rice"
+      },
+      "transcript": "来份米饭。",
+      "pinyin": "lái fèn mǐfàn",
+      "translation": "Bring (me) one serving of rice.",
+      "voice": "A",
+      "scene": "restaurant",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-010",
+      "frameId": "food-order-request",
+      "slotValues": {
+        "food": "noodles"
+      },
+      "transcript": "来份面条。",
+      "pinyin": "lái fèn miàntiáo",
+      "translation": "Bring (me) one serving of noodles.",
+      "voice": "A",
+      "scene": "restaurant",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-011",
+      "frameId": "food-order-request",
+      "slotValues": {
+        "food": "dish"
+      },
+      "transcript": "来份菜。",
+      "pinyin": "lái fèn cài",
+      "translation": "Bring (me) one serving of dish / vegetable.",
+      "voice": "A",
+      "scene": "restaurant",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-012",
+      "frameId": "ask-spicy",
+      "slotValues": {},
+      "transcript": "这个菜辣吗？",
+      "pinyin": "zhège cài là ma",
+      "translation": "Is this dish spicy?",
+      "voice": "A",
+      "scene": "restaurant",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-013",
+      "frameId": "how-to-go",
+      "slotValues": {
+        "destination": "subway"
+      },
+      "transcript": "怎么去地铁站？",
+      "pinyin": "zěnme qù dìtiězhàn",
+      "translation": "How do I get to the subway station?",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-014",
+      "frameId": "how-to-go",
+      "slotValues": {
+        "destination": "library"
+      },
+      "transcript": "怎么去图书馆？",
+      "pinyin": "zěnme qù túshūguǎn",
+      "translation": "How do I get to the library?",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-015",
+      "frameId": "how-to-go",
+      "slotValues": {
+        "destination": "market"
+      },
+      "transcript": "怎么去超市？",
+      "pinyin": "zěnme qù chāoshì",
+      "translation": "How do I get to the supermarket?",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-016",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "morning-time",
+        "destination": "library"
+      },
+      "transcript": "早上我要去图书馆。",
+      "pinyin": "zǎoshang wǒ yào qù túshūguǎn",
+      "translation": "{time-of-day} I want to go to the library.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-017",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "morning-time",
+        "destination": "market"
+      },
+      "transcript": "早上我要去超市。",
+      "pinyin": "zǎoshang wǒ yào qù chāoshì",
+      "translation": "{time-of-day} I want to go to the supermarket.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-018",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "morning-time",
+        "destination": "school"
+      },
+      "transcript": "早上我要去学校。",
+      "pinyin": "zǎoshang wǒ yào qù xuéxiào",
+      "translation": "{time-of-day} I want to go to the school.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-019",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "afternoon",
+        "destination": "library"
+      },
+      "transcript": "下午我要去图书馆。",
+      "pinyin": "xiàwǔ wǒ yào qù túshūguǎn",
+      "translation": "{time-of-day} I want to go to the library.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-020",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "afternoon",
+        "destination": "market"
+      },
+      "transcript": "下午我要去超市。",
+      "pinyin": "xiàwǔ wǒ yào qù chāoshì",
+      "translation": "{time-of-day} I want to go to the supermarket.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-021",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "afternoon",
+        "destination": "school"
+      },
+      "transcript": "下午我要去学校。",
+      "pinyin": "xiàwǔ wǒ yào qù xuéxiào",
+      "translation": "{time-of-day} I want to go to the school.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-022",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "evening-time",
+        "destination": "library"
+      },
+      "transcript": "晚上我要去图书馆。",
+      "pinyin": "wǎnshang wǒ yào qù túshūguǎn",
+      "translation": "{time-of-day} I want to go to the library.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-023",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "evening-time",
+        "destination": "market"
+      },
+      "transcript": "晚上我要去超市。",
+      "pinyin": "wǎnshang wǒ yào qù chāoshì",
+      "translation": "{time-of-day} I want to go to the supermarket.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-024",
+      "frameId": "plan-time-destination",
+      "slotValues": {
+        "time-of-day": "evening-time",
+        "destination": "school"
+      },
+      "transcript": "晚上我要去学校。",
+      "pinyin": "wǎnshang wǒ yào qù xuéxiào",
+      "translation": "{time-of-day} I want to go to the school.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-025",
+      "frameId": "greeting-morning",
+      "slotValues": {},
+      "transcript": "早上好！",
+      "pinyin": "zǎoshang hǎo",
+      "translation": "Good morning!",
+      "voice": "A",
+      "scene": "morning-encounter",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-026",
+      "frameId": "greeting-evening",
+      "slotValues": {},
+      "transcript": "晚上好！",
+      "pinyin": "wǎnshang hǎo",
+      "translation": "Good evening!",
+      "voice": "A",
+      "scene": "evening-encounter",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-027",
+      "frameId": "greeting-how-are-you",
+      "slotValues": {},
+      "transcript": "你好吗？",
+      "pinyin": "nǐ hǎo ma",
+      "translation": "How are you?",
+      "voice": "A",
+      "scene": "casual-encounter",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-028",
+      "frameId": "clarify-repeat",
+      "slotValues": {},
+      "transcript": "请再说一遍。",
+      "pinyin": "qǐng zài shuō yí biàn",
+      "translation": "Please say that again.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-029",
+      "frameId": "clarify-slower",
+      "slotValues": {},
+      "transcript": "请说慢一点一点。",
+      "pinyin": "qǐng shuō màn yí diǎn yìdiǎn",
+      "translation": "Please speak a little slower.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-030",
+      "frameId": "decline-no-need",
+      "slotValues": {},
+      "transcript": "不用谢谢。",
+      "pinyin": "búyòng xièxie",
+      "translation": "No need, thanks.",
+      "voice": "A",
+      "scene": "offer-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-031",
+      "frameId": "decline-cannot",
+      "slotValues": {},
+      "transcript": "我不能。",
+      "pinyin": "wǒ bù néng",
+      "translation": "I can't.",
+      "voice": "A",
+      "scene": "invitation-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-032",
+      "frameId": "decline-next-time",
+      "slotValues": {},
+      "transcript": "下次吧。",
+      "pinyin": "xià cì ba",
+      "translation": "Maybe next time.",
+      "voice": "A",
+      "scene": "invitation-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-033",
+      "frameId": "agree-no-problem",
+      "slotValues": {},
+      "transcript": "没问题。",
+      "pinyin": "méi wèntí",
+      "translation": "No problem.",
+      "voice": "A",
+      "scene": "request-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-034",
+      "frameId": "agree-fine",
+      "slotValues": {},
+      "transcript": "行。",
+      "pinyin": "xíng",
+      "translation": "Fine. / Okay.",
+      "voice": "A",
+      "scene": "suggestion-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-035",
+      "frameId": "agree-correct",
+      "slotValues": {},
+      "transcript": "对。",
+      "pinyin": "duì",
+      "translation": "Right. / Correct.",
+      "voice": "A",
+      "scene": "confirmation-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-036",
+      "frameId": "thank-polite",
+      "slotValues": {},
+      "transcript": "谢谢您。",
+      "pinyin": "xièxie nín",
+      "translation": "Thank you (polite).",
+      "voice": "A",
+      "scene": "formal-thanks",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-037",
+      "frameId": "thank-response-welcome",
+      "slotValues": {},
+      "transcript": "不客气。",
+      "pinyin": "bú kèqi",
+      "translation": "You're welcome.",
+      "voice": "A",
+      "scene": "thanks-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-038",
+      "frameId": "thank-response-no-matter",
+      "slotValues": {},
+      "transcript": "没事。",
+      "pinyin": "méi shì",
+      "translation": "It's nothing. / No problem.",
+      "voice": "A",
+      "scene": "thanks-response",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-039",
+      "frameId": "apologize-excuse-me",
+      "slotValues": {},
+      "transcript": "不好意思。",
+      "pinyin": "bù hǎoyìsi",
+      "translation": "Excuse me. / Sorry.",
+      "voice": "A",
+      "scene": "interruption",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-040",
+      "frameId": "preference-like-food",
+      "slotValues": {
+        "food": "rice"
+      },
+      "transcript": "我喜欢吃米饭。",
+      "pinyin": "wǒ xǐhuan chī mǐfàn",
+      "translation": "I like to eat rice.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-041",
+      "frameId": "preference-like-food",
+      "slotValues": {
+        "food": "noodles"
+      },
+      "transcript": "我喜欢吃面条。",
+      "pinyin": "wǒ xǐhuan chī miàntiáo",
+      "translation": "I like to eat noodles.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-042",
+      "frameId": "preference-like-food",
+      "slotValues": {
+        "food": "dish"
+      },
+      "transcript": "我喜欢吃菜。",
+      "pinyin": "wǒ xǐhuan chī cài",
+      "translation": "I like to eat dish / vegetable.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-043",
+      "frameId": "preference-hot-drink",
+      "slotValues": {
+        "beverage": "tea"
+      },
+      "transcript": "我要热茶。",
+      "pinyin": "wǒ yào rè chá",
+      "translation": "I want hot tea.",
+      "voice": "A",
+      "scene": "cafe",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-044",
+      "frameId": "preference-hot-drink",
+      "slotValues": {
+        "beverage": "water"
+      },
+      "transcript": "我要热水。",
+      "pinyin": "wǒ yào rè shuǐ",
+      "translation": "I want hot water.",
+      "voice": "A",
+      "scene": "cafe",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-045",
+      "frameId": "preference-hot-drink",
+      "slotValues": {
+        "beverage": "milk"
+      },
+      "transcript": "我要热牛奶。",
+      "pinyin": "wǒ yào rè niúnǎi",
+      "translation": "I want hot milk.",
+      "voice": "A",
+      "scene": "cafe",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-046",
+      "frameId": "direction-go-straight",
+      "slotValues": {},
+      "transcript": "直走。",
+      "pinyin": "zhí zǒu",
+      "translation": "Go straight.",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-047",
+      "frameId": "direction-turn",
+      "slotValues": {
+        "direction": "left"
+      },
+      "transcript": "转左。",
+      "pinyin": "zhuǎn zuǒ",
+      "translation": "Turn left.",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-048",
+      "frameId": "direction-turn",
+      "slotValues": {
+        "direction": "right"
+      },
+      "transcript": "转右。",
+      "pinyin": "zhuǎn yòu",
+      "translation": "Turn right.",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-049",
+      "frameId": "ask-distance",
+      "slotValues": {
+        "destination": "subway"
+      },
+      "transcript": "地铁站远吗？",
+      "pinyin": "dìtiězhàn yuǎn ma",
+      "translation": "Is subway station far?",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-050",
+      "frameId": "ask-distance",
+      "slotValues": {
+        "destination": "library"
+      },
+      "transcript": "图书馆远吗？",
+      "pinyin": "túshūguǎn yuǎn ma",
+      "translation": "Is library far?",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-051",
+      "frameId": "ask-distance",
+      "slotValues": {
+        "destination": "market"
+      },
+      "transcript": "超市远吗？",
+      "pinyin": "chāoshì yuǎn ma",
+      "translation": "Is supermarket far?",
+      "voice": "A",
+      "scene": "street",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-052",
+      "frameId": "time-meeting",
+      "slotValues": {
+        "time-of-day": "morning-time"
+      },
+      "transcript": "早上见面。",
+      "pinyin": "zǎoshang jiàn miàn",
+      "translation": "Meet in the time.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-053",
+      "frameId": "time-meeting",
+      "slotValues": {
+        "time-of-day": "afternoon"
+      },
+      "transcript": "下午见面。",
+      "pinyin": "xiàwǔ jiàn miàn",
+      "translation": "Meet in the time.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-054",
+      "frameId": "time-meeting",
+      "slotValues": {
+        "time-of-day": "evening-time"
+      },
+      "transcript": "晚上见面。",
+      "pinyin": "wǎnshang jiàn miàn",
+      "translation": "Meet in the time.",
+      "voice": "A",
+      "scene": "planning",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-055",
+      "frameId": "preference-dislike",
+      "slotValues": {
+        "food": "spicy"
+      },
+      "transcript": "我不喜欢辣。",
+      "pinyin": "wǒ bù xǐhuan là",
+      "translation": "I don't like spicy.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    },
+    {
+      "id": "practical-v2-056",
+      "frameId": "preference-dislike",
+      "slotValues": {
+        "food": "cold"
+      },
+      "transcript": "我不喜欢冷。",
+      "pinyin": "wǒ bù xǐhuan lěng",
+      "translation": "I don't like cold.",
+      "voice": "A",
+      "scene": "conversation",
+      "status": "pending_recording"
+    }
+  ],
+  "notes": [
+    "All recordings await owner-managed voice generation",
+    "No live TTS in runtime - recordings must be pre-generated and reviewed",
+    "Transcripts match compiled content exactly to prevent drift",
+    "Voice A used consistently for practice content",
+    "Asset placeholders required for integration testing"
+  ]
+}
