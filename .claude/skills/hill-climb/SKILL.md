@@ -65,9 +65,8 @@ back when it asks me something or when it is done. Work for that:
 
 - Don't stop to give updates. The only messages I read are the card, a
   question I must answer, and the report.
-- Ask with the harness's question tool (`AskUserQuestion` in Claude Code,
-  `request_user_input` in Codex), so the thread shows it needs me. Without
-  one, end the turn with the question.
+- Ask with the harness's question tool (`AskUserQuestion`), so the thread
+  shows it needs me. Without one, end the turn with the question.
 - Keep the state on disk (`status`, `notes.md`), not in chat.
 
 Wall-clock time is the cost I care about. Finish as fast as the goal
@@ -137,9 +136,9 @@ hard-code a name:
 
 | Tier | Example | Use it for |
 | --- | --- | --- |
-| Fast | the cheapest model, like a Haiku or mini class | Reading code, finding harnesses, summarizing logs |
-| Mid | a Sonnet class model | Proposing next ideas from the profile and the log |
-| Frontier | the strongest model, like an Opus class | The blocker review and the final review |
+| Fast | the cheapest available model | Reading code, finding harnesses, summarizing logs |
+| Mid | a mid-tier model | Proposing next ideas from the profile and the log |
+| Frontier | the strongest available model | The blocker review and the final review |
 
 - **Only you write in the climb tree.** `try` resets it, so a helper that
   edits it loses its work. A helper may read, or draft a fix in its own

@@ -158,8 +158,7 @@ python3 "$JUDGE" --rubric .hill-climb/ui/rubric.md \
 
 Rules for judges:
 
-- Use judges from more than one provider. A model grading its own family's
-  work is too kind. The default panel is `claude,codex`.
+- Use judges from multiple providers when possible. A model grading its own family's work can be overly generous.
 - Use `--rounds 2` or more and set `--min-gain` to at least 0.5. Judges are noisy.
 - Never show judges which version is new. They grade the candidate against
   the references and the rubric, nothing else.

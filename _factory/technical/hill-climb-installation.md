@@ -20,12 +20,9 @@
     ├── climb.py          # Main climb orchestrator (Unix/WSL only)
     └── judge.py          # Score parser and comparison logic
 
-.agents/skills/hill-climb/
-└── skill.json            # Codex routing adapter (loads canonical SKILL.md)
-
 _factory/technical/
-├── engineering-verification.md   # Pīn-specific verification policy (NEW)
-└── hill-climb-installation.md    # This report (NEW)
+├── engineering-verification.md   # Pīn-specific verification policy
+└── hill-climb-installation.md    # This report
 ```
 
 ---
@@ -40,7 +37,7 @@ _factory/technical/
 
 ## Files added and modified
 
-### Added files (7)
+### Added files (6)
 
 1. `.claude/skills/hill-climb/LICENSE` — MIT license from upstream
 2. `.claude/skills/hill-climb/SKILL.md` — Canonical implementation (27,321 bytes)
@@ -48,8 +45,7 @@ _factory/technical/
 4. `.claude/skills/hill-climb/references/checks.md` — Check patterns
 5. `.claude/skills/hill-climb/scripts/climb.py` — Main orchestrator
 6. `.claude/skills/hill-climb/scripts/judge.py` — Score parser
-7. `.agents/skills/hill-climb/skill.json` — Codex adapter (202 bytes)
-8. `_factory/technical/engineering-verification.md` — Verification policy (7,511 bytes)
+7. `_factory/technical/engineering-verification.md` — Verification policy (13KB)
 
 ### Modified files (2)
 
@@ -57,7 +53,7 @@ _factory/technical/
 2. `.gitignore:24` — Added `.climb/` exclusion for execution state
 
 **Total addition:** ~35KB canonical implementation + policy documentation  
-**No modifications to upstream:** Canonical copy preserved
+**No modifications to upstream:** Canonical copy preserved, Codex removed to support Claude Code only
 
 ---
 
@@ -73,10 +69,10 @@ _factory/technical/
 
 ### ✅ Load discipline
 
-- **Lazy loading:** Hill Climb skill loads only when invoked
-- **Governing context:** Adapter enforces loading criterion + verification policy before execution
-- **Token budget:** `SKILL.md` (27KB) + `engineering-verification.md` (7.5KB) + `00_criterion.md` (2.8KB) = ~37KB total context load
-- **Contract chaining:** Skill → Verification → Criterion follows ICM context hierarchy
+- **Lazy loading:** Hill Climb skill loads only when invoked via `.claude/skills/hill-climb/`
+- **Governing context:** AGENTS.md routing enforces loading criterion + verification policy before execution
+- **Token budget:** `SKILL.md` (27KB) + `engineering-verification.md` (13KB) + `00_criterion.md` (2.8KB) = ~43KB total context load
+- **Contract chaining:** AGENTS.md → SKILL.md → Verification → Criterion follows ICM context hierarchy
 
 ### ✅ Preservation of invariants
 

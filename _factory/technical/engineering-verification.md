@@ -157,7 +157,7 @@ git commit -m "Description of changes
 
 Verification: test:core passed, build successful
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude <noreply@anthropic.com>"
 
 # 4. Push and verify
 git push origin main
@@ -184,7 +184,7 @@ git commit -m "Partial: <description>
 
 Blocker: <reason>
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude <noreply@anthropic.com>"
 git push origin feature/partial-implementation
 # Report branch and blocker explicitly
 ```
