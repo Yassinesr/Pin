@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "source": "FradSer/OpenSubtitles-en-zh-cn-20m",
+  "revision": "41f084d8b7e481d376ecfede6b4ab815272e62ac",
+  "expected_rows": 19628420,
+  "files": [
+    {
+      "name": "OpenSubtitles-en-zh-cn-20m-v1.parquet",
+      "sha256": "93be8b2d3c55bbd6bedf7748efc8d8f145f34080742f5cfe4ba7fc3d2d920ae3",
+      "size_bytes": 998431347,
+      "location": "../../raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet",
+      "status": "present_local"
+    }
+  ],
+  "tokenizer": {
+    "name": "jieba",
+    "version": "0.42.1",
+    "hmm": false,
+    "dictionary": "dict.txt",
+    "dictionary_sha256": "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8",
+    "dictionary_source": "jieba default dictionary v0.42.1"
+  },
+  "analysis_approved": false,
+  "aggregate_publication_approved": false,
+  "review_date": null,
+  "reviewer": "",
+  "permission_basis": "",
+  "permission_evidence_file": "",
+  "permission_evidence_sha256": "",
+  "notes": [
+    "Authorization required before processing. See pipelines/01_corpus/references/19_CORPUS_SOURCE_REGISTER.md",
+    "Decision D19: OpenSubtitles-en-zh-cn-20m first candidate, commercial rights pending",
+    "Template only — replace with actual authorization when obtained"
+  ]
+}
