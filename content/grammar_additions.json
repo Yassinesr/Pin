@@ -1,0 +1,50 @@
+[
+  {
+    "id": "measure-word",
+    "description": "Measure words pair with numbers to quantify nouns. Pattern: Number + MW + Noun (两瓶水, 三杯咖啡, 一份米饭)."
+  },
+  {
+    "id": "request-give",
+    "description": "给我 + object expresses a direct request ('give me...')."
+  },
+  {
+    "id": "request-want",
+    "description": "我要 + object expresses wanting/ordering something."
+  },
+  {
+    "id": "excessive-degree",
+    "description": "太...了 construction expresses excessive degree ('too...'). Pattern: 太 + Adj + 了 (太贵了, 太辣了)."
+  },
+  {
+    "id": "yes-no-question",
+    "description": "吗 marks a yes/no question."
+  },
+  {
+    "id": "how-question",
+    "description": "怎么 asks 'how' to do something (怎么去X)."
+  },
+  {
+    "id": "polite-request",
+    "description": "请 + verb makes a polite request (请再说一遍, 请说慢一点)."
+  },
+  {
+    "id": "again",
+    "description": "再 means 'again' in repetition contexts (再说一遍 'say again')."
+  },
+  {
+    "id": "measure-iteration",
+    "description": "一遍 is a measure word for counting iterations/repetitions."
+  },
+  {
+    "id": "negated-auxiliary",
+    "description": "不 + auxiliary verb negates ability or permission (不能, 不用)."
+  },
+  {
+    "id": "suggestion-particle",
+    "description": "吧 is a sentence-final particle softening suggestions or tentative statements (下次吧)."
+  },
+  {
+    "id": "food-order",
+    "description": "来 + MW + food item is a common ordering construction in restaurants (来一份米饭)."
+  }
+]

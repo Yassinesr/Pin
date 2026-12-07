@@ -1,0 +1,348 @@
+{
+  "id": "transportation-routes-draft-1",
+  "status": "draft",
+  "capability": "transportation-asking-routes",
+  "difficultyLevel": "intermediate",
+  "practicalObjective": "Ask how to get to a destination, understand basic direction responses involving bus/subway numbers, transfers, stops",
+  "reviewNotes": "All content pending linguistic review. Audio requirements specified but no recordings generated.",
+  "senses": [
+    {"id": "how", "hanzi": "怎么", "pinyin": "zěnme", "gloss": "how", "roles": []},
+    {"id": "go", "hanzi": "去", "pinyin": "qù", "gloss": "go", "roles": []},
+    {"id": "arrive", "hanzi": "到", "pinyin": "dào", "gloss": "arrive / reach", "roles": []},
+    {"id": "bus", "hanzi": "公交车", "pinyin": "gōngjiāochē", "gloss": "bus", "roles": ["transport"]},
+    {"id": "subway", "hanzi": "地铁", "pinyin": "dìtiě", "gloss": "subway", "roles": ["transport"]},
+    {"id": "ride", "hanzi": "坐", "pinyin": "zuò", "gloss": "ride / take", "roles": []},
+    {"id": "transfer", "hanzi": "换", "pinyin": "huàn", "gloss": "change / transfer", "roles": []},
+    {"id": "line", "hanzi": "号线", "pinyin": "hàoxiàn", "gloss": "line", "roles": []},
+    {"id": "station", "hanzi": "站", "pinyin": "zhàn", "gloss": "station / stop", "roles": []},
+    {"id": "get-off", "hanzi": "下车", "pinyin": "xiàchē", "gloss": "get off", "roles": []},
+    {"id": "need", "hanzi": "要", "pinyin": "yào", "gloss": "need to", "roles": []},
+    {"id": "can", "hanzi": "可以", "pinyin": "kěyǐ", "gloss": "can / may", "roles": []},
+    {"id": "museum", "hanzi": "博物馆", "pinyin": "bówùguǎn", "gloss": "museum", "roles": ["destination"]},
+    {"id": "airport", "hanzi": "机场", "pinyin": "jīchǎng", "gloss": "airport", "roles": ["destination"]},
+    {"id": "train-station", "hanzi": "火车站", "pinyin": "huǒchēzhàn", "gloss": "train station", "roles": ["destination"]},
+    {"id": "hospital", "hanzi": "医院", "pinyin": "yīyuàn", "gloss": "hospital", "roles": ["destination"]},
+    {"id": "market", "hanzi": "市场", "pinyin": "shìchǎng", "gloss": "market", "roles": ["destination"]},
+    {"id": "i", "hanzi": "我", "pinyin": "wǒ", "gloss": "I", "roles": []},
+    {"id": "please-ask", "hanzi": "请问", "pinyin": "qǐngwèn", "gloss": "excuse me", "roles": []},
+    {"id": "from", "hanzi": "从", "pinyin": "cóng", "gloss": "from", "roles": []},
+    {"id": "here", "hanzi": "这里", "pinyin": "zhèlǐ", "gloss": "here", "roles": []},
+    {"id": "direct", "hanzi": "直接", "pinyin": "zhíjiē", "gloss": "directly", "roles": []},
+    {"id": "first", "hanzi": "先", "pinyin": "xiān", "gloss": "first", "roles": []},
+    {"id": "then", "hanzi": "再", "pinyin": "zài", "gloss": "then", "roles": []},
+    {"id": "ma", "hanzi": "吗", "pinyin": "ma", "gloss": "question particle", "roles": []},
+    {"id": "at", "hanzi": "在", "pinyin": "zài", "gloss": "at", "roles": []},
+    {"id": "where", "hanzi": "哪儿", "pinyin": "nǎr", "gloss": "where", "roles": []}
+  ],
+  "frames": [    {
+      "id": "ask-route-basic",
+      "scene": "street",
+      "construction": "how-reach-destination",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["please-ask", "how", "go", "$destination"],
+      "translation": "Excuse me, how do I get to {destination}?",
+      "interpretation": "Polite inquiry about directions to a specific place",
+      "targets": ["please-ask", "how", "go"],
+      "slots": {
+        "destination": {
+          "role": "destination",
+          "values": [
+            {"sense": "museum", "english": "the museum"},
+            {"sense": "airport", "english": "the airport"},
+            {"sense": "train-station", "english": "the train station"},
+            {"sense": "hospital", "english": "the hospital"}
+          ]
+        }
+      },
+      "end": "？",
+      "intent": "ask-directions",
+      "diversityGroup": "route-inquiry",
+      "grammar": ["question-word-how", "destination-verb"],
+      "context": "Asking stranger or information desk staff for basic directions",
+      "audioRequirements": {
+        "practiceVoice": "neutral-helpful",
+        "probeVoice": "uncertain-inquirer",
+        "recording": "placeholder-ask-route-basic"
+      }
+    },
+    {
+      "id": "ask-route-from-here",
+      "scene": "street",
+      "construction": "how-reach-from-location",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["from", "here", "how", "go", "$destination"],
+      "translation": "From here, how do I get to {destination}?",
+      "interpretation": "Asking for route starting from current location",
+      "targets": ["from", "here", "how", "go"],
+      "slots": {
+        "destination": {
+          "role": "destination",
+          "values": [
+            {"sense": "market", "english": "the market"},
+            {"sense": "museum", "english": "the museum"},
+            {"sense": "train-station", "english": "the train station"}
+          ]
+        }
+      },
+      "end": "？",
+      "intent": "ask-directions",
+      "diversityGroup": "route-inquiry",
+      "grammar": ["question-word-how", "starting-point"],
+      "context": "Specifying your starting location when asking for route",
+      "alternatives": {
+        "ask-route-basic": "Without 从这里, same intent but less explicit starting point"
+      },
+      "audioRequirements": {
+        "practiceVoice": "neutral-helpful",
+        "probeVoice": "uncertain-inquirer",
+        "recording": "placeholder-ask-route-from-here"
+      }
+    },
+    {
+      "id": "simple-bus-direction",
+      "scene": "information-desk",
+      "construction": "ride-transport-verb",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["ride", "$number", "bus"],
+      "translation": "Take bus number {number}.",
+      "interpretation": "Direction to ride a specific numbered bus",
+      "targets": ["ride", "bus"],
+      "slots": {
+        "number": {
+          "role": "line-number",
+          "values": [
+            {"sense": "twenty", "hanzi": "20路", "pinyin": "èrshí lù", "english": "20"},
+            {"sense": "thirty-five", "hanzi": "35路", "pinyin": "sānshíwǔ lù", "english": "35"},
+            {"sense": "forty-eight", "hanzi": "48路", "pinyin": "sìshíbā lù", "english": "48"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "give-directions",
+      "diversityGroup": "transport-instruction",
+      "grammar": ["ride-transport"],
+      "context": "Simple bus route instruction with line number",
+      "audioRequirements": {
+        "practiceVoice": "clear-instructor",
+        "probeVoice": "clear-instructor",
+        "recording": "placeholder-simple-bus"
+      }
+    },
+    {
+      "id": "subway-line-direction",
+      "scene": "subway-entrance",
+      "construction": "ride-line-designation",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["ride", "$line", "line"],
+      "translation": "Take Line {line}.",
+      "interpretation": "Direction to ride a specific subway line",
+      "targets": ["ride", "line"],
+      "slots": {
+        "line": {
+          "role": "line-number",
+          "values": [
+            {"sense": "one", "hanzi": "1", "pinyin": "yī", "english": "1"},
+            {"sense": "two", "hanzi": "2", "pinyin": "èr", "english": "2"},
+            {"sense": "ten", "hanzi": "10", "pinyin": "shí", "english": "10"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "give-directions",
+      "diversityGroup": "transport-instruction",
+      "grammar": ["ride-transport"],
+      "context": "Subway line instruction using number + 号线 pattern",
+      "alternatives": {
+        "simple-bus-direction": "Bus uses 路, subway uses 号线"
+      },
+      "audioRequirements": {
+        "practiceVoice": "clear-instructor",
+        "probeVoice": "clear-instructor",
+        "recording": "placeholder-subway-line"
+      }
+    },
+    {
+      "id": "transfer-instruction",
+      "scene": "in-transit",
+      "construction": "sequential-action-transfer",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["first", "ride", "$first-transport", "then", "transfer", "$second-transport"],
+      "translation": "First take {first-transport}, then transfer to {second-transport}.",
+      "interpretation": "Two-step direction with transfer between transport lines",
+      "targets": ["first", "ride", "then", "transfer"],
+      "slots": {
+        "first-transport": {
+          "role": "transport",
+          "values": [
+            {"sense": "line-one", "hanzi": "1号线", "pinyin": "yī hào xiàn", "english": "Line 1"},
+            {"sense": "line-two", "hanzi": "2号线", "pinyin": "èr hào xiàn", "english": "Line 2"},
+            {"sense": "bus-twenty", "hanzi": "20路公交", "pinyin": "èrshí lù gōngjiāo", "english": "bus 20"}
+          ]
+        },
+        "second-transport": {
+          "role": "transport",
+          "values": [
+            {"sense": "line-ten", "hanzi": "10号线", "pinyin": "shí hào xiàn", "english": "Line 10"},
+            {"sense": "line-five", "hanzi": "5号线", "pinyin": "wǔ hào xiàn", "english": "Line 5"},
+            {"sense": "bus-thirty-five", "hanzi": "35路公交", "pinyin": "sānshíwǔ lù gōngjiāo", "english": "bus 35"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "give-directions",
+      "diversityGroup": "multi-step-route",
+      "grammar": ["sequential-action", "transfer-verb"],
+      "context": "Multi-leg journey requiring a transfer",
+      "alternatives": {
+        "simple-bus-direction": "Single vehicle vs. requiring transfer",
+        "subway-line-direction": "Single line vs. transfer between lines"
+      },
+      "audioRequirements": {
+        "practiceVoice": "clear-instructor",
+        "probeVoice": "clear-instructor",
+        "recording": "placeholder-transfer-instruction"
+      }
+    },
+    {
+      "id": "get-off-at-station",
+      "scene": "in-transit",
+      "construction": "destination-action-at-location",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["at", "$station", "station", "get-off"],
+      "translation": "Get off at {station} Station.",
+      "interpretation": "Instruction to exit vehicle at named stop",
+      "targets": ["station", "get-off"],
+      "slots": {
+        "station": {
+          "role": "station-name",
+          "values": [
+            {"sense": "people-square", "hanzi": "人民广场", "pinyin": "Rénmín Guǎngchǎng", "english": "People's Square"},
+            {"sense": "beijing-road", "hanzi": "北京路", "pinyin": "Běijīng Lù", "english": "Beijing Road"},
+            {"sense": "west-gate", "hanzi": "西门", "pinyin": "Xīmén", "english": "West Gate"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "give-directions",
+      "diversityGroup": "station-instruction",
+      "grammar": ["locative-at", "directional-complement"],
+      "context": "Specifying where to exit the vehicle",
+      "audioRequirements": {
+        "practiceVoice": "clear-instructor",
+        "probeVoice": "clear-instructor",
+        "recording": "placeholder-get-off-station"
+      }
+    },
+    {
+      "id": "can-reach-directly",
+      "scene": "inquiry-response",
+      "construction": "can-reach-confirmation",
+      "difficulty": "intermediate",
+      "family": "practice",
+      "sequence": ["can", "direct", "arrive", "$destination"],
+      "translation": "You can reach {destination} directly.",
+      "interpretation": "Confirmation that no transfers needed",
+      "targets": ["can", "direct", "arrive"],
+      "slots": {
+        "destination": {
+          "role": "destination",
+          "values": [
+            {"sense": "museum", "english": "the museum"},
+            {"sense": "airport", "english": "the airport"},
+            {"sense": "market", "english": "the market"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "confirm-route",
+      "diversityGroup": "route-confirmation",
+      "grammar": ["modal-can", "directional-complement"],
+      "context": "Reassuring that the route is straightforward",
+      "alternatives": {
+        "transfer-instruction": "Direct route vs. needing transfer"
+      },
+      "audioRequirements": {
+        "practiceVoice": "reassuring-helper",
+        "probeVoice": "reassuring-helper",
+        "recording": "placeholder-can-reach-directly"
+      }
+    },
+    {
+      "id": "need-transfer-question",
+      "scene": "inquiry",
+      "construction": "need-action-question",
+      "difficulty": "intermediate",
+      "family": "assessment",
+      "sequence": ["need", "transfer", "ma"],
+      "translation": "Do I need to transfer?",
+      "interpretation": "Asking whether route requires changing vehicles",
+      "targets": ["need", "transfer", "ma"],
+      "slots": {},
+      "end": "？",
+      "intent": "ask-clarification",
+      "diversityGroup": "route-inquiry",
+      "grammar": ["modal-need", "yes-no-question"],
+      "context": "Clarifying whether a transfer is necessary",
+      "audioRequirements": {
+        "practiceVoice": "uncertain-inquirer",
+        "probeVoice": "uncertain-inquirer",
+        "recording": "placeholder-need-transfer-question"
+      }
+    },
+    {
+      "id": "where-transfer",
+      "scene": "inquiry",
+      "construction": "where-location-question",
+      "difficulty": "intermediate",
+      "family": "assessment",
+      "sequence": ["at", "where", "transfer"],
+      "translation": "Where do I transfer?",
+      "interpretation": "Asking at which station to change vehicles",
+      "targets": ["where", "transfer"],
+      "slots": {},
+      "end": "？",
+      "intent": "ask-clarification",
+      "diversityGroup": "route-inquiry",
+      "grammar": ["question-word-where", "locative"],
+      "context": "Asking for specific transfer location after being told to transfer",
+      "audioRequirements": {
+        "practiceVoice": "uncertain-inquirer",
+        "probeVoice": "uncertain-inquirer",
+        "recording": "placeholder-where-transfer"
+      }
+    }
+  ],
+  "support": {
+    "路": "classifier for bus routes (20路 = bus route 20)",
+    "号线": "line designation for subways (1号线 = Line 1)",
+    "站": "station/stop (can be used alone or as suffix)",
+    "在": "at/in (location marker; 在...站 = at... Station)",
+    "先...再...": "first...then... (sequential action pattern)"
+  },
+  "audioScript": {
+    "recordingNotes": "All frames require native Mandarin speaker recordings",
+    "voiceRoles": {
+      "neutral-helpful": "Clear, patient tone for giving directions",
+      "clear-instructor": "Authoritative but friendly instruction voice",
+      "uncertain-inquirer": "Polite, slightly uncertain question tone",
+      "reassuring-helper": "Warm, encouraging confirmation tone"
+    },
+    "placeholders": [
+      "placeholder-ask-route-basic",
+      "placeholder-ask-route-from-here",
+      "placeholder-simple-bus",
+      "placeholder-subway-line",
+      "placeholder-transfer-instruction",
+      "placeholder-get-off-station",
+      "placeholder-can-reach-directly",
+      "placeholder-need-transfer-question",
+      "placeholder-where-transfer"
+    ]
+  }
+}

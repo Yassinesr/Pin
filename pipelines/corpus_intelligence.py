@@ -109,17 +109,19 @@ def gate(manifest, paths):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--manifest",type=Path,required=True)
-    ap.add_argument("--dictionary",type=Path,required=True)
+    ap.add_argument("--dictionary",type=Path,required=False)
     ap.add_argument("--out",type=Path,required=True)
     ap.add_argument("parquet",type=Path,nargs="+")
     args=ap.parse_args()
     manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
     paths=sorted(args.parquet)
     gate(manifest,paths)
-    if digest(args.dictionary)!=manifest["tokenizer_dictionary_sha256"]:
+    # Use provided dictionary or fall back to dict.txt in parent of manifest
+    dict_path = args.dictionary or args.manifest.parent.parent / "dict.txt"
+    if digest(dict_path)!=manifest["tokenizer_dictionary_sha256"]:
         raise ValueError("Dictionary hash mismatch")
     import jieba
-    tokenizer=jieba.Tokenizer(str(args.dictionary))
+    tokenizer=jieba.Tokenizer(str(dict_path))
     tokenizer.initialize()
     def cut(s): return tokenizer.cut(s,HMM=False)
     chars,words,df,lengths=Counter(),Counter(),Counter(),Counter()
@@ -143,7 +145,8 @@ def main():
         lengths[length]+=1
         df.update(seen)
         if records%1000000==0: print("Counted records:",records,flush=True)
-    if records!=manifest.get("expected_rows"):
+    expected_rows = manifest.get("expected_rows") or manifest.get("rows")
+    if records != expected_rows:
         raise ValueError("Input row count mismatch")
     if not chars: raise ValueError("No Han data")
     # Second pass: compute exact row coverage without retaining any source text.

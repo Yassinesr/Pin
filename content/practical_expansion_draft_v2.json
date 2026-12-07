@@ -1,5 +1,5 @@
 {
-  "id": "practical-expansion-draft-v1",
+  "id": "practical-expansion-draft-v2",
   "status": "draft",
   "description": "Expanded practical content addressing learner exhaustion and capability gaps identified 2026-12-07",
   "senses": [
@@ -276,6 +276,72 @@
       "pinyin": "là",
       "gloss": "spicy",
       "roles": []
+    },
+    {
+      "id": "this",
+      "hanzi": "这个",
+      "pinyin": "zhège",
+      "gloss": "this (with classifier)"
+    },
+    {
+      "id": "i",
+      "hanzi": "我",
+      "pinyin": "wǒ",
+      "gloss": "I, me"
+    },
+    {
+      "id": "please",
+      "hanzi": "请",
+      "pinyin": "qǐng",
+      "gloss": "please"
+    },
+    {
+      "id": "say",
+      "hanzi": "说",
+      "pinyin": "shuō",
+      "gloss": "to say, to speak"
+    },
+    {
+      "id": "school",
+      "hanzi": "学校",
+      "pinyin": "xuéxiào",
+      "gloss": "school"
+    },
+    {
+      "id": "slowly",
+      "hanzi": "慢一点",
+      "pinyin": "màn yí diǎn",
+      "gloss": "a little slower"
+    },
+    {
+      "id": "tea",
+      "hanzi": "茶",
+      "pinyin": "chá",
+      "gloss": "tea"
+    },
+    {
+      "id": "thanks",
+      "hanzi": "谢谢",
+      "pinyin": "xièxie",
+      "gloss": "thanks"
+    },
+    {
+      "id": "want",
+      "hanzi": "要",
+      "pinyin": "yào",
+      "gloss": "to want, to need"
+    },
+    {
+      "id": "water",
+      "hanzi": "水",
+      "pinyin": "shuǐ",
+      "gloss": "water"
+    },
+    {
+      "id": "maybe",
+      "hanzi": "可能",
+      "pinyin": "kěnéng",
+      "gloss": "maybe, possibly"
     }
   ],
   "frames": [
@@ -289,6 +355,7 @@
       ],
       "translation": "How much is this?",
       "targets": [
+        "this",
         "how-much"
       ],
       "slots": {},
@@ -315,7 +382,8 @@
       ],
       "translation": "I need two bottles of {beverage}.",
       "targets": [
-        "need",
+        "i",
+        "starter-027",
         "two",
         "mw-bottle",
         "$beverage"
@@ -363,7 +431,8 @@
       ],
       "translation": "Give me three cups of {beverage}.",
       "targets": [
-        "give",
+        "starter-051",
+        "i",
         "three",
         "mw-cup",
         "$beverage"
@@ -435,7 +504,7 @@
       ],
       "translation": "Bring (me) one serving of {food}.",
       "targets": [
-        "come",
+        "starter-037",
         "mw-serving",
         "$food"
       ],
@@ -481,9 +550,10 @@
       ],
       "translation": "Is this dish spicy?",
       "targets": [
+        "this",
         "dish",
         "spicy",
-        "question-ma"
+        "ma"
       ],
       "slots": {},
       "end": "？",
@@ -508,7 +578,7 @@
       ],
       "translation": "How do I get to the {destination}?",
       "targets": [
-        "how",
+        "starter-011",
         "go",
         "$destination"
       ],
@@ -556,6 +626,7 @@
       "translation": "{time-of-day} I want to go to the {destination}.",
       "targets": [
         "$time-of-day",
+        "i",
         "want",
         "go",
         "$destination"
@@ -712,7 +783,7 @@
         "please",
         "say",
         "slowly",
-        "a-bit"
+        "little"
       ],
       "slots": {},
       "end": "。",
@@ -758,6 +829,7 @@
       ],
       "translation": "I can't.",
       "targets": [
+        "i",
         "cannot"
       ],
       "slots": {},
@@ -1136,7 +1208,7 @@
       "apologize-alternatives"
     ],
     "totalFrames": 23,
-    "totalSenses": 36,
+    "totalSenses": 47,
     "difficultyRange": "beginner to intermediate",
     "evidenceBasis": "Learner discovery evidence 2026-12-07: exhaustion after 2 encounters per capability, insufficient contextual diversity",
     "newSensesCount": 36,
@@ -1191,6 +1263,54 @@
     {
       "id": "food-order",
       "description": "来 + MW + food item is a common ordering construction in restaurants (来一份米饭)."
+    },
+    {
+      "id": "question",
+      "description": "Question words (怎么, 哪) or question particle (吗) form interrogative sentences."
+    },
+    {
+      "id": "measure-words",
+      "description": "Measure words ( classifiers ) pair with numbers to quantify nouns."
+    },
+    {
+      "id": "quantity",
+      "description": "Quantity expressions combining number + measure word + noun."
+    },
+    {
+      "id": "request",
+      "description": "Request constructions using 请, 给, or verb-initial patterns."
+    },
+    {
+      "id": "degree-complement",
+      "description": "Degree complements using 太...了 to express excessive degree."
+    },
+    {
+      "id": "attribute",
+      "description": "Attribute queries using 这个 + noun + 形容词 pattern."
+    },
+    {
+      "id": "direction",
+      "description": "Direction expressions with 去 to indicate movement toward a destination."
+    },
+    {
+      "id": "time",
+      "description": "Time expressions for scheduling and planning."
+    },
+    {
+      "id": "desire",
+      "description": "Desire expressions using 要 or 想 to express wants."
+    },
+    {
+      "id": "modal",
+      "description": "Modal expressions with 能, 会, 可以 for ability and permission."
+    },
+    {
+      "id": "particle",
+      "description": "Sentence-final particles (吧, 吗) for tone and meaning."
+    },
+    {
+      "id": "degree",
+      "description": "Degree modifiers (一点, 太) for quantity and intensity."
     }
   ],
   "dialogues": []

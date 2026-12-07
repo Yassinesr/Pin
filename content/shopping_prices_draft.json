@@ -1,0 +1,148 @@
+{
+  "id": "shopping-prices-draft-1",
+  "status": "draft",
+  "capability": "Ask and understand prices in shopping contexts using 多少钱, respond to quoted prices, express whether something is expensive/cheap/acceptable",
+  "reviewNotes": "All frames require native linguistic review. Audio recording pending owner approval. Difficulty calibration provisional.",
+  "senses": [
+    {
+      "id": "i",
+      "hanzi": "我",
+      "pinyin": "wǒ",
+      "gloss": "I",
+      "roles": []
+    },
+    {
+      "id": "eight",
+      "hanzi": "八",
+      "pinyin": "bā",
+      "gloss": "eight",
+      "roles": ["number"]
+    },
+    {
+      "id": "how-much",
+      "hanzi": "多少",
+      "pinyin": "duōshao",
+      "gloss": "how much / how many",
+      "roles": ["quantity-question"]
+    },
+    {
+      "id": "money",
+      "hanzi": "钱",
+      "pinyin": "qián",
+      "gloss": "money",
+      "roles": ["currency"]
+    },
+    {
+      "id": "buy",
+      "hanzi": "买",
+      "pinyin": "mǎi",
+      "gloss": "buy",
+      "roles": []
+    },
+    {
+      "id": "want-request",
+      "hanzi": "要",
+      "pinyin": "yào",
+      "gloss": "want / would like",
+      "roles": []
+    },
+    {
+      "id": "expensive",
+      "hanzi": "贵",
+      "pinyin": "guì",
+      "gloss": "expensive",
+      "roles": []
+    },
+    {
+      "id": "cheap",
+      "hanzi": "便宜",
+      "pinyin": "piányi",
+      "gloss": "cheap / inexpensive",
+      "roles": []
+    },
+    {
+      "id": "yuan",
+      "hanzi": "块",
+      "pinyin": "kuài",
+      "gloss": "yuan (colloquial)",
+      "roles": ["currency-unit"]
+    },
+    {
+      "id": "this-dem",
+      "hanzi": "这",
+      "pinyin": "zhè",
+      "gloss": "this",
+      "roles": ["demonstrative"]
+    },
+    {
+      "id": "that-dem",
+      "hanzi": "那",
+      "pinyin": "nà",
+      "gloss": "that",
+      "roles": ["demonstrative"]
+    },
+    {
+      "id": "classifier-ge",
+      "hanzi": "个",
+      "pinyin": "gè",
+      "gloss": "general classifier",
+      "roles": ["classifier"]
+    },
+    {
+      "id": "apple",
+      "hanzi": "苹果",
+      "pinyin": "píngguǒ",
+      "gloss": "apple",
+      "roles": ["food-item", "fruit"]
+    },
+    {
+      "id": "water-bottle",
+      "hanzi": "水",
+      "pinyin": "shuǐ",
+      "gloss": "water",
+      "roles": ["beverage-item"]
+    },
+    {
+      "id": "tea-item",
+      "hanzi": "茶",
+      "pinyin": "chá",
+      "gloss": "tea",
+      "roles": ["beverage-item"]
+    },
+    {
+      "id": "book",
+      "hanzi": "书",
+      "pinyin": "shū",
+      "gloss": "book",
+      "roles": ["item"]
+    },
+    {
+      "id": "classifier-ben",
+      "hanzi": "本",
+      "pinyin": "běn",
+      "gloss": "classifier for books",
+      "roles": ["classifier"]
+    },
+    {
+      "id": "classifier-ping",
+      "hanzi": "瓶",
+      "pinyin": "píng",
+      "gloss": "classifier for bottles",
+      "roles": ["classifier"]
+    },
+    {
+      "id": "too-adv",
+      "hanzi": "太",
+      "pinyin": "tài",
+      "gloss": "too",
+      "roles": []
+    },
+    {
+      "id": "particle-le",
+      "hanzi": "了",
+      "pinyin": "le",
+      "gloss": "particle (excessive degree)",
+      "roles": []
+    }
+  ],
+  "frames": [
