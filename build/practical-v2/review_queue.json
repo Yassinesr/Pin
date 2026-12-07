@@ -1,0 +1,800 @@
+[
+  {
+    "entity_type": "sense",
+    "entity_id": "how-much",
+    "sha256": "b8260dde5495b425c429e2f2007424e70ab76a6e368ce496b85f07bd1b2ae043",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "yuan",
+    "sha256": "96cbddececf2a0635243558f0f3b4e314d5afb560ac0e2d013a21d1721697925",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "mw-bottle",
+    "sha256": "08835ee5f434ceb616b2f40aa3c1d37bf2262c9416946b43133a42c14431747e",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "mw-cup",
+    "sha256": "935d898e97a78d9396e0bbc78158209ac895fcdc67527019d888767983c86248",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "two",
+    "sha256": "2a36862fe1005269d2dd4d9d6b2a98da716764c0a455799411afa17dddc15449",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "three",
+    "sha256": "14a5af8e42459334cbc46353eb7f3fec726473a17ed666cd6e5dfc3e56833c58",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "juice",
+    "sha256": "e48356cbefd738e349e3698d2f07e1eee8c63bde48045e882f0a562748cad8b6",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "milk",
+    "sha256": "2b4e19a727256ceb7812c008c827c4ba6c09fbc483221bff9c045f45e94d0938",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "expensive",
+    "sha256": "3f2eb9a526d11c6fe76dd379568b4415d7f74d13cf6919eb6f94d021864c63fa",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "cheap",
+    "sha256": "6e811ac124aab0a58067068df89a036ade5db4c39471c3f1b326809761a64d43",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "too",
+    "sha256": "df517800338a26d42aec842a1a766e6d8cb73795d69ae4add2d2e736511ce7e5",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "particle-le",
+    "sha256": "9f803171a1b00b47bf384741cf7413cd0d8104100dcb5585a3a09c5d92ba379c",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "subway",
+    "sha256": "98d4f9e941cc8100de0da5c662aede922d86e1fb9f27fc4b607bae0f9849157f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "library",
+    "sha256": "ec4bb73167f6847538192760df26de9374896001df6a5ba3316bb29c79c18869",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "market",
+    "sha256": "a223f0328e2e66d8b5dc92e2e8a562d6db5733546a2ad0e32f868702c56d8312",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "afternoon",
+    "sha256": "ff131c4a8a81bc9df80b9f9a92b0e2d4818a3c97b355c19031932cec8ccc1238",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "good-morning",
+    "sha256": "0453f3bef9b69667e0f6b9bccf2fdaa4a9f5301a70fea5dff3d6eca954531f16",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "good-evening",
+    "sha256": "4e72d5d319fd24d01cbf9673031ca1764d12ee39e8bf8886dd6d5fd2cb7de4e9",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "again",
+    "sha256": "5962679a55c7d640bba1428ce0ca87d9b9d6170fa7ea3e987605c854ae3aab48",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "once",
+    "sha256": "52ee2fef1e2db006d9957902ef12bbf389616c42d70f19ec3820f108e0cdc714",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "no-need",
+    "sha256": "16394e37df0f149611369a6b1e790f6c4ed729593a8df1527796784d691d4d58",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "cannot",
+    "sha256": "e58115533ad4c489a1e7b4cc0c51f17b269133eab0bd90c58ddc5ce3e9a889d8",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "next-time",
+    "sha256": "d56af4390637dea30ba833d812f3cd5c7c51f18b685e679fd8f77be274666427",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "particle-ba",
+    "sha256": "d43560a9fd97744e0c3fbabbca4fe9a92d952992adf8dbc2099e5ddb6ea872a6",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "no-problem",
+    "sha256": "c06bfd31c8a68b97e61ff620b64c574dbcc5f2268abcbc9cc1843c253ad6f9b5",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "fine",
+    "sha256": "f805ce108b1c1818d626070de6d877fe9bd3999a8e76184cb3a24a5ce6f2a94c",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "correct",
+    "sha256": "587f82a2bcfb048b958c8992c00cd298ab5efc39ac56bb54ba9138e5f2cc4149",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "you-polite",
+    "sha256": "72441df153d52656fb8f36f1a6c7622ee1ff4977e4099323f97cb1e2825c26df",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "excuse-me",
+    "sha256": "3d0ba9e2daa38f0508fabcc33d3cbc51ef3dca005f504df77ff0b4de0a46f870",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "welcome",
+    "sha256": "288b73fb44e39d6b85d3b275ebebd401c721e5e8f5649351f9bedd5892087b68",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "no-matter",
+    "sha256": "aecba498f08d5ec67a246f0142d122f4e3ae0f70b8fae2f1bd6803ede8eec723",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "rice",
+    "sha256": "8e82e6ffaf60204d1af131415b6444b53e5ca7774468d74a4f9e4378b48fd021",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "noodles",
+    "sha256": "68911573b9f50f30f6be46c1eadaf0745c5d779abed3e70320c22befd9d51679",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "dish",
+    "sha256": "eacd7a0f870a7034b611ed6c14f5d5444b3b45c992d120bea75a9ff587fcf256",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "mw-serving",
+    "sha256": "33cdefe1d43cb8ada6d00b0e6e99e05ccababe3071ed6c19d654e42d10a351f1",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "spicy",
+    "sha256": "ce2f52f8d63ad45de8c423eb317572ff9c08877bf7542669a326dbcd0aa9770d",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "this",
+    "sha256": "003e7a1713018bcc1891ec7493bef43d2197d948a856545064c7e0810d5c8d20",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "i",
+    "sha256": "a5fe9f63882d8d583d0194c54e41d700dc0bee1f9b50765629226c7717694ba4",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "please",
+    "sha256": "66e220726722e2504a9a22a63860e6f6b8ae463444b229bb39a25178096a464d",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "say",
+    "sha256": "2ca4509f197ed52df7b1f9011f21362ce8ff7eddd84b82f2ba6ee153aa81bef2",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "school",
+    "sha256": "8f2a7bdc20443a405aa2d3f657f3d691fbb99838c119901ba788b955613fb85f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "slowly",
+    "sha256": "7e7e023c6ca9d5c03b0367cad07acd60c25ddd19569d33edc0d5034ff2cf5ded",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "tea",
+    "sha256": "c396faaeeeadab6279eddcbe79b64bdcb1c2793c350a221905b35f1abcc25e9b",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "thanks",
+    "sha256": "e6976784c80a7173717dce39b45b951a167d7fe68a85ab68f30a33ff20e1060c",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "want",
+    "sha256": "5208b6bea69df11aba3975f3695c4f157abc18a6a04f87d858dfcf11650cd7b5",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "water",
+    "sha256": "10178c57e9a6cd8dc86b432487550c7854bcf32c99239139687234e2cb8b2742",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "maybe",
+    "sha256": "f911474d78d283310691baf96726a10a12528a2deb34f0af27d7b43f2fac6e83",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "go",
+    "sha256": "92cd9320a5206424f40168e1b5fa30e79317d33e26415214302b344d62ec8cba",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "give",
+    "sha256": "5b14ceaaacd1e02d3a770baade3260017428bed3e9f2c8ebe52ed3f55d199b9a",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "come",
+    "sha256": "65461a65ef74cd55896401ebbcb2a27f2d93492630e2bc868d4439ca75c07222",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "how",
+    "sha256": "15e1714cb1a8cf74e7cca686206bed843fc79fffd37be7a183a6e0f28d812677",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "ma",
+    "sha256": "7066060bea4045a0210454ba737035ce72bad43d8351ae5672e4b857efd5cf7f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "little",
+    "sha256": "da0b084560fa57f2d6c6e51b5396c052d1c6a2cb23eb045477c151ad10812c58",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "how-are-you",
+    "sha256": "7057a1e0be58bf1222cc2316597b2688bb1a2bcdcac9e754bd7ee3c09d293c99",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "coffee",
+    "sha256": "9d47eb628c8c2dc3b5da2ff844d7ca83130b235efbc029c3e4a3ab53a829518d",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "morning-time",
+    "sha256": "c9d623fc9b5f3e9a8ed4da60762f9dfcd656bb3f0fc6bdda196d47e620c81c23",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "evening-time",
+    "sha256": "36a9eabc2fa76e0b507fe827d41d6a74fc402109f916686d4587cd1234220d06",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "like",
+    "sha256": "a4408644e6814775d92c107d671cdda754f673831a6f022ca1ebeb92e18a1395",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "eat",
+    "sha256": "15503eb082594f64d2038d6e9ff2136af92bdef888960f9299384d6b24052d4f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "drink",
+    "sha256": "469a2fd17ab5a63595b69b28040558b0c0a95c80156da59a7ac14a520d94a5e3",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "very",
+    "sha256": "7da9bcc9e5c417edf2645239730c5ea18ecd4925b37df941602c627f80314720",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "not",
+    "sha256": "7e41d6f35939781afe4e4b260b662bb74ed7ec624e4d1d1eaf98647330e13cca",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "have",
+    "sha256": "caa41a212af6a408d04373e9bf599e7ade6d71f2b3ede10ccd261db2b4356eea",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "mw-portion",
+    "sha256": "118ea2e27b4e3327909a94c633d1f8cc1778ad4b2b6c29921162d1f6fcaef0f9",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "hot",
+    "sha256": "80e44f91bfb1a6b4e0f426263e399524b015ca6e701eb63a2cb1387d304602c9",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "cold",
+    "sha256": "23df2d95e5d39fd3ab4c5084a8f5e6fcf7d82232aa4f6bc0f4036686beba84e4",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "walk",
+    "sha256": "efcd7d531bfa93a158f864ad5b0a95dd749853087d5b714b6fa4eb9351928536",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "straight",
+    "sha256": "e874a961ba5428a8bf88f943e3901c6d3faa0366480ae25b9460002d397beba8",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "turn",
+    "sha256": "232f4a65972cb642fac8b2021618194746245ec9fdd00fe2f3570edbe24e89d2",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "left",
+    "sha256": "c228bd0329b8613b4c83baad5da52e6c494ae434243f8b1150a0c54a35a503e5",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "right",
+    "sha256": "623db38177dd96e370609c506f5223e4f5033c45294842194ea54a1c359a28eb",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "near",
+    "sha256": "cffa596da8b0e059055ce1075b88fe45bbf2ead07769a0c4f2167e910a5b4e2f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "far",
+    "sha256": "4f78a6591b333f8ed657cfcaa450b99beef9df7dc82195308f9b314556ca8509",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "o-clock",
+    "sha256": "1a69f3c36547dc5c93df9e55b59f6221b868a16f1e534c6ee84d9d3b99f39cee",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "half",
+    "sha256": "165951f02e1b5cf68cf3e5f8457b8dafc7b3e768646dc9ede4237a27c1f28f40",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "meet",
+    "sha256": "d17c0c30484f936f688422ecaf311f9a7a768d8ad90c47461de92a0cc813f18e",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "sense",
+    "entity_id": "toward",
+    "sha256": "7c0801a16d92ea19f323f2aa6bf2c89b258fab66366eb8098a3a32eda0612218",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "ask-price",
+    "sha256": "0cce8d35656a0d8a86a07a42201db5d25183d62f229dd6d4f07ffbe4a918962c",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "request-two-bottles--beverage-water",
+    "sha256": "f11b428c6a36a4c6d3bafe5e5f0dd98aace10b33c5143fbf4cf8cbbcf5e96092",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "request-two-bottles--beverage-juice",
+    "sha256": "ded41abfd7a954128213191f236a63019c7c49cae478772f4e4542f2d8a6df3f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "request-two-bottles--beverage-milk",
+    "sha256": "edbd4dcc6873b81b24328479271dd157d2e7f366107852d1dda823924280bcc3",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "request-give-three-cups--beverage-coffee",
+    "sha256": "75aa0b6d2818be29550e46593bbc61c8655840e90119aa9860598abf76af74a0",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "request-give-three-cups--beverage-tea",
+    "sha256": "11607b606c65b98ded8f928595ba5f8ad2407305634327d65a4296209557c6eb",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "request-give-three-cups--beverage-milk",
+    "sha256": "e27ebd8291286ad4d238d5493ab489f6006d32ffc5caf91667446f9391eeb023",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "too-expensive",
+    "sha256": "4463a12f5b2dae95cc3e87ebfa5d6c38983f718614655cbfff95659ddb73db27",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "food-order-request--food-rice",
+    "sha256": "fe53a247516bdd3396ea46b85210aad171deed26bdfdbdd106ec6ddda20fe9a6",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "food-order-request--food-noodles",
+    "sha256": "10e56698347eaafa704b54ebca3ed43b4d7172094bde2bf44951b5d5925fbf19",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "food-order-request--food-dish",
+    "sha256": "b192e6a01ca93a339eb501c172f836eca49884ce047272d4c90e2a16ba3a9e23",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "ask-spicy",
+    "sha256": "9d2cc18fcf1febf4cdbf1b2aa96cae13fd6dc85613ea522f4e940920f9dbedcd",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "how-to-go--destination-subway",
+    "sha256": "0aa550aab882a34193338721a97f5314e95d5d7e804d734b69d8431006064de5",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "how-to-go--destination-library",
+    "sha256": "4e4cfcadb40f286fc2633561d0c6fe6639c5b87c6c37b530e7df710358e808f9",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "how-to-go--destination-market",
+    "sha256": "bc97112bd57563a51d27a44a9fe27400fdee7a744468dc6d3bb3973cb76b9dee",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-morning-time--destination-library",
+    "sha256": "75ca50ff59ce4be200f955f5429184db7546f359796cda45619cc3acb627644e",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-morning-time--destination-market",
+    "sha256": "686fd72f8379f847845b06928c2d539c4f22df1a2b5e24b97e943e83fab65970",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-morning-time--destination-school",
+    "sha256": "28a3c3d232abf022b834b9a9e9c502354bac99a197759feedc0abb48a4026486",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-afternoon--destination-library",
+    "sha256": "0673caea062d80807da42c2195419c428e1c129204838ac1259f8befd0498bd8",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-afternoon--destination-market",
+    "sha256": "9adad0a502d8d2723377be7c272349317e850aa4b403757e9e3aa13b76fe8868",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-afternoon--destination-school",
+    "sha256": "9816304e6cf0932f93ca2aa1019d4a23976622695d7b85096e895e365aa1d918",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-evening-time--destination-library",
+    "sha256": "c506f844348c40755ddad939174974332270071baafeffd1b0a53bca0ec36ebc",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-evening-time--destination-market",
+    "sha256": "8f444381bd31d2d072d5023eb01502ba5a1e72d56c8f125c9cd714a54aa8a395",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "plan-time-destination--time-of-day-evening-time--destination-school",
+    "sha256": "308516521a10937c4dc121383f7e91a4be4a6e3eed24ea5104624b5c4cb5df47",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "greeting-morning",
+    "sha256": "5ecdf2ea75a44a0ade76949d5c9a2c5514f0f4b57472cd2ea3ceefd8880a8e94",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "greeting-evening",
+    "sha256": "250c506adc718f8837d85d424969e00a7dcd31e6e0d0a4279f5d5c2017605d04",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "greeting-how-are-you",
+    "sha256": "20e84ee7919af65e16c5375d9d6c710e9f34b7293f15d8bb025234be0744e087",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "clarify-repeat",
+    "sha256": "9f088df64d9db958a1f88a6fb87888ec9990dfd75020b3aa1392832e3d86566e",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "clarify-slower",
+    "sha256": "6686a113849ea97ab0068bbc82805770e2bab60c8fc9a6d8742da75e4dfbea2e",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "decline-no-need",
+    "sha256": "3aa52fba34d7475edfe755a8b82e528a4d96fa8069a0b163b9e1c84dc12bc765",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "decline-cannot",
+    "sha256": "39de95e815bd2278373e1ebe14640e158a3814b475fe8c924d2db7941b0bf0b3",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "decline-next-time",
+    "sha256": "72fa01025f28fc2eb30e23b4b1bc680c4fc74e64f88ec8c3f6b3145e9e4c9695",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "agree-no-problem",
+    "sha256": "b94673ae461ec85f7d597abac7fc1dcd2aec7a6ce7a556b8bd7de5ef1c5d664c",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "agree-fine",
+    "sha256": "e58d53ccdbb2113521370769aabad9b98b9ff8f7d229571ff58b6b041135491e",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "agree-correct",
+    "sha256": "330bfd5e94eacad94f2d126c123a1019eaf6c9110e8a2de8e316925448b91d61",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "thank-polite",
+    "sha256": "2eb910146c63d814dfcadc0104419f6cc93baffb2592ea0ed7b9794a9d544fed",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "thank-response-welcome",
+    "sha256": "2a608a10dc2dfda232abe3b46649392719ae9b471448fb11bc4bdb15947e3401",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "thank-response-no-matter",
+    "sha256": "33010feb36f381c98879576f745a4b2ec95579a2813f881bf7177fb4474663e6",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "apologize-excuse-me",
+    "sha256": "d9fc948df5621a03eeaf57bc506aa612d45e0ba644b53a5a271797343c826105",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-like-food--food-rice",
+    "sha256": "b9e5bda7e5632c7964e13cb8c8ad14a044a18f3b1e4ba8933254c9593932604c",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-like-food--food-noodles",
+    "sha256": "ddffde67d1d8e0d0a32e1cc97c41eb8d21b2f3925f5bbc11d359d5ef17fa89c0",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-like-food--food-dish",
+    "sha256": "e6f6c2f89e35eb0f58682f94fb4fc83a19373be8a540a6173d608f3c8a2847fe",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-hot-drink--beverage-tea",
+    "sha256": "a5e0a55b31b519f7de6ab78a7642db1955bc6d1ea81d33450540af655f212237",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-hot-drink--beverage-water",
+    "sha256": "a07d83446d72768c1acbaaba5d2556cf807abc2d5ae129ac53db52de572c562d",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-hot-drink--beverage-milk",
+    "sha256": "9ba688210e6d9419a6a9abcc953811b29305ff9056d9446d760acf6345d19869",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "direction-go-straight",
+    "sha256": "eb9bf6309ae3f16480251503cf6fc5728ba8bacd10d6c64bf209eae077c600f7",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "direction-turn--direction-left",
+    "sha256": "7a029526dc2957e308a9715e9bf76c0a12aeb37a6567d65f8cd0deda66a34650",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "direction-turn--direction-right",
+    "sha256": "a82d8629dd034e99bd0ef529cea7842ed1c5df882a9edb859f991a56cb63b0f9",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "ask-distance--destination-subway",
+    "sha256": "b23aef186068ea566579be3a8c948d6a2f94831069bf53884df9adeb02658d05",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "ask-distance--destination-library",
+    "sha256": "90d4dd2e966dbc3d1b09ed1f36ae6cc5558cd8e550751dd5c2802cf9b5fbabc6",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "ask-distance--destination-market",
+    "sha256": "17e8845c28af75eef758b9661e33fbe3333d975105de9d9b8a39632ad7292413",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "time-meeting--time-of-day-morning-time",
+    "sha256": "3dda49bb2159b4c35622a890e021c2fa710114139ab05a77fd7e2b1352609e3f",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "time-meeting--time-of-day-afternoon",
+    "sha256": "5db7b8ee6b2f6ee339c7b9cd098b4bbff53f8d99bb12750a3dedc357e72de2bb",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "time-meeting--time-of-day-evening-time",
+    "sha256": "1fa22c967f5638cfe0cc31359b62280bfbf2ef16f1435a6bbfe67f46263f7b19",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-dislike--food-rice",
+    "sha256": "1583d111982983496a348734bb07a1c536e7cee4a0942a0f67b1f5e3dd2e9493",
+    "status": "pending_review"
+  },
+  {
+    "entity_type": "context",
+    "entity_id": "preference-dislike--food-noodles",
+    "sha256": "48507c540cd57de2b2f430b1785a548c8ce582b7e45480093d0a15a1da2948a2",
+    "status": "pending_review"
+  }
+]

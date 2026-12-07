@@ -1,0 +1,3105 @@
+{
+  "id": "practical-expansion-draft-v2",
+  "status": "draft",
+  "contexts": [
+    {
+      "id": "ask-price",
+      "family": "ask-price",
+      "scene": "shopping",
+      "construction": "question-how-much",
+      "bank": "practice",
+      "status": "draft",
+      "text": "这个多少钱？",
+      "translation": "How much is this?",
+      "tokens": [
+        {
+          "text": "这个",
+          "sense": "this"
+        },
+        {
+          "text": "多少钱",
+          "sense": "how-much"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "this",
+        "how-much"
+      ],
+      "required": [
+        "this",
+        "how-much"
+      ],
+      "characters": [
+        "这",
+        "个",
+        "多",
+        "少",
+        "钱"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "request-two-bottles--beverage-water",
+      "family": "request-two-bottles",
+      "scene": "convenience-store",
+      "construction": "quantity-request",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我要两瓶水。",
+      "translation": "I need two bottles of water.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "两",
+          "sense": "two"
+        },
+        {
+          "text": "瓶",
+          "sense": "mw-bottle"
+        },
+        {
+          "text": "水",
+          "sense": "water"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "want",
+        "two",
+        "mw-bottle",
+        "water"
+      ],
+      "required": [
+        "i",
+        "want",
+        "two",
+        "mw-bottle",
+        "water"
+      ],
+      "characters": [
+        "我",
+        "要",
+        "两",
+        "瓶",
+        "水"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "request-two-bottles--beverage-juice",
+      "family": "request-two-bottles",
+      "scene": "convenience-store",
+      "construction": "quantity-request",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我要两瓶果汁。",
+      "translation": "I need two bottles of juice.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "两",
+          "sense": "two"
+        },
+        {
+          "text": "瓶",
+          "sense": "mw-bottle"
+        },
+        {
+          "text": "果汁",
+          "sense": "juice"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "want",
+        "two",
+        "mw-bottle",
+        "juice"
+      ],
+      "required": [
+        "i",
+        "want",
+        "two",
+        "mw-bottle",
+        "juice"
+      ],
+      "characters": [
+        "我",
+        "要",
+        "两",
+        "瓶",
+        "果",
+        "汁"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "request-two-bottles--beverage-milk",
+      "family": "request-two-bottles",
+      "scene": "convenience-store",
+      "construction": "quantity-request",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我要两瓶牛奶。",
+      "translation": "I need two bottles of milk.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "两",
+          "sense": "two"
+        },
+        {
+          "text": "瓶",
+          "sense": "mw-bottle"
+        },
+        {
+          "text": "牛奶",
+          "sense": "milk"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "want",
+        "two",
+        "mw-bottle",
+        "milk"
+      ],
+      "required": [
+        "i",
+        "want",
+        "two",
+        "mw-bottle",
+        "milk"
+      ],
+      "characters": [
+        "我",
+        "要",
+        "两",
+        "瓶",
+        "牛",
+        "奶"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "request-give-three-cups--beverage-coffee",
+      "family": "request-give-three-cups",
+      "scene": "cafe",
+      "construction": "request-give",
+      "bank": "practice",
+      "status": "draft",
+      "text": "给我三杯咖啡。",
+      "translation": "Give me three cups of coffee.",
+      "tokens": [
+        {
+          "text": "给",
+          "sense": "give"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "三",
+          "sense": "three"
+        },
+        {
+          "text": "杯",
+          "sense": "mw-cup"
+        },
+        {
+          "text": "咖啡",
+          "sense": "coffee"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "give",
+        "i",
+        "three",
+        "mw-cup",
+        "coffee"
+      ],
+      "required": [
+        "give",
+        "i",
+        "three",
+        "mw-cup",
+        "coffee"
+      ],
+      "characters": [
+        "给",
+        "我",
+        "三",
+        "杯",
+        "咖",
+        "啡"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "request-give-three-cups--beverage-tea",
+      "family": "request-give-three-cups",
+      "scene": "cafe",
+      "construction": "request-give",
+      "bank": "practice",
+      "status": "draft",
+      "text": "给我三杯茶。",
+      "translation": "Give me three cups of tea.",
+      "tokens": [
+        {
+          "text": "给",
+          "sense": "give"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "三",
+          "sense": "three"
+        },
+        {
+          "text": "杯",
+          "sense": "mw-cup"
+        },
+        {
+          "text": "茶",
+          "sense": "tea"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "give",
+        "i",
+        "three",
+        "mw-cup",
+        "tea"
+      ],
+      "required": [
+        "give",
+        "i",
+        "three",
+        "mw-cup",
+        "tea"
+      ],
+      "characters": [
+        "给",
+        "我",
+        "三",
+        "杯",
+        "茶"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "request-give-three-cups--beverage-milk",
+      "family": "request-give-three-cups",
+      "scene": "cafe",
+      "construction": "request-give",
+      "bank": "practice",
+      "status": "draft",
+      "text": "给我三杯牛奶。",
+      "translation": "Give me three cups of milk.",
+      "tokens": [
+        {
+          "text": "给",
+          "sense": "give"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "三",
+          "sense": "three"
+        },
+        {
+          "text": "杯",
+          "sense": "mw-cup"
+        },
+        {
+          "text": "牛奶",
+          "sense": "milk"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "give",
+        "i",
+        "three",
+        "mw-cup",
+        "milk"
+      ],
+      "required": [
+        "give",
+        "i",
+        "three",
+        "mw-cup",
+        "milk"
+      ],
+      "characters": [
+        "给",
+        "我",
+        "三",
+        "杯",
+        "牛",
+        "奶"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "too-expensive",
+      "family": "too-expensive",
+      "scene": "shopping",
+      "construction": "excessive-degree",
+      "bank": "practice",
+      "status": "draft",
+      "text": "太贵了。",
+      "translation": "It's too expensive.",
+      "tokens": [
+        {
+          "text": "太",
+          "sense": "too"
+        },
+        {
+          "text": "贵",
+          "sense": "expensive"
+        },
+        {
+          "text": "了",
+          "sense": "particle-le"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "too",
+        "expensive",
+        "particle-le"
+      ],
+      "required": [
+        "too",
+        "expensive",
+        "particle-le"
+      ],
+      "characters": [
+        "太",
+        "贵",
+        "了"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "food-order-request--food-rice",
+      "family": "food-order-request",
+      "scene": "restaurant",
+      "construction": "come-order",
+      "bank": "practice",
+      "status": "draft",
+      "text": "来份米饭。",
+      "translation": "Bring (me) one serving of rice.",
+      "tokens": [
+        {
+          "text": "来",
+          "sense": "come"
+        },
+        {
+          "text": "份",
+          "sense": "mw-serving"
+        },
+        {
+          "text": "米饭",
+          "sense": "rice"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "come",
+        "mw-serving",
+        "rice"
+      ],
+      "required": [
+        "come",
+        "mw-serving",
+        "rice"
+      ],
+      "characters": [
+        "来",
+        "份",
+        "米",
+        "饭"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "food-order-request--food-noodles",
+      "family": "food-order-request",
+      "scene": "restaurant",
+      "construction": "come-order",
+      "bank": "practice",
+      "status": "draft",
+      "text": "来份面条。",
+      "translation": "Bring (me) one serving of noodles.",
+      "tokens": [
+        {
+          "text": "来",
+          "sense": "come"
+        },
+        {
+          "text": "份",
+          "sense": "mw-serving"
+        },
+        {
+          "text": "面条",
+          "sense": "noodles"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "come",
+        "mw-serving",
+        "noodles"
+      ],
+      "required": [
+        "come",
+        "mw-serving",
+        "noodles"
+      ],
+      "characters": [
+        "来",
+        "份",
+        "面",
+        "条"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "food-order-request--food-dish",
+      "family": "food-order-request",
+      "scene": "restaurant",
+      "construction": "come-order",
+      "bank": "practice",
+      "status": "draft",
+      "text": "来份菜。",
+      "translation": "Bring (me) one serving of dish / vegetable.",
+      "tokens": [
+        {
+          "text": "来",
+          "sense": "come"
+        },
+        {
+          "text": "份",
+          "sense": "mw-serving"
+        },
+        {
+          "text": "菜",
+          "sense": "dish"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "come",
+        "mw-serving",
+        "dish"
+      ],
+      "required": [
+        "come",
+        "mw-serving",
+        "dish"
+      ],
+      "characters": [
+        "来",
+        "份",
+        "菜"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "ask-spicy",
+      "family": "ask-spicy",
+      "scene": "restaurant",
+      "construction": "attribute-question",
+      "bank": "practice",
+      "status": "draft",
+      "text": "这个菜辣吗？",
+      "translation": "Is this dish spicy?",
+      "tokens": [
+        {
+          "text": "这个",
+          "sense": "this"
+        },
+        {
+          "text": "菜",
+          "sense": "dish"
+        },
+        {
+          "text": "辣",
+          "sense": "spicy"
+        },
+        {
+          "text": "吗",
+          "sense": "ma"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "this",
+        "dish",
+        "spicy",
+        "ma"
+      ],
+      "required": [
+        "this",
+        "dish",
+        "spicy",
+        "ma"
+      ],
+      "characters": [
+        "这",
+        "个",
+        "菜",
+        "辣",
+        "吗"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "how-to-go--destination-subway",
+      "family": "how-to-go",
+      "scene": "street",
+      "construction": "how-to-action",
+      "bank": "practice",
+      "status": "draft",
+      "text": "怎么去地铁站？",
+      "translation": "How do I get to the subway station?",
+      "tokens": [
+        {
+          "text": "怎么",
+          "sense": "how"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "地铁站",
+          "sense": "subway"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "how",
+        "go",
+        "subway"
+      ],
+      "required": [
+        "how",
+        "go",
+        "subway"
+      ],
+      "characters": [
+        "怎",
+        "么",
+        "去",
+        "地",
+        "铁",
+        "站"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "how-to-go--destination-library",
+      "family": "how-to-go",
+      "scene": "street",
+      "construction": "how-to-action",
+      "bank": "practice",
+      "status": "draft",
+      "text": "怎么去图书馆？",
+      "translation": "How do I get to the library?",
+      "tokens": [
+        {
+          "text": "怎么",
+          "sense": "how"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "图书馆",
+          "sense": "library"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "how",
+        "go",
+        "library"
+      ],
+      "required": [
+        "how",
+        "go",
+        "library"
+      ],
+      "characters": [
+        "怎",
+        "么",
+        "去",
+        "图",
+        "书",
+        "馆"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "how-to-go--destination-market",
+      "family": "how-to-go",
+      "scene": "street",
+      "construction": "how-to-action",
+      "bank": "practice",
+      "status": "draft",
+      "text": "怎么去超市？",
+      "translation": "How do I get to the supermarket?",
+      "tokens": [
+        {
+          "text": "怎么",
+          "sense": "how"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "超市",
+          "sense": "market"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "how",
+        "go",
+        "market"
+      ],
+      "required": [
+        "how",
+        "go",
+        "market"
+      ],
+      "characters": [
+        "怎",
+        "么",
+        "去",
+        "超",
+        "市"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "plan-time-destination--time-of-day-morning-time--destination-library",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "早上我要去图书馆。",
+      "translation": "morning I want to go to the library.",
+      "tokens": [
+        {
+          "text": "早上",
+          "sense": "morning-time"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "图书馆",
+          "sense": "library"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "morning-time",
+        "i",
+        "want",
+        "go",
+        "library"
+      ],
+      "required": [
+        "morning-time",
+        "i",
+        "want",
+        "go",
+        "library"
+      ],
+      "characters": [
+        "早",
+        "上",
+        "我",
+        "要",
+        "去",
+        "图",
+        "书",
+        "馆"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-morning-time--destination-market",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "早上我要去超市。",
+      "translation": "morning I want to go to the supermarket.",
+      "tokens": [
+        {
+          "text": "早上",
+          "sense": "morning-time"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "超市",
+          "sense": "market"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "morning-time",
+        "i",
+        "want",
+        "go",
+        "market"
+      ],
+      "required": [
+        "morning-time",
+        "i",
+        "want",
+        "go",
+        "market"
+      ],
+      "characters": [
+        "早",
+        "上",
+        "我",
+        "要",
+        "去",
+        "超",
+        "市"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-morning-time--destination-school",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "早上我要去学校。",
+      "translation": "morning I want to go to the school.",
+      "tokens": [
+        {
+          "text": "早上",
+          "sense": "morning-time"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "学校",
+          "sense": "school"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "morning-time",
+        "i",
+        "want",
+        "go",
+        "school"
+      ],
+      "required": [
+        "morning-time",
+        "i",
+        "want",
+        "go",
+        "school"
+      ],
+      "characters": [
+        "早",
+        "上",
+        "我",
+        "要",
+        "去",
+        "学",
+        "校"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-afternoon--destination-library",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "下午我要去图书馆。",
+      "translation": "afternoon I want to go to the library.",
+      "tokens": [
+        {
+          "text": "下午",
+          "sense": "afternoon"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "图书馆",
+          "sense": "library"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "afternoon",
+        "i",
+        "want",
+        "go",
+        "library"
+      ],
+      "required": [
+        "afternoon",
+        "i",
+        "want",
+        "go",
+        "library"
+      ],
+      "characters": [
+        "下",
+        "午",
+        "我",
+        "要",
+        "去",
+        "图",
+        "书",
+        "馆"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-afternoon--destination-market",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "下午我要去超市。",
+      "translation": "afternoon I want to go to the supermarket.",
+      "tokens": [
+        {
+          "text": "下午",
+          "sense": "afternoon"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "超市",
+          "sense": "market"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "afternoon",
+        "i",
+        "want",
+        "go",
+        "market"
+      ],
+      "required": [
+        "afternoon",
+        "i",
+        "want",
+        "go",
+        "market"
+      ],
+      "characters": [
+        "下",
+        "午",
+        "我",
+        "要",
+        "去",
+        "超",
+        "市"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-afternoon--destination-school",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "下午我要去学校。",
+      "translation": "afternoon I want to go to the school.",
+      "tokens": [
+        {
+          "text": "下午",
+          "sense": "afternoon"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "学校",
+          "sense": "school"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "afternoon",
+        "i",
+        "want",
+        "go",
+        "school"
+      ],
+      "required": [
+        "afternoon",
+        "i",
+        "want",
+        "go",
+        "school"
+      ],
+      "characters": [
+        "下",
+        "午",
+        "我",
+        "要",
+        "去",
+        "学",
+        "校"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-evening-time--destination-library",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "晚上我要去图书馆。",
+      "translation": "evening I want to go to the library.",
+      "tokens": [
+        {
+          "text": "晚上",
+          "sense": "evening-time"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "图书馆",
+          "sense": "library"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "evening-time",
+        "i",
+        "want",
+        "go",
+        "library"
+      ],
+      "required": [
+        "evening-time",
+        "i",
+        "want",
+        "go",
+        "library"
+      ],
+      "characters": [
+        "晚",
+        "上",
+        "我",
+        "要",
+        "去",
+        "图",
+        "书",
+        "馆"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-evening-time--destination-market",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "晚上我要去超市。",
+      "translation": "evening I want to go to the supermarket.",
+      "tokens": [
+        {
+          "text": "晚上",
+          "sense": "evening-time"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "超市",
+          "sense": "market"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "evening-time",
+        "i",
+        "want",
+        "go",
+        "market"
+      ],
+      "required": [
+        "evening-time",
+        "i",
+        "want",
+        "go",
+        "market"
+      ],
+      "characters": [
+        "晚",
+        "上",
+        "我",
+        "要",
+        "去",
+        "超",
+        "市"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "plan-time-destination--time-of-day-evening-time--destination-school",
+      "family": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "bank": "practice",
+      "status": "draft",
+      "text": "晚上我要去学校。",
+      "translation": "evening I want to go to the school.",
+      "tokens": [
+        {
+          "text": "晚上",
+          "sense": "evening-time"
+        },
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "去",
+          "sense": "go"
+        },
+        {
+          "text": "学校",
+          "sense": "school"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "evening-time",
+        "i",
+        "want",
+        "go",
+        "school"
+      ],
+      "required": [
+        "evening-time",
+        "i",
+        "want",
+        "go",
+        "school"
+      ],
+      "characters": [
+        "晚",
+        "上",
+        "我",
+        "要",
+        "去",
+        "学",
+        "校"
+      ],
+      "wordTokens": 5
+    },
+    {
+      "id": "greeting-morning",
+      "family": "greeting-morning",
+      "scene": "morning-encounter",
+      "construction": "time-greeting",
+      "bank": "practice",
+      "status": "draft",
+      "text": "早上好！",
+      "translation": "Good morning!",
+      "tokens": [
+        {
+          "text": "早上好",
+          "sense": "good-morning"
+        },
+        {
+          "text": "！",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "good-morning"
+      ],
+      "required": [
+        "good-morning"
+      ],
+      "characters": [
+        "早",
+        "上",
+        "好"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "greeting-evening",
+      "family": "greeting-evening",
+      "scene": "evening-encounter",
+      "construction": "time-greeting",
+      "bank": "practice",
+      "status": "draft",
+      "text": "晚上好！",
+      "translation": "Good evening!",
+      "tokens": [
+        {
+          "text": "晚上好",
+          "sense": "good-evening"
+        },
+        {
+          "text": "！",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "good-evening"
+      ],
+      "required": [
+        "good-evening"
+      ],
+      "characters": [
+        "晚",
+        "上",
+        "好"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "greeting-how-are-you",
+      "family": "greeting-how-are-you",
+      "scene": "casual-encounter",
+      "construction": "question-greeting",
+      "bank": "practice",
+      "status": "draft",
+      "text": "你好吗？",
+      "translation": "How are you?",
+      "tokens": [
+        {
+          "text": "你好吗",
+          "sense": "how-are-you"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "how-are-you"
+      ],
+      "required": [
+        "how-are-you"
+      ],
+      "characters": [
+        "你",
+        "好",
+        "吗"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "clarify-repeat",
+      "family": "clarify-repeat",
+      "scene": "conversation",
+      "construction": "request-repeat",
+      "bank": "practice",
+      "status": "draft",
+      "text": "请再说一遍。",
+      "translation": "Please say that again.",
+      "tokens": [
+        {
+          "text": "请",
+          "sense": "please"
+        },
+        {
+          "text": "再",
+          "sense": "again"
+        },
+        {
+          "text": "说",
+          "sense": "say"
+        },
+        {
+          "text": "一遍",
+          "sense": "once"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "please",
+        "again",
+        "say",
+        "once"
+      ],
+      "required": [
+        "please",
+        "again",
+        "say",
+        "once"
+      ],
+      "characters": [
+        "请",
+        "再",
+        "说",
+        "一",
+        "遍"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "clarify-slower",
+      "family": "clarify-slower",
+      "scene": "conversation",
+      "construction": "request-manner",
+      "bank": "practice",
+      "status": "draft",
+      "text": "请说慢一点。",
+      "translation": "Please speak slowly.",
+      "tokens": [
+        {
+          "text": "请",
+          "sense": "please"
+        },
+        {
+          "text": "说",
+          "sense": "say"
+        },
+        {
+          "text": "慢一点",
+          "sense": "slowly"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "please",
+        "say",
+        "slowly"
+      ],
+      "required": [
+        "please",
+        "say",
+        "slowly"
+      ],
+      "characters": [
+        "请",
+        "说",
+        "慢",
+        "一",
+        "点"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "decline-no-need",
+      "family": "decline-no-need",
+      "scene": "offer-response",
+      "construction": "decline-polite",
+      "bank": "practice",
+      "status": "draft",
+      "text": "不用谢谢。",
+      "translation": "No need, thanks.",
+      "tokens": [
+        {
+          "text": "不用",
+          "sense": "no-need"
+        },
+        {
+          "text": "谢谢",
+          "sense": "thanks"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "no-need",
+        "thanks"
+      ],
+      "required": [
+        "no-need",
+        "thanks"
+      ],
+      "characters": [
+        "不",
+        "用",
+        "谢"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "decline-cannot",
+      "family": "decline-cannot",
+      "scene": "invitation-response",
+      "construction": "decline-inability",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我不能。",
+      "translation": "I can't.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "不能",
+          "sense": "cannot"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "cannot"
+      ],
+      "required": [
+        "i",
+        "cannot"
+      ],
+      "characters": [
+        "我",
+        "不",
+        "能"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "decline-next-time",
+      "family": "decline-next-time",
+      "scene": "invitation-response",
+      "construction": "defer-suggestion",
+      "bank": "practice",
+      "status": "draft",
+      "text": "下次吧。",
+      "translation": "Maybe next time.",
+      "tokens": [
+        {
+          "text": "下次",
+          "sense": "next-time"
+        },
+        {
+          "text": "吧",
+          "sense": "particle-ba"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "next-time",
+        "particle-ba"
+      ],
+      "required": [
+        "next-time",
+        "particle-ba"
+      ],
+      "characters": [
+        "下",
+        "次",
+        "吧"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "agree-no-problem",
+      "family": "agree-no-problem",
+      "scene": "request-response",
+      "construction": "agreement",
+      "bank": "practice",
+      "status": "draft",
+      "text": "没问题。",
+      "translation": "No problem.",
+      "tokens": [
+        {
+          "text": "没问题",
+          "sense": "no-problem"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "no-problem"
+      ],
+      "required": [
+        "no-problem"
+      ],
+      "characters": [
+        "没",
+        "问",
+        "题"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "agree-fine",
+      "family": "agree-fine",
+      "scene": "suggestion-response",
+      "construction": "agreement",
+      "bank": "practice",
+      "status": "draft",
+      "text": "行。",
+      "translation": "Fine. / Okay.",
+      "tokens": [
+        {
+          "text": "行",
+          "sense": "fine"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "fine"
+      ],
+      "required": [
+        "fine"
+      ],
+      "characters": [
+        "行"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "agree-correct",
+      "family": "agree-correct",
+      "scene": "confirmation-response",
+      "construction": "affirmation",
+      "bank": "practice",
+      "status": "draft",
+      "text": "对。",
+      "translation": "Right. / Correct.",
+      "tokens": [
+        {
+          "text": "对",
+          "sense": "correct"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "correct"
+      ],
+      "required": [
+        "correct"
+      ],
+      "characters": [
+        "对"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "thank-polite",
+      "family": "thank-polite",
+      "scene": "formal-thanks",
+      "construction": "polite-thanks",
+      "bank": "practice",
+      "status": "draft",
+      "text": "谢谢您。",
+      "translation": "Thank you (polite).",
+      "tokens": [
+        {
+          "text": "谢谢",
+          "sense": "thanks"
+        },
+        {
+          "text": "您",
+          "sense": "you-polite"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "thanks",
+        "you-polite"
+      ],
+      "required": [
+        "thanks",
+        "you-polite"
+      ],
+      "characters": [
+        "谢",
+        "您"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "thank-response-welcome",
+      "family": "thank-response-welcome",
+      "scene": "thanks-response",
+      "construction": "welcome-response",
+      "bank": "practice",
+      "status": "draft",
+      "text": "不客气。",
+      "translation": "You're welcome.",
+      "tokens": [
+        {
+          "text": "不客气",
+          "sense": "welcome"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "welcome"
+      ],
+      "required": [
+        "welcome"
+      ],
+      "characters": [
+        "不",
+        "客",
+        "气"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "thank-response-no-matter",
+      "family": "thank-response-no-matter",
+      "scene": "thanks-response",
+      "construction": "casual-response",
+      "bank": "practice",
+      "status": "draft",
+      "text": "没事。",
+      "translation": "It's nothing. / No problem.",
+      "tokens": [
+        {
+          "text": "没事",
+          "sense": "no-matter"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "no-matter"
+      ],
+      "required": [
+        "no-matter"
+      ],
+      "characters": [
+        "没",
+        "事"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "apologize-excuse-me",
+      "family": "apologize-excuse-me",
+      "scene": "interruption",
+      "construction": "mild-apology",
+      "bank": "practice",
+      "status": "draft",
+      "text": "不好意思。",
+      "translation": "Excuse me. / Sorry.",
+      "tokens": [
+        {
+          "text": "不好意思",
+          "sense": "excuse-me"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "excuse-me"
+      ],
+      "required": [
+        "excuse-me"
+      ],
+      "characters": [
+        "不",
+        "好",
+        "意",
+        "思"
+      ],
+      "wordTokens": 1
+    },
+    {
+      "id": "preference-like-food--food-rice",
+      "family": "preference-like-food",
+      "scene": "conversation",
+      "construction": "preference",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我喜欢吃米饭。",
+      "translation": "I like to eat rice.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "喜欢",
+          "sense": "like"
+        },
+        {
+          "text": "吃",
+          "sense": "eat"
+        },
+        {
+          "text": "米饭",
+          "sense": "rice"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "like",
+        "eat",
+        "rice"
+      ],
+      "required": [
+        "i",
+        "like",
+        "eat",
+        "rice"
+      ],
+      "characters": [
+        "我",
+        "喜",
+        "欢",
+        "吃",
+        "米",
+        "饭"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "preference-like-food--food-noodles",
+      "family": "preference-like-food",
+      "scene": "conversation",
+      "construction": "preference",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我喜欢吃面条。",
+      "translation": "I like to eat noodles.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "喜欢",
+          "sense": "like"
+        },
+        {
+          "text": "吃",
+          "sense": "eat"
+        },
+        {
+          "text": "面条",
+          "sense": "noodles"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "like",
+        "eat",
+        "noodles"
+      ],
+      "required": [
+        "i",
+        "like",
+        "eat",
+        "noodles"
+      ],
+      "characters": [
+        "我",
+        "喜",
+        "欢",
+        "吃",
+        "面",
+        "条"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "preference-like-food--food-dish",
+      "family": "preference-like-food",
+      "scene": "conversation",
+      "construction": "preference",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我喜欢吃菜。",
+      "translation": "I like to eat dish / vegetable.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "喜欢",
+          "sense": "like"
+        },
+        {
+          "text": "吃",
+          "sense": "eat"
+        },
+        {
+          "text": "菜",
+          "sense": "dish"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "like",
+        "eat",
+        "dish"
+      ],
+      "required": [
+        "i",
+        "like",
+        "eat",
+        "dish"
+      ],
+      "characters": [
+        "我",
+        "喜",
+        "欢",
+        "吃",
+        "菜"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "preference-hot-drink--beverage-tea",
+      "family": "preference-hot-drink",
+      "scene": "cafe",
+      "construction": "preference-attribute",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我要热茶。",
+      "translation": "I want hot tea.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "热",
+          "sense": "hot"
+        },
+        {
+          "text": "茶",
+          "sense": "tea"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "want",
+        "hot",
+        "tea"
+      ],
+      "required": [
+        "i",
+        "want",
+        "hot",
+        "tea"
+      ],
+      "characters": [
+        "我",
+        "要",
+        "热",
+        "茶"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "preference-hot-drink--beverage-water",
+      "family": "preference-hot-drink",
+      "scene": "cafe",
+      "construction": "preference-attribute",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我要热水。",
+      "translation": "I want hot water.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "热",
+          "sense": "hot"
+        },
+        {
+          "text": "水",
+          "sense": "water"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "want",
+        "hot",
+        "water"
+      ],
+      "required": [
+        "i",
+        "want",
+        "hot",
+        "water"
+      ],
+      "characters": [
+        "我",
+        "要",
+        "热",
+        "水"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "preference-hot-drink--beverage-milk",
+      "family": "preference-hot-drink",
+      "scene": "cafe",
+      "construction": "preference-attribute",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我要热牛奶。",
+      "translation": "I want hot milk.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "要",
+          "sense": "want"
+        },
+        {
+          "text": "热",
+          "sense": "hot"
+        },
+        {
+          "text": "牛奶",
+          "sense": "milk"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "want",
+        "hot",
+        "milk"
+      ],
+      "required": [
+        "i",
+        "want",
+        "hot",
+        "milk"
+      ],
+      "characters": [
+        "我",
+        "要",
+        "热",
+        "牛",
+        "奶"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "direction-go-straight",
+      "family": "direction-go-straight",
+      "scene": "street",
+      "construction": "imperative-direction",
+      "bank": "practice",
+      "status": "draft",
+      "text": "直走。",
+      "translation": "Go straight.",
+      "tokens": [
+        {
+          "text": "直",
+          "sense": "straight"
+        },
+        {
+          "text": "走",
+          "sense": "walk"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "straight",
+        "walk"
+      ],
+      "required": [
+        "straight",
+        "walk"
+      ],
+      "characters": [
+        "直",
+        "走"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "direction-turn--direction-left",
+      "family": "direction-turn",
+      "scene": "street",
+      "construction": "turn-direction",
+      "bank": "practice",
+      "status": "draft",
+      "text": "往左转。",
+      "translation": "Turn left.",
+      "tokens": [
+        {
+          "text": "往",
+          "sense": "toward"
+        },
+        {
+          "text": "左",
+          "sense": "left"
+        },
+        {
+          "text": "转",
+          "sense": "turn"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "toward",
+        "left",
+        "turn"
+      ],
+      "required": [
+        "toward",
+        "left",
+        "turn"
+      ],
+      "characters": [
+        "往",
+        "左",
+        "转"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "direction-turn--direction-right",
+      "family": "direction-turn",
+      "scene": "street",
+      "construction": "turn-direction",
+      "bank": "practice",
+      "status": "draft",
+      "text": "往右转。",
+      "translation": "Turn right.",
+      "tokens": [
+        {
+          "text": "往",
+          "sense": "toward"
+        },
+        {
+          "text": "右",
+          "sense": "right"
+        },
+        {
+          "text": "转",
+          "sense": "turn"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "toward",
+        "right",
+        "turn"
+      ],
+      "required": [
+        "toward",
+        "right",
+        "turn"
+      ],
+      "characters": [
+        "往",
+        "右",
+        "转"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "ask-distance--destination-subway",
+      "family": "ask-distance",
+      "scene": "street",
+      "construction": "distance-question",
+      "bank": "practice",
+      "status": "draft",
+      "text": "地铁站远吗？",
+      "translation": "Is subway station far?",
+      "tokens": [
+        {
+          "text": "地铁站",
+          "sense": "subway"
+        },
+        {
+          "text": "远",
+          "sense": "far"
+        },
+        {
+          "text": "吗",
+          "sense": "ma"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "subway",
+        "far",
+        "ma"
+      ],
+      "required": [
+        "subway",
+        "far",
+        "ma"
+      ],
+      "characters": [
+        "地",
+        "铁",
+        "站",
+        "远",
+        "吗"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "ask-distance--destination-library",
+      "family": "ask-distance",
+      "scene": "street",
+      "construction": "distance-question",
+      "bank": "practice",
+      "status": "draft",
+      "text": "图书馆远吗？",
+      "translation": "Is library far?",
+      "tokens": [
+        {
+          "text": "图书馆",
+          "sense": "library"
+        },
+        {
+          "text": "远",
+          "sense": "far"
+        },
+        {
+          "text": "吗",
+          "sense": "ma"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "library",
+        "far",
+        "ma"
+      ],
+      "required": [
+        "library",
+        "far",
+        "ma"
+      ],
+      "characters": [
+        "图",
+        "书",
+        "馆",
+        "远",
+        "吗"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "ask-distance--destination-market",
+      "family": "ask-distance",
+      "scene": "street",
+      "construction": "distance-question",
+      "bank": "practice",
+      "status": "draft",
+      "text": "超市远吗？",
+      "translation": "Is supermarket far?",
+      "tokens": [
+        {
+          "text": "超市",
+          "sense": "market"
+        },
+        {
+          "text": "远",
+          "sense": "far"
+        },
+        {
+          "text": "吗",
+          "sense": "ma"
+        },
+        {
+          "text": "？",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "market",
+        "far",
+        "ma"
+      ],
+      "required": [
+        "market",
+        "far",
+        "ma"
+      ],
+      "characters": [
+        "超",
+        "市",
+        "远",
+        "吗"
+      ],
+      "wordTokens": 3
+    },
+    {
+      "id": "time-meeting--time-of-day-morning-time",
+      "family": "time-meeting",
+      "scene": "planning",
+      "construction": "time-arrangement",
+      "bank": "practice",
+      "status": "draft",
+      "text": "早上见面。",
+      "translation": "Meet in the morning.",
+      "tokens": [
+        {
+          "text": "早上",
+          "sense": "morning-time"
+        },
+        {
+          "text": "见面",
+          "sense": "meet"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "morning-time",
+        "meet"
+      ],
+      "required": [
+        "morning-time",
+        "meet"
+      ],
+      "characters": [
+        "早",
+        "上",
+        "见",
+        "面"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "time-meeting--time-of-day-afternoon",
+      "family": "time-meeting",
+      "scene": "planning",
+      "construction": "time-arrangement",
+      "bank": "practice",
+      "status": "draft",
+      "text": "下午见面。",
+      "translation": "Meet in the afternoon.",
+      "tokens": [
+        {
+          "text": "下午",
+          "sense": "afternoon"
+        },
+        {
+          "text": "见面",
+          "sense": "meet"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "afternoon",
+        "meet"
+      ],
+      "required": [
+        "afternoon",
+        "meet"
+      ],
+      "characters": [
+        "下",
+        "午",
+        "见",
+        "面"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "time-meeting--time-of-day-evening-time",
+      "family": "time-meeting",
+      "scene": "planning",
+      "construction": "time-arrangement",
+      "bank": "practice",
+      "status": "draft",
+      "text": "晚上见面。",
+      "translation": "Meet in the evening.",
+      "tokens": [
+        {
+          "text": "晚上",
+          "sense": "evening-time"
+        },
+        {
+          "text": "见面",
+          "sense": "meet"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "evening-time",
+        "meet"
+      ],
+      "required": [
+        "evening-time",
+        "meet"
+      ],
+      "characters": [
+        "晚",
+        "上",
+        "见",
+        "面"
+      ],
+      "wordTokens": 2
+    },
+    {
+      "id": "preference-dislike--food-rice",
+      "family": "preference-dislike",
+      "scene": "conversation",
+      "construction": "negation-preference",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我不喜欢米饭。",
+      "translation": "I don't like rice.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "不",
+          "sense": "not"
+        },
+        {
+          "text": "喜欢",
+          "sense": "like"
+        },
+        {
+          "text": "米饭",
+          "sense": "rice"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "not",
+        "like",
+        "rice"
+      ],
+      "required": [
+        "i",
+        "not",
+        "like",
+        "rice"
+      ],
+      "characters": [
+        "我",
+        "不",
+        "喜",
+        "欢",
+        "米",
+        "饭"
+      ],
+      "wordTokens": 4
+    },
+    {
+      "id": "preference-dislike--food-noodles",
+      "family": "preference-dislike",
+      "scene": "conversation",
+      "construction": "negation-preference",
+      "bank": "practice",
+      "status": "draft",
+      "text": "我不喜欢面条。",
+      "translation": "I don't like noodles.",
+      "tokens": [
+        {
+          "text": "我",
+          "sense": "i"
+        },
+        {
+          "text": "不",
+          "sense": "not"
+        },
+        {
+          "text": "喜欢",
+          "sense": "like"
+        },
+        {
+          "text": "面条",
+          "sense": "noodles"
+        },
+        {
+          "text": "。",
+          "sense": null
+        }
+      ],
+      "targetIds": [
+        "i",
+        "not",
+        "like",
+        "noodles"
+      ],
+      "required": [
+        "i",
+        "not",
+        "like",
+        "noodles"
+      ],
+      "characters": [
+        "我",
+        "不",
+        "喜",
+        "欢",
+        "面",
+        "条"
+      ],
+      "wordTokens": 4
+    }
+  ],
+  "coverage": [
+    {
+      "sense": "how-much",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "yuan",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "mw-bottle",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "mw-cup",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "two",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "three",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "juice",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "milk",
+      "variants": 3,
+      "families": 3,
+      "scenes": 2
+    },
+    {
+      "sense": "expensive",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "cheap",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "too",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "particle-le",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "subway",
+      "variants": 2,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "library",
+      "variants": 5,
+      "families": 3,
+      "scenes": 2
+    },
+    {
+      "sense": "market",
+      "variants": 5,
+      "families": 3,
+      "scenes": 2
+    },
+    {
+      "sense": "afternoon",
+      "variants": 4,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "good-morning",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "good-evening",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "again",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "once",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "no-need",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "cannot",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "next-time",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "particle-ba",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "no-problem",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "fine",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "correct",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "you-polite",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "excuse-me",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "welcome",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "no-matter",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "rice",
+      "variants": 3,
+      "families": 3,
+      "scenes": 2
+    },
+    {
+      "sense": "noodles",
+      "variants": 3,
+      "families": 3,
+      "scenes": 2
+    },
+    {
+      "sense": "dish",
+      "variants": 3,
+      "families": 3,
+      "scenes": 2
+    },
+    {
+      "sense": "mw-serving",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "spicy",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "this",
+      "variants": 2,
+      "families": 2,
+      "scenes": 2
+    },
+    {
+      "sense": "i",
+      "variants": 24,
+      "families": 7,
+      "scenes": 5
+    },
+    {
+      "sense": "please",
+      "variants": 2,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "say",
+      "variants": 2,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "school",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "slowly",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "tea",
+      "variants": 2,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "thanks",
+      "variants": 2,
+      "families": 2,
+      "scenes": 2
+    },
+    {
+      "sense": "want",
+      "variants": 15,
+      "families": 3,
+      "scenes": 3
+    },
+    {
+      "sense": "water",
+      "variants": 2,
+      "families": 2,
+      "scenes": 2
+    },
+    {
+      "sense": "maybe",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "go",
+      "variants": 12,
+      "families": 2,
+      "scenes": 2
+    },
+    {
+      "sense": "give",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "come",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "how",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "ma",
+      "variants": 4,
+      "families": 2,
+      "scenes": 2
+    },
+    {
+      "sense": "little",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "how-are-you",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "coffee",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "morning-time",
+      "variants": 4,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "evening-time",
+      "variants": 4,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "like",
+      "variants": 5,
+      "families": 2,
+      "scenes": 1
+    },
+    {
+      "sense": "eat",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "drink",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "very",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "not",
+      "variants": 2,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "have",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "mw-portion",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "hot",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "cold",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "walk",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "straight",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "turn",
+      "variants": 2,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "left",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "right",
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "near",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "far",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "o-clock",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "half",
+      "variants": 0,
+      "families": 0,
+      "scenes": 0
+    },
+    {
+      "sense": "meet",
+      "variants": 3,
+      "families": 1,
+      "scenes": 1
+    },
+    {
+      "sense": "toward",
+      "variants": 2,
+      "families": 1,
+      "scenes": 1
+    }
+  ]
+}
