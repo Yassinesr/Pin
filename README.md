@@ -1,43 +1,81 @@
-# Pīn — implementation handoff
+# Pīn
 
-Start with [Product vision](docs/00_PRODUCT_VISION.md), [Coverage Engine](docs/05_FREQUENCY_LEXICON.md), [Infrastructure setup](INFRASTRUCTURE_SETUP.md), [Roadmap](docs/17_DEVELOPMENT_ROADMAP.md) and [Decision register](docs/18_DECISION_REGISTER.md).
+**Make the Chinese you know usable.**
 
-These 19 Markdown specifications and supplementary corpus source register supersede earlier conflicting concept documents. The corpus-derived coverage approach replaces all third-party frequency-list dependencies. No actual corpus statistics, approved vocabulary bank, production accounts or validated learning outcomes are included. The redesigned HTML is a runnable UI prototype, not the production stack.
+> **Does this make something the learner previously couldn't understand or use become genuinely accessible?**
 
-## Specification index
-- [00_PRODUCT_VISION](docs/00_PRODUCT_VISION.md)
-- [01_PRODUCT_REQUIREMENTS](docs/01_PRODUCT_REQUIREMENTS.md)
-- [02_LEARNING_SCIENCE](docs/02_LEARNING_SCIENCE.md)
-- [03_BEHAVIORAL_DESIGN](docs/03_BEHAVIORAL_DESIGN.md)
-- [04_LANGUAGE_KNOWLEDGE_GRAPH](docs/04_LANGUAGE_KNOWLEDGE_GRAPH.md)
-- [05_FREQUENCY_LEXICON](docs/05_FREQUENCY_LEXICON.md)
-- [06_PERSONAL_LEARNER_MODEL](docs/06_PERSONAL_LEARNER_MODEL.md)
-- [07_ADAPTIVE_LEARNING_ENGINE](docs/07_ADAPTIVE_LEARNING_ENGINE.md)
-- [08_EXERCISE_SPECIFICATION](docs/08_EXERCISE_SPECIFICATION.md)
-- [09_CONTENT_PIPELINE](docs/09_CONTENT_PIPELINE.md)
-- [10_ELEVENLABS_AUDIO_PIPELINE](docs/10_ELEVENLABS_AUDIO_PIPELINE.md)
-- [11_ASSESSMENT_SYSTEM](docs/11_ASSESSMENT_SYSTEM.md)
-- [12_UI_UX_SPECIFICATION](docs/12_UI_UX_SPECIFICATION.md)
-- [13_TECHNICAL_ARCHITECTURE](docs/13_TECHNICAL_ARCHITECTURE.md)
-- [14_DATABASE_SCHEMA](docs/14_DATABASE_SCHEMA.md)
-- [15_ACCEPTANCE_TESTS](docs/15_ACCEPTANCE_TESTS.md)
-- [16_EVALUATION_PROTOCOL](docs/16_EVALUATION_PROTOCOL.md)
-- [17_DEVELOPMENT_ROADMAP](docs/17_DEVELOPMENT_ROADMAP.md)
-- [18_DECISION_REGISTER](docs/18_DECISION_REGISTER.md)
+One local-first, evidence-driven adaptive Mandarin learning environment. Practical situations, not fixed levels or textbook lessons, determine what language to discover next.
 
-- [19_CORPUS_SOURCE_REGISTER](docs/19_CORPUS_SOURCE_REGISTER.md)
+## 📂 Documentation Structure (ICM)
 
-## Selected design
+This workspace follows [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) — folder structure serves as agent navigation. See [CONTEXT.md](CONTEXT.md) for system overview and [HOW_ICM_HELPS.md](HOW_ICM_HELPS.md) for workflow guide.
 
-The approved Everyday layout uses Guided Sheet response rows and segmented progress, with Ink & Amber in both light and dark themes. See [selected UI addendum](docs/20_UI_DECISION_ADDENDUM.md) and [color tokens](config/ui_tokens.json).
+**Start here:**
+- **[_factory/vision/](_factory/vision/)** — Criterion, product vision, locked decisions (read first)
+- **[AGENTS.md](AGENTS.md)** — Agent routing table (single source of truth)
+- **[pipelines/](pipelines/)** — Three transformation pipelines with explicit gates
 
-## Run the UI prototype
+**By topic:**
+- Learning system design → [_factory/learning/](_factory/learning/)
+- Content production → [_factory/content/](_factory/content/)
+- Technical architecture → [_factory/technical/](_factory/technical/)
+- Codebase overview → [runtime/CONTEXT.md](runtime/CONTEXT.md)
 
-From this directory run `python -m http.server 8000 --bind 127.0.0.1` and open `http://localhost:8000/Pin_UI_Modern.html`. The responsive layout adapts to phone and desktop widths. This is a draft interaction prototype, not the production React application.
+## Run locally (development only)
+Node >=24, pinned TypeScript 6.0.3, esbuild 0.28.2 and ts-fsrs 6.0.1. Install dependencies with npm install, then:
 
-## UI smoke checks
+```powershell
+npm run test:all
+npm run dev
+```
 
-Run `python -m pip install playwright` and `python -m playwright install chromium` if needed, then `python tests/ui_smoke.py`. Set `CHROMIUM_PATH` to a local Chromium executable if required. The checked-in report records eight flows across four viewport widths and two themes, with real pointer clicks and keyboard actions, an in-memory storage shim and audio skip.
+Open http://localhost:8000/apps/web/?profile=v2 for the current practical-v2 experience (eight draft scenario variants, guided reply building, adaptive support and delayed variant revisits). http://localhost:8000/apps/web/ retains the earlier identity development profile for regression and existing local data. Same host and port retain the corresponding IndexedDB profile; the two profiles remain separate and backups are release-specific. No automatic migration or deletion. If a stale service worker controls the origin, use http://localhost:8000/__pin_dev/recover to retire Pīn caches only. Do not clear IndexedDB. No public release or automatic cloud deployment.
 
-## Latest palette revision
-Green/red replace blue/red correctness semantics; Ink & Amber remains the brand palette. Token-pair contrast calculations are recorded in `tests/UI_COLOR_CONTRAST.json`. The existing interaction test report predates this color-only revision; rerun browser and real-device accessibility checks before release.
+## Integrated Systems
+
+### Learning System
+Adaptive journeys, learner intelligence, evidence-driven scheduling. See [_factory/learning/](_factory/learning/) for design and [pipelines/02_content/CONTEXT.md](pipelines/02_content/CONTEXT.md) for content demand contract.
+
+### Content Production  
+Original contextual material with review gates. Draft starter (80 entries, 92 characters), context frames, and demand-driven generation. See [_factory/content/](_factory/content/) and [pipelines/02_content/](pipelines/02_content/).
+
+### Corpus Analysis
+Permission-gated statistical analysis. See [pipelines/01_corpus/CONTEXT.md](pipelines/01_corpus/CONTEXT.md) for explicit gates: source verification, permission manifest, approval required before analysis. No raw subtitle lines in Git/app/lessons.
+
+### Runtime
+Local TypeScript/IndexedDB with optional Reconstruct (canonical stroke guides) and FSRS (eligible recognition only). See [runtime/CONTEXT.md](runtime/CONTEXT.md) for codebase overview.
+
+## Validation
+
+```powershell
+# JavaScript tests (core, context, corpus)
+npm run test:all
+
+# Content compilation
+npm run content:build
+
+# Python tests
+python -m unittest discover -s tests -p "test_*.py"
+
+# Browser smoke tests
+python tests/real_origin.py
+python tests/ui_identity.py
+python tests/ui_assessment.py
+python tests/ui_reconstruct.py
+
+# ICM workspace validation
+python _tools/links.py    # Validate cross-references
+```
+
+Existing acceptance records apply only to their tested commits. New changes must pass local strict build, full tests and browser QA. No fabricated lockfile, permissions, or educational efficacy claims.
+
+## Workspace Status
+
+✅ ICM structure operational — agents navigate via folder contracts  
+✅ Three pipeline contracts with explicit gates  
+✅ Vision layer always loads first  
+✅ Documentation migrated to appropriate layers  
+⏭️ Corpus analysis pending source verification  
+⏭️ Audio integration pending owner-generated assets
+
+See [ICM_IMPLEMENTATION_SUMMARY.md](ICM_IMPLEMENTATION_SUMMARY.md) for migration details.

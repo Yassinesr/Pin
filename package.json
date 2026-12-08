@@ -1,0 +1,27 @@
+{
+  "name": "pin-local-core",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs tests/adaptive.test.mjs tests/identity.test.mjs tests/policy.test.mjs tests/assessment_behavior.test.mjs tests/fsrs.test.mjs tests/starter_bank.test.mjs tests/reconstruct.test.mjs tests/context_runtime.test.mjs tests/learner_intelligence.test.mjs tests/adaptive_journeys.test.mjs tests/experience_policy.test.mjs tests/evidence_projection.test.mjs tests/content_journeys.test.mjs tests/catalog_lineage_regression.test.mjs",
+    "dev": "node scripts/dev.mjs",
+    "content:build": "node scripts/compile_starter.mjs",
+    "test:content": "node --test tests/starter_bank.test.mjs",
+    "test:context": "node --test tests/context_core.test.mjs tests/context_expanded.test.mjs tests/context_refined.test.mjs tests/learning_system_v2.test.mjs",
+    "test:corpus": "node --test tests/corpus_intelligence.test.mjs",
+    "corpus:fixture": "node pipelines/analyze_corpus.mjs --fixture",
+    "corpus:analyze": "node --max-old-space-size=6144 pipelines/analyze_corpus.mjs",
+    "test:all": "npm run test:core && npm run test:context && npm run test:corpus"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "ts-fsrs": "6.0.1"
+  }
+}

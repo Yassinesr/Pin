@@ -17,3 +17,6 @@ Offsets are Unicode code point offsets; define normalization NFC and consistentl
 
 ## Invariants
 Stable IDs across releases; changed meaning or assessment prompts create new versions. A sentence is partitioned by family, not independently. Every approved item references approved components and a provenance record. No cycles in strict prerequisite constraints; advisory relationships can cycle. Dictionary assets and derived metadata have separate licenses. Export versioned JSONL plus CSV reviewer sheets; build validates referential integrity, offset round-trip, family partition and approved status.
+
+## Character membership checkpoint
+The starter compiler emits draft `characterId → lexemeId/senseId` written_component edges at explicit code-point positions. Character IDs derive from Unicode code points, not glosses. These edges represent written composition only; do not propagate recall or meaning evidence across them. The Reconstruct candidate records guided attempts and learner self-reflection separately; actual reviewed geometry and objective independent character-form evaluation remain open. See 31.

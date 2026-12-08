@@ -24,3 +24,6 @@ Development local + test DB; staging restricted and separate; production only ap
 
 ## Setup sequence
 Read [infrastructure runbook](../INFRASTRUCTURE_SETUP.md). Provision account ownership first, test mainland-China connectivity if relevant, select region after measurements (Singapore candidate). No services provisioned yet. Do not hardwire domain until purchase and trademark check. Cloudflare static requests and worker limits: https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ ; Supabase free project pausing: https://supabase.com/docs/guides/platform/free-project-pausing .
+
+## Core-first sequencing
+The local app, typed engine, reviewed original starter items, local storage and local pre-generated audio do not require cloud accounts or network access. Hosted auth/sync, R2 delivery and staging are parallel optional integrations until local vertical slice is stable. Current apps/web is a dependency-light TypeScript development harness using tsc, not a React/Vite production app; proposed production stack unchanged. Do not activate paid services or deploy without owner authorization.

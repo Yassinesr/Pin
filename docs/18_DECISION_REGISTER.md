@@ -27,7 +27,29 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D20 | Everyday layout + Guided Sheet response list and segmented progress; same layout in dark theme | Owner approved |
 | D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, green/red semantic feedback (owner revision) | Owner approved |
 | D22 | Explicit confirmation for all scored responses; keyboard focus and separate independent check mode | Adopted from owner review |
-| D23 | Partial checks retain responses/exposure but do not score; no adaptive update | Prototype implemented; production proposal pending |
+| D23 | Incomplete, abandoned or invalid independent assessment sets retain responses/exposure but contribute no assessment result or adaptive update; no completed-pair exception | Owner approved 2026-12-05 |
+
+| D24 | Local core first; accounts/cloud/corpus expansion independent of local starter bank | Adopted from owner review |
+| D25 | Not sure distinct neutral outcome, separate counts and keyboard-only feedback outline | Adopted from owner review |
+| D26 | Restore B-1–B-8, first look, reserved probe voice C | Adopted from owner review; defaults/conflicts in 22 |
+| D27 | 24 maximum scored items per session, not 36; first-look responses count toward practice cap; unscored activities separate | Owner approved 2026-12-05 |
+| D28 | Four intervening prompts between matched written/audio probes where feasible; maximize gap in small sets | Owner approved 2026-12-05 |
+
+| D29 | Behaviorally aligned check-in: explicit invitation/Begin, voluntary decline, neutral immediate invalidation, task-specific observations and optional review | Implemented per owner direction; one-day deferral is an unvalidated engineering default |
+
+| D30 | ts-fsrs 6.0.1 / FSRS-7, immutable eligible recognition replay, 0.90 desired retention, deterministic no-fuzz policy, old active-run version preserved | Implemented; owner-reported local acceptance passed; scheduler defaults uncalibrated, lockfile pending. See 29 |
+
+| D33 | 3,000-character starting inventory, independent observed word-form ranking, original reviewed contexts; subtitles for aggregate statistics only | Owner approved direction, actual counts and permissions pending |
+| D34 | One adaptive frontier from absolute beginners through experienced learners; optional Reconstruct; distinct evidence dimensions | Owner approved direction, outcomes unvalidated |
+| D35 | Governing learning criterion in doc 35 controls all decisions | Owner mandated |
+| D36 | Real-life practical journeys over fixed lessons and gamification | Owner approved direction; current draft practical-v2, see 36–39 |
+| D37 | Author alternative situations, guided reply building, support without inferred mastery; avoid exhausted loops | Implemented development policy; review and native acceptance pending |
 
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.
+
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism, and evidence; retain safeguards and disclose uncertainty. See [Pīn governing criterion](https://github.com/Yassinesr/Pin/blob/main/docs/35_GOVERNING_LEARNING_CRITERION.md). This requirement applies even when older specifications use different priorities.

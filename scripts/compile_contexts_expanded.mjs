@@ -1,0 +1,14 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileContexts} from './context_core.mjs';
+import {buildQueue,validateReviews} from './context_review.mjs';
+const root=new URL('../',import.meta.url);
+const source=JSON.parse(readFileSync(new URL('content/context_frames_expanded.json',root),'utf8'));
+const args=process.argv.slice(2);if(args.length!==0&&(args.length!==2||args[0]!=='--reviews'))throw Error('Usage: node scripts/compile_contexts_expanded.mjs [--reviews path.json]');
+const bank=compileContexts(source),queue=buildQueue(source,bank,s=>createHash('sha256').update(s).digest('hex'));
+const records=args.length?JSON.parse(readFileSync(args[1],'utf8')):[];
+const report=validateReviews(queue,records);
+const out=new URL('build/context-expanded/',root);mkdirSync(out,{recursive:true});
+const write=(name,obj)=>writeFileSync(new URL(name,out),JSON.stringify(obj,null,2)+'\n','utf8');
+write('contexts_draft.json',bank);write('review_queue.json',queue);write('review_report.json',report);
+console.log('Draft only:',bank.contexts.length,'contexts;',queue.length,'review entries;',JSON.stringify(report.counts));

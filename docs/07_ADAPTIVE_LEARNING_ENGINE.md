@@ -10,6 +10,7 @@ buildSession(snapshot, release, settings, seed):
   if resumable: return frozen plan
   eligible = approved, available offline, partition=practice, task prerequisites met
   exclude blocked audio, ambiguous or recently repeated items unless intended review
+  firstLook = required completed-set probes for up to 6 unmeasured isolated targets; defer ineligible targets
   warmup = select 2 familiar tasks
   review = due retrieval tasks, cap 8
   focus = observed opportunities, cap 6; avoid only weak tasks
@@ -26,3 +27,9 @@ Use pinned maintained TypeScript implementation. One card per eligible retrieval
 
 ## APIs
 `buildSession`, `nextItem`, `recordAnswer`, `getPracticeOpportunities`, `deriveLearnerState`, `scheduleRetrieval`, `buildCheck` pure core. UI consumes typed actions and displays result; storage and audio injected. Use frozen plan for resume; after content revocation invalidate safely with explanation.
+
+## V0 constraints restored
+First look precedes ordinary target practice; matched pair for eligible isolated target, written only otherwise, context-only eligibility separate. Required probes count toward 24 scored responses; do not consume practice/check families incorrectly. Preserve uncertainty distinctly in evidence; retain existing incorrect-response guard until a distinct uncertainty policy is approved. Finish now runs review of confirmed practice responses; pauses probes. No cloud service required for core logic. See 22.
+
+## FSRS candidate integration
+See [28](28_FSRS_CANDIDATE.md). The candidate pins ts-fsrs 6.0.1 and FSRS-7, retains the transparent comparison baseline, and replays existing eligible recognition events. The tested candidate is accepted for local development on main based on owner-reported results; see [29](29_FSRS_ACCEPTANCE.md). Desired retention is an uncalibrated engineering target, not a measured outcome.

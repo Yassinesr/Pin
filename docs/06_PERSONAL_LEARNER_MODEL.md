@@ -7,7 +7,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 interface AnswerEvent {
  id:string; profileId:string; deviceId:string; deviceSeq:number; sessionId:string;
  itemId:string; itemVersion:string; contentRelease:string; familyId:string;
- mode:'practice'|'placement'|'check'; task:string; targetIds:string[];
+ mode:'practice'|'placement'|'first_look'|'check'; task:string; targetIds:string[];
  occurredAt:string; receivedAt?:string; response:unknown;
  outcome:'correct'|'incorrect'|'not_sure'|'skipped'|'technical_failure';
  firstAttempt:boolean; hintLevel:0|1|2|3; replayCount:number;
@@ -23,3 +23,6 @@ Unobserved → introduced → observed → demonstrated (default: two unassisted
 
 ## Replay and merge
 Reducer must be pure and deterministic for same ordered events, content and config version. Stable per-device sequence, UUID IDs, server receipt timestamp; canonical order specified in 13. Recompute affected cards when older events arrive. No unsupported claim of chronological precision when clocks conflict. Local profile data partitioned by account, with separate guest namespace. On migration ask whether to merge; verify ownership and preserve IDs. Never silently merge unrelated accounts.
+
+## Outcome preservation
+Not sure is an explicit outcome, separately counted and displayed neutrally. Valid uncertainty remains in attempted denominators, not correct numerators; never label it incorrect. Eligible practice retrieval may map to Again. Probes use mode `first_look` in addition to placement and check; no partial-set adaptive or scheduling updates. Restore required first-look evidence before isolated-word practice. See 22.

@@ -1,0 +1,72 @@
+Pin/ (ICM Workspace)
+│
+├── 📋 CONTEXT.md              System overview: three integrated systems
+├── 🧭 AGENTS.md               Single routing table (replaces 4 files)
+├── 📖 HOW_ICM_HELPS.md        Your workflow guide
+├── ✅ ICM_COMPLETE.md         This restructure summary
+│
+├── 🏭 _factory/               Stable reference ("the cookbook")
+│   ├── 👑 vision/             Always-load first
+│   │   ├── 00_criterion.md    Governing criterion
+│   │   ├── 01_vision.md       Product identity
+│   │   ├── 02_decisions.md    Locked decisions
+│   │   └── README.md
+│   ├── 🧠 learning/           Learning system design (14 docs)
+│   │   ├── adaptive-engine.md
+│   │   ├── learner-intelligence.md
+│   │   ├── assessment-system.md
+│   │   ├── fsrs-acceptance.md
+│   │   └── README.md
+│   ├── 📝 content/            Content production (8 docs)
+│   │   ├── context-production.md
+│   │   ├── language-graph.md
+│   │   ├── starter-content.md
+│   │   └── README.md
+│   ├── ⚙️  technical/         Technical specs (10 docs)
+│   │   ├── architecture.md
+│   │   ├── ui-spec.md
+│   │   ├── roadmap.md
+│   │   └── README.md
+│   └── 📦 _archive/
+│       └── milestones/        Historical (21-24)
+│
+├── 🏗️  pipelines/             Transformation pipelines ("assembly line")
+│   ├── 01_corpus/             Source → statistics
+│   │   ├── CONTEXT.md         ✋ Permission gates
+│   │   ├── scripts/
+│   │   ├── input/
+│   │   ├── output/
+│   │   └── references/        Research docs
+│   ├── 02_content/            Demand → reviewed content
+│   │   ├── CONTEXT.md         ✋ Review gates
+│   │   ├── scripts/
+│   │   ├── source/
+│   │   ├── output/
+│   │   └── references/
+│   └── 03_runtime/            Source → deployed app
+│       ├── CONTEXT.md         ✋ QA gates
+│       ├── scripts/
+│       ├── output/
+│       └── references/
+│
+├── 💾 runtime/                Live codebase
+│   ├── CONTEXT.md             Codebase overview + test instructions
+│   ├── packages/              Learning engine, storage, etc.
+│   ├── apps/                  Web UI
+│   └── tests/                 Test suites
+│
+├── 📦 _releases/              Versioned immutable outputs
+│   └── README.md              Release tracking
+│
+├── 🛠️  _tools/                Validation scripts
+│   ├── links.py               Cross-reference validator
+│   ├── dev-server.py          Development server
+│   └── migrate-docs.py        Migration script (used)
+│
+└── 📚 docs/                   Original flat docs (can archive later)
+
+LEGEND:
+👑 = Always load first
+✋ = Hard gate (cannot bypass)
+🧭 = Navigation entry point
+📋 = Contract/overview

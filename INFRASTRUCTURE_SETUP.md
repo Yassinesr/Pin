@@ -23,3 +23,6 @@ No services have been created or paid for. Stack proposed; owner approves before
 
 ## Release checklist
 Separate environments, RLS, audit, content rights, privacy policy, account deletion, accessibility, license compliance, owner release approval. iOS builds require suitable Apple tooling; verify native plugins and store policies before enrollment.
+
+## Sequencing revision
+Account setup and staging are optional parallel activities, not prerequisites for local development. See 17 and 22. No cloud mutations or paid services are required for initial local learning. Supabase plugin reported installed; project access and local Codex MCP authentication have not been verified. Cloudflare/ElevenLabs integration not verified.

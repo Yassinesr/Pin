@@ -6,7 +6,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | Capability | First complete experience | Expansion |
 |---|---|---|
 | Guest onboarding | Sample challenge, optional study goals, optional resumable placement | More placement forms |
-| Accounts | Email auth, optional sync after guest practice | Social login and native store requirements |
+| Accounts | Local guest profile, no account or cloud requirement | Optional email auth/sync, social login and native store requirements |
 | Today | One recommended session; resume, stop, extra practice | Recommendations for broader content |
 | Learn | Introduce unknown high-utility words; retrieve, listen, comprehend, contrast, construct, transfer | Free production with appropriate feedback |
 | Explore | Small entry points to available practice | Full Language Lab, Immersion, Challenges |
@@ -16,12 +16,12 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 
 ## Requirements
 - PR-01: learner can start a sample challenge without an account. No signup gate.
-- PR-02: resumable placement uses 20 matched eligible words by default; each pair includes written and audio prompts. User may defer it; recommendation must state insufficient evidence, not guess ability.
+- PR-02: optional resumable placement targets 20 matched eligible words by default across bounded sets of no more than 12 pairs (24 scored responses); each pair includes written and audio prompts. Placement-block UX remains pending implementation. User may defer it; recommendation must state insufficient evidence, not guess ability.
 - PR-03: recommended session balances reviews, opportunities, introductions and contextual application; log first attempt, hints, retries, item versions and task mode.
 - PR-04: explicit no-answer option, no timer penalty, correct explanation after ordinary practice; probe feedback withheld until both modalities and set completed.
 - PR-05: new-context application must use different sentence families where feasible; reserved assessment never enters practice.
 - PR-06: user can stop and resume exact state offline. Additional practice optional and bounded.
-- PR-07: data export/import, authenticated deletion, guest-data migration confirmation, separate account namespaces.
+- PR-07: local data export/import and deletion first; authenticated deletion, guest-data migration confirmation and account namespaces when optional cloud sync is introduced.
 - PR-08: coverage stats only after corpus snapshot approved; always label corpus, unit, segmentation and denominator. No external frequency-list import in production.
 - PR-09: public release rejects unreviewed content and unapproved audio. Unavailable items omitted; never treat playback failure as error.
 - PR-10: accessibility: keyboard navigation, screen reader status, focus restoration, no color-only meaning, reduce motion, usable at 320 CSS px, 44px touch targets as design target.
@@ -31,3 +31,10 @@ Subscriptions, live AI tutor, automatic speech grading, handwriting engine, mand
 
 ## Core acceptance
 First complete experience supports a novice-to-Pīn learner through attempt, feedback, transfer, later reassessment and resume. Engineering release gates in [roadmap](17_DEVELOPMENT_ROADMAP.md); educational gate remains open until authorized trials.
+
+PR-11: Restore first look, Finish now, explicit not_sure outcome, reserved probe voice C and V0 copy rules. See [reconciliation](22_V0_RECONCILIATION.md). Starter content review is independent of corpus analysis.
+
+PR-12: Owner-approved 2026-12-05: maximum 24 scored responses per session; matched probes separated by four intervening prompts where feasible; incomplete/invalid independent sets quarantined from results and adaptation. See 26.
+
+## Owner-approved expansion (32)
+No entry-level restriction: absolute beginners through experienced learners use one adaptive frontier, not separate fixed courses. Character-first inventory does not require mastering all characters before word/context use. Difficulty depends on evidence for character forms, words/senses, constructions, listening and transfer. Optional Reconstruct is recognition-focused encoding, superseding the earlier handwriting-engine non-goal only for this mechanism. Existing constraints and release gates remain.

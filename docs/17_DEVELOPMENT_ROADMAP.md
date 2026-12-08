@@ -1,35 +1,45 @@
-# Development roadmap and gates
+# Development roadmap and gates — local core first
 
-Version 1.0 | 2026-12-04 | Implementation baseline
-
-```mermaid
-flowchart TD
- A[Owner infrastructure choices] --> B[Rights-cleared corpus and schemas]
- A --> C[UI system and local storage]
- B --> D[Seed content and audio benchmark]
- B --> E[Evidence and adaptive engine]
- C --> F[First complete vertical slice]
- D --> F
- E --> F
- F --> G[Technical and linguistic QA]
- G --> H{Trials authorized?}
- H -->|Yes| I[Small feasibility pilot and refinement]
- H -->|No| J[Simulations and expert review; educational gate open]
- I --> K[Owner expansion decision]
- J --> K
- K --> L[Language Lab, Immersion, Challenges expansion]
- L --> M[Release readiness and further evaluation]
-```
+2026-12-04 | Updated after owner review. The locked product vision remains unchanged.
 
 | Gate | Deliverable | Exit criteria |
 |---|---|---|
-| G0 | Accounts + deployment smoke test | Owner-owned accounts, secrets, staging, connectivity, budget; no paid activation without approval |
-| G1 | Corpus/lexicon + schema | Source rights confirmed, reproducible corpus fixture, validators pass, seed approved |
-| G2 | Audio benchmark + batch | Native review, licensing and technical checks pass; generation can run alongside G3 |
-| G3 | Learning mechanism | Event reducer, exercises, scheduler, simulation, family split, deterministic selection |
-| G4 | First full experience | Responsive guest→practice→transfer→resume→delayed check; optional sync, storage and QA pass |
-| G-E | Early evaluation | Trials only if authorized; otherwise unresolved educational gate, explicit owner expansion decision |
-| G5 | Expansion | Full modules added incrementally, content quality and repeated review |
-| G6 | Release candidate | Security/privacy/accessibility, offline/sync, approved content, store requirements if native |
+| L0 | Local TypeScript core and development harness | Deterministic typed observations, confirm-only commits, local build/test, approved UI as reference |
+| L1 | Original starter bank and schemas | 80–100 handpicked candidates reviewed; senses, eligibility, families, validation, no external corpus requirement |
+| L2 | Local learning mechanism | First look, event reducer, deterministic session planner, retrieval scheduling, hints, transfer, review, local persistence, voice separation |
+| L3 | First playable text experience | Guest→practice→finish/resume→independent text check; real-origin persistence, copy/accessibility and offline QA |
+| L4 | First complete local experience | Reviewed local audio, listening and dictation, matched probes, delayed checks, export/import, technical and linguistic QA |
+| G-E | Early evaluation | Human trials only when authorized; simulations/expert review otherwise, educational gate open |
+| C0 | Optional cloud setup (parallel, not a local prerequisite) | Owner accounts, security, staging, connectivity, budget; no paid activation without approval |
+| C1 | Optional cloud integration | Auth/sync, RLS, backup, device isolation, delivery, owner-approved staging after local core stable |
+| X0 | Corpus-driven expansion (parallel investigation) | Documented rights, reproducible segmentation and heldout coverage; no coverage claims before actual analysis |
+| X1 | Product expansion | More reviewed vocabulary, Lab, Immersion, Challenges; owner decision after evaluation |
+| G6 | Release candidate | Approved content/audio, accessibility, privacy/security, deployment and store requirements as applicable |
 
-No schedule estimates promised. Development phases may overlap but do not bypass release gates. First seed 80–100, first full content around 500 provisional. Do not implement all mature features before evaluation opportunity. Corpus output determines expansion size. Deployment and docs are not evidence of efficacy.
+The local text milestone is not the full listening experience. Native audio review and proper licenses remain required. No dependency on commercial subtitle rights for original starter content. Actual corpus coverage can inform expansion, not block local learning. No requirement to finish cloud setup before developing the core. No production release or efficacy claim from engineering tests.
+
+Owner approved the maximum 24 scored items per session, four intervening prompts between matched probes where feasible, and whole-set exclusion for incomplete independent assessments. Preserve B-1–B-8, first look and reserved voice C; see [26](26_APPROVED_POLICY_SPRINT.md).
+
+## Local acceptance checkpoint — 2026-12-05
+Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](29_FSRS_ACCEPTANCE.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The generated npm lockfile is still pending repository retention.
+
+## Starter bank draft checkpoint
+L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](30_STARTER_CONTENT_ENGINE.md).
+
+## Adaptive corpus foundation
+Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
+
+## Governing learning criterion (owner-mandated)
+
+**Does this make something the learner previously couldn't understand or use become genuinely accessible?**
+
+Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism, and evidence; retain safeguards and disclose uncertainty. See [Pīn governing criterion](https://github.com/Yassinesr/Pin/blob/main/docs/35_GOVERNING_LEARNING_CRITERION.md). This requirement applies even when older specifications use different priorities.
+
+## Current controlling direction — 2026-12-06
+Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin by helping the learner navigate a coherent everyday situation. One adaptive system from absolute beginner through experienced learners. The learner's practical goal determines the needed language and support, not an arbitrary lesson order or game mechanic. Encounter → discover/understand → guided practice where needed → fitting action/reply → delayed unfamiliar application. Skip unnecessary activities; distinguish a hypothesis about a barrier from observed evidence. The 3,000-character inventory is a statistical starting point, not a prerequisite or proficiency scale. No forced writing, no composite mastery, no independent-transfer claim from repeated or guided practice. Use original reviewed contextual material; subtitle data only for aggregate statistics. Owner handles audio generation. Preserve evidence eligibility, independent completed assessments, local storage, and explicit review gates. Current implementation and limitations: docs/34–39 and docs/40_MAIN_CONSOLIDATION.md.
+
+### Next gates
+1. Native regression and real-origin verification of consolidated runtime.
+2. Source integrity, permissions and aggregate analysis; audit segmentation and inventory.
+3. **Demand-driven context production engine** (gate P1): Proactive coverage audit, aggregated learner demand (≥5 sessions), deduplication, linguistic review, versioned immutable releases and runtime resume without breaking evidence continuity. See [demand-driven-production.md](_factory/content/demand-driven-production.md).
+4. Long-term continuity and delayed unfamiliar-context transfer; distinct character, lexical, grammatical and modality evidence. Owner-managed audio; no learner trials until authorized.

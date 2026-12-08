@@ -23,3 +23,6 @@ The owner prefers a subtitle-like source for conversational Chinese and supplied
 5. Generate and linguistically review original learning content independently; do not copy subtitle lines into lessons by default.
 
 No commercial clearance, corpus download, analysis, coverage numbers or native-audio benchmark is claimed in this handoff. Seek qualified legal advice if the provider cannot establish the rights chain.
+
+## Pinned acquisition candidate (32)
+Owner approved statistical-only use direction, not redistribution of lines. Exact snapshot 41f084d8b7e481d376ecfede6b4ab815272e62ac. Processing and publication permissions still require documented basis. Adapter refuses processing without local evidence and checksum; generated outputs remain unreviewed, local and release-ineligible. No source acquired here.

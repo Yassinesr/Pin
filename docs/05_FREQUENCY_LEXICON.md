@@ -44,3 +44,12 @@ Hand-count a tiny fixture including repeated words, unknown tokens, ties and mul
 
 ## Candidate source status
 See [corpus source register](19_CORPUS_SOURCE_REGISTER.md). OpenSubtitles-en-zh-cn-20m is the owner-preferred first subtitle candidate, pending upstream permission. No corpus source is approved by this specification alone.
+
+## Local starter content independence
+Original handpicked draft starter candidates can be reviewed and used for local development without corpus acquisition, permission to use third-party data, or a measured ranking. No corpus-based coverage claim for this starter bank. Rights gate applies to external corpus processing and derived-data publication, not original authored items.
+
+## Adaptive corpus foundation
+Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
+
+## Corpus research reconciliation
+Top 3,000 Han characters and independently ranked attested word forms are descriptive candidates, not approved senses. No reliable work IDs means no grouped independent holdout. The primary pipeline is 32_ADAPTIVE_CORPUS_FOUNDATION; 32_SUBTITLE_CENSUS and 32_CORPUS_FRONTIER are supplementary research, not substitute permission or integrity gates.

@@ -1,0 +1,74 @@
+[
+  {
+    "width": 320,
+    "theme": "light",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "passed": true,
+    "storage": "test-memory adapter",
+    "errors": [],
+    "audio": "not exercised",
+    "offline": "not exercised"
+  }
+]

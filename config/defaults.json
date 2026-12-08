@@ -1,17 +1,26 @@
 {
-  "status": "unvalidated engineering defaults",
-  "coverageTargets": [0.8, 0.9, 0.95, 0.98, 0.99],
+  "status": "Owner-approved cap, probe separation and incomplete-assessment policy; other engineering defaults remain unvalidated",
+  "coverageTargets": [
+    0.8,
+    0.9,
+    0.95,
+    0.98,
+    0.99
+  ],
   "externalFrequencyListsAllowed": false,
   "corpusHoldoutFraction": 0.2,
   "placementPairs": 20,
   "placementRequired": false,
-  "pairMinInterveningPrompts": 3,
+  "pairMinInterveningPrompts": 4,
   "sessionMinutes": 10,
   "maxScoredItems": 24,
   "maxRetriesPerItem": 1,
   "reviewCap": 8,
   "focusCap": 6,
-  "newWordRange": [1, 3],
+  "newWordRange": [
+    1,
+    3
+  ],
   "warmupCount": 2,
   "guardMisses": 3,
   "guardWindow": 4,
@@ -21,9 +30,30 @@
   "percentageMinN": 20,
   "demonstrationMinDays": 2,
   "desiredRetention": 0.9,
-  "weeklyPracticeGoal": 3,
-  "priorityWeights": {"utility": 30, "reviewUrgency": 25, "opportunity": 25, "context": 15, "interest": 5},
+  "weeklyPracticeGoal": 5,
+  "priorityWeights": {
+    "utility": 30,
+    "reviewUrgency": 25,
+    "opportunity": 25,
+    "context": 15,
+    "interest": 5
+  },
   "audioBenchmarkExamples": 50,
   "maxAudioGenerationAttempts": 3,
-  "learnerTrialsAuthorized": false
+  "learnerTrialsAuthorized": false,
+  "firstLookMaxWords": 6,
+  "notificationsEnabled": false,
+  "practiceVoices": [
+    "A",
+    "B"
+  ],
+  "probeVoice": "C",
+  "incompleteAssessmentPolicy": "exclude",
+  "ownerApprovedPolicy": {
+    "date": "2026-12-05",
+    "maxScoredItems": 24,
+    "pairMinInterveningPrompts": 4,
+    "smallSetSeparation": "maximize_feasible",
+    "incompleteAssessmentPolicy": "exclude"
+  }
 }

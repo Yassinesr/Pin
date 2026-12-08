@@ -1,0 +1,1010 @@
+{
+  "id": "starter-context-draft-1",
+  "status": "draft",
+  "entries": [
+    {
+      "id": "starter-001",
+      "hanzi": "我",
+      "pinyin": "wǒ",
+      "gloss": "I / me",
+      "example": "我今天在家。",
+      "translation": "I am at home today."
+    },
+    {
+      "id": "starter-002",
+      "hanzi": "你",
+      "pinyin": "nǐ",
+      "gloss": "you",
+      "example": "你喝茶吗？",
+      "translation": "Do you drink tea?"
+    },
+    {
+      "id": "starter-003",
+      "hanzi": "他",
+      "pinyin": "tā",
+      "gloss": "he / him",
+      "example": "他在学校。",
+      "translation": "He is at school."
+    },
+    {
+      "id": "starter-004",
+      "hanzi": "她",
+      "pinyin": "tā",
+      "gloss": "she / her",
+      "example": "她喜欢看书。",
+      "translation": "She likes reading books."
+    },
+    {
+      "id": "starter-005",
+      "hanzi": "我们",
+      "pinyin": "wǒmen",
+      "gloss": "we / us",
+      "example": "我们明天去学校。",
+      "translation": "We are going to school tomorrow."
+    },
+    {
+      "id": "starter-006",
+      "hanzi": "这",
+      "pinyin": "zhè",
+      "gloss": "this",
+      "example": "这是我的书。",
+      "translation": "This is my book."
+    },
+    {
+      "id": "starter-007",
+      "hanzi": "那",
+      "pinyin": "nà",
+      "gloss": "that",
+      "example": "那是你朋友吗？",
+      "translation": "Is that your friend?"
+    },
+    {
+      "id": "starter-008",
+      "hanzi": "哪",
+      "pinyin": "nǎ",
+      "gloss": "which",
+      "example": "你喜欢哪本书？",
+      "translation": "Which book do you like?"
+    },
+    {
+      "id": "starter-009",
+      "hanzi": "什么",
+      "pinyin": "shénme",
+      "gloss": "what",
+      "example": "你想喝什么？",
+      "translation": "What would you like to drink?"
+    },
+    {
+      "id": "starter-010",
+      "hanzi": "谁",
+      "pinyin": "shéi",
+      "gloss": "who",
+      "example": "谁在家？",
+      "translation": "Who is at home?"
+    },
+    {
+      "id": "starter-011",
+      "hanzi": "怎么",
+      "pinyin": "zěnme",
+      "gloss": "how",
+      "example": "你怎么去学校？",
+      "translation": "How do you get to school?"
+    },
+    {
+      "id": "starter-012",
+      "hanzi": "多少",
+      "pinyin": "duōshao",
+      "gloss": "how many / how much",
+      "example": "这本书多少钱？",
+      "translation": "How much does this book cost?"
+    },
+    {
+      "id": "starter-013",
+      "hanzi": "几",
+      "pinyin": "jǐ",
+      "gloss": "how many (small number)",
+      "example": "你有几个朋友？",
+      "translation": "How many friends do you have?"
+    },
+    {
+      "id": "starter-014",
+      "hanzi": "是",
+      "pinyin": "shì",
+      "gloss": "to be (identification)",
+      "example": "我是学生。",
+      "translation": "I am a student."
+    },
+    {
+      "id": "starter-015",
+      "hanzi": "有",
+      "pinyin": "yǒu",
+      "gloss": "to have",
+      "example": "我有一本书。",
+      "translation": "I have a book."
+    },
+    {
+      "id": "starter-016",
+      "hanzi": "在",
+      "pinyin": "zài",
+      "gloss": "to be at (location)",
+      "example": "老师在学校。",
+      "translation": "The teacher is at school."
+    },
+    {
+      "id": "starter-017",
+      "hanzi": "不",
+      "pinyin": "bù",
+      "gloss": "not",
+      "example": "我不喝咖啡。",
+      "translation": "I do not drink coffee."
+    },
+    {
+      "id": "starter-018",
+      "hanzi": "没",
+      "pinyin": "méi",
+      "gloss": "not (nonoccurrence)",
+      "example": "我昨天没去学校。",
+      "translation": "I did not go to school yesterday."
+    },
+    {
+      "id": "starter-019",
+      "hanzi": "了",
+      "pinyin": "le",
+      "gloss": "particle marking completed action (target construction)",
+      "example": "我买了一本书。",
+      "translation": "I bought a book."
+    },
+    {
+      "id": "starter-020",
+      "hanzi": "的",
+      "pinyin": "de",
+      "gloss": "possessive/attributive particle",
+      "example": "这是老师的书。",
+      "translation": "This is the teacher's book."
+    },
+    {
+      "id": "starter-021",
+      "hanzi": "吗",
+      "pinyin": "ma",
+      "gloss": "yes/no question particle",
+      "example": "你今天去学校吗？",
+      "translation": "Are you going to school today?"
+    },
+    {
+      "id": "starter-022",
+      "hanzi": "也",
+      "pinyin": "yě",
+      "gloss": "also",
+      "example": "我也喜欢喝茶。",
+      "translation": "I like drinking tea too."
+    },
+    {
+      "id": "starter-023",
+      "hanzi": "都",
+      "pinyin": "dōu",
+      "gloss": "all / both",
+      "example": "我们都在家。",
+      "translation": "We are all at home."
+    },
+    {
+      "id": "starter-024",
+      "hanzi": "很",
+      "pinyin": "hěn",
+      "gloss": "very (degree adverb)",
+      "example": "这本书很好看。",
+      "translation": "This book is very good to read."
+    },
+    {
+      "id": "starter-025",
+      "hanzi": "和",
+      "pinyin": "hé",
+      "gloss": "and",
+      "example": "我和朋友一起吃饭。",
+      "translation": "I eat with my friend."
+    },
+    {
+      "id": "starter-026",
+      "hanzi": "想",
+      "pinyin": "xiǎng",
+      "gloss": "to want to",
+      "example": "我想喝水。",
+      "translation": "I want to drink water."
+    },
+    {
+      "id": "starter-027",
+      "hanzi": "要",
+      "pinyin": "yào",
+      "gloss": "to want",
+      "example": "我要一杯茶。",
+      "translation": "I would like a cup of tea."
+    },
+    {
+      "id": "starter-028",
+      "hanzi": "会",
+      "pinyin": "huì",
+      "gloss": "can (learned ability)",
+      "example": "她会说中文。",
+      "translation": "She can speak Chinese."
+    },
+    {
+      "id": "starter-029",
+      "hanzi": "能",
+      "pinyin": "néng",
+      "gloss": "can / be able to",
+      "example": "我今天能去。",
+      "translation": "I can go today."
+    },
+    {
+      "id": "starter-030",
+      "hanzi": "可以",
+      "pinyin": "kěyǐ",
+      "gloss": "may / can",
+      "example": "这里可以喝水吗？",
+      "translation": "May I drink water here?"
+    },
+    {
+      "id": "starter-031",
+      "hanzi": "喜欢",
+      "pinyin": "xǐhuan",
+      "gloss": "to like",
+      "example": "他喜欢听音乐。",
+      "translation": "He likes listening to music."
+    },
+    {
+      "id": "starter-032",
+      "hanzi": "知道",
+      "pinyin": "zhīdào",
+      "gloss": "to know",
+      "example": "我知道他的名字。",
+      "translation": "I know his name."
+    },
+    {
+      "id": "starter-033",
+      "hanzi": "认识",
+      "pinyin": "rènshi",
+      "gloss": "to know / recognize a person",
+      "example": "我认识那位老师。",
+      "translation": "I know that teacher."
+    },
+    {
+      "id": "starter-034",
+      "hanzi": "明白",
+      "pinyin": "míngbai",
+      "gloss": "to understand",
+      "example": "我明白你的意思。",
+      "translation": "I understand what you mean."
+    },
+    {
+      "id": "starter-035",
+      "hanzi": "准备",
+      "pinyin": "zhǔnbèi",
+      "gloss": "to prepare",
+      "example": "我在准备早饭。",
+      "translation": "I am preparing breakfast."
+    },
+    {
+      "id": "starter-036",
+      "hanzi": "去",
+      "pinyin": "qù",
+      "gloss": "to go",
+      "example": "我今天去医院。",
+      "translation": "I am going to the hospital today."
+    },
+    {
+      "id": "starter-037",
+      "hanzi": "来",
+      "pinyin": "lái",
+      "gloss": "to come",
+      "example": "他明天来我家。",
+      "translation": "He is coming to my home tomorrow."
+    },
+    {
+      "id": "starter-038",
+      "hanzi": "回",
+      "pinyin": "huí",
+      "gloss": "to return",
+      "example": "我晚上回家。",
+      "translation": "I return home in the evening."
+    },
+    {
+      "id": "starter-039",
+      "hanzi": "吃",
+      "pinyin": "chī",
+      "gloss": "to eat",
+      "example": "她在吃水果。",
+      "translation": "She is eating fruit."
+    },
+    {
+      "id": "starter-040",
+      "hanzi": "喝",
+      "pinyin": "hē",
+      "gloss": "to drink",
+      "example": "我早上喝茶。",
+      "translation": "I drink tea in the morning."
+    },
+    {
+      "id": "starter-041",
+      "hanzi": "买",
+      "pinyin": "mǎi",
+      "gloss": "to buy",
+      "example": "我想买一本书。",
+      "translation": "I want to buy a book."
+    },
+    {
+      "id": "starter-042",
+      "hanzi": "看",
+      "pinyin": "kàn",
+      "gloss": "to look at / watch",
+      "example": "他在看书。",
+      "translation": "He is reading a book."
+    },
+    {
+      "id": "starter-043",
+      "hanzi": "听",
+      "pinyin": "tīng",
+      "gloss": "to listen",
+      "example": "她在听老师说话。",
+      "translation": "She is listening to the teacher speak."
+    },
+    {
+      "id": "starter-044",
+      "hanzi": "说",
+      "pinyin": "shuō",
+      "gloss": "to say / speak",
+      "example": "你会说中文吗？",
+      "translation": "Can you speak Chinese?"
+    },
+    {
+      "id": "starter-045",
+      "hanzi": "读",
+      "pinyin": "dú",
+      "gloss": "to read",
+      "example": "她在读一本书。",
+      "translation": "She is reading a book."
+    },
+    {
+      "id": "starter-046",
+      "hanzi": "写",
+      "pinyin": "xiě",
+      "gloss": "to write",
+      "example": "我正在写字。",
+      "translation": "I am writing characters."
+    },
+    {
+      "id": "starter-047",
+      "hanzi": "学",
+      "pinyin": "xué",
+      "gloss": "to study / learn",
+      "example": "我在学中文。",
+      "translation": "I am studying Chinese."
+    },
+    {
+      "id": "starter-048",
+      "hanzi": "做",
+      "pinyin": "zuò",
+      "gloss": "to do / make",
+      "example": "他在做早饭。",
+      "translation": "He is making breakfast."
+    },
+    {
+      "id": "starter-049",
+      "hanzi": "等",
+      "pinyin": "děng",
+      "gloss": "to wait",
+      "example": "我在等朋友。",
+      "translation": "I am waiting for a friend."
+    },
+    {
+      "id": "starter-050",
+      "hanzi": "找",
+      "pinyin": "zhǎo",
+      "gloss": "to look for",
+      "example": "她在找她的书。",
+      "translation": "She is looking for her book."
+    },
+    {
+      "id": "starter-051",
+      "hanzi": "给",
+      "pinyin": "gěi",
+      "gloss": "to give",
+      "example": "他给我一本书。",
+      "translation": "He gives me a book."
+    },
+    {
+      "id": "starter-052",
+      "hanzi": "见",
+      "pinyin": "jiàn",
+      "gloss": "to see / meet",
+      "example": "我昨天见了老师。",
+      "translation": "I saw the teacher yesterday."
+    },
+    {
+      "id": "starter-053",
+      "hanzi": "今天",
+      "pinyin": "jīntiān",
+      "gloss": "today",
+      "example": "今天我们在家。",
+      "translation": "We are at home today."
+    },
+    {
+      "id": "starter-054",
+      "hanzi": "昨天",
+      "pinyin": "zuótiān",
+      "gloss": "yesterday",
+      "example": "昨天我买了水果。",
+      "translation": "I bought fruit yesterday."
+    },
+    {
+      "id": "starter-055",
+      "hanzi": "明天",
+      "pinyin": "míngtiān",
+      "gloss": "tomorrow",
+      "example": "明天我去见朋友。",
+      "translation": "I am going to see a friend tomorrow."
+    },
+    {
+      "id": "starter-056",
+      "hanzi": "现在",
+      "pinyin": "xiànzài",
+      "gloss": "now",
+      "example": "我现在在学校。",
+      "translation": "I am at school now."
+    },
+    {
+      "id": "starter-057",
+      "hanzi": "早上",
+      "pinyin": "zǎoshang",
+      "gloss": "morning",
+      "example": "我早上吃早饭。",
+      "translation": "I eat breakfast in the morning."
+    },
+    {
+      "id": "starter-058",
+      "hanzi": "晚上",
+      "pinyin": "wǎnshang",
+      "gloss": "evening",
+      "example": "她晚上看书。",
+      "translation": "She reads books in the evening."
+    },
+    {
+      "id": "starter-059",
+      "hanzi": "时候",
+      "pinyin": "shíhou",
+      "gloss": "time / occasion",
+      "example": "吃饭的时候不要看手机。",
+      "translation": "Do not look at your phone while eating."
+    },
+    {
+      "id": "starter-060",
+      "hanzi": "家",
+      "pinyin": "jiā",
+      "gloss": "home",
+      "example": "我今天在家看书。",
+      "translation": "I am reading at home today."
+    },
+    {
+      "id": "starter-061",
+      "hanzi": "学校",
+      "pinyin": "xuéxiào",
+      "gloss": "school",
+      "example": "学校在医院旁边。",
+      "translation": "The school is next to the hospital."
+    },
+    {
+      "id": "starter-062",
+      "hanzi": "医院",
+      "pinyin": "yīyuàn",
+      "gloss": "hospital",
+      "example": "她在医院工作。",
+      "translation": "She works at the hospital."
+    },
+    {
+      "id": "starter-063",
+      "hanzi": "老师",
+      "pinyin": "lǎoshī",
+      "gloss": "teacher",
+      "example": "老师正在说话。",
+      "translation": "The teacher is speaking."
+    },
+    {
+      "id": "starter-064",
+      "hanzi": "朋友",
+      "pinyin": "péngyou",
+      "gloss": "friend",
+      "example": "我有一个中国朋友。",
+      "translation": "I have a Chinese friend."
+    },
+    {
+      "id": "starter-065",
+      "hanzi": "学生",
+      "pinyin": "xuésheng",
+      "gloss": "student",
+      "example": "他是新来的学生。",
+      "translation": "He is a new student."
+    },
+    {
+      "id": "starter-066",
+      "hanzi": "人",
+      "pinyin": "rén",
+      "gloss": "person",
+      "example": "这里有很多人。",
+      "translation": "There are many people here."
+    },
+    {
+      "id": "starter-067",
+      "hanzi": "水",
+      "pinyin": "shuǐ",
+      "gloss": "water",
+      "example": "我想喝一点水。",
+      "translation": "I want to drink some water."
+    },
+    {
+      "id": "starter-068",
+      "hanzi": "茶",
+      "pinyin": "chá",
+      "gloss": "tea",
+      "example": "这是我买的茶。",
+      "translation": "This is the tea I bought."
+    },
+    {
+      "id": "starter-069",
+      "hanzi": "咖啡",
+      "pinyin": "kāfēi",
+      "gloss": "coffee",
+      "example": "她早上喝咖啡。",
+      "translation": "She drinks coffee in the morning."
+    },
+    {
+      "id": "starter-070",
+      "hanzi": "早饭",
+      "pinyin": "zǎofàn",
+      "gloss": "breakfast",
+      "example": "我还没吃早饭。",
+      "translation": "I have not eaten breakfast yet."
+    },
+    {
+      "id": "starter-071",
+      "hanzi": "饭",
+      "pinyin": "fàn",
+      "gloss": "meal / cooked rice",
+      "example": "我们一起吃饭吧。",
+      "translation": "Let's have a meal together."
+    },
+    {
+      "id": "starter-072",
+      "hanzi": "水果",
+      "pinyin": "shuǐguǒ",
+      "gloss": "fruit",
+      "example": "我今天买了水果。",
+      "translation": "I bought fruit today."
+    },
+    {
+      "id": "starter-073",
+      "hanzi": "东西",
+      "pinyin": "dōngxi",
+      "gloss": "thing / stuff",
+      "example": "这些东西是谁的？",
+      "translation": "Whose things are these?"
+    },
+    {
+      "id": "starter-074",
+      "hanzi": "钱",
+      "pinyin": "qián",
+      "gloss": "money",
+      "example": "我没有带钱。",
+      "translation": "I did not bring money."
+    },
+    {
+      "id": "starter-075",
+      "hanzi": "书",
+      "pinyin": "shū",
+      "gloss": "book",
+      "example": "你的书在这里。",
+      "translation": "Your book is here."
+    },
+    {
+      "id": "starter-076",
+      "hanzi": "好",
+      "pinyin": "hǎo",
+      "gloss": "good",
+      "example": "这个办法很好。",
+      "translation": "This method is very good."
+    },
+    {
+      "id": "starter-077",
+      "hanzi": "大",
+      "pinyin": "dà",
+      "gloss": "big",
+      "example": "这家医院很大。",
+      "translation": "This hospital is large."
+    },
+    {
+      "id": "starter-078",
+      "hanzi": "小",
+      "pinyin": "xiǎo",
+      "gloss": "small",
+      "example": "这个房间很小。",
+      "translation": "This room is small."
+    },
+    {
+      "id": "starter-079",
+      "hanzi": "多",
+      "pinyin": "duō",
+      "gloss": "many / much",
+      "example": "学校里人很多。",
+      "translation": "There are many people at school."
+    },
+    {
+      "id": "starter-080",
+      "hanzi": "少",
+      "pinyin": "shǎo",
+      "gloss": "few / little",
+      "example": "今天来的人很少。",
+      "translation": "Few people came today."
+    }
+  ],
+  "practiceRows": [
+    "我 想 喝 茶|I want to drink tea.|You want to drink tea.|I want to drink coffee.|I want to buy tea.|想 + verb expresses a desired action.",
+    "你 有 钱 吗|Do you have money?|Do I have money?|Do you want money?|Do you have a book?|吗 makes a yes/no question.",
+    "他 是 学生|He is a student.|She is a student.|He is a teacher.|He knows a student.|是 identifies a role.",
+    "她 在 医院|She is at the hospital.|He is at the hospital.|She is at school.|She is going to the hospital.|在 states location.",
+    "我们 想 回 家|We want to go home.|I want to go home.|We want to go to school.|We are already home.|想 precedes the desired action.",
+    "这 是 茶|This is tea.|That is tea.|This is coffee.|This is water.|这 points to this object.",
+    "那 是 学校|That is a school.|This is a school.|That is a hospital.|That is a home.|那 points to that place.",
+    "你 看 哪 本 书|Which book are you reading?|Who is reading a book?|Are you reading a book?|How many books are you reading?|哪 + classifier + noun asks which one.",
+    "你 买 什么|What are you buying?|Where are you buying it?|Who is buying it?|Are you buying something?|什么 occupies the object position.",
+    "谁 喝 咖啡|Who is drinking coffee?|What are you drinking?|Who is buying coffee?|Who is drinking tea?|谁 occupies the subject position.",
+    "他 怎么 回 家|How is he getting home?|When is he getting home?|Who is going home?|Is he getting home?|怎么 asks about method here.",
+    "你 有 多少 钱|How much money do you have?|Whose money do you have?|How much money do I have?|Do you have money?|多少 asks quantity.",
+    "你 有 几 本 书|How many books do you have?|Which book do you have?|Whose book do you have?|Do you have a book?|几 + classifier asks number.",
+    "她 是 老师|She is a teacher.|She knows a teacher.|She is a student.|He is a teacher.|是 links subject and role.",
+    "我 有 钱|I have money.|I need money.|You have money.|I have no money.|有 expresses possession.",
+    "朋友 在 家|The friend is at home.|The friend is going home.|The friend is at school.|The teacher is at home.|在 + place states location.",
+    "我 不 吃 早饭|I do not eat breakfast.|I did not eat breakfast today.|I do not make breakfast.|You do not eat breakfast.|不 negates a habitual action here.",
+    "她 昨天 没 买 茶|She did not buy tea yesterday.|She bought tea yesterday.|She did not buy tea today.|She did not drink tea yesterday.|没 before 买 marks nonoccurrence.",
+    "他 买 了 水果|He bought fruit.|He wants to buy fruit.|He did not buy fruit.|He bought tea.|了 presents a completed purchase here.",
+    "这 是 我 的 钱|This is my money.|This is your money.|That is my money.|This is my book.|我的 modifies 钱.",
+    "你 是 老师 吗|Are you a teacher?|Are you a student?|Who is the teacher?|Is she a teacher?|吗 requests confirmation.",
+    "她 也 喝 水|She drinks water too.|Only she drinks water.|She does not drink water.|She drinks tea too.|也 adds her to a prior case.",
+    "我们 都 喜欢 茶|We all like tea.|Some of us like tea.|We all dislike tea.|We all like coffee.|都 applies to the whole plural subject.",
+    "这 本 书 很 大|This book is quite large.|This book is quite small.|That book is quite large.|There are many books.|很 precedes an adjective, not always emphatic.",
+    "我 和 他 都 是 学生|He and I are both students.|He and I are both teachers.|Only he is a student.|He and she are both students.|和 coordinates subjects; 都 applies to both.",
+    "他 想 学 中文|He wants to study Chinese.|He can speak Chinese.|He wants to teach Chinese.|She wants to study Chinese.|想 expresses desire, not ability.",
+    "我 要 水|I would like water.|I have water.|I would like tea.|I do not want water.|要 expresses a request here.",
+    "我 会 写 中文|I can write Chinese.|I want to write Chinese.|I can read Chinese.|I cannot write Chinese.|会 indicates learned ability.",
+    "她 今天 能 来|She can come today.|She came today.|She can come tomorrow.|She wants to come today.|能 indicates feasibility.",
+    "我 可以 在 这里 等 吗|May I wait here?|Must I wait here?|May I wait at home?|Am I waiting here?|可以 with 吗 asks permission.",
+    "我 喜欢 水果|I like fruit.|I bought fruit.|I dislike fruit.|I like tea.|喜欢 expresses preference.",
+    "我 知道 他 的 名字|I know his name.|I know him personally.|I know her name.|I forgot his name.|知道 takes known information.",
+    "她 认识 我|She knows me.|She knows my name.|I know her.|She is looking for me.|认识 takes a person here.",
+    "我 明白 你 的 意思|I understand what you mean.|I know your name.|You understand what I mean.|I do not understand you.|明白 takes the idea understood.",
+    "她 在 准备 茶|She is preparing tea.|She is drinking tea.|She is buying tea.|She is preparing coffee.|在 + verb marks ongoing preparation.",
+    "我们 明天 去 医院|We are going to the hospital tomorrow.|We went to the hospital yesterday.|We are going to school tomorrow.|I am going to the hospital tomorrow.|明天 supplies future time; 去 takes a destination.",
+    "老师 明天 来|The teacher is coming tomorrow.|The teacher is leaving tomorrow.|The student is coming tomorrow.|The teacher came yesterday.|来 expresses movement toward a reference point.",
+    "她 今天 回 家|She is going home today.|She is coming to school today.|She went home yesterday.|He is going home today.|回家 means return home.",
+    "他 吃 水果|He eats fruit.|He buys fruit.|He drinks juice.|She eats fruit.|吃 takes food as object.",
+    "我们 喝 咖啡|We drink coffee.|We buy coffee.|We drink tea.|I drink coffee.|喝 takes a drink as object.",
+    "她 想 买 水果|She wants to buy fruit.|She wants to eat fruit.|She bought fruit.|She wants to buy coffee.|想 + 买 expresses intended purchase.",
+    "我 晚上 看 书|I read books in the evening.|I write in the evening.|I read books in the morning.|I listen to music in the evening.|看书 means read books.",
+    "我 喜欢 听 音乐|I like listening to music.|I like playing music.|I like reading books.|I dislike listening to music.|喜欢 takes an activity.",
+    "老师 会 说 中文|The teacher can speak Chinese.|The teacher can write Chinese.|The student can speak Chinese.|The teacher wants to learn Chinese.|会说 expresses learned speaking ability.",
+    "他 读 书|He reads books.|He writes books.|He buys books.|She reads books.|读 takes written material here.",
+    "她 写 名字|She writes a name.|She reads a name.|She knows a name.|He writes a name.|写 means produce written characters.",
+    "我们 学 中文|We study Chinese.|We teach Chinese.|We speak Chinese.|I study Chinese.|学 takes the subject learned.",
+    "我 做 早饭|I make breakfast.|I eat breakfast.|I buy breakfast.|I make tea.|做 with a meal means prepare it.",
+    "他 在 等 老师|He is waiting for the teacher.|He is looking for the teacher.|He is talking to the teacher.|She is waiting for the teacher.|在 marks an ongoing action.",
+    "我 在 找 钱|I am looking for money.|I am giving money.|I have found money.|I am looking for a book.|找 means search for, not necessarily find.",
+    "她 给 我 水|She gives me water.|I give her water.|She gives me tea.|She asks me for water.|给 + recipient + object.",
+    "我 明天 见 老师|I am meeting the teacher tomorrow.|I met the teacher yesterday.|I am meeting a friend tomorrow.|I am waiting for the teacher tomorrow.|明天 locates the meeting.",
+    "今天 她 在 家|She is at home today.|She is at home tomorrow.|He is at home today.|She is at school today.|Time can precede the subject.",
+    "昨天 他 没 吃 早饭|He did not eat breakfast yesterday.|He ate breakfast yesterday.|He did not eat breakfast today.|He did not make breakfast yesterday.|昨天 sets time; 没 negates occurrence.",
+    "明天 我 买 书|Tomorrow I will buy a book.|Yesterday I bought a book.|Tomorrow I will read a book.|Today I will buy a book.|明天 indicates future time.",
+    "她 现在 在 学校|She is at school now.|She is at school tomorrow.|She is at home now.|He is at school now.|现在 sets time; 在 states place.",
+    "我 早上 喝 水|I drink water in the morning.|I drink water in the evening.|I drink tea in the morning.|I buy water in the morning.|早上 specifies when.",
+    "他 晚上 回 家|He goes home in the evening.|He goes home in the morning.|He goes to school in the evening.|She goes home in the evening.|晚上 specifies when.",
+    "看 书 的 时候 我 不 喝 咖啡|I do not drink coffee while reading.|I drink coffee while reading.|I do not drink coffee before reading.|I do not drink tea while reading.|Verb phrase + 的时候 supplies a time context.",
+    "我们 在 家 吃 饭|We eat at home.|We eat at school.|We cook at home.|I eat at home.|在家 before the verb supplies place.",
+    "他 明天 去 学校|He is going to school tomorrow.|He is going to the hospital tomorrow.|He went to school yesterday.|She is going to school tomorrow.|去 + place names a destination.",
+    "我 今天 去 医院|I am going to the hospital today.|I am going to school today.|I am going to the hospital tomorrow.|I am at the hospital now.|去 indicates movement rather than location.",
+    "老师 在 等 我|The teacher is waiting for me.|The student is waiting for me.|I am waiting for the teacher.|The teacher is looking for me.|等 takes the person awaited.",
+    "他 在 家 等 朋友|He is waiting for a friend at home.|He is waiting for a teacher at home.|He is waiting for a friend at school.|He is looking for a friend at home.|在家 specifies where.",
+    "我们 都 是 学生|We are all students.|We are all teachers.|Some of us are students.|They are all students.|都 covers the plural subject.",
+    "学校 有 很 多 人|There are many people at school.|There are few people at school.|There are many people at home.|There are many books at school.|Place + 有 introduces existence.",
+    "她 想 喝 水|She wants to drink water.|She wants to drink tea.|She wants to buy water.|She is drinking water.|想 precedes the desired action.",
+    "老师 喜欢 喝 茶|The teacher likes drinking tea.|The teacher likes drinking coffee.|The student likes drinking tea.|The teacher likes buying tea.|喜欢 takes the activity.",
+    "我 不 买 咖啡|I do not buy coffee.|I do not drink coffee.|I buy coffee.|I do not buy tea.|不 negates habitual buying.",
+    "他 在 做 早饭|He is making breakfast.|He is eating breakfast.|He is buying breakfast.|She is making breakfast.|在 marks an ongoing activity.",
+    "她 想 吃 饭|She wants to eat a meal.|She wants to make a meal.|She wants to drink tea.|She has eaten a meal.|吃饭 refers to having a meal.",
+    "我们 昨天 买 了 水果|We bought fruit yesterday.|We bought fruit today.|We ate fruit yesterday.|We bought tea yesterday.|买了 presents completed buying.",
+    "我 想 买 东西|I want to buy things.|I want to find things.|I bought things.|I want to sell things.|东西 is the object of 买.",
+    "他 没 有 钱|He has no money.|He has money.|He did not buy anything.|He has no books.|没有 negates possession.",
+    "这 是 你 的 书|This is your book.|This is my book.|That is your book.|This is your money.|你的 indicates possession.",
+    "这 本 书 很 好|This book is good.|This book is large.|That book is good.|This book is bad.|很好 is an adjectival predicate.",
+    "学校 很 大|The school is large.|The school is small.|The hospital is large.|The school is good.|很 + 大 describes size.",
+    "这 本 书 很 小|This book is small.|This book is large.|That book is small.|This book is good.|很 + 小 describes size.",
+    "医院 的 人 很 多|There are many people at the hospital.|There are few people at the hospital.|There are many people at school.|The hospital is large.|很多 describes the number of people.",
+    "我 的 钱 很 少|I have very little money.|I have a lot of money.|You have very little money.|I have very few books.|很少 describes the amount."
+  ],
+  "checkRows": [
+    "1|今天 我 没 去 医院|I did not go to the hospital today.|You did not go to the hospital today.|I did not go to school today.|I went to the hospital today.|今天 + 没去 describes nonoccurrence.",
+    "2|你 明天 来 我 家 吗|Are you coming to my home tomorrow?|Am I coming to your home tomorrow?|Are you coming to my home today?|Are you going to school tomorrow?|来 + 我家 and 吗 form a question.",
+    "3|他 正在 写 中文|He is writing Chinese.|She is writing Chinese.|He is reading Chinese.|He is learning English.|正在 indicates an action in progress.",
+    "4|她 昨天 见 了 朋友|She met a friend yesterday.|He met a friend yesterday.|She met a teacher yesterday.|She is meeting a friend tomorrow.|见了 describes a completed meeting.",
+    "5|我们 没 有 书|We have no books.|I have no books.|We have books.|We have no money.|没有 negates possession.",
+    "6|这 是 老师 的 咖啡|This is the teacher's coffee.|That is the teacher's coffee.|This is the student's coffee.|This is the teacher's tea.|老师的 marks possession.",
+    "7|那 个 人 是 谁|Who is that person?|Who is this person?|Where is that person?|Is that person a teacher?|谁 asks identity.",
+    "8|哪 个 学生 会 写 中文|Which student can write Chinese?|Which teacher can write Chinese?|Which student can speak Chinese?|How many students can write Chinese?|哪 + 个 selects a person.",
+    "9|她 在 找 什么|What is she looking for?|Who is looking for her?|What is she buying?|Is she looking for something?|什么 asks about the object.",
+    "10|谁 给 你 书|Who gives you a book?|Who do you give a book to?|What do you give them?|Who gives you money?|谁 is the giver, 你 the recipient.",
+    "11|你 怎么 学 中文|How do you learn Chinese?|Why do you learn Chinese?|When do you learn Chinese?|Do you learn Chinese?|怎么 asks method.",
+    "12|你 想 买 多少 本 书|How many books do you want to buy?|Which book do you want to buy?|How much money do you have?|How many books do you want to read?|多少本 asks quantity.",
+    "13|医院 有 几 个 老师|How many teachers are at the hospital?|Which teacher is at the hospital?|How many teachers are at school?|Are there teachers at the hospital?|有 expresses existence; 几个 asks quantity.",
+    "14|那 个 人 是 我 的 朋友|That person is my friend.|This person is my friend.|That person is your friend.|That person is my teacher.|是 identifies the person.",
+    "15|学校 有 书 吗|Are there books at the school?|Is there a school?|Are there books at home?|Does the school buy books?|Place + 有 expresses existence.",
+    "16|水 在 桌子 上|The water is on the table.|The water is under the table.|The tea is on the table.|The water is in the house.|在 + location states position.",
+    "17|老师 不 喜欢 水果|The teacher does not like fruit.|The teacher likes fruit.|The teacher does not eat fruit.|The student does not like fruit.|不 negates preference.",
+    "18|我们 今天 没 见 老师|We did not meet the teacher today.|We met the teacher today.|We did not meet the teacher yesterday.|We did not meet a friend today.|没 negates occurrence.",
+    "19|我 喝 了 茶|I drank tea.|I want to drink tea.|I did not drink tea.|I drank water.|喝了 expresses completed drinking.",
+    "20|学生 的 书 在 家|The student's book is at home.|The teacher's book is at home.|The student's book is at school.|The student's money is at home.|学生的 marks possession.",
+    "21|你 明白 我 的 意思 吗|Do you understand what I mean?|Do I understand what you mean?|Do you know my name?|Who understands what I mean?|吗 asks for confirmation.",
+    "22|我 也 会 做 饭|I can cook too.|Only I can cook.|I cannot cook.|I can write too.|也 adds a case.",
+    "23|他们 都 在 医院|They are all at the hospital.|Some of them are at the hospital.|They are all at school.|We are all at the hospital.|都 applies to the plural subject.",
+    "24|这 个 学校 很 好|This school is good.|This school is big.|That school is good.|This hospital is good.|很好 is an adjectival predicate.",
+    "25|她 和 我 都 喜欢 咖啡|She and I both like coffee.|She and I both like tea.|Only she likes coffee.|He and I both like coffee.|和 joins subjects; 都 covers both.",
+    "26|学生 想 回 家|The student wants to go home.|The student is already home.|The teacher wants to go home.|The student wants to go to the hospital.|想 describes desire.",
+    "27|你 要 什么|What would you like?|What do you have?|What did you buy?|Who would like it?|要 expresses a request.",
+    "28|他 会 做 早饭|He can make breakfast.|He wants to make breakfast.|He can eat breakfast.|She can make breakfast.|会 indicates learned ability.",
+    "29|我 明天 能 见 你|I can meet you tomorrow.|I met you yesterday.|I can meet you today.|I can meet the teacher tomorrow.|能 indicates feasibility.",
+    "30|这里 可以 吃 饭 吗|May we eat here?|Must we eat here?|May we drink here?|Are we eating here?|可以 asks permission with 吗.",
+    "31|她 喜欢 这 个 学校|She likes this school.|She likes that school.|She dislikes this school.|She likes this hospital.|喜欢 takes a place as object.",
+    "32|你 知道 学校 在 哪里 吗|Do you know where the school is?|Do you know where the hospital is?|Do you know who is at school?|Do you want to go to school?|知道 takes an embedded question.",
+    "33|我 不 认识 那 个 学生|I do not know that student.|I know that student.|I do not know that teacher.|I do not know this student.|不 negates knowing a person.",
+    "34|老师 明白 他 的 意思|The teacher understands what he means.|The student understands what he means.|The teacher understands what she means.|The teacher knows his name.|明白 takes the idea understood.",
+    "35|我 在 准备 饭|I am preparing a meal.|I am eating a meal.|I am buying a meal.|I am preparing coffee.|在 marks ongoing preparation.",
+    "36|她 和 朋友 去 学校|She goes to school with a friend.|She goes to the hospital with a friend.|She goes to school with a teacher.|He goes to school with a friend.|和朋友 indicates accompaniment.",
+    "37|他 今天 没 来|He did not come today.|He came today.|He did not come yesterday.|She did not come today.|没来 indicates nonarrival.",
+    "38|我 明天 回 学校|I return to school tomorrow.|I return home tomorrow.|I returned to school yesterday.|You return to school tomorrow.|回 names the return destination.",
+    "39|学生 早上 吃 水果|The student eats fruit in the morning.|The student eats fruit in the evening.|The teacher eats fruit in the morning.|The student buys fruit in the morning.|Time precedes the activity.",
+    "40|她 昨天 喝 了 咖啡|She drank coffee yesterday.|She drank tea yesterday.|She drinks coffee today.|He drank coffee yesterday.|昨天 and 了 mark a completed event."
+  ],
+  "patternRows": [
+    "2|yes-no|statement + 吗|你有书吗？|谁有钱？|我有钱吗？|书|你 有 钱 吗",
+    "18|nonoccurrence|time + 没 + verb|她昨天买了茶。|她今天没买茶。|她昨天没喝茶。|喝|她 昨天 没 买 茶;昨天 她 没 买 茶",
+    "19|completed-action|verb + 了 + object|他想买水果。|他没买水果。|他买了茶。|茶|他 买 了 水果",
+    "20|possessive|possessor + 的 + noun|这是你的钱。|那是我的钱。|这是我的书。|书|这 是 我 的 钱",
+    "23|distributive|plural subject + 都 + predicate|我喜欢茶。|我们都喜欢咖啡。|我们都不喜欢茶。|咖啡|我们 都 喜欢 茶",
+    "26|desire|想 + verb|他会说中文。|他不想学中文。|她想学中文。|会|他 想 学 中文",
+    "28|learned-ability|会 + verb|我想写中文。|我会读中文。|我不会写中文。|想|我 会 写 中文",
+    "49|progressive|在 + action verb|他在找老师。|她在等老师。|他在等朋友。|找|他 在 等 老师",
+    "53|time-context|time before or after subject|明天她在家。|今天他在家。|今天她在学校。|学校|今天 她 在 家;她 今天 在 家",
+    "60|location|在 + place + action|我们在学校吃饭。|我们在家做饭。|我在家吃饭。|学校|我们 在 家 吃 饭",
+    "24|adjective-predicate|subject + 很 + adjective|这本书很小。|那本书很大。|这本书很好。|小|这 本 书 很 大",
+    "22|additive|subject + 也 + predicate|她不喝水。|她也喝茶。|他也喝水。|茶|她 也 喝 水"
+  ],
+  "lexicalDistractors": {
+    "1": [
+      2,
+      3,
+      4
+    ],
+    "2": [
+      1,
+      3,
+      5
+    ],
+    "3": [
+      1,
+      4,
+      5
+    ],
+    "4": [
+      2,
+      3,
+      5
+    ],
+    "5": [
+      1,
+      2,
+      3
+    ],
+    "9": [
+      10,
+      11,
+      12
+    ],
+    "10": [
+      9,
+      11,
+      12
+    ],
+    "15": [
+      31,
+      36,
+      50
+    ],
+    "31": [
+      15,
+      41,
+      49
+    ],
+    "36": [
+      37,
+      49,
+      50
+    ],
+    "37": [
+      36,
+      49,
+      50
+    ],
+    "39": [
+      40,
+      41,
+      46
+    ],
+    "40": [
+      39,
+      41,
+      43
+    ],
+    "41": [
+      39,
+      40,
+      46
+    ],
+    "43": [
+      44,
+      46,
+      47
+    ],
+    "44": [
+      43,
+      46,
+      47
+    ],
+    "46": [
+      39,
+      43,
+      47
+    ],
+    "47": [
+      39,
+      40,
+      46
+    ],
+    "49": [
+      36,
+      37,
+      50
+    ],
+    "50": [
+      36,
+      37,
+      49
+    ],
+    "53": [
+      54,
+      55,
+      56
+    ],
+    "54": [
+      53,
+      55,
+      56
+    ],
+    "55": [
+      53,
+      54,
+      56
+    ],
+    "56": [
+      53,
+      54,
+      55
+    ],
+    "57": [
+      58,
+      53,
+      54
+    ],
+    "58": [
+      57,
+      53,
+      55
+    ],
+    "60": [
+      61,
+      62,
+      75
+    ],
+    "61": [
+      60,
+      62,
+      75
+    ],
+    "62": [
+      60,
+      61,
+      75
+    ],
+    "63": [
+      64,
+      65,
+      66
+    ],
+    "64": [
+      63,
+      65,
+      66
+    ],
+    "65": [
+      63,
+      64,
+      66
+    ],
+    "66": [
+      63,
+      64,
+      65
+    ],
+    "67": [
+      68,
+      69,
+      72
+    ],
+    "68": [
+      67,
+      69,
+      72
+    ],
+    "69": [
+      67,
+      68,
+      72
+    ],
+    "70": [
+      67,
+      68,
+      72
+    ],
+    "72": [
+      67,
+      68,
+      69
+    ],
+    "74": [
+      67,
+      72,
+      75
+    ],
+    "75": [
+      67,
+      72,
+      74
+    ],
+    "77": [
+      78,
+      76,
+      79
+    ],
+    "78": [
+      77,
+      76,
+      80
+    ]
+  },
+  "support": {
+    "本": "book classifier",
+    "中文": "Chinese language",
+    "这里": "here",
+    "名字": "name",
+    "意思": "meaning / intention",
+    "音乐": "music",
+    "正在": "ongoing action marker",
+    "个": "general classifier",
+    "他们": "they",
+    "桌子": "table",
+    "上": "on / above",
+    "哪里": "where"
+  }
+}

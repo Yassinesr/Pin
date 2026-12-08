@@ -1,0 +1,50 @@
+# Learning system docs -> _factory/learning/
+02_LEARNING_SCIENCE.md -> science.md
+03_BEHAVIORAL_DESIGN.md -> behavioral-design.md
+06_PERSONAL_LEARNER_MODEL.md -> learner-model.md
+07_ADAPTIVE_LEARNING_ENGINE.md -> adaptive-engine.md
+11_ASSESSMENT_SYSTEM.md -> assessment.md
+25_IDENTITY_RECONCILIATION.md -> identity-reconciliation.md
+26_APPROVED_POLICY_SPRINT.md -> policy-sprint.md
+27_BEHAVIORAL_ASSESSMENT.md -> behavioral-assessment.md
+28_FSRS_CANDIDATE.md -> fsrs-candidate.md
+29_FSRS_ACCEPTANCE.md -> fsrs-acceptance.md
+34_UNIFIED_LEARNING_SYSTEM_V2.md -> unified-system.md
+37_LEARNER_INTELLIGENCE.md -> learner-intelligence.md
+38_ADAPTIVE_JOURNEYS.md -> adaptive-journeys.md
+39_PRACTICAL_EXPERIENCE.md -> practical-experience.md
+
+# Content production docs -> _factory/content/
+04_LANGUAGE_KNOWLEDGE_GRAPH.md -> language-graph.md
+05_FREQUENCY_LEXICON.md -> frequency-lexicon.md
+08_EXERCISE_SPECIFICATION.md -> exercise-spec.md
+09_CONTENT_PIPELINE.md -> content-pipeline.md
+10_ELEVENLABS_AUDIO_PIPELINE.md -> audio-pipeline.md
+30_STARTER_CONTENT_ENGINE.md -> starter-content.md
+31_RECONSTRUCT.md -> reconstruct.md
+33_CONTEXT_PRODUCTION.md -> context-production.md
+
+# Technical docs -> _factory/technical/
+01_PRODUCT_REQUIREMENTS.md -> requirements.md
+12_UI_UX_SPECIFICATION.md -> ui-spec.md
+13_TECHNICAL_ARCHITECTURE.md -> architecture.md
+14_DATABASE_SCHEMA.md -> database-schema.md
+15_ACCEPTANCE_TESTS.md -> acceptance-tests.md
+16_EVALUATION_PROTOCOL.md -> evaluation-protocol.md
+17_DEVELOPMENT_ROADMAP.md -> roadmap.md
+20_UI_DECISION_ADDENDUM.md -> ui-decisions.md
+36_UNIFIED_RUNTIME.md -> runtime.md
+40_MAIN_CONSOLIDATION.md -> consolidation.md
+
+# Corpus/research docs -> pipelines/01_corpus/references/
+05_FREQUENCY_LEXICON.md -> frequency-lexicon.md (copy)
+19_CORPUS_SOURCE_REGISTER.md -> source-register.md
+32_ADAPTIVE_CORPUS_FOUNDATION.md -> corpus-foundation.md
+32_CORPUS_FRONTIER.md -> corpus-frontier.md
+32_SUBTITLE_CENSUS.md -> subtitle-census.md
+
+# Historical milestones -> _factory/_archive/milestones/
+21_ENGINEERING_CHECKPOINT.md -> 21_checkpoint.md
+22_V0_RECONCILIATION.md -> 22_reconciliation.md
+23_LOCAL_MILESTONE.md -> 23_milestone.md
+24_LOCAL_ENGINEERING.md -> 24_engineering.md
