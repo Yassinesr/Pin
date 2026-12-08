@@ -1066,12 +1066,14 @@
       "construction": "decline-inability",
       "sequence": [
         "i",
-        "cannot"
+        "cannot",
+        "go"
       ],
-      "translation": "I can't.",
+      "translation": "I can't go.",
       "targets": [
         "i",
-        "cannot"
+        "cannot",
+        "go"
       ],
       "slots": {},
       "end": "。",
@@ -1081,9 +1083,9 @@
       "contentType": "practice",
       "difficulty": "beginner",
       "grammar": [
-        "modal"
-      ],
-      "reviewNotes": "Pragmatically incomplete without context. Requires preceding invitation or add destination: 我不能去/我不能来."
+        "modal",
+        "direction"
+      ]
     },
     {
       "id": "decline-next-time",

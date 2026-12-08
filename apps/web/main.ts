@@ -14,7 +14,8 @@ import {reconstructMenu,reconstructView,bindInk} from './reconstruct.js';
 let reconstructOpen=false;
 const root=document.querySelector<HTMLElement>('#app')!, live=document.querySelector<HTMLElement>('#live')!;
 const v2=document.querySelector('meta[name=pin-dev]')!==null&&new URLSearchParams(location.search).get('profile')==='v2';
-const r=v2?experienceRelease:identityRelease;validateRelease(r,true);let store:LocalStore,s:Snapshot,busy=false,paused=true,page='today',weekMessage:number|null=null;let recommendation:Snapshot|null=null, checkOffer:Snapshot|null=null, sampleOpen=false,sampleHint=0,sampleChoice:number|null=null,sampleConfirmed=false;let pendingChoice:number|'not_sure'|null=null;let player:HTMLAudioElement|null=null;let availableAudio:readonly string[]=[]; // no approved local recordings in this draft release
+const r=v2?experienceRelease:identityRelease;validateRelease(r,true);let store:LocalStore,s:Snapshot,busy=false,paused=true,page='today',weekMessage:number|null=null;let recommendation:Snapshot|null=null, checkOffer:Snapshot|null=null, onboardingStep=0; // 0=none, 1=welcome, 2=demo, 3=placement, 4=preview
+let pendingChoice:number|'not_sure'|null=null;let player:HTMLAudioElement|null=null;let availableAudio:readonly string[]=[]; // no approved local recordings in this draft release
 const esc=(s:string)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const uid=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
 const btn=(label:string,action:string,primary=false,disabled=false)=>`<button class="${primary?'primary':'secondary'}" data-action="${action}" ${disabled?'disabled':''}>${label}${primary?' <span aria-hidden="true">→</span>':''}</button>`;

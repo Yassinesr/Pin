@@ -6574,8 +6574,8 @@
         "construction": "decline-inability",
         "bank": "practice",
         "status": "draft",
-        "text": "我不能。",
-        "translation": "I can't.",
+        "text": "我不能去。",
+        "translation": "I can't go.",
         "tokens": [
           {
             "text": "我",
@@ -6586,30 +6586,38 @@
             "sense": "cannot"
           },
           {
+            "text": "去",
+            "sense": "go"
+          },
+          {
             "text": "。",
             "sense": null
           }
         ],
         "targetIds": [
           "i",
-          "cannot"
+          "cannot",
+          "go"
         ],
         "required": [
           "i",
-          "cannot"
+          "cannot",
+          "go"
         ],
         "characters": [
           "我",
           "不",
-          "能"
+          "能",
+          "去"
         ],
-        "wordTokens": 2,
+        "wordTokens": 3,
         "intent": "decline",
         "diversityGroup": "inability-decline",
         "grammar": [
-          "modal"
+          "modal",
+          "direction"
         ],
-        "characterTokens": 3,
+        "characterTokens": 4,
         "clauseSegments": 1
       },
       "frame": {
@@ -6618,12 +6626,14 @@
         "construction": "decline-inability",
         "sequence": [
           "i",
-          "cannot"
+          "cannot",
+          "go"
         ],
-        "translation": "I can't.",
+        "translation": "I can't go.",
         "targets": [
           "i",
-          "cannot"
+          "cannot",
+          "go"
         ],
         "slots": {},
         "end": "。",
@@ -6633,9 +6643,9 @@
         "contentType": "practice",
         "difficulty": "beginner",
         "grammar": [
-          "modal"
-        ],
-        "reviewNotes": "Pragmatically incomplete without context. Requires preceding invitation or add destination: 我不能去/我不能来."
+          "modal",
+          "direction"
+        ]
       }
     },
     "dependencies": [
@@ -6648,8 +6658,16 @@
         "sha256": "9f641e12beb29987122420c4023564ef94616797c86cd0cd06b4fb930b09c9c9"
       },
       {
+        "key": "sense:go",
+        "sha256": "4c6631ceac42080886a8d51517f5c8a414f16802e3d5977fa8753c2e2cab5e81"
+      },
+      {
         "key": "grammar:modal",
         "sha256": "0658dc6ac18156bddd562c8eb1b94c7e1a1634b44b7ae0761737a6b5cad2cc4f"
+      },
+      {
+        "key": "grammar:direction",
+        "sha256": "677deb549e53bbd3ca9b4ab16b492ef83551cf82cc25b98c75763262446a9360"
       }
     ],
     "criteria": [
@@ -6660,7 +6678,7 @@
       "support-burden",
       "intent"
     ],
-    "sha256": "30fca3ca3643a99c29adfedaa056eab61702f9414c3a02c8cbf99c15441663ad"
+    "sha256": "9d837465083f6b0ec0382dc6e51e61ef662b6962d652a80147aa8c61f6d3daa2"
   },
   {
     "key": "context:decline-next-time",

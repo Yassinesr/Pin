@@ -1539,8 +1539,8 @@
       "construction": "decline-inability",
       "bank": "practice",
       "status": "draft",
-      "text": "我不能。",
-      "translation": "I can't.",
+      "text": "我不能去。",
+      "translation": "I can't go.",
       "tokens": [
         {
           "text": "我",
@@ -1551,24 +1551,31 @@
           "sense": "cannot"
         },
         {
+          "text": "去",
+          "sense": "go"
+        },
+        {
           "text": "。",
           "sense": null
         }
       ],
       "targetIds": [
         "i",
-        "cannot"
+        "cannot",
+        "go"
       ],
       "required": [
         "i",
-        "cannot"
+        "cannot",
+        "go"
       ],
       "characters": [
         "我",
         "不",
-        "能"
+        "能",
+        "去"
       ],
-      "wordTokens": 2
+      "wordTokens": 3
     },
     {
       "id": "decline-next-time",
@@ -2916,9 +2923,9 @@
     },
     {
       "sense": "go",
-      "variants": 12,
-      "families": 2,
-      "scenes": 2
+      "variants": 13,
+      "families": 3,
+      "scenes": 3
     },
     {
       "sense": "give",
