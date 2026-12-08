@@ -43,6 +43,10 @@ export function classifyItem(q:Item,response:Response):Outcome {
  return classify(response as number|'not_sure'|'skipped'|'technical_failure',q.answer);
 }
 export const answerText=(q:Item)=>q.kind==='construction'?q.acceptedOrders!.map(a=>a.join('')).join(' / '):q.options[q.answer];
+const bare=(t:string)=>t.replace(/[\s\p{P}]/gu,'');
+/** Answer plus explanation for feedback, without repeating an explanation that already restates the answer and without a stray full stop after 。？！?!. */
+export const joinAnswerExplanation=(answer:string,explanation?:string)=>{const a=answer.trim(),x=(explanation??'').trim();if(!x)return a;const core=a.replace(/[\s\p{P}]+$/u,'');const quoted=core&&new RegExp(`(^|[\\s\\p{P}])${core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([\\s\\p{P}]|$)`,'u').test(x);if(!a||bare(x)===bare(a)||quoted)return x;const sep=/[.?!…。？！]$/u.test(a)?' ':/\p{Script=Han}$/u.test(a)?(/^[\x00-\x7F]/.test(x)?'。 ':'。'):'. ';return a+sep+x;};
+export const feedbackText=(q:Item)=>joinAnswerExplanation(answerText(q),q.explanation);
 // Separate development release; no old pinned item is changed in its original release.
 const reveals:Record<string,readonly string[]>={
  'p-book-1':['我 = I; 书 = book; 看 = read here.','在 + verb describes an action in progress here.','I am reading a book.'],
