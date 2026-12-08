@@ -4,7 +4,7 @@
  * Fixes all linguistic, semantic and schema issues
  */
 
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import {compileContexts} from './context_core.mjs';
 import {createHash} from 'node:crypto';
 
@@ -169,6 +169,13 @@ console.log('  ✓ Normalized targets and grammar');
 
 // Write transformed source
 const sourcePath = 'content/practical_v2_runtime_source.json';
+// The committed runtime source carries corrections made after this step (see
+// scripts/integrate_to_canonical.mjs). Regenerating it from the expanded draft
+// silently undoes them, so refuse unless explicitly forced.
+if (existsSync(sourcePath) && !process.argv.includes('--force')) {
+  console.error(`Refusing to overwrite ${sourcePath}: it contains later corrections.\nTo rebuild outputs from it, run: node scripts/integrate_to_canonical.mjs\nTo regenerate it from content/practical_expansion_v2_expanded.json anyway, rerun with --force.`);
+  process.exit(1);
+}
 writeFileSync(sourcePath, JSON.stringify(expanded, null, 2) + '\n', 'utf8');
 
 // 6. COMPILE WITH CANONICAL COMPILER
