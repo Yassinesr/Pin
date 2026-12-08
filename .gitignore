@@ -22,3 +22,6 @@ _tools/__pycache__/
 
 # Hill Climb execution state (upstream uses .hill-climb/)
 .hill-climb/
+
+# Tokenizer dictionary: use the copy inside the pinned jieba==0.42.1 package (same SHA-256)
+pipelines/01_corpus/input/dict.txt
