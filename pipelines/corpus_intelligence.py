@@ -143,8 +143,15 @@ def main():
         lengths[length]+=1
         df.update(seen)
         if records%1000000==0: print("Counted records:",records,flush=True)
-    if records!=manifest.get("expected_rows"):
-        raise ValueError("Input row count mismatch")
+    expected_rows = manifest.get("expected_rows")
+    rows = manifest.get("rows")
+    if expected_rows is not None and rows is not None and expected_rows != rows:
+        raise ValueError(f"Manifest contains conflicting row counts: expected_rows={expected_rows}, rows={rows}")
+    expected = expected_rows if expected_rows is not None else rows
+    if not isinstance(expected, int) or expected <= 0:
+        raise ValueError("Manifest must contain valid positive row count (expected_rows or rows)")
+    if records != expected:
+        raise ValueError(f"Input row count mismatch: got {records}, expected {expected}")
     if not chars: raise ValueError("No Han data")
     # Second pass: compute exact row coverage without retaining any source text.
     pos={c:i+1 for i,c in enumerate(rank(chars))}
