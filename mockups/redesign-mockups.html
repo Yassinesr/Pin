@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pīn Redesign — Onboarding & Key Screens</title>
+<style>
+:root {
+  /* Light theme colors */
+  --surface-0: #FCFBF9;
+  --surface-1: #FFFFFF;
+  --surface-2: #F8F7F3;
+  --ink-primary: #1A1B1F;
+  --ink-secondary: #5A5B63;
+  --ink-tertiary: #8A8B93;
+  --line-subtle: #E8E7E2;
+  --line-default: #D0CFC8;
+  --line-strong: #B0AFA8;
+  --accent-amber: #FFC34B;
+  --accent-hover: #FFD675;
+  --accent-pressed: #E5A020;
+  --accent-bg: #FFF8E6;
+  --semantic-success: #2D7A4F;
+  --semantic-success-bg: #E7F5ED;
+  --semantic-error: #C13843;
+  --semantic-error-bg: #FCE9EA;
+  --focus-ring: #996000;
+
+  /* Typography */
+  --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-chinese: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+  /* Spacing */
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --surface-0: #16171C;
+  --surface-1: #1E1F26;
+  --surface-2: #26272F;
+  --ink-primary: #F5F3EE;
+  --ink-secondary: #B8B7C1;
+  --ink-tertiary: #88879`;
+  --line-subtle: #2E2F37;
+  --line-default: #3E3F47;
+  --line-strong: #4E4F57;
+  --accent-bg: #3D3220;
+  --semantic-success: #6EE7A6;
+  --semantic-success-bg: #1A3D2A;
+  --semantic-error: #FF9CA3;
+  --semantic-error-bg: #3D2026;
+  --focus-ring: #FFC34B;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-base);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.5;
+  color: var(--ink-primary);
+  background: var(--surface-0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Layout */
+.screen {
+  max-width: 42rem;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+}
+
+.screen-centered {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography */
+.text-3xl {
+  font-size: clamp(1.875rem, 1.65rem + 1.125vw, 2.625rem);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-4);
+}
+
+.text-xl {
+  font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  line-height: 1.375;
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.text-lg {
+  font-size: clamp(1.125rem, 1.05rem + 0.375vw, 1.375rem);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  margin-bottom: var(--space-5);
+}
+
+.text-base {
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.625;
+  color: var(--ink-secondary);
+}
+
+.text-sm {
+  font-size: clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem);
+  line-height: 1.5;
+  color: var(--ink-tertiary);
+}
+
+.hanzi {
+  font-family: var(--font-chinese);
+  font-size: clamp(1.875rem, 1.65rem + 1.125vw, 2.625rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-primary);
+  margin: var(--space-5) 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  min-height: 3rem;
+  font-size: inherit;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: none;
+}
+
+.btn-primary {
+  background: var(--accent-amber);
+  color: var(--ink-primary);
+  border: 1px solid var(--accent-pressed);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary:active {
+  background: var(--accent-pressed);
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid var(--line-default);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink-primary);
+}
+
+.btn-tertiary {
+  background: transparent;
+  color: var(--ink-secondary);
+  border: none;
+  padding: var(--space-2) var(--space-3);
+  min-height: 2.5rem;
+}
+
+.btn-tertiary:hover {
+  color: var(--ink-primary);
+  background: var(--surface-2);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Cards */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--line-subtle);
+  border-radius: 0.75rem;
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.card-interactive {
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+              0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  border-color: var(--line-default);
+}
+
+/* Progress indicators */
+.progress-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-6) 0;
+}
+
+.progress-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--line-default);
+  transition: all var(--transition-base);
+}
+
+.progress-dot.active {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--accent-amber);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.progress-dot.complete {
+  background: var(--accent-pressed);
+}
+
+/* Radio groups */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line-subtle);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.radio-label:hover {
+  background: var(--surface-2);
+  border-color: var(--line-default);
+}
+
+.radio-label:has(input:checked) {
+  background: var(--accent-bg);
+  border-color: var(--accent-pressed);
+}
+
+.radio-input {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.radio-input:checked {
+  border-color: var(--accent-pressed);
+}
+
+.radio-input:checked::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--accent-pressed);
+  border-radius: 50%;
+}
+
+/* Feedback states */
+.feedback {
+  padding: var(--space-4);
+  border-radius: 0.5rem;
+  margin: var(--space-4) 0;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.feedback-success {
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success);
+  color: var(--semantic-success);
+}
+
+.feedback-error {
+  background: var(--semantic-error-bg);
+  border: 1px solid var(--semantic-error);
+  color: var(--semantic-error);
+}
+
+.feedback-neutral {
+  background: var(--surface-2);
+  border: 1px solid var(--line-default);
+  color: var(--ink-secondary);
+}
+
+/* Utilities */
+.mt-auto {
+  margin-top: auto;
+}
+
+.mb-4 {
+  margin-bottom: var(--space-4);
+}
+
+.mb-6 {
+  margin-bottom: var(--space-6);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* Demo navigation */
+.demo-nav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  background: var(--surface-1);
+  border: 1px solid var(--line-subtle);
+  border-radius: 0.5rem;
+  padding: var(--space-3);
+  margin: var(--space-4);
+  z-index: 1000;
+}
+
+.demo-nav select {
+  font-family: inherit;
+  font-size: 0.875rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-default);
+  border-radius: 0.375rem;
+  background: var(--surface-0);
+  color: var(--ink-primary);
+}
+
+/* Hide all screens by default */
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Demo Navigation -->
+<div class="demo-nav">
+  <label for="screen-select">View Screen:</label>
+  <select id="screen-select" onchange="showScreen(this.value)">
+    <option value="welcome">1. Welcome</option>
+    <option value="demo">2. Interactive Demo</option>
+    <option value="placement">3. Placement (Optional)</option>
+    <option value="preview">4. First Session Preview</option>
+    <option value="today">5. Today Page</option>
+    <option value="today-journey">6. Today (Journey)</option>
+    <option value="session">7. Learning Session</option>
+    <option value="feedback">8. Feedback (Correct)</option>
+    <option value="progress">9. Progress Page</option>
+  </select>
+</div>
+
+<!-- Screen 1: Welcome -->
+<div class="screen screen-centered active" id="welcome">
+  <div class="content">
+    <h1 class="text-3xl">Make your Chinese usable</h1>
+    <p class="text-lg">Practice real situations you'll actually encounter. Evidence-driven, respectful of your time, local and private.</p>
+
+    <div class="flex-col">
+      <button class="btn btn-primary btn-full" onclick="showScreen('demo')">
+        Show me how →
+      </button>
+      <button class="btn btn-tertiary">I've used Pīn before</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 2: Interactive Demo -->
+<div class="screen" id="demo">
+  <div class="content">
+    <div class="text-sm mb-4">Interactive demo · Not recorded</div>
+    <h1 class="text-xl">What does this mean?</h1>
+
+    <div class="hanzi" lang="zh-Hans">你想喝什么？</div>
+
+    <div class="text-sm mb-4" style="color: var(--ink-tertiary);">
+      💡 Tap "Reveal" if you need help
+    </div>
+
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="demo-answer" class="radio-input" value="0">
+        <span>What do you want to eat?</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="demo-answer" class="radio-input" value="1">
+        <span>What would you like to drink?</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="demo-answer" class="radio-input" value="2">
+        <span>Where do you want to go?</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="demo-answer" class="radio-input" value="3">
+        <span>Not sure</span>
+      </label>
+    </div>
+
+    <div class="text-sm mb-4" style="color: var(--ink-tertiary);">
+      💡 "Not sure" gives you the answer — it's always okay to use
+    </div>
+
+    <div class="mt-auto flex-col">
+      <button class="btn btn-primary btn-full">Check answer →</button>
+      <button class="btn btn-secondary btn-full">Reveal · Words</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 3: Placement -->
+<div class="screen" id="placement">
+  <div class="content">
+    <div class="text-sm mb-4">Finding your starting point</div>
+    <div class="progress-dots">
+      <div class="progress-dot complete"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+
+    <h1 class="text-xl">Which character means "water"?</h1>
+
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="placement" class="radio-input">
+        <span class="hanzi" lang="zh-Hans" style="margin: 0; font-size: 1.5rem;">火</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="placement" class="radio-input">
+        <span class="hanzi" lang="zh-Hans" style="margin: 0; font-size: 1.5rem;">水</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="placement" class="radio-input">
+        <span class="hanzi" lang="zh-Hans" style="margin: 0; font-size: 1.5rem;">木</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="placement" class="radio-input">
+        <span>Not sure</span>
+      </label>
+    </div>
+
+    <div class="mt-auto flex-col">
+      <button class="btn btn-primary btn-full">Continue →</button>
+      <button class="btn btn-tertiary">Skip — start from beginning</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 4: First Session Preview -->
+<div class="screen" id="preview">
+  <div class="content">
+    <h1 class="text-xl">Your first session</h1>
+    <p class="text-base mb-6">Based on your answers, let's start with these practical situations:</p>
+
+    <div class="card">
+      <div class="text-sm" style="color: var(--accent-pressed); font-weight: 600;">Getting food and drinks</div>
+      <div class="text-base" style="color: var(--ink-primary); margin-top: var(--space-2);">
+        Order what you want, understand menu basics
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="text-sm" style="color: var(--accent-pressed); font-weight: 600;">Making simple plans</div>
+      <div class="text-base" style="color: var(--ink-primary); margin-top: var(--space-2);">
+        Suggest activities, agree on times
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="text-sm" style="color: var(--accent-pressed); font-weight: 600;">Basic greetings</div>
+      <div class="text-base" style="color: var(--ink-primary); margin-top: var(--space-2);">
+        Introduce yourself, ask how someone is
+      </div>
+    </div>
+
+    <p class="text-sm text-center">These should feel challenging but reachable</p>
+
+    <div class="mt-auto">
+      <button class="btn btn-primary btn-full" onclick="showScreen('today')">Let's begin →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 5: Today Page (Simple) -->
+<div class="screen" id="today">
+  <div class="content">
+    <div class="text-sm mb-4">☀️ Good morning</div>
+    <h1 class="text-xl">Ready to practice?</h1>
+
+    <div class="card">
+      <div class="text-sm" style="color: var(--accent-pressed); font-weight: 600; margin-bottom: var(--space-3);">
+        Today's focus
+      </div>
+      <div class="text-lg" style="color: var(--ink-primary); margin-bottom: var(--space-4);">
+        Getting food and drinks
+      </div>
+      <p class="text-base" style="margin-bottom: var(--space-4);">
+        Practice ordering what you want and understanding menu basics. You'll work through a few real situations.
+      </p>
+      <button class="btn btn-primary btn-full" onclick="showScreen('session')">Begin practice →</button>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) 0;">
+      <div class="text-sm">
+        <strong style="color: var(--ink-primary);">3 days</strong> this week
+      </div>
+      <div class="text-sm">
+        Plan: 5 days
+      </div>
+    </div>
+
+    <button class="btn btn-tertiary btn-full">Choose different focus</button>
+  </div>
+</div>
+
+<!-- Screen 6: Today Page (Journey Version) -->
+<div class="screen" id="today-journey">
+  <div class="content">
+    <div class="text-sm mb-4">☀️ Good morning</div>
+    <h1 class="text-xl">Handle a minor disagreement</h1>
+    <p class="text-lg">Navigate a small difference of opinion with a friend</p>
+
+    <div class="card">
+      <div class="text-base" style="font-weight: 600; margin-bottom: var(--space-3);">
+        What you'll practice:
+      </div>
+      <ul style="list-style: none; padding: 0;">
+        <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2);">
+          <span>✓</span>
+          <span>Express a preference clearly</span>
+        </li>
+        <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2);">
+          <span>✓</span>
+          <span>Explain your reason</span>
+        </li>
+        <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2);">
+          <span>✓</span>
+          <span>Suggest an alternative politely</span>
+        </li>
+      </ul>
+
+      <div style="margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line-subtle);">
+        <div class="text-sm" style="color: var(--ink-secondary);">
+          Why this helps:
+        </div>
+        <div class="text-base" style="margin-top: var(--space-2);">
+          Make small decisions with friends without creating tension
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" style="margin-top: var(--space-5);" onclick="showScreen('session')">
+        Begin practice →
+      </button>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; padding: var(--space-4) 0;">
+      <div class="text-sm"><strong>3 days</strong> this week</div>
+      <div class="text-sm">Plan: 5 days</div>
+    </div>
+
+    <div class="flex-col">
+      <button class="btn btn-tertiary btn-full">Not now</button>
+      <button class="btn btn-tertiary btn-full">Choose different focus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 7: Learning Session -->
+<div class="screen" id="session">
+  <div class="content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+      <button class="btn btn-tertiary" style="min-height: 2.5rem; padding: var(--space-2);">× Pause</button>
+      <div class="text-sm">Practice 3 of 12</div>
+      <button class="btn btn-secondary" style="font-size: 0.875rem; padding: var(--space-2) var(--space-3); min-height: 2.5rem;">Finish now</button>
+    </div>
+
+    <div class="progress-dots mb-6">
+      <div class="progress-dot complete"></div>
+      <div class="progress-dot complete"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+
+    <h1 class="text-xl">What does this mean?</h1>
+    <div class="hanzi" lang="zh-Hans">我想吃面条</div>
+
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="session" class="radio-input">
+        <span>I want to eat noodles</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="session" class="radio-input">
+        <span>I want to drink tea</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="session" class="radio-input">
+        <span>I want to eat rice</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="session" class="radio-input">
+        <span>Not sure</span>
+      </label>
+    </div>
+
+    <div class="mt-auto flex-col">
+      <button class="btn btn-primary btn-full" onclick="showScreen('feedback')">Check answer →</button>
+      <button class="btn btn-secondary btn-full">Reveal · Words</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 8: Feedback (Correct) -->
+<div class="screen" id="feedback">
+  <div class="content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+      <button class="btn btn-tertiary" style="min-height: 2.5rem; padding: var(--space-2);">× Pause</button>
+      <div class="text-sm">Practice 3 of 12</div>
+      <button class="btn btn-secondary" style="font-size: 0.875rem; padding: var(--space-2) var(--space-3); min-height: 2.5rem;">Finish now</button>
+    </div>
+
+    <div class="progress-dots mb-6">
+      <div class="progress-dot complete"></div>
+      <div class="progress-dot complete"></div>
+      <div class="progress-dot complete"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+
+    <h1 class="text-xl">What does this mean?</h1>
+    <div class="hanzi" lang="zh-Hans">我想吃面条</div>
+
+    <div class="radio-group">
+      <label class="radio-label" style="background: var(--semantic-success-bg); border-color: var(--semantic-success);">
+        <input type="radio" name="session-result" class="radio-input" checked disabled style="border-color: var(--semantic-success);">
+        <span style="color: var(--semantic-success); font-weight: 600;">I want to eat noodles</span>
+        <span style="margin-left: auto; font-size: 0.875rem;">✓ Correct</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="session-result" class="radio-input" disabled>
+        <span style="color: var(--ink-tertiary);">I want to drink tea</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="session-result" class="radio-input" disabled>
+        <span style="color: var(--ink-tertiary);">I want to eat rice</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="session-result" class="radio-input" disabled>
+        <span style="color: var(--ink-tertiary);">Not sure</span>
+      </label>
+    </div>
+
+    <div class="feedback feedback-success">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+      <div>
+        <strong>Nice work</strong>
+        <p style="margin-top: var(--space-2); color: var(--semantic-success);">
+          我 (I) 想 (want) 吃 (eat) 面条 (noodles). This is how you express what you'd like to eat.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-auto">
+      <button class="btn btn-primary btn-full" onclick="showScreen('session')">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 9: Progress Page -->
+<div class="screen" id="progress">
+  <div class="content">
+    <h1 class="text-xl mb-6">Your Chinese</h1>
+
+    <div class="card">
+      <div class="text-sm" style="color: var(--accent-pressed); font-weight: 600; margin-bottom: var(--space-3);">
+        🌱 Growing capabilities
+      </div>
+
+      <div style="margin-bottom: var(--space-5);">
+        <div class="text-base" style="font-weight: 600; margin-bottom: var(--space-3); color: var(--ink-primary);">
+          You can handle these situations:
+        </div>
+        <ul style="list-style: none; padding: 0;">
+          <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2); color: var(--semantic-success);">
+            <span>✓</span>
+            <span>Ordering food and drinks</span>
+          </li>
+          <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2); color: var(--semantic-success);">
+            <span>✓</span>
+            <span>Making plans with friends</span>
+          </li>
+          <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2); color: var(--semantic-success);">
+            <span>✓</span>
+            <span>Basic greetings and introductions</span>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-base" style="font-weight: 600; margin-bottom: var(--space-3); color: var(--ink-primary);">
+          Getting more familiar:
+        </div>
+        <ul style="list-style: none; padding: 0;">
+          <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2);">
+            <span>🔄</span>
+            <span>Expressing disagreement politely</span>
+          </li>
+          <li style="padding: var(--space-2) 0; display: flex; gap: var(--space-2);">
+            <span>🔄</span>
+            <span>Discussing schedules and availability</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary style="cursor: pointer; padding: var(--space-2) 0; font-weight: 600; color: var(--ink-primary);">
+          Practice observations
+        </summary>
+        <div style="margin-top: var(--space-4);">
+          <div style="display: flex; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-subtle);">
+            <span class="text-sm">Total responses</span>
+            <span class="text-sm" style="font-weight: 600;">186</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-subtle);">
+            <span class="text-sm">Correct</span>
+            <span class="text-sm" style="font-weight: 600;">142</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-subtle);">
+            <span class="text-sm">With hints</span>
+            <span class="text-sm" style="font-weight: 600;">38</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: var(--space-2) 0;">
+            <span class="text-sm">Not sure</span>
+            <span class="text-sm" style="font-weight: 600;">6</span>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary style="cursor: pointer; padding: var(--space-2) 0; font-weight: 600; color: var(--ink-primary);">
+          Words you're working on
+        </summary>
+        <div style="margin-top: var(--space-4);">
+          <input type="search" placeholder="Search Chinese or English"
+                 style="width: 100%; padding: var(--space-3); border: 1px solid var(--line-default);
+                        border-radius: 0.5rem; font-family: inherit; font-size: inherit;
+                        background: var(--surface-0); color: var(--ink-primary);">
+          <div class="text-sm" style="margin-top: var(--space-4); color: var(--ink-secondary);">
+            248 words encountered in practice
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div style="text-align: center; padding: var(--space-6) 0;">
+      <div class="text-base" style="color: var(--ink-secondary);">
+        <strong style="color: var(--ink-primary);">24</strong> completed practice sessions
+      </div>
+      <div class="text-sm" style="margin-top: var(--space-2);">
+        <strong style="color: var(--ink-primary);">12</strong> days with meaningful practice
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  document.getElementById('screen-select').value = screenId;
+  window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>

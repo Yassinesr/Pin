@@ -1,0 +1,832 @@
+{
+  "id": "practical-expansion-draft-v1",
+  "status": "draft",
+  "description": "Expanded practical content addressing learner exhaustion and capability gaps identified 2026-12-07",
+  "senses": [
+    {
+      "id": "how-much",
+      "hanzi": "多少钱",
+      "pinyin": "duōshao qián",
+      "gloss": "how much money",
+      "roles": []
+    },
+    {
+      "id": "yuan",
+      "hanzi": "块",
+      "pinyin": "kuài",
+      "gloss": "yuan (colloquial)",
+      "roles": []
+    },
+    {
+      "id": "mw-bottle",
+      "hanzi": "瓶",
+      "pinyin": "píng",
+      "gloss": "bottle (measure word)",
+      "roles": []
+    },
+    {
+      "id": "mw-cup",
+      "hanzi": "杯",
+      "pinyin": "bēi",
+      "gloss": "cup (measure word)",
+      "roles": []
+    },
+    {
+      "id": "need",
+      "hanzi": "要",
+      "pinyin": "yào",
+      "gloss": "want / need",
+      "roles": []
+    },
+    {
+      "id": "give",
+      "hanzi": "给",
+      "pinyin": "gěi",
+      "gloss": "give",
+      "roles": []
+    },
+    {
+      "id": "two",
+      "hanzi": "两",
+      "pinyin": "liǎng",
+      "gloss": "two (with measure words)",
+      "roles": []
+    },
+    {
+      "id": "three",
+      "hanzi": "三",
+      "pinyin": "sān",
+      "gloss": "three",
+      "roles": []
+    },
+    {
+      "id": "juice",
+      "hanzi": "果汁",
+      "pinyin": "guǒzhī",
+      "gloss": "juice",
+      "roles": ["beverage"]
+    },
+    {
+      "id": "milk",
+      "hanzi": "牛奶",
+      "pinyin": "niúnǎi",
+      "gloss": "milk",
+      "roles": ["beverage"]
+    },
+    {
+      "id": "expensive",
+      "hanzi": "贵",
+      "pinyin": "guì",
+      "gloss": "expensive",
+      "roles": []
+    },
+    {
+      "id": "cheap",
+      "hanzi": "便宜",
+      "pinyin": "piányi",
+      "gloss": "cheap / inexpensive",
+      "roles": []
+    },
+    {
+      "id": "too",
+      "hanzi": "太",
+      "pinyin": "tài",
+      "gloss": "too (excessively)",
+      "roles": []
+    },
+    {
+      "id": "particle-le",
+      "hanzi": "了",
+      "pinyin": "le",
+      "gloss": "(excessive degree particle)",
+      "roles": []
+    },
+    {
+      "id": "how",
+      "hanzi": "怎么",
+      "pinyin": "zěnme",
+      "gloss": "how",
+      "roles": []
+    },
+    {
+      "id": "go",
+      "hanzi": "去",
+      "pinyin": "qù",
+      "gloss": "go",
+      "roles": []
+    },
+    {
+      "id": "subway",
+      "hanzi": "地铁",
+      "pinyin": "dìtiě",
+      "gloss": "subway",
+      "roles": ["destination"]
+    },
+    {
+      "id": "library",
+      "hanzi": "图书馆",
+      "pinyin": "túshūguǎn",
+      "gloss": "library",
+      "roles": ["destination"]
+    },
+    {
+      "id": "market",
+      "hanzi": "超市",
+      "pinyin": "chāoshì",
+      "gloss": "supermarket",
+      "roles": ["destination"]
+    },
+    {
+      "id": "afternoon",
+      "hanzi": "下午",
+      "pinyin": "xiàwǔ",
+      "gloss": "afternoon",
+      "roles": ["time-of-day"]
+    },
+    {
+      "id": "evening",
+      "hanzi": "晚上",
+      "pinyin": "wǎnshang",
+      "gloss": "evening",
+      "roles": ["time-of-day"]
+    },
+    {
+      "id": "morning",
+      "hanzi": "早上",
+      "pinyin": "zǎoshang",
+      "gloss": "morning",
+      "roles": ["time-of-day"]
+    },
+    {
+      "id": "good-morning",
+      "hanzi": "早上好",
+      "pinyin": "zǎoshang hǎo",
+      "gloss": "good morning",
+      "roles": ["greeting"]
+    },
+    {
+      "id": "good-evening",
+      "hanzi": "晚上好",
+      "pinyin": "wǎnshang hǎo",
+      "gloss": "good evening",
+      "roles": ["greeting"]
+    },
+    {
+      "id": "how-are-you",
+      "hanzi": "你好吗",
+      "pinyin": "nǐ hǎo ma",
+      "gloss": "how are you",
+      "roles": ["greeting"]
+    },
+    {
+      "id": "again",
+      "hanzi": "再",
+      "pinyin": "zài",
+      "gloss": "again",
+      "roles": []
+    },
+    {
+      "id": "once",
+      "hanzi": "一遍",
+      "pinyin": "yí biàn",
+      "gloss": "one time (through)",
+      "roles": []
+    },
+    {
+      "id": "a-bit",
+      "hanzi": "一点",
+      "pinyin": "yìdiǎn",
+      "gloss": "a little",
+      "roles": []
+    },
+    {
+      "id": "no-need",
+      "hanzi": "不用",
+      "pinyin": "búyòng",
+      "gloss": "no need",
+      "roles": []
+    },
+    {
+      "id": "cannot",
+      "hanzi": "不能",
+      "pinyin": "bù néng",
+      "gloss": "cannot",
+      "roles": []
+    },
+    {
+      "id": "next-time",
+      "hanzi": "下次",
+      "pinyin": "xià cì",
+      "gloss": "next time",
+      "roles": []
+    },
+    {
+      "id": "particle-ba",
+      "hanzi": "吧",
+      "pinyin": "ba",
+      "gloss": "(suggestion particle)",
+      "roles": []
+    },
+    {
+      "id": "no-problem",
+      "hanzi": "没问题",
+      "pinyin": "méi wèntí",
+      "gloss": "no problem",
+      "roles": []
+    },
+    {
+      "id": "fine",
+      "hanzi": "行",
+      "pinyin": "xíng",
+      "gloss": "fine / okay",
+      "roles": []
+    },
+    {
+      "id": "correct",
+      "hanzi": "对",
+      "pinyin": "duì",
+      "gloss": "correct / right",
+      "roles": []
+    },
+    {
+      "id": "you-polite",
+      "hanzi": "您",
+      "pinyin": "nín",
+      "gloss": "you (polite)",
+      "roles": []
+    },
+    {
+      "id": "excuse-me",
+      "hanzi": "不好意思",
+      "pinyin": "bù hǎoyìsi",
+      "gloss": "excuse me / sorry",
+      "roles": []
+    },
+    {
+      "id": "welcome",
+      "hanzi": "不客气",
+      "pinyin": "bú kèqi",
+      "gloss": "you're welcome",
+      "roles": []
+    },
+    {
+      "id": "no-matter",
+      "hanzi": "没事",
+      "pinyin": "méi shì",
+      "gloss": "it's nothing / no problem",
+      "roles": []
+    },
+    {
+      "id": "rice",
+      "hanzi": "米饭",
+      "pinyin": "mǐfàn",
+      "gloss": "rice",
+      "roles": ["food"]
+    },
+    {
+      "id": "noodles",
+      "hanzi": "面条",
+      "pinyin": "miàntiáo",
+      "gloss": "noodles",
+      "roles": ["food"]
+    },
+    {
+      "id": "dish",
+      "hanzi": "菜",
+      "pinyin": "cài",
+      "gloss": "dish / vegetable",
+      "roles": ["food"]
+    },
+    {
+      "id": "mw-serving",
+      "hanzi": "份",
+      "pinyin": "fèn",
+      "gloss": "portion / serving (measure word)",
+      "roles": []
+    },
+    {
+      "id": "come",
+      "hanzi": "来",
+      "pinyin": "lái",
+      "gloss": "come / (ordering: bring)",
+      "roles": []
+    },
+    {
+      "id": "spicy",
+      "hanzi": "辣",
+      "pinyin": "là",
+      "gloss": "spicy",
+      "roles": []
+    },
+    {
+      "id": "question-ma",
+      "hanzi": "吗",
+      "pinyin": "ma",
+      "gloss": "(yes-no question particle)",
+      "roles": []
+    }
+  ],
+  "frames": [
+    {
+      "id": "ask-price",
+      "scene": "shopping",
+      "construction": "question-how-much",
+      "sequence": ["this", "how-much"],
+      "translation": "How much is this?",
+      "targets": ["how-much"],
+      "slots": {},
+      "end": "？",
+      "intent": "ask-price",
+      "practicalCapability": "shopping-prices",
+      "diversityGroup": "price-inquiry",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["question"]
+    },
+    {
+      "id": "request-two-bottles",
+      "scene": "convenience-store",
+      "construction": "quantity-request",
+      "sequence": ["i", "need", "two", "mw-bottle", "$beverage"],
+      "translation": "I need two bottles of {beverage}.",
+      "targets": ["need", "two", "mw-bottle", "$beverage"],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {"sense": "water", "english": "water"},
+            {"sense": "juice", "english": "juice"},
+            {"sense": "milk", "english": "milk"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "request-action",
+      "practicalCapability": "shopping-requests",
+      "diversityGroup": "quantity-purchase",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["measure-words", "quantity"]
+    },
+    {
+      "id": "request-give-three-cups",
+      "scene": "cafe",
+      "construction": "request-give",
+      "sequence": ["give", "i", "three", "mw-cup", "$beverage"],
+      "translation": "Give me three cups of {beverage}.",
+      "targets": ["give", "three", "mw-cup", "$beverage"],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {"sense": "coffee", "english": "coffee"},
+            {"sense": "tea", "english": "tea"},
+            {"sense": "milk", "english": "milk"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "request-action",
+      "practicalCapability": "shopping-requests",
+      "diversityGroup": "quantity-purchase-alt",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["measure-words", "request"]
+    },
+    {
+      "id": "too-expensive",
+      "scene": "shopping",
+      "construction": "excessive-degree",
+      "sequence": ["too", "expensive", "particle-le"],
+      "translation": "It's too expensive.",
+      "targets": ["too", "expensive", "particle-le"],
+      "slots": {},
+      "end": "。",
+      "intent": "express-preference",
+      "practicalCapability": "shopping-prices",
+      "diversityGroup": "price-evaluation",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["degree-complement"]
+    },
+    {
+      "id": "food-order-request",
+      "scene": "restaurant",
+      "construction": "come-order",
+      "sequence": ["come", "mw-serving", "$food"],
+      "translation": "Bring (me) one serving of {food}.",
+      "targets": ["come", "mw-serving", "$food"],
+      "slots": {
+        "food": {
+          "role": "food",
+          "values": [
+            {"sense": "rice", "english": "rice"},
+            {"sense": "noodles", "english": "noodles"},
+            {"sense": "dish", "english": "this dish"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "request-action",
+      "practicalCapability": "food-ordering",
+      "diversityGroup": "restaurant-order",
+      "contentType": "practice",
+      "difficulty": "intermediate",
+      "grammar": ["measure-words", "request"]
+    },
+    {
+      "id": "ask-spicy",
+      "scene": "restaurant",
+      "construction": "attribute-question",
+      "sequence": ["this", "dish", "spicy", "question-ma"],
+      "translation": "Is this dish spicy?",
+      "targets": ["dish", "spicy", "question-ma"],
+      "slots": {},
+      "end": "？",
+      "intent": "ask-clarification",
+      "practicalCapability": "food-ordering",
+      "diversityGroup": "food-inquiry",
+      "contentType": "practice",
+      "difficulty": "intermediate",
+      "grammar": ["question", "attribute"]
+    },
+    {
+      "id": "how-to-go",
+      "scene": "street",
+      "construction": "how-to-action",
+      "sequence": ["how", "go", "$destination"],
+      "translation": "How do I get to the {destination}?",
+      "targets": ["how", "go", "$destination"],
+      "slots": {
+        "destination": {
+          "role": "destination",
+          "values": [
+            {"sense": "subway", "english": "subway"},
+            {"sense": "library", "english": "library"},
+            {"sense": "market", "english": "supermarket"}
+          ]
+        }
+      },
+      "end": "？",
+      "intent": "ask-location",
+      "practicalCapability": "transportation-directions",
+      "diversityGroup": "route-inquiry",
+      "contentType": "practice",
+      "difficulty": "intermediate",
+      "grammar": ["question", "direction"]
+    },
+    {
+      "id": "plan-time-destination",
+      "scene": "planning",
+      "construction": "time-plan",
+      "sequence": ["$time-of-day", "i", "want", "go", "$destination"],
+      "translation": "{time-of-day} I want to go to the {destination}.",
+      "targets": ["$time-of-day", "want", "go", "$destination"],
+      "slots": {
+        "time-of-day": {
+          "role": "time-of-day",
+          "values": [
+            {"sense": "morning", "english": "morning"},
+            {"sense": "afternoon", "english": "afternoon"},
+            {"sense": "evening", "english": "evening"}
+          ]
+        },
+        "destination": {
+          "role": "destination",
+          "values": [
+            {"sense": "library", "english": "library"},
+            {"sense": "market", "english": "supermarket"},
+            {"sense": "school", "english": "school"}
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "announce-plan",
+      "practicalCapability": "plan-alternatives",
+      "diversityGroup": "daily-plan-time",
+      "contentType": "practice",
+      "difficulty": "intermediate",
+      "grammar": ["time", "desire"]
+    },
+    {
+      "id": "greeting-morning",
+      "scene": "morning-encounter",
+      "construction": "time-greeting",
+      "sequence": ["good-morning"],
+      "translation": "Good morning!",
+      "targets": ["good-morning"],
+      "slots": {},
+      "end": "！",
+      "intent": "greet",
+      "practicalCapability": "greeting-alternatives",
+      "diversityGroup": "time-based-greeting",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "greeting-evening",
+      "scene": "evening-encounter",
+      "construction": "time-greeting",
+      "sequence": ["good-evening"],
+      "translation": "Good evening!",
+      "targets": ["good-evening"],
+      "slots": {},
+      "end": "！",
+      "intent": "greet",
+      "practicalCapability": "greeting-alternatives",
+      "diversityGroup": "time-based-greeting-alt",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "greeting-how-are-you",
+      "scene": "casual-encounter",
+      "construction": "question-greeting",
+      "sequence": ["how-are-you"],
+      "translation": "How are you?",
+      "targets": ["how-are-you"],
+      "slots": {},
+      "end": "？",
+      "intent": "greet",
+      "practicalCapability": "greeting-alternatives",
+      "diversityGroup": "question-greeting",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["question"]
+    },
+    {
+      "id": "clarify-repeat",
+      "scene": "conversation",
+      "construction": "request-repeat",
+      "sequence": ["please", "again", "say", "once"],
+      "translation": "Please say that again.",
+      "targets": ["please", "again", "say", "once"],
+      "slots": {},
+      "end": "。",
+      "intent": "ask-clarification",
+      "practicalCapability": "clarification-strategies",
+      "diversityGroup": "conversational-repair",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["request"]
+    },
+    {
+      "id": "clarify-slower",
+      "scene": "conversation",
+      "construction": "request-manner",
+      "sequence": ["please", "say", "slowly", "a-bit"],
+      "translation": "Please speak a little slower.",
+      "targets": ["please", "say", "slowly", "a-bit"],
+      "slots": {},
+      "end": "。",
+      "intent": "ask-clarification",
+      "practicalCapability": "clarification-strategies",
+      "diversityGroup": "conversational-repair-alt",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["request", "degree"]
+    },
+    {
+      "id": "decline-no-need",
+      "scene": "offer-response",
+      "construction": "decline-polite",
+      "sequence": ["no-need", "thanks"],
+      "translation": "No need, thanks.",
+      "targets": ["no-need", "thanks"],
+      "slots": {},
+      "end": "。",
+      "intent": "decline",
+      "practicalCapability": "decline-alternatives",
+      "diversityGroup": "polite-decline",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "decline-cannot",
+      "scene": "invitation-response",
+      "construction": "decline-inability",
+      "sequence": ["i", "cannot"],
+      "translation": "I can't.",
+      "targets": ["cannot"],
+      "slots": {},
+      "end": "。",
+      "intent": "decline",
+      "practicalCapability": "decline-alternatives",
+      "diversityGroup": "inability-decline",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": ["modal"]
+    },
+    {
+      "id": "decline-next-time",
+      "scene": "invitation-response",
+      "construction": "defer-suggestion",
+      "sequence": ["next-time", "particle-ba"],
+      "translation": "Maybe next time.",
+      "targets": ["next-time", "particle-ba"],
+      "slots": {},
+      "end": "。",
+      "intent": "decline",
+      "practicalCapability": "decline-alternatives",
+      "diversityGroup": "defer-decline",
+      "contentType": "practice",
+      "difficulty": "intermediate",
+      "grammar": ["particle"]
+    },
+    {
+      "id": "agree-no-problem",
+      "scene": "request-response",
+      "construction": "agreement",
+      "sequence": ["no-problem"],
+      "translation": "No problem.",
+      "targets": ["no-problem"],
+      "slots": {},
+      "end": "。",
+      "intent": "agree",
+      "practicalCapability": "agree-alternatives",
+      "diversityGroup": "enthusiastic-agreement",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "agree-fine",
+      "scene": "suggestion-response",
+      "construction": "agreement",
+      "sequence": ["fine"],
+      "translation": "Fine. / Okay.",
+      "targets": ["fine"],
+      "slots": {},
+      "end": "。",
+      "intent": "agree",
+      "practicalCapability": "agree-alternatives",
+      "diversityGroup": "casual-agreement",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "agree-correct",
+      "scene": "confirmation-response",
+      "construction": "affirmation",
+      "sequence": ["correct"],
+      "translation": "Right. / Correct.",
+      "targets": ["correct"],
+      "slots": {},
+      "end": "。",
+      "intent": "agree",
+      "practicalCapability": "agree-alternatives",
+      "diversityGroup": "confirmation-agreement",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "thank-polite",
+      "scene": "formal-thanks",
+      "construction": "polite-thanks",
+      "sequence": ["thanks", "you-polite"],
+      "translation": "Thank you (polite).",
+      "targets": ["thanks", "you-polite"],
+      "slots": {},
+      "end": "。",
+      "intent": "thank",
+      "practicalCapability": "thank-alternatives",
+      "diversityGroup": "formal-thanks",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "thank-response-welcome",
+      "scene": "thanks-response",
+      "construction": "welcome-response",
+      "sequence": ["welcome"],
+      "translation": "You're welcome.",
+      "targets": ["welcome"],
+      "slots": {},
+      "end": "。",
+      "intent": "accept",
+      "practicalCapability": "thank-alternatives",
+      "diversityGroup": "thanks-response",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "thank-response-no-matter",
+      "scene": "thanks-response",
+      "construction": "casual-response",
+      "sequence": ["no-matter"],
+      "translation": "It's nothing. / No problem.",
+      "targets": ["no-matter"],
+      "slots": {},
+      "end": "。",
+      "intent": "accept",
+      "practicalCapability": "thank-alternatives",
+      "diversityGroup": "thanks-response-casual",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    },
+    {
+      "id": "apologize-excuse-me",
+      "scene": "interruption",
+      "construction": "mild-apology",
+      "sequence": ["excuse-me"],
+      "translation": "Excuse me. / Sorry.",
+      "targets": ["excuse-me"],
+      "slots": {},
+      "end": "。",
+      "intent": "apologize",
+      "practicalCapability": "apologize-alternatives",
+      "diversityGroup": "mild-apology",
+      "contentType": "practice",
+      "difficulty": "beginner",
+      "grammar": []
+    }
+  ],
+  "audioRequirements": {
+    "practiceVoice": "native-speaker-neutral",
+    "probeVoice": "native-speaker-varied",
+    "recordingSpecifications": {
+      "format": "mp3",
+      "sampleRate": 44100,
+      "bitrate": 128,
+      "normalization": true
+    },
+    "scriptManifest": [
+      {"frameId": "ask-price", "transcript": "这个多少钱？", "voiceRole": "A", "context": "customer asking price"},
+      {"frameId": "request-two-bottles", "transcript": "我要两瓶[水/果汁/牛奶]。", "voiceRole": "A", "context": "customer requesting items", "variants": 3},
+      {"frameId": "request-give-three-cups", "transcript": "给我三杯[咖啡/茶/牛奶]。", "voiceRole": "A", "context": "customer ordering", "variants": 3},
+      {"frameId": "too-expensive", "transcript": "太贵了。", "voiceRole": "A", "context": "price reaction"},
+      {"frameId": "food-order-request", "transcript": "来一份[米饭/面条/菜]。", "voiceRole": "A", "context": "ordering food", "variants": 3},
+      {"frameId": "ask-spicy", "transcript": "这个菜辣吗？", "voiceRole": "A", "context": "asking about food"},
+      {"frameId": "how-to-go", "transcript": "怎么去[地铁/图书馆/超市]？", "voiceRole": "A", "context": "asking directions", "variants": 3},
+      {"frameId": "plan-time-destination", "transcript": "[早上/下午/晚上]我想去[图书馆/超市/学校]。", "voiceRole": "A", "context": "stating plans", "variants": 9},
+      {"frameId": "greeting-morning", "transcript": "早上好！", "voiceRole": "A", "context": "morning greeting"},
+      {"frameId": "greeting-evening", "transcript": "晚上好！", "voiceRole": "A", "context": "evening greeting"},
+      {"frameId": "greeting-how-are-you", "transcript": "你好吗？", "voiceRole": "A", "context": "casual greeting"},
+      {"frameId": "clarify-repeat", "transcript": "请再说一遍。", "voiceRole": "A", "context": "requesting repetition"},
+      {"frameId": "clarify-slower", "transcript": "请说慢一点。", "voiceRole": "A", "context": "requesting slower speech"},
+      {"frameId": "decline-no-need", "transcript": "不用了，谢谢。", "voiceRole": "A", "context": "polite declining"},
+      {"frameId": "decline-cannot", "transcript": "我不能。", "voiceRole": "A", "context": "declining due to inability"},
+      {"frameId": "decline-next-time", "transcript": "下次吧。", "voiceRole": "A", "context": "deferring to later"},
+      {"frameId": "agree-no-problem", "transcript": "没问题。", "voiceRole": "A", "context": "enthusiastic agreement"},
+      {"frameId": "agree-fine", "transcript": "行。", "voiceRole": "A", "context": "casual agreement"},
+      {"frameId": "agree-correct", "transcript": "对。", "voiceRole": "A", "context": "confirming"},
+      {"frameId": "thank-polite", "transcript": "谢谢您。", "voiceRole": "A", "context": "formal thanks"},
+      {"frameId": "thank-response-welcome", "transcript": "不客气。", "voiceRole": "B", "context": "responding to thanks"},
+      {"frameId": "thank-response-no-matter", "transcript": "没事。", "voiceRole": "B", "context": "casual thanks response"},
+      {"frameId": "apologize-excuse-me", "transcript": "不好意思。", "voiceRole": "A", "context": "mild apology"}
+    ],
+    "assetPlaceholders": {
+      "askPrice01": "placeholder_ask_price_01.mp3",
+      "requestTwoBottles01": "placeholder_request_two_bottles_water_01.mp3",
+      "requestTwoBottles02": "placeholder_request_two_bottles_juice_01.mp3",
+      "requestTwoBottles03": "placeholder_request_two_bottles_milk_01.mp3",
+      "requestGiveThreeCups01": "placeholder_give_three_cups_coffee_01.mp3",
+      "requestGiveThreeCups02": "placeholder_give_three_cups_tea_01.mp3",
+      "requestGiveThreeCups03": "placeholder_give_three_cups_milk_01.mp3",
+      "tooExpensive01": "placeholder_too_expensive_01.mp3",
+      "foodOrderRice01": "placeholder_order_rice_01.mp3",
+      "foodOrderNoodles01": "placeholder_order_noodles_01.mp3",
+      "foodOrderDish01": "placeholder_order_dish_01.mp3",
+      "askSpicy01": "placeholder_ask_spicy_01.mp3",
+      "howToGoSubway01": "placeholder_how_subway_01.mp3",
+      "howToGoLibrary01": "placeholder_how_library_01.mp3",
+      "howToGoMarket01": "placeholder_how_market_01.mp3"
+    }
+  },
+  "reviewStatus": {
+    "allEntitiesDraft": true,
+    "linguisticReviewRequired": true,
+    "approvedBy": null,
+    "reviewDate": null,
+    "reviewNotes": "All frames require native linguistic review before production use. Hash-bound review process pending."
+  },
+  "contentMetadata": {
+    "created": "2026-12-07",
+    "purpose": "Address learner content exhaustion and fill practical capability gaps",
+    "practicalCapabilitiesCovered": [
+      "shopping-prices",
+      "shopping-requests",
+      "food-ordering",
+      "transportation-directions",
+      "plan-alternatives",
+      "greeting-alternatives",
+      "clarification-strategies",
+      "decline-alternatives",
+      "agree-alternatives",
+      "thank-alternatives",
+      "apologize-alternatives"
+    ],
+    "totalFrames": 24,
+    "totalSenses": 46,
+    "difficultyRange": "beginner to intermediate",
+    "evidenceBasis": "Learner discovery evidence 2026-12-07: exhaustion after 2 encounters per capability, insufficient contextual diversity"
+  }
+}

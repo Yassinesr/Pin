@@ -1,0 +1,139 @@
+{
+  "id": "shopping-prices-draft-1",
+  "status": "draft",
+  "capability": "Ask and understand prices in shopping contexts using 多少钱, respond to quoted prices, express whether something is expensive/cheap/acceptable",
+  "reviewNotes": "All frames require native linguistic review. Audio recording pending owner approval. Difficulty calibration provisional.",
+  "senses": [
+    {"id": "i", "hanzi": "我", "pinyin": "wǒ", "gloss": "I", "roles": []},
+    {"id": "eight", "hanzi": "八", "pinyin": "bā", "gloss": "eight", "roles": ["number"]},
+    {"id": "how-much", "hanzi": "多少", "pinyin": "duōshao", "gloss": "how much / how many", "roles": ["quantity-question"]},
+    {"id": "money", "hanzi": "钱", "pinyin": "qián", "gloss": "money", "roles": ["currency"]},
+    {"id": "buy", "hanzi": "买", "pinyin": "mǎi", "gloss": "buy", "roles": []},
+    {"id": "want-request", "hanzi": "要", "pinyin": "yào", "gloss": "want / would like", "roles": []},
+    {"id": "expensive", "hanzi": "贵", "pinyin": "guì", "gloss": "expensive", "roles": []},
+    {"id": "cheap", "hanzi": "便宜", "pinyin": "piányi", "gloss": "cheap / inexpensive", "roles": []},
+    {"id": "yuan", "hanzi": "块", "pinyin": "kuài", "gloss": "yuan (colloquial)", "roles": ["currency-unit"]},
+    {"id": "this-dem", "hanzi": "这", "pinyin": "zhè", "gloss": "this", "roles": ["demonstrative"]},
+    {"id": "that-dem", "hanzi": "那", "pinyin": "nà", "gloss": "that", "roles": ["demonstrative"]},
+    {"id": "classifier-ge", "hanzi": "个", "pinyin": "gè", "gloss": "general classifier", "roles": ["classifier"]},
+    {"id": "apple", "hanzi": "苹果", "pinyin": "píngguǒ", "gloss": "apple", "roles": ["food-item", "fruit"]},
+    {"id": "water-bottle", "hanzi": "水", "pinyin": "shuǐ", "gloss": "water", "roles": ["beverage-item"]},
+    {"id": "tea-item", "hanzi": "茶", "pinyin": "chá", "gloss": "tea", "roles": ["beverage-item"]},
+    {"id": "book", "hanzi": "书", "pinyin": "shū", "gloss": "book", "roles": ["item"]},
+    {"id": "classifier-ben", "hanzi": "本", "pinyin": "běn", "gloss": "classifier for books", "roles": ["classifier"]},
+    {"id": "classifier-ping", "hanzi": "瓶", "pinyin": "píng", "gloss": "classifier for bottles", "roles": ["classifier"]},
+    {"id": "too-adv", "hanzi": "太", "pinyin": "tài", "gloss": "too", "roles": []},
+    {"id": "particle-le", "hanzi": "了", "pinyin": "le", "gloss": "particle (excessive degree)", "roles": []}
+  ],
+  "frames": [
+    {
+      "id": "ask-price-item",
+      "mandarin": "这个苹果多少钱？",
+      "interpretation": "How much is this apple?",
+      "scene": "market",
+      "construction": "price-question",
+      "difficulty": "beginner",
+      "context": "Shopper pointing at fruit at a market stall",
+      "audioRequirements": {"voices": ["customer"], "prosody": "neutral inquiry", "recordingNotes": "Natural rising intonation for question"},
+      "alternatives": [
+        {
+          "id": "ask-price-item-alt-book",
+          "mandarin": "这本书多少钱？",
+          "interpretation": "How much is this book?",
+          "scene": "bookstore",
+          "context": "Customer holding a book at a bookstore counter"
+        },
+        {
+          "id": "ask-price-item-alt-water",
+          "mandarin": "这瓶水多少钱？",
+          "interpretation": "How much is this bottle of water?",
+          "scene": "convenience-store",
+          "context": "Customer at checkout with a bottle of water"
+        }
+      ]
+    },
+    {
+      "id": "quote-price",
+      "mandarin": "这个苹果五块。",
+      "interpretation": "This apple is five yuan.",
+      "scene": "market",
+      "construction": "price-statement",
+      "difficulty": "beginner",
+      "context": "Vendor responding to price inquiry at market",
+      "audioRequirements": {"voices": ["vendor"], "prosody": "factual statement", "recordingNotes": "Clear pronunciation of numbers and unit"},
+      "alternatives": [
+        {
+          "id": "quote-price-alt-tea",
+          "mandarin": "这个茶八块。",
+          "interpretation": "This tea is eight yuan.",
+          "scene": "tea-shop",
+          "context": "Tea shop clerk answering customer"
+        }
+      ]
+    },
+    {
+      "id": "express-expensive",
+      "mandarin": "太贵了！",
+      "interpretation": "It's too expensive!",
+      "scene": "market",
+      "construction": "degree-comment",
+      "difficulty": "beginner",
+      "context": "Customer reacting to unexpectedly high price",
+      "audioRequirements": {"voices": ["customer"], "prosody": "mild surprise or complaint", "recordingNotes": "太贵了 is a common natural reaction; 了 marks excessive degree"},
+      "alternatives": [
+        {
+          "id": "express-expensive-alt-neutral",
+          "mandarin": "这个书贵。",
+          "interpretation": "This book is expensive.",
+          "scene": "store",
+          "context": "Customer making neutral price observation"
+        }
+      ]
+    },
+    {
+      "id": "express-cheap",
+      "mandarin": "这个苹果便宜。",
+      "interpretation": "This apple is cheap.",
+      "scene": "market",
+      "construction": "adjective-predicate",
+      "difficulty": "beginner",
+      "context": "Customer noting good value",
+      "audioRequirements": {"voices": ["customer"], "prosody": "pleased observation", "recordingNotes": "便宜 is a positive assessment"},
+      "alternatives": [
+        {
+          "id": "express-cheap-alt-water",
+          "mandarin": "这瓶水便宜。",
+          "interpretation": "This bottle of water is cheap.",
+          "scene": "convenience-store",
+          "context": "Customer commenting on water price"
+        }
+      ]
+    },
+    {
+      "id": "want-buy-item",
+      "mandarin": "我要买苹果。",
+      "interpretation": "I want to buy apples.",
+      "scene": "market",
+      "construction": "desire-object",
+      "difficulty": "beginner",
+      "context": "Customer stating purchase intention",
+      "audioRequirements": {"voices": ["customer"], "prosody": "straightforward statement", "recordingNotes": "要 here expresses intention, not possession"},
+      "alternatives": [
+        {
+          "id": "want-buy-item-alt-book",
+          "mandarin": "我要买这本书。",
+          "interpretation": "I want to buy this book.",
+          "scene": "bookstore",
+          "context": "Customer deciding to buy a book"
+        },
+        {
+          "id": "want-buy-item-alt-tea",
+          "mandarin": "我要买那个茶。",
+          "interpretation": "I want to buy that tea.",
+          "scene": "tea-shop",
+          "context": "Customer at tea shop selecting tea"
+        }
+      ]
+    }
+  ]
+}
