@@ -27,14 +27,15 @@ All climbs MUST execute in isolated Git worktrees. No climb runs in the main che
 
 ### 2. Independent acceptance-test review
 
-All acceptance tests added or modified during a climb MUST undergo independent review before the climb's changes can merge.
+All acceptance tests added or modified during a climb MUST undergo independent review before the first `try` step, not merely before merging.
 
-**Rationale:** Prevents weakening of tests to pass a check. The climb cannot grade itself.
+**Rationale:** Prevents weakening of tests to pass a check. The climb cannot grade itself. Review before the first implementation step catches test design flaws early.
 
 **Process:**
 - New tests added during setup are committed separately before the first `try`
 - Tests modified during the climb trigger a review gate
-- A separate reviewer (human or independent agent) validates test rigor before merge
+- A separate reviewer (human or independent agent) validates test rigor before the first `try`
+- Approval must be an explicit independent review gate, not encoded in CLI syntax
 
 ### 3. Authorization for relocking
 
@@ -55,9 +56,10 @@ Climbs targeting correctness, behavior, or learning effectiveness MUST include i
 
 **Process:**
 - Define holdout data/scenarios before `init`
-- Keep holdouts separate from the check command
-- Run holdout validation before final report
+- Keep holdouts separate from the check command (outside `.hill-climb/` workspace)
+- Run holdout validation before final report (using independent verification)
 - Document holdout results in the final report
+- Holdout files and references must be outside the agent's accessible workspace
 
 ### 5. Regression guards
 
@@ -157,7 +159,7 @@ git commit -m "Description of changes
 
 Verification: test:core passed, build successful
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude <noreply@anthropic.com>"
 
 # 4. Push and verify
 git push origin main
@@ -184,7 +186,7 @@ git commit -m "Partial: <description>
 
 Blocker: <reason>
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude <noreply@anthropic.com>"
 git push origin feature/partial-implementation
 # Report branch and blocker explicitly
 ```
@@ -233,8 +235,8 @@ All climb-generated state (logs, notes, check outputs, temporary files) MUST rem
 **Rationale:** Preserves git history clarity. Only intentional code changes commit.
 
 **Implementation:**
-- Add `.climb/` to .gitignore
-- Store all climb state under `.climb/<climb-name>/`
+- Add `.hill-climb/` to .gitignore
+- Store all climb state under `.hill-climb/<climb-name>/`
 - Only the climb branch commits code changes
 
 ## Learning system protection

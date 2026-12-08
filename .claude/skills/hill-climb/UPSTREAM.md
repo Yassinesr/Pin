@@ -7,8 +7,10 @@
 
 ## Modifications
 
-None. This is the canonical upstream implementation, installed at repository scope under `.claude/skills/hill-climb/`.
+- Removed Codex judge support from `judge.py` to support Claude Code only
+- Removed hardcoded model tier names from `SKILL.md` and `checks.md`
+- Claude is now the only supported judge for subjective scoring
 
-## Codex adapter
+## Routing
 
-A lightweight routing adapter exists at `.agents/skills/hill-climb/` to maintain compatibility with Codex while preserving a single canonical implementation.
+The skill is invoked via `.claude/skills/hill-climb/SKILL.md`. The root `AGENTS.md` routing table (line 20) directs Hill Climb tasks to load this skill alongside `_factory/technical/engineering-verification.md` and the governing criterion.

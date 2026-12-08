@@ -63,22 +63,7 @@ def ask_claude(prompt, paths, model, timeout):
     return subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=timeout)
 
 
-def ask_codex(prompt, paths, model, timeout):
-    with tempfile.TemporaryDirectory() as scratch:
-        out = Path(scratch) / "reply.txt"
-        command = ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "-s", "read-only", "-o", str(out)]
-        for path in paths:
-            if path.suffix.lower() in IMAGES:
-                command += ["-i", str(path)]
-        if model:
-            command += ["-m", model]
-        result = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=timeout)
-        if out.exists():
-            result.stdout = out.read_text()
-        return result
-
-
-JUDGES = {"claude": ask_claude, "codex": ask_codex}
+JUDGES = {"claude": ask_claude}
 
 
 def verdict(name, prompt, paths, model, timeout):
@@ -104,9 +89,9 @@ def main(argv=None):
     parser.add_argument("--rubric", required=True, help="file with what to score and how")
     parser.add_argument("--candidate", action="append", required=True, help="file or folder to judge")
     parser.add_argument("--reference", action="append", default=[], help="file or folder of good examples")
-    parser.add_argument("--panel", default="claude,codex", help="comma list from: " + ",".join(JUDGES))
+    parser.add_argument("--panel", default="claude", help="comma list from: " + ",".join(JUDGES))
     parser.add_argument("--rounds", type=int, default=1, help="votes per judge, more votes cut noise")
-    parser.add_argument("--model", action="append", default=[], help="judge=model, like codex=gpt-5.5")
+    parser.add_argument("--model", action="append", default=[], help="judge=model, like claude=opus")
     parser.add_argument("--notes", default=".hill-climb/judge-notes.md", help="where the panel feedback goes")
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args(argv)

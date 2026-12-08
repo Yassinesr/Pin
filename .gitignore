@@ -20,5 +20,5 @@ pipelines/*/output/*
 !pipelines/*/output/.gitkeep
 _tools/__pycache__/
 
-# Hill Climb execution state
-.climb/
+# Hill Climb execution state (upstream uses .hill-climb/)
+.hill-climb/

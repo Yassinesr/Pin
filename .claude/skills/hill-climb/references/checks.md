@@ -14,6 +14,22 @@ of real data, go under `.hill-climb/<name>/data/`, which kits skip.
 
 `$JUDGE` below is the absolute path of `scripts/judge.py`, next to `climb.py`.
 
+## Correct CLI usage
+
+All Hill Climb commands use `python3 climb.py` (not `climb.py` directly) with the full path:
+
+```bash
+python3 "$CLIMB" init <name> --goal "..." --check "<command>" --direction min|max
+python3 "$CLIMB" try <idea>
+python3 "$CLIMB" status [name]
+python3 "$CLIMB" holdout <name>
+python3 "$CLIMB" relock [name] --why "<reason>"
+```
+
+The `--check` argument is required and repeatable. The `--direction` argument
+must be `min` (lower is better) or `max` (higher is better). The `--goal` is
+a human-readable description of what the check measures.
+
 ## Exact match: ports, rewrites, clones
 
 This is the strongest check there is. Run the same inputs through the real
@@ -158,14 +174,12 @@ python3 "$JUDGE" --rubric .hill-climb/ui/rubric.md \
 
 Rules for judges:
 
-- Use judges from more than one provider. A model grading its own family's
-  work is too kind. The default panel is `claude,codex`.
+- Use judges from multiple providers when possible. A model grading its own family's work can be overly generous.
 - Use `--rounds 2` or more and set `--min-gain` to at least 0.5. Judges are noisy.
 - Never show judges which version is new. They grade the candidate against
   the references and the rubric, nothing else.
 - Every judge call costs tokens on every step. Capture at most 1280 px wide,
-  and only the states the rubric names. Pick a cheaper model with `--model`
-  when it agrees with the default on 3 sample states.
+  and only the states the rubric names.
 - Lock the rubric and references. If the rubric is wrong, say so and relock.
 - Look at the result yourself every few kept steps. Judges drift too.
 
