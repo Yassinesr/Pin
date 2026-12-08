@@ -188,3 +188,7 @@ html[data-input=pointer] article:focus{outline:none}
 
 /* Screen reader live region */
 #live[role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Keyboard-only feedback focus ring; pointer removes it via data-input. */
+[data-input=keyboard] #feedback:focus{outline:3px solid var(--focus);outline-offset:3px}
+[data-input=pointer] #feedback:focus{outline:none}
