@@ -18,3 +18,12 @@ label.good:has(input:checked){background:var(--goodbg)}label.bad:has(input:check
 
 /* Scenario phase replaces the quiz counter in the journey preview. */
 .journey-phase{border-bottom:1px solid var(--line,rgba(128,128,128,.25));padding:.65rem 0;margin-bottom:1rem}.journey-phase p{font-size:.9rem;margin:.25rem 0 0}
+
+/* Canonical approved token aliases: --correct/--correct-bg/--error/--error-bg
+   match the documented palette names; --good/--goodbg/--bad/--badbg kept for
+   backward compatibility with existing class names in main.ts. */
+html{--correct:var(--good);--correct-bg:var(--goodbg);--error:var(--bad);--error-bg:var(--badbg)}
+
+/* Keyboard-only feedback focus ring; pointer removes it via data-input. */
+[data-input=keyboard] #feedback:focus{outline:3px solid var(--focus);outline-offset:3px}
+[data-input=pointer] #feedback:focus{outline:none}
