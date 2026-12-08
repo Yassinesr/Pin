@@ -57,7 +57,7 @@ Output files generated (8 files):
 
 ## Authorization Gate Status
 
-**BLOCKED:** Full corpus analysis cannot proceed without documented authorization.
+**Superseded 2026-12-08:** the owner approved the run (decision D38) and the full analysis completed; see `EXECUTION_RECORD.md`. The text below records the gate as it stood on 2026-12-07.
 
 ### Required for Full Corpus Analysis
 

@@ -84,7 +84,7 @@ if records != expected:
 **Source Identity:**
 - Repository: `FradSer/OpenSubtitles-en-zh-cn-20m`
 - Revision: `41f084d8b7e481d376ecfede6b4ab815272e62ac`
-- Authorization: Approved 2026-12-07 (MIT License)
+- Authorization: owner approval 2026-12-07, recorded as decision D38. The dataset card's MIT label by itself does not establish rights to the underlying subtitles (see the corpus source register); the approval rests on the owner's decision.
 
 ---
 
@@ -169,3 +169,5 @@ frontier calculation, adjacent pair statistics
 ---
 
 **Verdict:** Corpus intelligence system is **scientifically defensible, correctly implemented, and has successfully processed the full 19.6M-row corpus**. Statistical foundation for Pīn's adaptive learning environment is established.
+
+**Note (2026-12-08):** the pipeline ran end to end on the full corpus. The rankings are not yet a reviewed foundation: segmentation and the native-review sample (output/check.md, item 3) are still pending, and the limitations listed above apply.

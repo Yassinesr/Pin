@@ -22,7 +22,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D16 | Placement optional, 20 pairs; check >=6 days/3 sessions; 10-min sessions | Defaults; resolve earlier contradictory required placement by guest-first policy |
 | D17 | No automatic pronunciation grading, no diagnostic claims | Retained |
 | D18 | Monetization and app-store memberships | Deferred |
-| D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner preference; commercial rights and corpus suitability pending |
+| D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner approved for local aggregate analysis (see D38); publication of statistics and text redistribution not approved |
 
 | D20 | Everyday layout + Guided Sheet response list and segmented progress; same layout in dark theme | Owner approved |
 | D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, green/red semantic feedback (owner revision) | Owner approved |
@@ -44,6 +44,7 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D35 | Governing learning criterion in doc 35 controls all decisions | Owner mandated |
 | D36 | Real-life practical journeys over fixed lessons and gamification | Owner approved direction; current draft practical-v2, see 36–39 |
 | D37 | Author alternative situations, guided reply building, support without inferred mastery; avoid exhausted loops | Implemented development policy; review and native acceptance pending |
+| D38 | Full OpenSubtitles-en-zh-cn-20m aggregate run (19,628,420 rows, revision 41f084d8) accepted as input for Pīn's own in-house corpus | Owner approved 2026-12-07, confirmed 2026-12-08. Owner's basis: public dataset, no personal identifiers, used only as aggregate statistics to inform original in-house content. Aggregate outputs stay local (build/corpus/, gitignored); no subtitle text in Git, app or lessons. Publishing statistics or redistributing text is not covered. The source register's chain-of-title caveat remains on record. See pipelines/01_corpus/EXECUTION_RECORD.md |
 
 ## Change control
 Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.

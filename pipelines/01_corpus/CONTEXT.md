@@ -6,7 +6,7 @@ One job: Transform raw bilingual subtitle corpus into ranked character/word stat
 
 ### Working (this run)
 - `../../raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet` (19,628,420 rows, root directory)
-- `input/dict.txt` (Jieba dictionary, SHA256: 7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8)
+- `input/dict.txt` (Jieba dictionary, SHA256: 7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8). Not committed: it is byte-identical to `jieba/dict.txt` in the pinned `jieba==0.42.1` package. Copy it from there: `python -c "import jieba,os;print(os.path.join(os.path.dirname(jieba.__file__),'dict.txt'))"`
 - `input/manifest.json` (source provenance, expected row count, file hashes, permissions evidence)
 
 ### Reference (every run)
