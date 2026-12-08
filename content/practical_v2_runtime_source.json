@@ -1045,13 +1045,11 @@
       "scene": "offer-response",
       "construction": "decline-polite",
       "sequence": [
-        "no-need",
-        "thanks"
+        "no-need"
       ],
-      "translation": "No need, thanks.",
+      "translation": "No need.",
       "targets": [
-        "no-need",
-        "thanks"
+        "no-need"
       ],
       "slots": {},
       "end": "。",
@@ -1847,37 +1845,37 @@
       "description": "Degree modifiers (一点, 太) for quantity and intensity."
     },
     {
-      "id": "measure-words,quantity",
+      "id": "measure-words-quantity",
       "pattern": "measure words + quantity",
       "description": "measure-words with quantity construction",
       "status": "draft"
     },
     {
-      "id": "measure-words,request",
+      "id": "measure-words-request",
       "pattern": "measure words + request",
       "description": "measure-words with request construction",
       "status": "draft"
     },
     {
-      "id": "question,attribute",
+      "id": "question-attribute",
       "pattern": "question + attribute",
       "description": "question with attribute construction",
       "status": "draft"
     },
     {
-      "id": "question,direction",
+      "id": "question-direction",
       "pattern": "question + direction",
       "description": "question with direction construction",
       "status": "draft"
     },
     {
-      "id": "time,desire",
+      "id": "time-desire",
       "pattern": "time + desire",
       "description": "time with desire construction",
       "status": "draft"
     },
     {
-      "id": "request,degree",
+      "id": "request-degree",
       "pattern": "request + degree",
       "description": "request with degree construction",
       "status": "draft"
@@ -1913,31 +1911,122 @@
       "status": "draft"
     },
     {
-      "id": "attribute,request",
+      "id": "attribute-request",
       "pattern": "attribute + request",
       "description": "requests with attributes",
       "status": "draft"
     },
     {
-      "id": "imperative,direction",
+      "id": "imperative-direction",
       "pattern": "imperative direction",
       "description": "directional commands",
       "status": "draft"
     },
     {
-      "id": "negation,preference",
+      "id": "negation-preference",
       "pattern": "negated preference",
       "description": "expressing dislikes",
       "status": "draft"
     },
     {
-      "id": "time,activity",
+      "id": "time-activity",
       "pattern": "time + activity",
       "description": "time-based activities",
       "status": "draft"
     }
   ],
-  "dialogues": [],
+  "dialogues": [
+    {
+      "id": "greeting-morning",
+      "scene": "morning-encounter",
+      "intent": "greet",
+      "turns": [
+        {"speaker": "A", "context": "greeting-morning"},
+        {"speaker": "B", "context": "greeting-how-are-you"}
+      ]
+    },
+    {
+      "id": "greeting-evening",
+      "scene": "evening-encounter",
+      "intent": "greet",
+      "turns": [
+        {"speaker": "A", "context": "greeting-evening"},
+        {"speaker": "B", "context": "greeting-how-are-you"}
+      ]
+    },
+    {
+      "id": "shopping-ask-price",
+      "scene": "shopping",
+      "intent": "ask-price",
+      "turns": [
+        {"speaker": "A", "context": "ask-price"},
+        {"speaker": "B", "context": "request-two-bottles--beverage-water"}
+      ]
+    },
+    {
+      "id": "ordering-food",
+      "scene": "restaurant",
+      "intent": "request-action",
+      "turns": [
+        {"speaker": "A", "context": "food-order-request--food-rice"},
+        {"speaker": "B", "context": "ask-spicy"}
+      ]
+    },
+    {
+      "id": "requesting-help",
+      "scene": "street",
+      "intent": "ask-location",
+      "turns": [
+        {"speaker": "A", "context": "how-to-go--destination-subway"},
+        {"speaker": "B", "context": "direction-go-straight"}
+      ]
+    },
+    {
+      "id": "time-planning",
+      "scene": "planning",
+      "intent": "announce-plan",
+      "turns": [
+        {"speaker": "A", "context": "plan-time-destination--time-of-day-morning-time--destination-library"},
+        {"speaker": "B", "context": "time-meeting--time-of-day-morning-time"}
+      ]
+    },
+    {
+      "id": "polite-decline",
+      "scene": "offer-response",
+      "intent": "decline",
+      "turns": [
+        {"speaker": "A", "context": "decline-no-need"},
+        {"speaker": "B", "context": "thank-response-welcome"}
+      ]
+    },
+    {
+      "id": "express-dislike",
+      "scene": "conversation",
+      "intent": "express-dislike",
+      "turns": [
+        {"speaker": "A", "context": "preference-dislike--food-rice"},
+        {"speaker": "B", "context": "preference-like-food--food-noodles"}
+      ]
+    },
+    {
+      "id": "temperature-preference",
+      "scene": "cafe",
+      "intent": "request-with-attribute",
+      "turns": [
+        {"speaker": "A", "context": "preference-hot-drink--beverage-tea"},
+        {"speaker": "B", "context": "request-give-three-cups--beverage-milk"}
+      ]
+    },
+    {
+      "id": "directions-given",
+      "scene": "street",
+      "intent": "give-direction",
+      "turns": [
+        {"speaker": "A", "context": "direction-turn--direction-left"},
+        {"speaker": "B", "context": "ask-distance--destination-subway"}
+      ]
+    }
+  ],
   "version": "practical-v2-expanded",
   "correctionDate": "2026-12-07",
   "correctionNotes": "Fixed starter references, added missing senses, normalized slots/grammar/targets",

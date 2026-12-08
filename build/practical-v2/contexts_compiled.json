@@ -1508,16 +1508,12 @@
       "construction": "decline-polite",
       "bank": "practice",
       "status": "draft",
-      "text": "不用谢谢。",
-      "translation": "No need, thanks.",
+      "text": "不用。",
+      "translation": "No need.",
       "tokens": [
         {
           "text": "不用",
           "sense": "no-need"
-        },
-        {
-          "text": "谢谢",
-          "sense": "thanks"
         },
         {
           "text": "。",
@@ -1525,19 +1521,16 @@
         }
       ],
       "targetIds": [
-        "no-need",
-        "thanks"
+        "no-need"
       ],
       "required": [
-        "no-need",
-        "thanks"
+        "no-need"
       ],
       "characters": [
         "不",
-        "用",
-        "谢"
+        "用"
       ],
-      "wordTokens": 2
+      "wordTokens": 1
     },
     {
       "id": "decline-cannot",
@@ -2899,9 +2892,9 @@
     },
     {
       "sense": "thanks",
-      "variants": 2,
-      "families": 2,
-      "scenes": 2
+      "variants": 1,
+      "families": 1,
+      "scenes": 1
     },
     {
       "sense": "want",
