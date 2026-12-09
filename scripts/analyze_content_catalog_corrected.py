@@ -332,10 +332,29 @@ def calculate_character_unlock_potential(catalog_chars: Set[str],
     return unlock_analysis[:limit]
 
 
+def calculate_missing_form_counts(word_to_senses: Dict[str, List[Dict]],
+                                  corpus_data: Dict) -> Dict[int, int]:
+    """
+    Calculate missing-form counts for top 500, 1000, 2000, 3000, 5000 forms.
+    Returns dict of {inventory_size: missing_count}.
+    """
+    catalog_words = set(word_to_senses.keys())
+    inventory_sizes = [500, 1000, 2000, 3000, 5000]
+
+    missing_counts = {}
+    for size in inventory_sizes:
+        top_words = set(w['word'] for w in corpus_data['ranked_words'][:size])
+        missing = top_words - catalog_words
+        missing_counts[size] = len(missing)
+
+    return missing_counts
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Analyze content catalog against corpus statistics')
+    parser = argparse.ArgumentParser(description='Analyze content catalog against verified corpus statistics')
     parser.add_argument('--corpus', required=True, type=Path, help='Corpus analysis directory')
     parser.add_argument('--catalog', required=True, type=Path, help='Content catalog directory')
+    parser.add_argument('--canonical-files', required=True, nargs='+', help='Explicit canonical content files')
     parser.add_argument('--output', required=True, type=Path, help='Output directory')
     args = parser.parse_args()
 
@@ -357,8 +376,11 @@ def main():
 
     # Load catalog
     print(f"\n2. Loading canonical content from {args.catalog}...")
+    print(f"   Canonical files: {', '.join(args.canonical_files)}")
     try:
-        sense_entries, catalog_chars, word_to_senses = extract_vocabulary_from_catalog(args.catalog)
+        sense_entries, catalog_chars, word_to_senses = extract_vocabulary_from_catalog(
+            args.catalog, args.canonical_files
+        )
         print(f"   [OK] Sense entries: {len(sense_entries)}")
         print(f"   [OK] Distinct word forms: {len(word_to_senses)}")
         print(f"   [OK] Distinct characters: {len(catalog_chars)}")

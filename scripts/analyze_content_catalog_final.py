@@ -139,7 +139,7 @@ def extract_vocabulary_from_catalog(catalog_dir: Path, canonical_files: List[str
                     'gloss': sense.get('gloss', sense.get('meaning', '')),
                     'sense_id': sense.get('id', ''),
                     'source_file': filename,
-                    'status': sense.get('status', 'reviewed')
+                    'status': sense.get('status', 'unreviewed')  # Fixed: default to unreviewed
                 }
                 sense_entries.append(entry)
                 word_to_senses[hanzi].append(entry)
