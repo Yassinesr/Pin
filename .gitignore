@@ -1,3 +1,28 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.local
+raw-corpora/
+private-audio/
+
+build/
+
+# ICM workspace artifacts
+_factory/_index.md
+pipelines/*/output/*
+!pipelines/*/output/.gitkeep
+_tools/__pycache__/
+
+# Hill Climb execution state
+.climb/
+
 # Worktree directories
 .worktrees/
 .claude/worktrees/
