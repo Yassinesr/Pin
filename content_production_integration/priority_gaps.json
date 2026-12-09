@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "generated": "2026-12-09",
+  "corpus_status": "fixture_only",
+  "note": "Priority gaps cannot be identified from 3-word fixture. This file shows expected structure with simulated examples.",
+
+  "fixture_gaps": [],
+  "fixture_note": "Fixture corpus contains only 3 words (我, 你, 你好). All 3 are already in content catalog, so no gaps exist in fixture data.",
+
+  "simulated_gaps_for_demonstration": [
+    {
+      "word": "谢谢",
+      "corpus_rank": 15,
+      "frequency": 1240,
+      "required_character_rank": 45,
+      "priority_score": 27.56,
+      "note": "SIMULATED - would appear in real corpus as high-priority gap"
+    },
+    {
+      "word": "什么时候",
+      "corpus_rank": 22,
+      "frequency": 980,
+      "required_character_rank": 35,
+      "priority_score": 27.22,
+      "note": "SIMULATED - 'when' - common question word"
+    },
+    {
+      "word": "对不起",
+      "corpus_rank": 28,
+      "frequency": 890,
+      "required_character_rank": 120,
+      "priority_score": 7.36,
+      "note": "SIMULATED - 'sorry' - frequent but needs higher-rank character 起"
+    },
+    {
+      "word": "知道",
+      "corpus_rank": 35,
+      "frequency": 750,
+      "required_character_rank": 55,
+      "priority_score": 13.39,
+      "note": "SIMULATED - 'know' - common verb"
+    },
+    {
+      "word": "时间",
+      "corpus_rank": 42,
+      "frequency": 680,
+      "required_character_rank": 65,
+      "priority_score": 10.30,
+      "note": "SIMULATED - 'time' - useful noun"
+    }
+  ],
+
+  "methodology": {
+    "priority_score_formula": "frequency * 100 / (required_character_rank + 1)",
+    "ranking_factors": [
+      "High frequency in corpus",
+      "Low required character rank (learnable with known characters)",
+      "Not already in content catalog",
+      "Practical utility for learners"
+    ],
+    "interpretation": {
+      "score_>20": "Very high priority - add immediately",
+      "score_10_to_20": "High priority - add soon",
+      "score_5_to_10": "Medium priority - add when appropriate",
+      "score_<5": "Lower priority - consider for later stages"
+    }
+  },
+
+  "usage_instructions": "With real corpus data, this file will contain actual gaps ranked by priority. Content authors should work top-to-bottom, validating each word in corpus_lookup_index.json before authoring.",
+
+  "expected_with_real_corpus": {
+    "total_gaps_estimate": "1000-5000 high-frequency words missing from initial catalog",
+    "top_100_gaps": "Words ranked 1-500 in corpus but not in catalog",
+    "character_coverage_needed": "Top 500-1000 characters to unlock most common vocabulary",
+    "content_sprints": "Prioritize top 50 gaps per sprint, re-analyze after each"
+  },
+
+  "blocking_issue": {
+    "status": "blocked_on_corpus_authorization",
+    "see": "pipelines/01_corpus/input/manifest.json",
+    "blocking_fields": [
+      "analysis_approved: false",
+      "aggregate_publication_approved: false",
+      "permission_evidence_sha256: empty"
+    ],
+    "decision_reference": "_factory/vision/02_decisions.md D19, D33",
+    "next_action": "Obtain OpenSubtitles corpus authorization before processing real data"
+  }
+}

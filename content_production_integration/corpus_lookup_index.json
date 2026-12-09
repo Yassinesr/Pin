@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "generated": "2026-12-09",
+  "corpus_status": "fixture_only",
+  "note": "Lookup index for content authors. Maps words to catalog + corpus information. Fixture shows only 3 corpus words.",
+
+  "fixture_corpus_words": {
+    "我": {
+      "in_catalog": true,
+      "pinyin": "wǒ",
+      "gloss": "I / me",
+      "source_file": "multiple (starter_bank_source.json, context_frames_runtime.json)",
+      "corpus_data": {
+        "in_corpus": true,
+        "rank": 1,
+        "count": 3,
+        "records": 2,
+        "requiredCharacterRank": 1
+      }
+    },
+    "你": {
+      "in_catalog": true,
+      "pinyin": "nǐ",
+      "gloss": "you",
+      "source_file": "multiple (starter_bank_source.json, context_frames_runtime.json)",
+      "corpus_data": {
+        "in_corpus": true,
+        "rank": 2,
+        "count": 1,
+        "records": 1,
+        "requiredCharacterRank": 2
+      }
+    },
+    "你好": {
+      "in_catalog": true,
+      "pinyin": "nǐ hǎo",
+      "gloss": "hello",
+      "source_file": "context_frames_runtime.json",
+      "corpus_data": {
+        "in_corpus": true,
+        "rank": 3,
+        "count": 1,
+        "records": 1,
+        "requiredCharacterRank": 3
+      }
+    }
+  },
+
+  "sample_catalog_entries_not_in_fixture": {
+    "我们": {
+      "in_catalog": true,
+      "pinyin": "wǒmen",
+      "gloss": "we / us",
+      "source_file": "starter_bank_source.json",
+      "corpus_data": {
+        "in_corpus": false,
+        "note": "Not in fixture (only 3 words). Would likely be rank 5-10 in real corpus."
+      }
+    },
+    "谢谢": {
+      "in_catalog": false,
+      "pinyin": "xièxie",
+      "gloss": "thank you",
+      "corpus_data": {
+        "in_corpus": false,
+        "note": "Not in catalog OR fixture. In real corpus, would be rank ~15 with high frequency."
+      }
+    },
+    "多少钱": {
+      "in_catalog": true,
+      "pinyin": "duōshao qián",
+      "gloss": "how much money",
+      "source_file": "practical_v2_runtime_source.json",
+      "corpus_data": {
+        "in_corpus": false,
+        "note": "In catalog but not in fixture. Real corpus would show rank ~40-60."
+      }
+    },
+    "喝": {
+      "in_catalog": true,
+      "pinyin": "hē",
+      "gloss": "drink",
+      "source_file": "context_frames_runtime.json",
+      "corpus_data": {
+        "in_corpus": false,
+        "note": "Common verb, would be rank ~25-35 in real corpus."
+      }
+    },
+    "茶": {
+      "in_catalog": true,
+      "pinyin": "chá",
+      "gloss": "tea",
+      "source_file": "context_frames_runtime.json",
+      "corpus_data": {
+        "in_corpus": false,
+        "note": "Common noun, would be rank ~50-80 in real corpus."
+      }
+    }
+  },
+
+  "usage_instructions": {
+    "lookup_workflow": [
+      "1. Content author has candidate word (e.g., 谢谢)",
+      "2. Search this file for the word",
+      "3. Check 'in_catalog' field: if true, word exists (see source_file)",
+      "4. Check 'corpus_data.in_corpus': if true, see frequency stats",
+      "5. Validate: high rank + high count = priority word",
+      "6. Check requiredCharacterRank: are dependencies learnable?",
+      "7. Decide: author content if validated and not duplicate"
+    ],
+    "command_line_lookup": "cat corpus_lookup_index.json | jq '.fixture_corpus_words[\"我\"]'",
+    "programmatic_access": "import json; index = json.load(open('corpus_lookup_index.json')); print(index['你'])"
+  },
+
+  "index_statistics": {
+    "total_entries_shown": 8,
+    "fixture_corpus_entries": 3,
+    "sample_catalog_entries": 5,
+    "full_catalog_size": "~220 unique word forms",
+    "note": "Full index would contain all catalog words + all corpus words, with crossover marked. Fixture is too small for meaningful index."
+  },
+
+  "field_definitions": {
+    "in_catalog": "boolean - word exists in content source files",
+    "pinyin": "romanization of word",
+    "gloss": "English meaning/translation",
+    "source_file": "which JSON file contains this entry (if in catalog)",
+    "in_corpus": "boolean - word appears in corpus frequency data",
+    "rank": "integer - frequency rank in corpus (1 = most frequent)",
+    "count": "integer - number of occurrences in corpus",
+    "records": "integer - number of corpus records containing word",
+    "requiredCharacterRank": "integer - highest rank of any character in word"
+  },
+
+  "simulated_real_corpus_lookup": {
+    "谢谢": {
+      "in_catalog": false,
+      "corpus_data": {
+        "in_corpus": true,
+        "rank": 15,
+        "count": 1240,
+        "records": 980,
+        "requiredCharacterRank": 45,
+        "characters": ["谢", "谢"],
+        "assessment": "HIGH PRIORITY - very frequent, characters learnable early",
+        "note": "SIMULATED"
+      }
+    },
+    "对不起": {
+      "in_catalog": false,
+      "corpus_data": {
+        "in_corpus": true,
+        "rank": 28,
+        "count": 890,
+        "records": 720,
+        "requiredCharacterRank": 120,
+        "characters": ["对", "不", "起"],
+        "assessment": "MEDIUM PRIORITY - frequent but requires character 起 (rank 120)",
+        "note": "SIMULATED - teach after introducing 起 via simpler word"
+      }
+    },
+    "明天": {
+      "in_catalog": true,
+      "pinyin": "míngtiān",
+      "gloss": "tomorrow",
+      "source_file": "practical_v2_runtime_source.json",
+      "corpus_data": {
+        "in_corpus": true,
+        "rank": 42,
+        "count": 720,
+        "records": 650,
+        "requiredCharacterRank": 65,
+        "assessment": "ALREADY IN CATALOG - good choice, properly prioritized",
+        "note": "SIMULATED"
+      }
+    }
+  },
+
+  "future_enhancements": {
+    "planned_fields": [
+      "example_sentences: array of corpus examples (privacy-reviewed)",
+      "collocations: common words appearing with this word",
+      "domain_tags: travel/business/academic frequency breakdown",
+      "hsk_level: HSK classification if applicable",
+      "usage_notes: grammatical patterns, formality level"
+    ],
+    "tooling_ideas": [
+      "CLI: pin-lookup <word> → instant lookup",
+      "VSCode extension: hover over hanzi in JSON → show corpus data",
+      "Web dashboard: search + visual frequency graphs",
+      "API endpoint: GET /corpus/lookup?word=谢谢"
+    ]
+  },
+
+  "blocking_issue": {
+    "status": "blocked_on_corpus_authorization",
+    "impact": "Index can only show 3 fixture words, not 50K+ real corpus words",
+    "workaround": "Authors use pedagogical judgment; validate with fixture where available",
+    "next_action": "After corpus processing, re-run analysis to populate full index with real data"
+  }
+}

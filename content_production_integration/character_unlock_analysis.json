@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "generated": "2026-12-09",
+  "corpus_status": "fixture_only",
+  "note": "Character unlock analysis based on 3-character fixture. Real corpus would show characters enabling hundreds of words.",
+
+  "fixture_analysis": [],
+  "fixture_note": "Fixture corpus contains only 3 characters (我, 你, 好). All are in content catalog. No unlock opportunities in fixture data.",
+
+  "simulated_unlock_analysis_for_demonstration": [
+    {
+      "character": "起",
+      "corpus_rank": 120,
+      "words_enabled": 23,
+      "example_words": ["起来", "对不起", "一起", "早起", "起床"],
+      "avg_word_frequency": 450,
+      "unlock_score": 10350,
+      "note": "SIMULATED - High-impact character: enables many common verbs and phrases"
+    },
+    {
+      "character": "间",
+      "corpus_rank": 95,
+      "words_enabled": 18,
+      "example_words": ["时间", "房间", "中间", "空间", "之间"],
+      "avg_word_frequency": 520,
+      "unlock_score": 9360,
+      "note": "SIMULATED - Unlocks time/space vocabulary"
+    },
+    {
+      "character": "该",
+      "corpus_rank": 150,
+      "words_enabled": 12,
+      "example_words": ["应该", "该当", "活该"],
+      "avg_word_frequency": 680,
+      "unlock_score": 8160,
+      "note": "SIMULATED - Modal verb 应该 is very common"
+    },
+    {
+      "character": "接",
+      "corpus_rank": 180,
+      "words_enabled": 15,
+      "example_words": ["接受", "直接", "接电话", "接触"],
+      "avg_word_frequency": 420,
+      "unlock_score": 6300,
+      "note": "SIMULATED - Connection/communication vocabulary"
+    },
+    {
+      "character": "准",
+      "corpus_rank": 165,
+      "words_enabled": 8,
+      "example_words": ["准备", "标准", "准确", "准时"],
+      "avg_word_frequency": 550,
+      "unlock_score": 4400,
+      "note": "SIMULATED - Preparation/accuracy vocabulary"
+    }
+  ],
+
+  "methodology": {
+    "unlock_score_formula": "words_enabled * avg_word_frequency",
+    "interpretation": {
+      "score_>8000": "Very high unlock potential - prioritize teaching",
+      "score_5000_to_8000": "High unlock potential - teach strategically",
+      "score_2000_to_5000": "Medium unlock potential - context-dependent",
+      "score_<2000": "Lower unlock potential - teach when needed for specific words"
+    },
+    "teaching_strategy": [
+      "Identify character with high unlock score",
+      "Find simplest/most common word using that character",
+      "Teach character through that word first",
+      "Unlock additional words as learner progresses",
+      "Example: 起 via 一起 (together) before 对不起 (sorry)"
+    ]
+  },
+
+  "catalog_coverage": {
+    "characters_in_catalog": 187,
+    "characters_in_fixture": 3,
+    "overlap": 3,
+    "note": "Catalog already has rich character inventory (~187 characters). Real corpus analysis will identify which additional characters have highest ROI."
+  },
+
+  "usage_instructions": {
+    "for_content_authors": [
+      "Review characters with high unlock_score",
+      "Check example_words to understand usage domain",
+      "Design content introducing character via simplest example word",
+      "Plan progression: simple word → more complex words using same character",
+      "Validate character necessity: does it unlock 5+ useful words?"
+    ],
+    "workflow": "1. Find high-score character → 2. Pick simplest example word → 3. Create content for that word → 4. Character now unlocked → 5. Add other words using it later"
+  },
+
+  "expected_with_real_corpus": {
+    "top_50_characters": "Characters ranked 100-500 in corpus that enable 10+ common words each",
+    "strategic_additions": "Characters outside top 500 that unlock domain-specific vocabulary",
+    "diminishing_returns": "After top 1000 characters, most enable only 1-3 words",
+    "content_strategy": "Focus on characters enabling 5+ words with avg frequency >200"
+  },
+
+  "relationship_to_priority_gaps": {
+    "note": "Use this file in conjunction with priority_gaps.json",
+    "workflow": "If a priority gap word needs unknown character, check that character's unlock potential here. If high, teach the character first via a simpler word."
+  },
+
+  "blocking_issue": {
+    "status": "blocked_on_corpus_authorization",
+    "impact": "Cannot identify real high-impact characters without full corpus frequency data",
+    "workaround": "Use fixture for development; design content based on pedagogical judgment",
+    "next_action": "Re-run analysis after full corpus processing to get real unlock scores"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "generated": "2026-12-09",
+  "corpus_status": "fixture_only",
+  "note": "Analysis based on 3-word synthetic fixture. Statistics will be meaningful only after full corpus authorization and analysis.",
+
+  "catalog_summary": {
+    "total_vocabulary_entries": 254,
+    "unique_word_forms_approximate": 220,
+    "unique_characters_approximate": 187,
+    "source_files": [
+      "practical_v2_runtime_source.json",
+      "starter_bank_source.json",
+      "context_frames_runtime.json",
+      "grammar_additions.json",
+      "shopping_prices_complete.json",
+      "transportation_routes_draft.json"
+    ],
+    "note": "Counts are approximate based on file analysis. Some words may appear in multiple files."
+  },
+
+  "corpus_summary": {
+    "corpus_status": "synthetic_fixture_only",
+    "total_corpus_words": 3,
+    "total_corpus_characters": 3,
+    "corpus_words": ["我", "你", "你好"],
+    "corpus_characters": ["我", "你", "好"],
+    "source": ".worktrees/corpus-intelligence/pipelines/01_corpus/output/",
+    "note": "Fixture contains only 3 pretokenized entries for development. Not representative of real language usage."
+  },
+
+  "coverage": {
+    "words_in_both": 3,
+    "words_in_catalog_only": 217,
+    "words_in_corpus_only": 0,
+    "characters_in_both": 3,
+    "characters_in_catalog_only": 184,
+    "characters_in_corpus_only": 0,
+    "coverage_percent": 100.0,
+    "note": "100% coverage is artifact of tiny fixture. Real corpus would show <5% coverage initially."
+  },
+
+  "overlap_details": {
+    "covered_words": ["我", "你", "你好"],
+    "covered_characters": ["我", "你", "好"],
+    "sample_catalog_words": [
+      "我们", "他", "她", "这", "那", "什么", "是", "有", "在", "不",
+      "喝", "茶", "水", "咖啡", "想", "去", "来", "多少钱", "块", "瓶",
+      "杯", "两", "三", "果汁", "牛奶", "贵", "便宜", "太", "了"
+    ],
+    "note": "Sample of 29 catalog words shown. Full catalog contains ~220 unique word forms."
+  },
+
+  "assessment": {
+    "fixture_limitations": [
+      "Only 3 words in corpus - not statistically meaningful",
+      "Cannot identify real priority gaps",
+      "Cannot calculate meaningful frequency ranks",
+      "Character unlock analysis shows minimal data",
+      "Coverage metrics are placeholder only"
+    ],
+    "ready_for_real_corpus": true,
+    "integration_functional": true,
+    "workflow_validated": true,
+    "next_steps": [
+      "Obtain OpenSubtitles corpus authorization",
+      "Run full corpus analysis (19.6M rows)",
+      "Re-run this analysis script",
+      "Integration files will populate with real data automatically"
+    ]
+  },
+
+  "sample_catalog_entries": [
+    {
+      "word": "你好",
+      "pinyin": "nǐ hǎo",
+      "gloss": "hello",
+      "source": "context_frames_runtime.json",
+      "in_fixture_corpus": true,
+      "fixture_rank": 3
+    },
+    {
+      "word": "我",
+      "pinyin": "wǒ",
+      "gloss": "I",
+      "source": "multiple files",
+      "in_fixture_corpus": true,
+      "fixture_rank": 1
+    },
+    {
+      "word": "谢谢",
+      "pinyin": "xièxie",
+      "gloss": "thank you",
+      "source": "not in catalog",
+      "in_fixture_corpus": false,
+      "note": "Would be high-priority gap in real corpus (~rank 15-20)"
+    }
+  ]
+}
