@@ -41,7 +41,7 @@ test('additive reviewed starter draft, shared recognition targets, and check pre
  const known=new Set(r.items.filter(q=>starterItem(q)&&q.bank==='practice').flatMap(q=>q.contextWords??[]));
  assert.equal(pack.items.filter(q=>q.bank==='check').length,40);
  assert.ok(pack.items.filter(q=>q.bank==='check').every(q=>q.contextWords.every(w=>known.has(w))));
- const norm=s=>s.normalize('NFC').replace(/[\\s\\p{P}]/gu,'');
+ const norm=s=>s.normalize('NFC').replace(/[\s\p{P}]/gu,'');
  const seen=new Set();
  for(const v of Object.values(r.introductions))seen.add(norm(v.example));
  for(const q of r.items.filter(q=>q.bank==='practice'))for(const x of [q.stimulus,...q.options,...(q.acceptedOrders??[]).map(o=>o.join(''))])seen.add(norm(x));
@@ -112,4 +112,14 @@ test('real independent check is frozen, excludes exposed families, and quarantin
  const before=eligibleObservations(s,r).length;s=answer(s,'not_sure',later);
  if(s.run.stage==='check'){assert.deepEqual(s.run.plan.map(p=>p.itemId),frozen);assert.equal(eligibleObservations(s,r).length,before);s=ok(abandonProbe(s));assert.equal(eligibleObservations(s,r).length,before);}
  else assert.equal(s.run.stage,'review');
+});
+
+test('a due written retrieval outranks new material without creating a second deck',()=>{
+ let s=initial(r);const q=r.items.find(q=>q.id==='s1-practice-lex-001');
+ assert.ok(q);const p=deriveAdaptiveProfile(r,[],later,'written');
+ const key=JSON.stringify([q.targetId,'written']);
+ const deck=new Map([[key,{key,dueAt:at,intervalDays:1,repetitions:1,lastAt:at}]]);
+ assert.equal(selectStarter(s,r,[],deck,later,p,undefined,[]).id,q.id);
+ const future=new Map([[key,{...deck.get(key),dueAt:'2027-01-01T00:00:00Z'}]]);
+ assert.notEqual(selectStarter(s,r,[],future,later,p,'recognition',[]).id,q.id);
 });
