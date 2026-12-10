@@ -14,7 +14,12 @@ const obsolete:Readonly<Record<string,string>>={
 export async function loadCorpusDraft(store:Pick<LocalStore,'load'|'commit'>):Promise<Snapshot>{
  const prior=await store.load();
  if(!prior)return validateSnapshot(initial(release),release);
- if(prior.schema===1&&Object.hasOwn(obsolete,prior.catalogId)&&obsolete[prior.catalogId]===prior.lineageId&&Number.isSafeInteger(prior.revision)&&prior.revision>=0&&prior.revision<Number.MAX_SAFE_INTEGER){
+ // Pre-lineage schema-1 drafts stored releaseId rather than catalogId.
+ const legacy=prior as Snapshot&{releaseId?:string};
+ const oldId=prior.catalogId??legacy.releaseId;
+ const known=typeof oldId==='string'&&Object.hasOwn(obsolete,oldId);
+ const matchingIdentity=known&&(prior.lineageId===obsolete[oldId]||(!prior.lineageId&&(!legacy.releaseId||legacy.releaseId===oldId)));
+ if(prior.schema===1&&matchingIdentity&&Number.isSafeInteger(prior.revision)&&prior.revision>=0&&prior.revision<Number.MAX_SAFE_INTEGER){
   return store.commit(prior.revision,validateSnapshot({...initial(release),revision:prior.revision},release));
  }
  return validateSnapshot(prior,release);

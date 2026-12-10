@@ -32,6 +32,12 @@ test('owner-authorized old test snapshot reset is atomic, monotonic and one-time
  const first=await loadCorpusDraft(store);assert.equal(first.catalogId,r.id);assert.equal(first.revision,18);assert.deepEqual(first.history,[]);assert.deepEqual(first.exposures,[]);assert.deepEqual(first.completedPracticeDates,[]);assert.equal(eligibleObservations(first,r).length,0);assert.equal(first.sampleSeen,undefined);
  assert.deepEqual(await loadCorpusDraft(store),first);assert.equal(commits,1);
  snapshot={...initial(identityRelease),lineageId:'unrecognized',revision:19};await assert.rejects(loadCorpusDraft(store));assert.equal(commits,1);
+ // Pre-lineage draft snapshot: same disposable test store, older identity fields.
+ const {catalogId,lineageId,minLineageVersion,...oldShape}=initial(identityRelease);
+ snapshot={...oldShape,releaseId:catalogId,revision:20};
+ const legacy=await loadCorpusDraft(store);assert.equal(legacy.catalogId,r.id);assert.equal(legacy.revision,21);assert.deepEqual(legacy.history,[]);assert.equal(commits,2);
+ snapshot={...oldShape,releaseId:'unrecognized-release',revision:22};await assert.rejects(loadCorpusDraft(store));assert.equal(commits,2);
+
 });
 test('corpus-informed practical review queue is regenerated and pending',()=>{
  const s=read('content/practical_expansion_source.json'),spec=read('content/practical_expansion_tasks.json'),b=refineBank(s,compileContexts(s)),p=practicalPack(s,b,spec),hash=x=>createHash('sha256').update(x).digest('hex');
