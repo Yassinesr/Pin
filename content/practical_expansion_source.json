@@ -1812,13 +1812,11 @@
       "scene": "restaurant",
       "construction": "acceptance",
       "sequence": [
-        "okay",
-        "particle-le"
+        "okay"
       ],
       "translation": "All right.",
       "targets": [
-        "okay",
-        "particle-le"
+        "okay"
       ],
       "slots": {},
       "end": "。",

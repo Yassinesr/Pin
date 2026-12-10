@@ -23,7 +23,8 @@
         "Is this yours?",
         "What is this made of?"
       ],
-      "help": "这个 identifies this item; 多少钱 asks its price."
+      "help": "这个 identifies this item; 多少钱 asks its price.",
+      "version": "1"
     },
     {
       "context": "price-short",
@@ -32,7 +33,8 @@
         "Where is it?",
         "How far is it?"
       ],
-      "help": "多少钱 asks about money, not distance or quantity."
+      "help": "多少钱 asks about money, not distance or quantity.",
+      "version": "1"
     },
     {
       "context": "ask-dish-price",
@@ -41,7 +43,8 @@
         "What is this dish called?",
         "Do you like this dish?"
       ],
-      "help": "这个菜 is this dish; 多少钱 asks what it costs."
+      "help": "这个菜 is this dish; 多少钱 asks what it costs.",
+      "version": "1"
     },
     {
       "context": "request-two-bottles--beverage-water",
@@ -50,7 +53,8 @@
         "I'd like two cups of tea.",
         "I'd like two bottles of juice."
       ],
-      "help": "两瓶 is two bottles; 水 is water."
+      "help": "两瓶 is two bottles; 水 is water.",
+      "version": "1"
     },
     {
       "context": "two-bottles-water",
@@ -59,7 +63,8 @@
         "Two cups of water.",
         "Two bottles of milk."
       ],
-      "help": "两 counts two; 瓶 is the bottle classifier."
+      "help": "两 counts two; 瓶 is the bottle classifier.",
+      "version": "1"
     },
     {
       "context": "request-give-three-cups--beverage-tea",
@@ -68,7 +73,8 @@
         "Give me three bottles of tea.",
         "Give me three cups of coffee."
       ],
-      "help": "给我 asks for something; 三杯茶 means three cups of tea."
+      "help": "给我 asks for something; 三杯茶 means three cups of tea.",
+      "version": "1"
     },
     {
       "context": "how-to-go--destination-subway",
@@ -77,7 +83,8 @@
         "Is there a supermarket nearby?",
         "When does the subway leave?"
       ],
-      "help": "怎么去 asks how to get somewhere; 地铁站 is the subway station."
+      "help": "怎么去 asks how to get somewhere; 地铁站 is the subway station.",
+      "version": "1"
     },
     {
       "context": "direction-short",
@@ -86,7 +93,8 @@
         "How much does it cost?",
         "Is it far away?"
       ],
-      "help": "怎么去 asks about the route to a destination already understood."
+      "help": "怎么去 asks about the route to a destination already understood.",
+      "version": "1"
     },
     {
       "context": "direction-library-polite",
@@ -95,7 +103,8 @@
         "Excuse me, how do I get to the supermarket?",
         "Excuse me, is the library far away?"
       ],
-      "help": "请问 introduces a question politely; 怎么去图书馆 asks how to get to the library."
+      "help": "请问 introduces a question politely; 怎么去图书馆 asks how to get to the library.",
+      "version": "1"
     },
     {
       "context": "clarify-repeat",
@@ -104,7 +113,8 @@
         "Please write that down.",
         "Please wait a moment."
       ],
-      "help": "再说一遍 asks the person to repeat what they said."
+      "help": "再说一遍 asks the person to repeat what they said.",
+      "version": "1"
     },
     {
       "context": "repeat-short",
@@ -113,7 +123,8 @@
         "Say it more slowly.",
         "Don't say it again."
       ],
-      "help": "再 means again; 一遍 counts one complete repetition."
+      "help": "再 means again; 一遍 counts one complete repetition.",
+      "version": "1"
     },
     {
       "context": "clarify-slower",
@@ -122,7 +133,8 @@
         "Please speak a little louder.",
         "Please stop speaking."
       ],
-      "help": "慢一点 asks for a slower pace, not repetition."
+      "help": "慢一点 asks for a slower pace, not repetition.",
+      "version": "1"
     },
     {
       "context": "food-order-request--food-rice",
@@ -131,7 +143,8 @@
         "I'd like two servings of rice.",
         "Is the rice spicy?"
       ],
-      "help": "来一份 is a common way to order a serving; 米饭 is cooked rice."
+      "help": "来一份 is a common way to order a serving; 米饭 is cooked rice.",
+      "version": "1"
     },
     {
       "context": "food-portion-rice",
@@ -140,7 +153,8 @@
         "A serving of noodles.",
         "A bottle of water."
       ],
-      "help": "一份 counts one serving; 米饭 is cooked rice."
+      "help": "一份 counts one serving; 米饭 is cooked rice.",
+      "version": "1"
     },
     {
       "context": "order-noodles",
@@ -149,7 +163,8 @@
         "I'd like two servings of noodles.",
         "I don't like noodles."
       ],
-      "help": "我要一份 asks for a serving; 面条 means noodles."
+      "help": "我要一份 asks for a serving; 面条 means noodles.",
+      "version": "1"
     }
   ],
   "journeys": [
