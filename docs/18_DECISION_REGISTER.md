@@ -44,14 +44,13 @@ Version 1.0 | 2026-12-04 | Implementation baseline
 | D35 | Governing learning criterion in doc 35 controls all decisions | Owner mandated |
 | D36 | Real-life practical journeys over fixed lessons and gamification | Owner approved direction; current draft practical-v2, see 36–39 |
 | D37 | Author alternative situations, guided reply building, support without inferred mastery; avoid exhausted loops | Implemented development policy; review and native acceptance pending |
+| D38 | Full OpenSubtitles-en-zh-cn-20m aggregate run (19,628,420 rows, revision 41f084d8) accepted as input for Pīn's own in-house corpus | Owner approved 2026-12-07, confirmed 2026-12-08. Owner's basis: public dataset, no personal identifiers, used only as aggregate statistics to inform original in-house content. Aggregate outputs stay local (build/corpus/, gitignored); no subtitle text in Git, app or lessons. Publishing statistics or redistributing text is not covered. The source register's chain-of-title caveat remains on record. Execution record retained in the corpus workstream; local verification artifacts are not release assets |
 
 ## Change control
-Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. Outstanding actual corpus, frequency/coverage calculations, human reviewers, ElevenLabs benchmark, connectivity and efficacy data all remain unverified.
+Owner-approved vision may not be silently narrowed. Defaults versioned in config. Any changes to measurement, rights, data sync or content partition require updated tests and migration impact. New design decisions recorded with rationale and status; do not treat proposals as approved. D38 authorizes local aggregate analysis only; independent reproducibility verification, human reviews, audio benchmark, connectivity and efficacy data remain pending.
 
 ## Governing learning criterion (owner-mandated)
 
 **Does this make something the learner previously couldn't understand or use become genuinely accessible?**
 
 Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism, and evidence; retain safeguards and disclose uncertainty. See [Pīn governing criterion](https://github.com/Yassinesr/Pin/blob/main/docs/35_GOVERNING_LEARNING_CRITERION.md). This requirement applies even when older specifications use different priorities.
-
-| D38 | Full OpenSubtitles-en-zh-cn-20m aggregate run (19,628,420 rows, revision 41f084d8) accepted as input for Pīn's own in-house corpus | Owner approved 2026-12-07, confirmed 2026-12-08. Owner's basis: public dataset, no personal identifiers, used only as aggregate statistics to inform original in-house content. Aggregate outputs stay local (build/corpus/, gitignored); no subtitle text in Git, app or lessons. Publishing statistics or redistributing text is not covered. The source register's chain-of-title caveat remains on record. Execution record retained in the corpus workstream; local verification artifacts are not release assets |

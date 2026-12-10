@@ -9,7 +9,7 @@ url='http://pin.test/apps/web/?profile=expanded'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True)
     for dev in [False,True]:
-        pg=browser.new_page(viewport={'width':390,'height':844},service_workers='block');pg.set_default_timeout(8000)
+        pg=browser.new_page(viewport={'width':320,'height':844},service_workers='block');pg.set_default_timeout(8000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         body=html.replace('</head>','<meta name="pin-dev" content="1"></head>') if dev else html
         pg.route('http://pin.test/**',lambda route:route.fulfill(status=200,content_type='text/html',body=body))
@@ -25,11 +25,15 @@ with sync_playwright() as pw:
         if not dev:
             assert pg.locator('main .eyebrow').text_content().strip()=='Today'
             assert snap()['catalogId']=='local-draft-3'
+            click('go-explore');click('focus-recognition')
+            pg.locator('input[name=answer]').first.wait_for()
+            assert pg.locator('input[name=sample]').count()==0
         else:
             assert pg.locator('main .eyebrow').text_content().strip()=='Today'
             assert snap()['catalogId']=='local-practical-expansion-draft-1'
-            expanded=False
-            for visit in range(8):
+            expanded=set()
+            for visit in range(14):
+                if pg.locator('[data-action=start]').count()==0:break
                 click('start');wait("window.__snapshot.run?.stage==='practice'")
                 run=snap()['run'];is_new=run['journeyId'].startswith('practical:')
                 if is_new:
@@ -53,11 +57,13 @@ with sync_playwright() as pw:
                     assert snap()['run']['events'][1]['hintLevel']>=1
                     assert snap()['run']['events'][2]['hintLevel']==0
                     pg.get_by_role('heading',name='Something to revisit',exact=True).wait_for()
-                    expanded=True
+                    expanded.add(run['journeyId'])
                 click('close');wait('window.__snapshot.run===null')
-                if expanded:break
-            assert expanded,'No expanded journey reached in bounded practice'
-            click('go-explore');pg.get_by_role('button',name='Vocabulary library').click()
+            assert len(expanded)==5,'Not all five expanded journeys reached'
+            pg.get_by_role('heading',name='You’re caught up for now.').wait_for()
+            assert pg.get_by_role('button',name='Review your Chinese').count()==1
+            overflow()
+            pg.get_by_role('button',name='Explore practice').click();pg.get_by_role('button',name='Vocabulary library').click()
             pg.locator('#word-search').fill('今天')
             assert pg.locator('.word-entry:visible').count()==1
             pg.locator('.word-entry:visible summary').click()
