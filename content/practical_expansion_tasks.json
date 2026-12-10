@@ -1,0 +1,227 @@
+{
+  "status": "draft",
+  "source": "practical-expansion-draft-v3",
+  "reuse": {
+    "hello": "v2:hello",
+    "thanks": "v2:thanks",
+    "okay": "v2:okay",
+    "drink": "v2:drink",
+    "water": "v2:water",
+    "i": "v2:i",
+    "you": "v2:you",
+    "ma": "v2:ma",
+    "tea": "v2:tea",
+    "coffee": "v2:coffee",
+    "not": "v2:not",
+    "like": "v2:like"
+  },
+  "tasks": [
+    {
+      "context": "ask-price",
+      "wrong": [
+        "Where is this?",
+        "Is this yours?",
+        "What is this made of?"
+      ],
+      "help": "这个 identifies this item; 多少钱 asks its price.",
+      "version": "1"
+    },
+    {
+      "context": "price-short",
+      "wrong": [
+        "How many are there?",
+        "Where is it?",
+        "How far is it?"
+      ],
+      "help": "多少钱 asks about money, not distance or quantity.",
+      "version": "1"
+    },
+    {
+      "context": "ask-dish-price",
+      "wrong": [
+        "Is this dish spicy?",
+        "What is this dish called?",
+        "Do you like this dish?"
+      ],
+      "help": "这个菜 is this dish; 多少钱 asks what it costs.",
+      "version": "1"
+    },
+    {
+      "context": "request-two-bottles--beverage-water",
+      "wrong": [
+        "I'd like three bottles of water.",
+        "I'd like two cups of tea.",
+        "I'd like two bottles of juice."
+      ],
+      "help": "两瓶 is two bottles; 水 is water.",
+      "version": "1"
+    },
+    {
+      "context": "two-bottles-water",
+      "wrong": [
+        "Three bottles of water.",
+        "Two cups of water.",
+        "Two bottles of milk."
+      ],
+      "help": "两 counts two; 瓶 is the bottle classifier.",
+      "version": "1"
+    },
+    {
+      "context": "request-give-three-cups--beverage-tea",
+      "wrong": [
+        "Give me two cups of tea.",
+        "Give me three bottles of tea.",
+        "Give me three cups of coffee."
+      ],
+      "help": "给我 asks for something; 三杯茶 means three cups of tea.",
+      "version": "1"
+    },
+    {
+      "context": "how-to-go--destination-subway",
+      "wrong": [
+        "How far away is the subway station?",
+        "Is there a supermarket nearby?",
+        "When does the subway leave?"
+      ],
+      "help": "怎么去 asks how to get somewhere; 地铁站 is the subway station.",
+      "version": "1"
+    },
+    {
+      "context": "direction-short",
+      "wrong": [
+        "When do we leave?",
+        "How much does it cost?",
+        "Is it far away?"
+      ],
+      "help": "怎么去 asks about the route to a destination already understood.",
+      "version": "1"
+    },
+    {
+      "context": "direction-library-polite",
+      "wrong": [
+        "Excuse me, is the library open?",
+        "Excuse me, how do I get to the supermarket?",
+        "Excuse me, is the library far away?"
+      ],
+      "help": "请问 introduces a question politely; 怎么去图书馆 asks how to get to the library.",
+      "version": "1"
+    },
+    {
+      "context": "clarify-repeat",
+      "wrong": [
+        "Please speak a little more slowly.",
+        "Please write that down.",
+        "Please wait a moment."
+      ],
+      "help": "再说一遍 asks the person to repeat what they said.",
+      "version": "1"
+    },
+    {
+      "context": "repeat-short",
+      "wrong": [
+        "Say it more quietly.",
+        "Say it more slowly.",
+        "Don't say it again."
+      ],
+      "help": "再 means again; 一遍 counts one complete repetition.",
+      "version": "1"
+    },
+    {
+      "context": "clarify-slower",
+      "wrong": [
+        "Please say that again.",
+        "Please speak a little louder.",
+        "Please stop speaking."
+      ],
+      "help": "慢一点 asks for a slower pace, not repetition.",
+      "version": "1"
+    },
+    {
+      "context": "food-order-request--food-rice",
+      "wrong": [
+        "I'd like a serving of noodles.",
+        "I'd like two servings of rice.",
+        "Is the rice spicy?"
+      ],
+      "help": "来一份 is a common way to order a serving; 米饭 is cooked rice.",
+      "version": "1"
+    },
+    {
+      "context": "food-portion-rice",
+      "wrong": [
+        "Two servings of rice.",
+        "A serving of noodles.",
+        "A bottle of water."
+      ],
+      "help": "一份 counts one serving; 米饭 is cooked rice.",
+      "version": "1"
+    },
+    {
+      "context": "order-noodles",
+      "wrong": [
+        "I'd like a serving of rice.",
+        "I'd like two servings of noodles.",
+        "I don't like noodles."
+      ],
+      "help": "我要一份 asks for a serving; 面条 means noodles.",
+      "version": "1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "price",
+      "title": "Ask what something costs",
+      "scene": "Shopping and reading a menu",
+      "purpose": "Recognize a price question when the item changes.",
+      "contexts": [
+        "ask-price",
+        "price-short",
+        "ask-dish-price"
+      ]
+    },
+    {
+      "id": "quantity",
+      "title": "Get the quantity right",
+      "scene": "Buying a drink",
+      "purpose": "Distinguish the quantity, container and drink in an order.",
+      "contexts": [
+        "request-two-bottles--beverage-water",
+        "two-bottles-water",
+        "request-give-three-cups--beverage-tea"
+      ]
+    },
+    {
+      "id": "directions",
+      "title": "Ask how to get there",
+      "scene": "Finding a destination",
+      "purpose": "Understand a route question and recognize a more polite version.",
+      "contexts": [
+        "how-to-go--destination-subway",
+        "direction-short",
+        "direction-library-polite"
+      ]
+    },
+    {
+      "id": "clarification",
+      "title": "Ask for help understanding",
+      "scene": "A conversation is going too fast",
+      "purpose": "Distinguish asking someone to repeat from asking them to slow down.",
+      "contexts": [
+        "clarify-repeat",
+        "repeat-short",
+        "clarify-slower"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "title": "Order a serving of food",
+      "scene": "Ordering at a restaurant",
+      "purpose": "Recognize one serving and the food being requested.",
+      "contexts": [
+        "food-order-request--food-rice",
+        "food-portion-rice",
+        "order-noodles"
+      ]
+    }
+  ]
+}

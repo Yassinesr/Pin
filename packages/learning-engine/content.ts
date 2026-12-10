@@ -2,7 +2,7 @@ import {classify,type Target,type Outcome} from './index.js';
 export type Bank = 'probe' | 'practice' | 'check';
 export interface ContextMeta {required:readonly string[];characters:readonly string[];grammar:readonly string[];group:string;scene:string;intent:string;entryOrder:number}
 export interface Item { context?:ContextMeta; kind?:'recognition'|'sentence'|'grammar'|'construction'; tiles?:readonly string[]; acceptedOrders?:readonly (readonly string[])[]; contextWords?:readonly string[]; constructionId?:string; targetIds?:readonly string[]; audioPath?:string; audioStatus?:'draft'|'approved'; id:string; version:string; family:string; bank:Bank; targetId:string; modality:'written'|'audio'; prompt:string; stimulus:string; options:readonly string[]; answer:number; explanation:string; hints:readonly string[]; voice?:'A'|'B'|'C'; recordingId?:string; }
-export interface Intro {hanzi:string;pinyin:string;meaning:string;example:string;translation:string}
+export interface Intro {hanzi:string;pinyin:string;meaning:string;example:string;translation:string;usageNote?:string}
 export interface Release { experiencePolicy?:'practical-v2'; learningPolicy?:'context-v2'; vocabulary?:Readonly<Record<string,{hanzi:string;meaning:string}>>; introductions?:Readonly<Record<string,Intro>>; lineageId:string; lineageVersion:number; compatibleFrom:number; journeys?:readonly import('./journeys.js').ExperienceJourney[]; id:string; status:'draft'|'approved'; targets:readonly Target[]; items:readonly Item[]; }
 /** Original, deliberately tiny engineering fixtures; not linguistic approval. */
 const targets = [ {id:'he',isolated:true,pairEligible:false}, {id:'she',isolated:true,pairEligible:false}, {id:'book',isolated:true,pairEligible:false}, {id:'listen',isolated:true,pairEligible:false}, {id:'today',isolated:true,pairEligible:true}, {id:'yesterday',isolated:true,pairEligible:true} ];
@@ -60,3 +60,13 @@ const extra:Item[]=[
 export const identityRelease:Release={...fixture,lineageId:'local-context-v2',lineageVersion:1,compatibleFrom:1,id:'local-draft-3',introductions:{he:{hanzi:'他',pinyin:'tā',meaning:'he / him',example:'他在学校。',translation:'He is at school.'},she:{hanzi:'她',pinyin:'tā',meaning:'she / her',example:'她在家。',translation:'She is at home.'},book:{hanzi:'书',pinyin:'shū',meaning:'book',example:'这本书很好。',translation:'This book is very good.'},listen:{hanzi:'听',pinyin:'tīng',meaning:'to listen',example:'请听我说。',translation:'Please listen to me.'}},items:[...fixture.items.map(q=>({...q,version:'3',hints:reveals[q.id]??q.hints})),...extra.map(q=>({...q,version:'3'}))]};
 // The sample is not in any scored bank, and it never creates an observation.
 export const sampleChallenge={stimulus:'我昨天没去学校。',options:['I went to school yesterday.','I did not go to school yesterday.','I do not go to school every day.','I did not go to school today.'],answer:1,hints:['昨天 = yesterday; 学校 = school.','没 + 去 describes an action that did not occur here.','I did not go to school yesterday.']};
+
+const bare=(t:string)=>t.replace(/[\s\p{P}]/gu,'');
+/** Answer plus explanation for feedback, without repeating an explanation that already restates the answer and without a stray full stop after 。？！?!. */
+export const joinAnswerExplanation=(answer:string,explanation?:string)=>{const a=answer.trim(),x=(explanation??'').trim();if(!x)return a;const core=a.replace(/[\s\p{P}]+$/u,'');const quoted=core&&new RegExp(`(^|[\\s\\p{P}])${core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([\\s\\p{P}]|$)`,'u').test(x);if(!a||bare(x)===bare(a)||quoted)return x;const sep=/[.?!…。？！]$/u.test(a)?' ':/\p{Script=Han}$/u.test(a)?(/^[\x00-\x7F]/.test(x)?'。 ':'。'):'. ';return a+sep+x;};
+export const feedbackText=(q:Item)=>joinAnswerExplanation(answerText(q),q.explanation);
+
+/** Render authored word glosses clearly, without changing the stored item definition. */
+export function displayHint(hint:string,level:number):string{
+ return level===0?hint.split(' · ').map(part=>part.replace(/^(\p{Script=Han}+) \((.*)\)$/u,'$1 — $2')).join(' · '):hint;
+}

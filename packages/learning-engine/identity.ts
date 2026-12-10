@@ -31,3 +31,15 @@ export function checkSummary(run:Run,r:Release){
 
 /** Context responses are comprehension observations; never assign them to every constituent word or construction. */
 export function contextEvidence(s:Snapshot,r:Release){const rows=new Map<string,{group:string;scene:string;intent:string;events:import('./session.js').Event[]}>();for(const e of eligibleObservations(s,r)){const q=r.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);if(!q?.context||q.kind==='construction')continue;const c=q.context;const k=JSON.stringify([c.group,c.intent]);const row=rows.get(k)??{group:c.group,scene:c.scene,intent:c.intent,events:[]};row.events.push(e);rows.set(k,row);}return [...rows.values()];}
+
+/** Display equivalent spellings/glosses once. Do not merge sense IDs or scheduler evidence. */
+export function vocabularyDisplay(s:Snapshot,r:Release){
+ const rows=languageEvidence(s,r).rows;
+ const groups=new Map<string,{hanzi:string;meaning:string;entries:(typeof rows)[number][]}>();
+ for(const row of rows){
+  const key=JSON.stringify([row.hanzi.normalize('NFC'),row.meaning.trim().toLowerCase()]);
+  const current=groups.get(key)??{hanzi:row.hanzi,meaning:row.meaning,entries:[]};
+  current.entries.push(row);groups.set(key,current);
+ }
+ return [...groups.values()];
+}

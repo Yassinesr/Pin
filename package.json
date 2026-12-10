@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs tests/adaptive.test.mjs tests/identity.test.mjs tests/policy.test.mjs tests/assessment_behavior.test.mjs tests/fsrs.test.mjs tests/starter_bank.test.mjs tests/reconstruct.test.mjs tests/context_runtime.test.mjs tests/learner_intelligence.test.mjs tests/adaptive_journeys.test.mjs tests/experience_policy.test.mjs tests/evidence_projection.test.mjs tests/content_journeys.test.mjs tests/catalog_lineage_regression.test.mjs",
+    "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs tests/adaptive.test.mjs tests/identity.test.mjs tests/policy.test.mjs tests/assessment_behavior.test.mjs tests/fsrs.test.mjs tests/starter_bank.test.mjs tests/reconstruct.test.mjs tests/context_runtime.test.mjs tests/learner_intelligence.test.mjs tests/adaptive_journeys.test.mjs tests/experience_policy.test.mjs tests/evidence_projection.test.mjs tests/content_journeys.test.mjs tests/catalog_lineage_regression.test.mjs tests/adaptive_policy.test.mjs tests/adaptive_runtime.test.mjs tests/practical_expansion.test.mjs tests/feedback_text.test.mjs tests/corpus_informed.test.mjs",
     "dev": "node scripts/dev.mjs",
     "content:build": "node scripts/compile_starter.mjs",
     "test:content": "node --test tests/starter_bank.test.mjs",
@@ -12,7 +12,9 @@
     "test:corpus": "node --test tests/corpus_intelligence.test.mjs",
     "corpus:fixture": "node pipelines/analyze_corpus.mjs --fixture",
     "corpus:analyze": "node --max-old-space-size=6144 pipelines/analyze_corpus.mjs",
-    "test:all": "npm run test:core && npm run test:context && npm run test:corpus"
+    "test:all": "npm run test:core && npm run test:context && npm run test:corpus",
+    "content:practical": "node scripts/compile_practical_expansion.mjs",
+    "content:corpus-informed": "npm run build && node scripts/compile_corpus_informed.mjs"
   },
   "devDependencies": {
     "typescript": "6.0.3",

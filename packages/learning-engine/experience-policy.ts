@@ -1,5 +1,5 @@
 // Governing criterion: Does this make something the learner previously couldn't understand or use become genuinely accessible?
-import type {Release} from './content.js';
+import type {Release,Item} from './content.js';
 import {classifyItem} from './content.js';
 import {validateEventProvenance} from './compatibility.js';
 import type {Event,Run} from './session.js';
@@ -18,12 +18,12 @@ export function nextExperienceStep(j:Journey,events:readonly JourneyObservation[
  return j.support.find(id=>!events.some(e=>e.itemId===id))??j.closing;
 }
 export function experienceHint(j:Journey,id:string,events:readonly JourneyObservation[],reason?:JourneyReason):0|1|2|3{
- if(id===j.opening)return reason==='revisit-with-support'||reason==='unfinished'?1:0;
- if(id!==j.closing)return 1;
- const previous=events.at(-1);
- return previous&&previous.outcome!=='correct'?3:0;
+ // Encounters and final applications begin without an answer on screen.
+ // Explicit Reveal remains available, and the dedicated teaching step keeps its cue.
+ if(id===j.opening||id===j.closing)return 0;
+ return 1;
 }
-export function selectExperience(r:Release,eligible:readonly Event[],history:readonly Run[],exposures:readonly string[],at:string):Recommendation|undefined{
+export function selectExperience(r:Release,eligible:readonly Event[],history:readonly Run[],exposures:readonly string[],at:string,openingRank?:(q:Item)=>number):Recommendation|undefined{
  const now=Date.parse(at);if(!Number.isFinite(now))throw Error('Invalid selection time');
  const available=new Map(r.items.filter(q=>q.context&&q.bank==='practice'&&q.modality==='written').map(q=>[q.id,q]));
  const seen=new Set<string>();
@@ -36,7 +36,7 @@ export function selectExperience(r:Release,eligible:readonly Event[],history:rea
  });
  const byId=new Map(events.map(e=>[e.id,e]));
  const attempts=history.flatMap(run=>{
-  const goal=practicalGoal(run.journeyId),j=journeyById(run.journeyId,r);
+  const goal=practicalGoal(run.journeyId,r),j=journeyById(run.journeyId,r);
   if(!goal||!j||run.stage!=='review')return [];
   const own=run.events.flatMap(e=>{const found=byId.get(e.id);return found&&found.sessionId===run.id&&members(j).includes(found.itemId)?[found]:[];});
   const last=own.at(-1);if(!last)return [];
@@ -66,6 +66,6 @@ export function selectExperience(r:Release,eligible:readonly Event[],history:rea
   const rank=reason==='unfinished'||reason==='revisit-with-support'?0:reason==='connected-discovery'?1:reason==='first-discovery'?2:3;
   return [{journey:j,reason,rank,novel,last: last?.id===j.id,lastAt:last?.time??-Infinity}];
  });
- options.sort((a,b)=>a.rank-b.rank||Number(b.novel)-Number(a.novel)||Number(a.last)-Number(b.last)||(a.rank===0||a.rank===3?a.lastAt-b.lastAt:0)||a.journey.priority-b.journey.priority);
+ options.sort((a,b)=>a.rank-b.rank||Number(b.novel)-Number(a.novel)||Number(a.last)-Number(b.last)||(a.rank===0||a.rank===3?a.lastAt-b.lastAt:0)||(openingRank?openingRank(available.get(a.journey.opening)!)-openingRank(available.get(b.journey.opening)!):0)||a.journey.priority-b.journey.priority);
  const best=options[0];return best?{journey:best.journey,reason:best.reason}:undefined;
 }

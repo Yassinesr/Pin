@@ -539,7 +539,17 @@ export function prioritizedSupport(items:readonly Item[],route:readonly string[]
  return remaining.find(id=>signal?.support.includes(id))??remaining[0];
 }
 export type SkillDimension='written-word'|'spoken-word'|'written-grammar-contrast'|'spoken-grammar-contrast'|'guided-construction'|'written-context'|'spoken-context'|'character-recognition'|'character-reconstruction';
-interface SkillRow {dimension:SkillDimension;id:string;correct:number;incorrect:number;uncertain:number;assisted:number;families:string[];dates:string[];last:string;state:'observed'|'fragile'|'supported'|'uncertain'}
+export interface SkillRow {dimension:SkillDimension;id:string;correct:number;incorrect:number;uncertain:number;assisted:number;families:string[];dates:string[];last:string;state:'observed'|'fragile'|'supported'|'uncertain'}
+/** A single identity for direct skill evidence and planning. A context response does not
+ * identify every constituent sense or character as known. */
+export function skillIdentity(q:Item):{dimension:SkillDimension;id:string}{
+ const written=q.modality==='written';
+ if(q.kind==='recognition')return {dimension:written?'written-word':'spoken-word',id:q.targetId};
+ if(q.kind==='grammar'&&q.constructionId)return {dimension:written?'written-grammar-contrast':'spoken-grammar-contrast',id:q.constructionId};
+ if(q.kind==='construction'&&q.constructionId)return {dimension:'guided-construction',id:q.constructionId};
+ return {dimension:written?'written-context':'spoken-context',id:q.context?JSON.stringify([q.context.group,q.context.intent]):q.id};
+}
+export const skillKey=(s:{dimension:SkillDimension;id:string})=>JSON.stringify([s.dimension,s.id]);
 export function projectLearner(r:Release,eligible:readonly Event[]){
  const rows=new Map<string,SkillRow>(),signals=new Map<Barrier,{kind:Barrier;observations:number;last:string;note:string;support:readonly string[]}>();
  const seen=new Set<string>();
@@ -547,13 +557,8 @@ export function projectLearner(r:Release,eligible:readonly Event[]){
  for(const e of eligible){
   if(seen.has(e.id)||!e.firstAttempt||!['correct','incorrect','not_sure'].includes(e.outcome))continue;seen.add(e.id);
   const q=r.items.find(x=>x.id===e.itemId&&x.version===e.itemVersion&&x.family===e.familyId&&x.modality===e.modality&&x.targetId===e.targetId);if(!q){retiredObservations++;continue;}
-  const written=q.modality==='written';
-  let dimension:SkillDimension,id:string;
-  if(q.kind==='recognition'){dimension=written?'written-word':'spoken-word';id=q.targetId;}
-  else if(q.kind==='grammar'&&q.constructionId){dimension=written?'written-grammar-contrast':'spoken-grammar-contrast';id=q.constructionId;}
-  else if(q.kind==='construction'&&q.constructionId){dimension='guided-construction';id=q.constructionId;}
-  else {dimension=written?'written-context':'spoken-context';id=q.context?JSON.stringify([q.context.group,q.context.intent]):q.id;}
-  const key=JSON.stringify([dimension,id]),p:SkillRow=rows.get(key)??{dimension,id,correct:0,incorrect:0,uncertain:0,assisted:0,families:[],dates:[],last:e.occurredAt,state:'uncertain'};
+  const {dimension,id}=skillIdentity(q);
+  const key=skillKey({dimension,id}),p:SkillRow=rows.get(key)??{dimension,id,correct:0,incorrect:0,uncertain:0,assisted:0,families:[],dates:[],last:e.occurredAt,state:'uncertain'};
   if(e.hintLevel>0){p.assisted++;if(!p.correct&&!p.incorrect&&!p.uncertain)p.state='supported';}
   else {if(e.outcome==='correct'){p.correct++;p.state='observed';if(!p.families.includes(q.family))p.families.push(q.family);const day=e.occurredAt.slice(0,10);if(!p.dates.includes(day))p.dates.push(day);}
   else if(e.outcome==='incorrect'){p.incorrect++;p.state='fragile';}

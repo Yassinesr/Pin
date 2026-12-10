@@ -1,0 +1,52 @@
+// Regenerate draft review material from the actual corrected catalog and source banks.
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileContexts} from './context_core.mjs';
+import {refineBank} from './context_refined.mjs';
+import {refinedQueue,checkRefinedReviews} from './context_refined_review.mjs';
+import {validateReviews} from './context_review.mjs';
+import {practicalPack,taskReviewQueue,generatedModule} from './practical_expansion.mjs';
+import {compile as compileStarter} from './compile_starter.mjs';
+import {corpusInformedRelease as release} from '../build/packages/learning-engine/corpus-informed-release.js';
+import {corpusPracticalExpansion} from '../build/packages/learning-engine/corpus-practical.generated.js';
+import {corpusRevisions,corpusIntroductions} from '../build/packages/learning-engine/corpus-revisions.generated.js';
+import {JOURNEYS,EXPERIENCE_JOURNEYS} from '../build/packages/learning-engine/journeys.js';
+import {sampleChallenge} from '../build/packages/learning-engine/content.js';
+const root=new URL('../',import.meta.url),prefix='review/corpus-informed/';
+const read=p=>readFileSync(new URL(p,root),'utf8');
+const json=p=>JSON.parse(read(prefix+p));
+const hash=s=>createHash('sha256').update(s).digest('hex');
+const source=json('content/practical_expansion_source.json'),spec=json('content/practical_expansion_tasks.json');
+const bank=refineBank(source,compileContexts(source)),pack=practicalPack(source,bank,spec);
+if(JSON.stringify(pack)!==JSON.stringify(corpusPracticalExpansion)||read('packages/learning-engine/corpus-practical.generated.ts').replace(/\r\n/g,'\n')!==generatedModule(pack).replace('const practicalExpansion:','const corpusPracticalExpansion:'))throw Error('Stale practical runtime');
+const revisions=json('runtime-item-replacements.json');
+if(JSON.stringify(revisions.items)!==JSON.stringify(corpusRevisions)||JSON.stringify(revisions.introductions)!==JSON.stringify(corpusIntroductions))throw Error('Stale revision runtime');
+const practical=taskReviewQueue(source,bank,spec,pack,refinedQueue(source,bank,hash),hash);
+const report=checkRefinedReviews(practical,[],validateReviews);
+const rows=[];
+function canonical(group,q){for(const x of q)rows.push({...x,group,uid:group+'|'+x.key,decision:'pending',nativeApproval:false});}
+function local(group,kind,id,payload,criteria){const key=kind+':'+id;const sha256=hash(JSON.stringify({schema:1,group,key,payload,criteria}));rows.push({group,uid:group+'|'+key,key,kind,id,payload,criteria,dependencies:[],sha256,decision:'pending',nativeApproval:false});}
+canonical('practical',practical);
+const criteria=['naturalness','translation','answer-validity','distractor-exclusivity','support-accuracy','task-relevance'];
+const practicalIds=new Set(pack.items.map(q=>q.id));
+for(const q of release.items)if(!practicalIds.has(q.id))local('runtime','item',q.id,q,criteria);
+for(const [id,v] of Object.entries(release.introductions??{}))local('runtime','intro',id,v,['meaning','pronunciation','naturalness','translation','usage-context']);
+for(const [id,v] of Object.entries(release.vocabulary??{}))if(!release.introductions?.[id]&&!pack.targets.some(t=>t.id===id))local('runtime','vocabulary',id,v,['meaning','register']);
+local('runtime','sample','sample-challenge',sampleChallenge,criteria);
+for(const j of [...JOURNEYS,...EXPERIENCE_JOURNEYS])local('runtime','journey',j.id,{...j,items:[...new Set([j.opening,...j.support,...j.stretch,j.closing])].map(id=>{const q=release.items.find(q=>q.id===id);if(!q)throw Error('Unknown journey member '+id);return q;})},['goal-coherence','support-relevance','application-relevance']);
+const starter=compileStarter(json('content/starter_bank_source.json'));
+for(const [kind,entities] of [['sense',starter.bank.entries],['support',starter.bank.support],['construction',starter.bank.constructions],['item',starter.bank.items]])for(const e of entities)local('starter',kind,e.id,e,kind==='item'?criteria:['meaning','scope','examples']);
+for(const name of ['runtime','refined']){const s=json('content/context_frames_'+name+'.json');canonical('reference-'+name,refinedQueue(s,refineBank(s,compileContexts(s)),hash));}
+if(new Set(rows.map(r=>r.uid)).size!==rows.length)throw Error('Duplicate review identity');
+const groups=Object.fromEntries([...new Set(rows.map(r=>r.group))].map(g=>[g,rows.filter(r=>r.group===g).length]));
+const out=new URL('build/corpus-informed/',root);mkdirSync(out,{recursive:true});
+const write=(name,value)=>writeFileSync(new URL(name,out),JSON.stringify(value,null,2)+'\n','utf8');
+write('native-review-queue.json',{status:'draft-review-only',catalog:release.id,groups,rows});
+write('practical-review-queue.json',practical);write('practical-review-report.json',report);
+write('starter-manifest.json',starter.manifest);
+write('starter-release-draft.json',starter.release);
+const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+const cols=['group','kind','id','sha256','Chinese / stimulus','English / pinyin','Answer options / explanations / source','criteria','decision','notes','reviewer','date'];
+const csv=[cols.map(cell).join(','),...rows.map(r=>{const p=r.payload,c=p.context?.text?p.context:p;const zh=c.hanzi??c.surface??c.text??c.stimulus??c.pattern??c.example??(c.turns?.map(t=>t.context.text).join('\n')??'');const en=[c.pinyin,c.gloss??c.meaning??c.translation??c.description,c.options?.[c.answer]].filter(Boolean).join(' | ');return [r.group,r.kind,r.id,r.sha256,zh,en,JSON.stringify(p),r.criteria.join('; '),'pending','','',''].map(cell).join(',');})].join('\r\n')+'\r\n';
+writeFileSync(new URL('native-review.csv',out),'\ufeff'+csv,'utf8');
+console.log(JSON.stringify({status:'draft-review-only',catalog:release.id,groups,rows:rows.length,practical:report.counts,starterReleaseEligible:starter.manifest.releaseEligible,nativeApprovals:0},null,2));
