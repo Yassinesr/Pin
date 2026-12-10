@@ -3,20 +3,23 @@ import type {Item,Release} from './content.js';
 import type {Event,Focus,Snapshot} from './session.js';
 import type {AdaptiveProfile} from './adaptive-policy.js';
 import {adaptivePreference} from './adaptive-policy.js';
-import {skillIdentity,skillKey} from './learner-intelligence.js';
 import {cardKey,type Card} from './scheduler.js';
-export const starterItem=(q:Item)=>q.id.startsWith('s1-');
-export const starterTarget=(id:string)=>id.startsWith('starter-');
+const shared=new Set(['he','she','listen','book']);
+export const starterTarget=(id:string)=>id.startsWith('starter-')||shared.has(id);
+export const starterItem=(q:Item)=>q.id.startsWith('s1-')||q.kind==='recognition'&&shared.has(q.targetId)&&q.modality==='written';
 export const starterFocus=(q:Item,focus?:Focus)=>!focus||q.kind===focus;
 export function starterIntroduced(s:Snapshot,r:Release,events:readonly Event[]):Set<string>{
  const ids=new Set(s.introducedTargets??[]);
- // Direct target encounters only. Do not turn a sentence into word mastery.
- for(const e of events)if(e.mode==='practice'||e.mode==='first_look')ids.add(e.targetId);
+ // Exposure is not mastery. Quarantine previously exposed word forms from first look.
+ for(const e of events)if(e.mode==='practice'||e.mode==='first_look'){ids.add(e.targetId);const q=r.items.find(x=>x.id===e.itemId&&x.version===e.itemVersion);for(const id of q?.targetIds??[])ids.add(id);}
+ for(const q of r.items)if(s.exposures.includes(q.family))for(const id of q.targetIds??[q.targetId])ids.add(id);
  return ids;
 }
 export function starterProbeTargets(s:Snapshot,r:Release,events:readonly Event[]){
  const known=starterIntroduced(s,r,events);
- return r.targets.filter(t=>starterTarget(t.id)&&t.isolated&&!known.has(t.id)&&!r.items.some(q=>q.targetId===t.id&&s.exposures.includes(q.family)));
+ const surface=(id:string)=>r.introductions?.[id]?.hanzi??r.vocabulary?.[id]?.hanzi??r.items.find(q=>q.kind==='recognition'&&q.targetId===id&&q.modality==='written')?.stimulus;
+ const exposedSurfaces=new Set([...known].map(surface).filter(Boolean));
+ return r.targets.filter(t=>starterTarget(t.id)&&t.isolated&&!known.has(t.id)&&!exposedSurfaces.has(surface(t.id))&&!r.items.some(q=>q.targetId===t.id&&s.exposures.includes(q.family)));
 }
 /** Rank an unseen or revisit candidate by actual direct evidence, novelty and recency.
  * Same-family variants never appear twice in a visit. No check/probe items enter practice.
@@ -24,16 +27,21 @@ export function starterProbeTargets(s:Snapshot,r:Release,events:readonly Event[]
  */
 export function selectStarter(s:Snapshot,r:Release,events:readonly Event[],deck:ReadonlyMap<string,Card>,at:string,profile:AdaptiveProfile,focus:Focus|undefined,used:readonly Item[]):Item|undefined{
  const now=Date.parse(at),families=new Set(used.map(q=>q.family)),previous=used.at(-1);
- const observed=new Map<string,Event>(),latestTarget=new Map<string,Event>();
- for(const e of events){if(e.mode!=='practice'||e.modality!=='written')continue;observed.set(e.itemId,e);latestTarget.set(e.targetId,e);}
- const candidates=r.items.filter(q=>starterItem(q)&&q.bank==='practice'&&q.modality==='written'&&starterFocus(q,focus)&&!families.has(q.family)&&(!previous||previous.targetId!==q.targetId)&&(!deck.has(cardKey(q))||q.kind!=='recognition'||Date.parse(deck.get(cardKey(q))!.dueAt)<=now));
+ const observed=new Map<string,Event>(),latestTarget=new Map<string,Event>(),familyLast=new Map<string,Event>();
+ for(const e of events){if(e.modality!=='written'||!['practice','first_look'].includes(e.mode))continue;latestTarget.set(e.targetId,e);if(e.mode==='practice'){observed.set(e.itemId,e);familyLast.set(e.familyId,e);}}
+ let candidates=r.items.filter(q=>starterItem(q)&&q.bank==='practice'&&q.modality==='written'&&starterFocus(q,focus)&&!families.has(q.family)&&(!previous||previous.targetId!==q.targetId)&&(!deck.has(cardKey(q))||q.kind!=='recognition'||Date.parse(deck.get(cardKey(q))!.dueAt)<=now));
  const due=(q:Item)=>q.kind==='recognition'&&deck.has(cardKey(q))&&Date.parse(deck.get(cardKey(q))!.dueAt)<=now;
  const seen=(q:Item)=>s.exposures.includes(q.family);
+ // Don't repeat completed contexts immediately just because they have a low novelty score.
+ const ready=candidates.filter(q=>due(q)||!familyLast.has(q.family)||now-Date.parse(familyLast.get(q.family)!.occurredAt)>=86400000);
+ candidates=ready;
+ if(!candidates.length)return undefined;
  const priority=(q:Item)=>{
   if(due(q))return -10000;
   const e=observed.get(q.id),t=latestTarget.get(q.targetId);
   // A fresh independent context can test transfer; a just-seen family is less useful.
-  if(!seen(q)&&t&&(t.outcome==='incorrect'||t.outcome==='not_sure'||t.hintLevel>0))return -35;
+  if(!seen(q)&&t&&(t.outcome==='incorrect'||t.outcome==='not_sure'||t.hintLevel>0))return q.kind==='recognition'&&t.mode==='first_look'?-200:-35;
+  if(!seen(q)&&t?.mode==='first_look'&&q.kind==='recognition')return -150;
   if(!seen(q))return -20;
   if(e&&now-Date.parse(e.occurredAt)>=86400000&&(e.outcome==='incorrect'||e.outcome==='not_sure'||e.hintLevel>0))return -10;
   return 25;

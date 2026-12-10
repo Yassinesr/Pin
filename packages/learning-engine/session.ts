@@ -10,7 +10,7 @@ import {selectExperience,nextExperienceStep,experienceHint} from './experience-p
 import {selectPracticalJourney,type JourneyReason} from './adaptive-journeys.js';
 import type {Preferences} from './preferences.js';
 import {deriveAdaptiveProfile,adaptiveBudget,adaptiveRank,adaptiveHint,practiceBudgetReached,reviseAdaptiveBudget,chooseAdaptiveNext,adaptivePreference,makeAdaptiveObjective,type AdaptiveObjective,type AdaptiveBudget,type AdaptiveOptions,type AdaptiveProfile} from './adaptive-policy.js';
-import {starterItem,starterTarget,starterFocus,starterIntroduced,starterProbeTargets,selectStarter,starterCheckReady} from './starter-adaptive.js';
+import {starterItem,starterTarget,starterProbeTargets,selectStarter,starterCheckReady} from './starter-adaptive.js';
 export const CAP=24;
 /** Probe observations must be valid first answers for every frozen slot. */
 function validProbeEvent(e:Event,mode:'first_look'|'check'):boolean{return e.mode===mode&&e.firstAttempt&&e.hintLevel===0&&['correct','incorrect','not_sure'].includes(e.outcome);}
@@ -47,9 +47,8 @@ export function introductionPending(run:Run){return run.introductions?.[run.intr
 function withIntroductions(s:Snapshot,r:Release,run:Run):Run{
  const current=item(r,run.plan[run.cursor]);
  if(r.starterLearning&&starterItem(current)){
-  const seen=starterIntroduced(s,r,eligibleObservations(s,r));
-  const successful=eligibleObservations(s,r).some(e=>e.targetId===current.targetId&&e.mode==='first_look'&&e.outcome==='correct');
-  const needs=current.kind==='recognition'&&!!r.introductions?.[current.targetId]&&!s.introducedTargets?.includes(current.targetId)&&!successful&&!eligibleObservations(s,r).some(e=>e.mode==='practice'&&e.targetId===current.targetId);
+  const successful=eligibleObservations(s,r).some(e=>e.targetId===current.targetId&&e.mode==='first_look'&&e.outcome==='correct'&&!e.hintLevel);
+  const needs=current.kind==='recognition'&&!!r.introductions?.[current.targetId]&&!s.introducedTargets?.includes(current.targetId)&&!successful&&!eligibleObservations(s,r).some(e=>e.mode==='practice'&&e.targetId===current.targetId&&r.items.some(q=>q.id===e.itemId&&q.version===e.itemVersion&&q.kind==='recognition'));
   return {...run,introductions:needs?[current.targetId]:[],introductionCursor:0};
  }
  if(r.learningPolicy==='context-v2'&&current.context){const t=current.targetId;const needed=r.introductions?.[t]&&!s.introducedTargets?.includes(t)?[t]:[];return {...run,introductions:needed,introductionCursor:0};}
@@ -97,8 +96,8 @@ function starterSlot(s:Snapshot,r:Release,seed:string,at:string,focus:Focus|unde
 function starterRun(s:Snapshot,r:Release,id:string,seed:string,at:string,availableAudio:readonly string[],focus:Focus|undefined,profile:AdaptiveProfile,budget:AdaptiveBudget):Snapshot|undefined{
  const obs=eligibleObservations(s,r);
  // A small optional first-look set for explicit word practice or the first starter visit.
- const freshStarter=!obs.some(e=>starterTarget(e.targetId));
- const probe=(focus==='recognition'||!focus&&freshStarter)?buildFirstLook(order(starterProbeTargets(s,r,obs),seed,t=>t.id),r,evidence(s,r),Math.min(3,budget.itemLimit)).map(q=>slot(q,seed)):[];
+ const freshStarter=!obs.some(e=>e.itemId.startsWith('s1-'));
+ const probe=(focus==='recognition'||!focus&&freshStarter)?buildFirstLook(order(starterProbeTargets(s,r,obs),seed,t=>t.id).sort((a,b)=>{const x=r.items.find(q=>q.bank==='probe'&&q.targetId===a.id),y=r.items.find(q=>q.bank==='probe'&&q.targetId===b.id);return x&&y?adaptiveRank(x,profile)-adaptiveRank(y,profile):0;}),r,evidence(s,r),Math.min(3,budget.itemLimit)).map(q=>slot(q,seed)):[];
  const p=probe.length?probe:(()=>{const q=starterSlot(s,r,seed,at,focus);return q?[q]:[];})();
  if(!p.length)return undefined;
  const run:Run={...fresh(id,seed,probe.length?'first_look':'practice',p,availableAudio),adaptiveBudget:budget,...(focus?{focus}:{}),...(probe.length?{probePlan:probe}:{})};
@@ -120,7 +119,7 @@ export function start(s:Snapshot,r:Release,id:string,seed:string,at='1970-01-01T
  }
  const ready={...r,items:r.items.filter(q=>available(q,availableAudio))};
  const relevant=new Set(ready.items.filter(q=>q.bank==='practice'&&focusMatch(q,focus)).flatMap(q=>q.targetIds??[q.targetId]));
- const probes=isContextPath(r,focus)?[]:buildFirstLook(order(r.targets.filter(t=>!focus||relevant.has(t.id)),seed,t=>t.id),ready,evidence(s,r)).map(q=>slot(q,seed));
+ const probes=isContextPath(r,focus)||r.starterLearning&&focus!=='listening'?[]:buildFirstLook(order(r.targets.filter(t=>!focus||relevant.has(t.id)),seed,t=>t.id),ready,evidence(s,r)).map(q=>slot(q,seed));
  const recommendation=isContextPath(r,focus)?(r.experiencePolicy==='practical-v2'?selectExperience(r,eligibleObservations(s,r),s.history,s.exposures,at,profile?.recent.length?q=>adaptiveRank(q,profile):undefined):selectPracticalJourney(r,eligibleObservations(s,r),s.history,at)):undefined;const journey=recommendation?.journey;
  if(r.starterLearning&&focus!=='listening'){
   const last=s.history.filter(x=>x.events.some(e=>e.mode==='practice')).at(-1);
@@ -129,6 +128,7 @@ export function start(s:Snapshot,r:Release,id:string,seed:string,at='1970-01-01T
    const p=profile??deriveAdaptiveProfile(r,eligibleObservations(s,r),at,'written'),b=budget??adaptiveBudget(p,null);
    const candidate=starterRun(s,r,id,seed,at,availableAudio,focus,p,b);
    if(candidate)return candidate;
+   if(focus)throw Error('No eligible local items for this focus');
   }
  }
  if(isContextPath(r,focus)&&!journey)throw Error('No suitable practical journey available');

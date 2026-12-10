@@ -13,16 +13,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "pairEligible": false
     },
     {
-      "id": "starter-003",
-      "isolated": true,
-      "pairEligible": false
-    },
-    {
-      "id": "starter-004",
-      "isolated": true,
-      "pairEligible": false
-    },
-    {
       "id": "starter-005",
       "isolated": true,
       "pairEligible": false
@@ -213,11 +203,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "pairEligible": false
     },
     {
-      "id": "starter-043",
-      "isolated": true,
-      "pairEligible": false
-    },
-    {
       "id": "starter-044",
       "isolated": true,
       "pairEligible": false
@@ -373,11 +358,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "pairEligible": false
     },
     {
-      "id": "starter-075",
-      "isolated": true,
-      "pairEligible": false
-    },
-    {
       "id": "starter-076",
       "isolated": false,
       "pairEligible": false
@@ -497,102 +477,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       ],
       "answer": 0,
       "explanation": "你 — you",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-probe-lex-003",
-      "version": "2",
-      "family": "s1-probe-lex-003",
-      "bank": "probe",
-      "kind": "recognition",
-      "targetId": "starter-003",
-      "targetIds": [
-        "starter-003"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "他",
-      "options": [
-        "he / him",
-        "I / me",
-        "she / her",
-        "we / us"
-      ],
-      "answer": 0,
-      "explanation": "他 — he / him",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-practice-lex-003",
-      "version": "2",
-      "family": "s1-practice-lex-003",
-      "bank": "practice",
-      "kind": "recognition",
-      "targetId": "starter-003",
-      "targetIds": [
-        "starter-003"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "他",
-      "options": [
-        "he / him",
-        "I / me",
-        "she / her",
-        "we / us"
-      ],
-      "answer": 0,
-      "explanation": "他 — he / him",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-probe-lex-004",
-      "version": "2",
-      "family": "s1-probe-lex-004",
-      "bank": "probe",
-      "kind": "recognition",
-      "targetId": "starter-004",
-      "targetIds": [
-        "starter-004"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "她",
-      "options": [
-        "she / her",
-        "you",
-        "he / him",
-        "we / us"
-      ],
-      "answer": 0,
-      "explanation": "她 — she / her",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-practice-lex-004",
-      "version": "2",
-      "family": "s1-practice-lex-004",
-      "bank": "practice",
-      "kind": "recognition",
-      "targetId": "starter-004",
-      "targetIds": [
-        "starter-004"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "她",
-      "options": [
-        "she / her",
-        "you",
-        "he / him",
-        "we / us"
-      ],
-      "answer": 0,
-      "explanation": "她 — she / her",
       "hints": [],
       "contextWords": []
     },
@@ -1073,54 +957,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       ],
       "answer": 0,
       "explanation": "买 — to buy",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-probe-lex-043",
-      "version": "2",
-      "family": "s1-probe-lex-043",
-      "bank": "probe",
-      "kind": "recognition",
-      "targetId": "starter-043",
-      "targetIds": [
-        "starter-043"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "听",
-      "options": [
-        "to listen",
-        "to say / speak",
-        "to write",
-        "to study / learn"
-      ],
-      "answer": 0,
-      "explanation": "听 — to listen",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-practice-lex-043",
-      "version": "2",
-      "family": "s1-practice-lex-043",
-      "bank": "practice",
-      "kind": "recognition",
-      "targetId": "starter-043",
-      "targetIds": [
-        "starter-043"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "听",
-      "options": [
-        "to listen",
-        "to say / speak",
-        "to write",
-        "to study / learn"
-      ],
-      "answer": 0,
-      "explanation": "听 — to listen",
       "hints": [],
       "contextWords": []
     },
@@ -2277,54 +2113,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "contextWords": []
     },
     {
-      "id": "s1-probe-lex-075",
-      "version": "2",
-      "family": "s1-probe-lex-075",
-      "bank": "probe",
-      "kind": "recognition",
-      "targetId": "starter-075",
-      "targetIds": [
-        "starter-075"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "书",
-      "options": [
-        "book",
-        "water",
-        "fruit",
-        "money"
-      ],
-      "answer": 0,
-      "explanation": "书 — book",
-      "hints": [],
-      "contextWords": []
-    },
-    {
-      "id": "s1-practice-lex-075",
-      "version": "2",
-      "family": "s1-practice-lex-075",
-      "bank": "practice",
-      "kind": "recognition",
-      "targetId": "starter-075",
-      "targetIds": [
-        "starter-075"
-      ],
-      "modality": "written",
-      "prompt": "Choose the meaning.",
-      "stimulus": "书",
-      "options": [
-        "book",
-        "water",
-        "fruit",
-        "money"
-      ],
-      "answer": 0,
-      "explanation": "书 — book",
-      "hints": [],
-      "contextWords": []
-    },
-    {
       "id": "s1-probe-lex-077",
       "version": "2",
       "family": "s1-probe-lex-077",
@@ -2489,9 +2277,9 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "family": "s1-practice-003",
       "bank": "practice",
       "kind": "sentence",
-      "targetId": "starter-003",
+      "targetId": "he",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-014",
         "starter-065"
       ],
@@ -2519,9 +2307,9 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "family": "s1-practice-004",
       "bank": "practice",
       "kind": "sentence",
-      "targetId": "starter-004",
+      "targetId": "she",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-016",
         "starter-062"
       ],
@@ -2645,7 +2433,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-002",
         "starter-042",
         "starter-008",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -2735,7 +2523,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-011",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-011",
         "starter-038",
         "starter-060"
@@ -2800,7 +2588,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-002",
         "starter-015",
         "starter-013",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -2830,7 +2618,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-014",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-014",
         "starter-063"
       ],
@@ -2951,7 +2739,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-018",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-054",
         "starter-018",
         "starter-041",
@@ -2984,7 +2772,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-019",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-041",
         "starter-019",
         "starter-072"
@@ -3081,7 +2869,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-022",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-022",
         "starter-040",
         "starter-067"
@@ -3146,7 +2934,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-024",
       "targetIds": [
         "starter-006",
-        "starter-075",
+        "book",
         "starter-024",
         "starter-077"
       ],
@@ -3181,7 +2969,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetIds": [
         "starter-001",
         "starter-025",
-        "starter-003",
+        "he",
         "starter-023",
         "starter-014",
         "starter-065"
@@ -3212,7 +3000,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-026",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-026",
         "starter-047"
       ],
@@ -3308,7 +3096,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-029",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-053",
         "starter-029",
         "starter-037"
@@ -3405,7 +3193,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetIds": [
         "starter-001",
         "starter-032",
-        "starter-003",
+        "he",
         "starter-020"
       ],
       "modality": "written",
@@ -3436,7 +3224,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-033",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-033",
         "starter-001"
       ],
@@ -3499,7 +3287,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-035",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-016",
         "starter-035",
         "starter-068"
@@ -3592,7 +3380,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-038",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-053",
         "starter-038",
         "starter-060"
@@ -3623,7 +3411,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-039",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-039",
         "starter-072"
       ],
@@ -3683,7 +3471,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-041",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-026",
         "starter-041",
         "starter-072"
@@ -3718,7 +3506,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-001",
         "starter-058",
         "starter-042",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -3744,11 +3532,11 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "family": "s1-practice-043",
       "bank": "practice",
       "kind": "sentence",
-      "targetId": "starter-043",
+      "targetId": "listen",
       "targetIds": [
         "starter-001",
         "starter-031",
-        "starter-043"
+        "listen"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -3811,9 +3599,9 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-045",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-045",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -3841,7 +3629,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-046",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-016",
         "starter-046",
         "starter-020"
@@ -3936,7 +3724,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-049",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-016",
         "starter-049",
         "starter-063"
@@ -4001,7 +3789,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-051",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-051",
         "starter-001",
         "starter-067"
@@ -4064,7 +3852,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-053",
       "targetIds": [
         "starter-053",
-        "starter-004",
+        "she",
         "starter-016",
         "starter-060"
       ],
@@ -4096,7 +3884,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-054",
       "targetIds": [
         "starter-054",
-        "starter-003",
+        "he",
         "starter-018",
         "starter-039",
         "starter-070"
@@ -4131,7 +3919,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-055",
         "starter-001",
         "starter-041",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -4160,7 +3948,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-056",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-056",
         "starter-016",
         "starter-061"
@@ -4223,7 +4011,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-058",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-058",
         "starter-038",
         "starter-060"
@@ -4256,7 +4044,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-059",
       "targetIds": [
         "starter-042",
-        "starter-075",
+        "book",
         "starter-020",
         "starter-059",
         "starter-001",
@@ -4323,7 +4111,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-061",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-055",
         "starter-036",
         "starter-061"
@@ -4416,7 +4204,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-064",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-016",
         "starter-060",
         "starter-049",
@@ -4513,7 +4301,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-067",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-026",
         "starter-040",
         "starter-067"
@@ -4607,7 +4395,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-070",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-016",
         "starter-048",
         "starter-070"
@@ -4639,7 +4427,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-071",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-026",
         "starter-039",
         "starter-071"
@@ -4734,7 +4522,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-074",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-018",
         "starter-015",
         "starter-074"
@@ -4763,13 +4551,13 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "family": "s1-practice-075",
       "bank": "practice",
       "kind": "sentence",
-      "targetId": "starter-075",
+      "targetId": "book",
       "targetIds": [
         "starter-006",
         "starter-014",
         "starter-002",
         "starter-020",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -4799,7 +4587,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-076",
       "targetIds": [
         "starter-006",
-        "starter-075",
+        "book",
         "starter-024",
         "starter-076"
       ],
@@ -4864,7 +4652,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-078",
       "targetIds": [
         "starter-006",
-        "starter-075",
+        "book",
         "starter-024",
         "starter-078"
       ],
@@ -5036,7 +4824,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "grammar",
       "targetId": "starter-018",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-054",
         "starter-018",
         "starter-041",
@@ -5069,7 +4857,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "construction",
       "targetId": "starter-018",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-054",
         "starter-018",
         "starter-041",
@@ -5121,7 +4909,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "grammar",
       "targetId": "starter-019",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-041",
         "starter-019",
         "starter-072"
@@ -5153,7 +4941,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "construction",
       "targetId": "starter-019",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-041",
         "starter-019",
         "starter-072"
@@ -5347,7 +5135,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "grammar",
       "targetId": "starter-026",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-026",
         "starter-047"
       ],
@@ -5378,7 +5166,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "construction",
       "targetId": "starter-026",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-026",
         "starter-047"
       ],
@@ -5491,7 +5279,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "grammar",
       "targetId": "starter-049",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-016",
         "starter-049",
         "starter-063"
@@ -5523,7 +5311,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "construction",
       "targetId": "starter-049",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-016",
         "starter-049",
         "starter-063"
@@ -5566,7 +5354,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-053",
       "targetIds": [
         "starter-053",
-        "starter-004",
+        "she",
         "starter-016",
         "starter-060"
       ],
@@ -5598,7 +5386,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-053",
       "targetIds": [
         "starter-053",
-        "starter-004",
+        "she",
         "starter-016",
         "starter-060"
       ],
@@ -5724,7 +5512,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-024",
       "targetIds": [
         "starter-006",
-        "starter-075",
+        "book",
         "starter-024",
         "starter-077"
       ],
@@ -5756,7 +5544,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetId": "starter-024",
       "targetIds": [
         "starter-006",
-        "starter-075",
+        "book",
         "starter-024",
         "starter-077"
       ],
@@ -5799,7 +5587,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "grammar",
       "targetId": "starter-022",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-022",
         "starter-040",
         "starter-067"
@@ -5831,7 +5619,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "construction",
       "targetId": "starter-022",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-022",
         "starter-040",
         "starter-067"
@@ -5930,9 +5718,9 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "family": "s1-check-003",
       "bank": "check",
       "kind": "sentence",
-      "targetId": "starter-003",
+      "targetId": "he",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-046"
       ],
       "modality": "written",
@@ -5959,9 +5747,9 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "family": "s1-check-004",
       "bank": "check",
       "kind": "sentence",
-      "targetId": "starter-004",
+      "targetId": "she",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-054",
         "starter-052",
         "starter-019",
@@ -5993,7 +5781,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-005",
         "starter-018",
         "starter-015",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -6105,7 +5893,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-009",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-016",
         "starter-050",
         "starter-009"
@@ -6136,7 +5924,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-010",
         "starter-051",
         "starter-002",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -6192,7 +5980,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
         "starter-026",
         "starter-041",
         "starter-012",
-        "starter-075"
+        "book"
       ],
       "modality": "written",
       "prompt": "What does this sentence mean?",
@@ -6281,7 +6069,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetIds": [
         "starter-061",
         "starter-015",
-        "starter-075",
+        "book",
         "starter-021"
       ],
       "modality": "written",
@@ -6422,7 +6210,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetIds": [
         "starter-065",
         "starter-020",
-        "starter-075",
+        "book",
         "starter-016",
         "starter-060"
       ],
@@ -6568,7 +6356,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-025",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-025",
         "starter-001",
         "starter-023",
@@ -6652,7 +6440,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-028",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-028",
         "starter-048",
         "starter-070"
@@ -6737,7 +6525,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-031",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-031",
         "starter-006",
         "starter-061"
@@ -6828,7 +6616,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "targetIds": [
         "starter-063",
         "starter-034",
-        "starter-003",
+        "he",
         "starter-020"
       ],
       "modality": "written",
@@ -6883,7 +6671,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-036",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-025",
         "starter-064",
         "starter-036",
@@ -6911,7 +6699,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-037",
       "targetIds": [
-        "starter-003",
+        "he",
         "starter-053",
         "starter-018",
         "starter-037"
@@ -6995,7 +6783,7 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "kind": "sentence",
       "targetId": "starter-040",
       "targetIds": [
-        "starter-004",
+        "she",
         "starter-054",
         "starter-040",
         "starter-019",
@@ -7015,6 +6803,170 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "hints": [],
       "constructionId": "completed-action",
       "contextWords": []
+    },
+    {
+      "id": "s1-practice-support-progress",
+      "version": "1",
+      "family": "s1-practice-support-progress",
+      "bank": "practice",
+      "kind": "sentence",
+      "targetId": "starter-040",
+      "targetIds": [
+        "he",
+        "starter-040",
+        "starter-068"
+      ],
+      "modality": "written",
+      "prompt": "What does this sentence mean?",
+      "stimulus": "他正在喝茶。",
+      "options": [
+        "He is drinking tea.",
+        "He is drinking water.",
+        "She is drinking tea.",
+        "He drank coffee."
+      ],
+      "answer": 0,
+      "explanation": "正在 makes the ongoing action explicit.",
+      "hints": [
+        "他 = he / him; 正在 = ongoing action marker; 喝 = to drink; 茶 = tea",
+        "正在 makes the ongoing action explicit.",
+        "He is drinking tea."
+      ],
+      "contextWords": [
+        "正在"
+      ]
+    },
+    {
+      "id": "s1-practice-support-classifier",
+      "version": "1",
+      "family": "s1-practice-support-classifier",
+      "bank": "practice",
+      "kind": "sentence",
+      "targetId": "starter-007",
+      "targetIds": [
+        "starter-007",
+        "starter-065",
+        "starter-016",
+        "starter-042",
+        "book"
+      ],
+      "modality": "written",
+      "prompt": "What does this sentence mean?",
+      "stimulus": "那个学生在看书。",
+      "options": [
+        "That student is reading a book.",
+        "This student is writing a book.",
+        "That teacher is reading a book.",
+        "That student is buying a book."
+      ],
+      "answer": 0,
+      "explanation": "那个 identifies that one; 看书 here means reading.",
+      "hints": [
+        "那 = that; 个 = general classifier; 学生 = student; 在 = to be at (location); 看 = to look at / watch; 书 = book",
+        "那个 identifies that one; 看书 here means reading.",
+        "That student is reading a book."
+      ],
+      "contextWords": [
+        "个"
+      ]
+    },
+    {
+      "id": "s1-practice-support-table",
+      "version": "1",
+      "family": "s1-practice-support-table",
+      "bank": "practice",
+      "kind": "sentence",
+      "targetId": "book",
+      "targetIds": [
+        "starter-015",
+        "book"
+      ],
+      "modality": "written",
+      "prompt": "What does this sentence mean?",
+      "stimulus": "桌子上有书。",
+      "options": [
+        "There are books on the table.",
+        "There are books under the table.",
+        "There is water on the table.",
+        "There are no books on the table."
+      ],
+      "answer": 0,
+      "explanation": "桌子上 means on the table; 有 states existence, without specifying the number of books.",
+      "hints": [
+        "桌子 = table; 上 = on / above; 有 = to have; 书 = book",
+        "桌子上 means on the table; 有 states existence, without specifying the number of books.",
+        "There are books on the table."
+      ],
+      "contextWords": [
+        "桌子",
+        "上"
+      ]
+    },
+    {
+      "id": "s1-practice-support-they",
+      "version": "1",
+      "family": "s1-practice-support-they",
+      "bank": "practice",
+      "kind": "sentence",
+      "targetId": "starter-068",
+      "targetIds": [
+        "starter-016",
+        "starter-060",
+        "starter-040",
+        "starter-068"
+      ],
+      "modality": "written",
+      "prompt": "What does this sentence mean?",
+      "stimulus": "他们在家喝茶。",
+      "options": [
+        "They drink tea at home.",
+        "We drink tea at home.",
+        "They drink coffee at home.",
+        "They drink tea at school."
+      ],
+      "answer": 0,
+      "explanation": "他们 means they; 在家 locates the action.",
+      "hints": [
+        "他们 = they; 在 = to be at (location); 家 = home; 喝 = to drink; 茶 = tea",
+        "他们 means they; 在家 locates the action.",
+        "They drink tea at home."
+      ],
+      "contextWords": [
+        "他们"
+      ]
+    },
+    {
+      "id": "s1-practice-support-where",
+      "version": "1",
+      "family": "s1-practice-support-where",
+      "bank": "practice",
+      "kind": "sentence",
+      "targetId": "starter-047",
+      "targetIds": [
+        "starter-002",
+        "starter-016",
+        "starter-047"
+      ],
+      "modality": "written",
+      "prompt": "What does this sentence mean?",
+      "stimulus": "你在哪里学中文？",
+      "options": [
+        "Where do you study Chinese?",
+        "What do you study?",
+        "When do you study Chinese?",
+        "Who studies Chinese?"
+      ],
+      "answer": 0,
+      "explanation": "在哪里 asks at which place.",
+      "hints": [
+        "你 = you; 在 = to be at (location); 哪里 = where; 学 = to study / learn; 中文 = Chinese language",
+        "在哪里 asks at which place.",
+        "Where do you study Chinese?"
+      ],
+      "contextWords": [
+        "哪里",
+        "中文"
+      ]
     }
   ],
   "introductions": {
@@ -7031,20 +6983,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "meaning": "you",
       "example": "你喝茶吗？",
       "translation": "Do you drink tea?"
-    },
-    "starter-003": {
-      "hanzi": "他",
-      "pinyin": "tā",
-      "meaning": "he / him",
-      "example": "他在学校。",
-      "translation": "He is at school."
-    },
-    "starter-004": {
-      "hanzi": "她",
-      "pinyin": "tā",
-      "meaning": "she / her",
-      "example": "她喜欢看书。",
-      "translation": "She likes reading books."
     },
     "starter-005": {
       "hanzi": "我们",
@@ -7312,13 +7250,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "example": "他在看书。",
       "translation": "He is reading a book."
     },
-    "starter-043": {
-      "hanzi": "听",
-      "pinyin": "tīng",
-      "meaning": "to listen",
-      "example": "她在听老师说话。",
-      "translation": "She is listening to the teacher speak."
-    },
     "starter-044": {
       "hanzi": "说",
       "pinyin": "shuō",
@@ -7535,13 +7466,6 @@ export const adaptiveStarterBank:Pick<Release,'targets'|'items'|'introductions'>
       "meaning": "money",
       "example": "我没有带钱。",
       "translation": "I didn't bring any money."
-    },
-    "starter-075": {
-      "hanzi": "书",
-      "pinyin": "shū",
-      "meaning": "book",
-      "example": "你的书在这里。",
-      "translation": "Your book is here."
     },
     "starter-076": {
       "hanzi": "好",
