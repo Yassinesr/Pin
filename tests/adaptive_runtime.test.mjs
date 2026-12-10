@@ -1,0 +1,47 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {experienceRelease as r} from '../build/packages/learning-engine/contextual-release.js';
+import {initial,start,draft,draftTiles,confirm,next,item,closeReview} from '../build/packages/learning-engine/session.js';
+import {validateSnapshot} from '../build/packages/local-storage/backup.js';
+const at='2026-12-10T12:00:00Z';
+function answer(s,id,answerCorrect=true){
+ const p=s.run.plan[s.run.cursor],q=item(r,p);
+ s=q.kind==='construction'&&answerCorrect?draftTiles(s,r,[...q.acceptedOrders[0]]):draft(s,answerCorrect?p.options.indexOf(q.answer):'not_sure');
+ s=confirm(s,r,id,at);validateSnapshot(s,r);
+ return validateSnapshot(next(s,r,at),r);
+}
+test('time budget is used by actual session runtime and survives backup validation',()=>{
+ let s=start(initial(r),r,'r','seed',at,[],undefined,{availableMinutes:1});
+ assert.equal(s.run.adaptiveBudget.itemLimit,1);
+ s=validateSnapshot(s,r);
+ s=answer(s,'e');
+ assert.equal(s.run.stage,'review');assert.equal(s.run.adaptiveStop,'practice-budget');
+ assert.equal(s.run.early,true);assert.equal(s.run.events.length,1);
+ assert.equal(closeReview(s).history[0].adaptiveBudget.itemLimit,1);
+});
+test('unbounded practice keeps the existing journey closure and guidance',()=>{
+ let s=start(initial(r),r,'r','seed',at,[],undefined,{});
+ const opening=s.run.journeyId;
+ s=answer(s,'e1');assert.equal(s.run.stage,'practice');
+ s=answer(s,'e2');assert.equal(s.run.stage,'review');
+ assert.equal(s.run.journeyId,opening);assert.equal(s.run.events.length,2);
+ assert.equal(s.run.adaptiveStop,undefined);
+});
+test('legacy sessions and new sessions without adaptation retain existing semantics',()=>{
+ const s=start(initial(r),r,'r','seed',at);
+ assert.equal(s.run.adaptiveBudget,undefined);
+ assert.equal(validateSnapshot(s,r).run.stage,'practice');
+});
+
+test('adaptive support never automatically reveals an otherwise unaided final application',()=>{
+ let s=start(initial(r),r,'r','seed',at,[],undefined,{});
+ s=answer(s,'e1',false);assert.equal(s.run.stage,'practice');assert.ok(s.run.hint>0);
+ s=answer(s,'e2');assert.equal(s.run.stage,'practice');assert.equal(s.run.hint,0);
+ s=answer(s,'e3');assert.equal(s.run.stage,'review');assert.equal(s.run.events.length,3);
+});
+
+test('adaptive saved plans reject invalid practice budgets',()=>{
+ const s=start(initial(r),r,'budget-validation','seed',at,[],undefined,{availableMinutes:1});
+ assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveBudget:{...s.run.adaptiveBudget,itemLimit:25}}},r));
+ assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveStop:'practice-budget'}},r));
+});
