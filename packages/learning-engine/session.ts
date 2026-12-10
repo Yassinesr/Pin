@@ -71,12 +71,30 @@ function planPractice(s:Snapshot,r:Release,seed:string,remaining:number,at:strin
 }
 function currentExposure(s:Snapshot,r:Release):Snapshot{const run=s.run;if(!run||introductionPending(run)||!['first_look','practice','check'].includes(run.stage)||!run.plan[run.cursor])return s;const f=item(r,run.plan[run.cursor]).family;return s.exposures.includes(f)?s:{...s,exposures:[...s.exposures,f]};}
 function replace(s:Snapshot,r:Release,run:Run):Snapshot{return currentExposure({...s,run},r);}
+/** Short due-word review in the everyday path. Never creates new probes or mixes audio
+ * into a written recommendation. Only already eligible, actually due cards participate. */
+function dueEverydayReview(s:Snapshot,r:Release,seed:string,at:string,limit:number):Slot[]{
+ const allowed=eligible(s,r),deck=cards(s,r),now=Date.parse(at);
+ const candidates=order(r.items.filter(q=>q.bank==='practice'&&q.kind==='recognition'&&q.modality==='written'&&eligibleItem(q,allowed)&&deck.has(cardKey(q))&&Date.parse(deck.get(cardKey(q))!.dueAt)<=now),seed,q=>q.id)
+  .sort((a,b)=>Date.parse(deck.get(cardKey(a))!.dueAt)-Date.parse(deck.get(cardKey(b))!.dueAt));
+ const picked:Item[]=[],keys=new Set<string>();
+ for(const q of candidates){if(picked.length>=Math.min(4,limit))break;if(keys.has(cardKey(q))||clash(picked.at(-1),q))continue;keys.add(cardKey(q));picked.push(q);}
+ return picked.map(q=>slot(q,seed));
+}
 function practiceObjective(s:Snapshot,r:Release,run:Run,profile:AdaptiveProfile,at:string):AdaptiveObjective{const q=item(r,run.plan[0]);const card=q.kind==='recognition'?cards(s,r).get(cardKey(q)):undefined;return makeAdaptiveObjective(q,profile,!!card&&Date.parse(card.dueAt)<=Date.parse(at),run.journeyReason);}
 function fresh(id:string,seed:string,stage:Stage,plan:Slot[],availableAudio:readonly string[]):Run{return {id,seed,stage,plan,cursor:0,events:[],probeComplete:false,feedback:false,hint:0,draft:null,early:false,guards:0,guardAt:0,heard:false,replays:0,availableAudio:[...availableAudio],schedulerVersion:fsrsScheduler.version};}
 export function start(s:Snapshot,r:Release,id:string,seed:string,at='1970-01-01T00:00:00Z',availableAudio:readonly string[]=[],focus?:Focus,adaptive?:AdaptiveOptions):Snapshot{if(s.reconstruct?.active)throw Error('Complete or end character practice before changing the learning activity');validateRelease(r,true);validTime(at);const compat=validateCompatibility(s,r);if(!compat.compatible)throw Error(compat.reason!);if(s.run)return s;
  if(!id||s.history.some(x=>x.id===id))throw Error('Duplicate session');
  const profile=adaptive?deriveAdaptiveProfile(r,eligibleObservations(s,r),at,focus==='listening'?'audio':'written'):undefined;
  const budget=profile?adaptiveBudget(profile,adaptive?.availableMinutes??null):undefined;
+ // The everyday journey used to bypass due retrieval entirely. Preserve the explicit
+ // focus path and all assessment gates; offer a short due review only when it exists.
+ if(profile&&budget&&!focus&&isContextPath(r,focus)){
+  const plan=dueEverydayReview(s,r,seed,at,budget.itemLimit);
+  if(plan.length){const run:Run={...fresh(id,seed,'practice',plan,availableAudio),focus:'recognition',adaptiveBudget:{...budget,itemLimit:Math.min(budget.itemLimit,plan.length)}};
+   return replace(s,r,{...run,adaptiveObjective:practiceObjective(s,r,run,profile,at)});
+  }
+ }
  const ready={...r,items:r.items.filter(q=>available(q,availableAudio))};
  const relevant=new Set(ready.items.filter(q=>q.bank==='practice'&&focusMatch(q,focus)).flatMap(q=>q.targetIds??[q.targetId]));
  const probes=isContextPath(r,focus)?[]:buildFirstLook(order(r.targets.filter(t=>!focus||relevant.has(t.id)),seed,t=>t.id),ready,evidence(s,r)).map(q=>slot(q,seed));
