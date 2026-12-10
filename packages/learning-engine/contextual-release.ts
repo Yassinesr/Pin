@@ -1,5 +1,6 @@
 // Original, unreviewed context-runtime fixture. Choices individually authored.
 import {experienceItems} from './experience-content.js';
+import {practicalExpansion} from './practical-expansion.generated.js';
 import {identityRelease,type Release,type Item} from './content.js';
 const contextualItems: readonly Item[] = [
   {
@@ -971,3 +972,12 @@ export const contextualRelease:Release={...identityRelease,lineageId:'local-cont
 
 // Additive catalog: every previous item and version remains unchanged.
 export const experienceRelease:Release={...contextualRelease,experiencePolicy:'practical-v2',items:[...contextualRelease.items,...experienceItems]};
+
+/** Separate opt-in local development lineage: no migration or release approval. */
+export const expandedPracticalRelease:Release={
+ ...experienceRelease,id:'local-practical-expansion-draft-1',lineageId:'local-practical-expansion',lineageVersion:1,compatibleFrom:1,status:'draft',
+ targets:[...experienceRelease.targets,...practicalExpansion.targets],
+ vocabulary:{...experienceRelease.vocabulary,...practicalExpansion.vocabulary},
+ items:[...experienceRelease.items,...practicalExpansion.items],
+ journeys:practicalExpansion.journeys
+};
