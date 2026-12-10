@@ -8,13 +8,13 @@ html=(P/'apps/web/index.html').read_text(encoding='utf-8').replace('<link rel="m
 url='http://pin.test/apps/web/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True)
-    for dev in [False,True]:
+    for dev,profile,expected in [(False,None,'local-corpus-informed-draft-1'),(True,'expanded','local-corpus-informed-draft-1'),(True,'legacy-expanded','local-practical-expansion-draft-1')]:
         pg=browser.new_page(viewport={'width':320,'height':844},service_workers='block');pg.set_default_timeout(8000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         body=html.replace('</head>','<meta name="pin-dev" content="1"></head>') if dev else html
         pg.route('http://pin.test/**',lambda route:route.fulfill(status=200,content_type='text/html',body=body))
-        pg.goto(url+('?profile=expanded' if dev else ''))
-        assert pg.evaluate("new URLSearchParams(location.search).get('profile')")==('expanded' if dev else None)
+        pg.goto(url+('?profile='+profile if profile else ''))
+        assert pg.evaluate("new URLSearchParams(location.search).get('profile')")==profile
         assert pg.locator('meta[name=pin-dev]').count()==int(dev)
         pg.add_script_tag(content=script,type='module')
         pg.locator('[data-action=start]').wait_for()
@@ -23,8 +23,8 @@ with sync_playwright() as pw:
         def wait(expr):pg.wait_for_function(expr)
         def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert pg.locator('main .eyebrow').text_content().strip()=='Today'
-        assert snap()['catalogId']==('local-practical-expansion-draft-1' if dev else 'local-corpus-informed-draft-1')
-        if not dev:
+        assert snap()['catalogId']==expected
+        if expected=='local-corpus-informed-draft-1':
             click('go-proof');pg.locator('#word-search').fill('因为');pg.locator('.word-entry:visible summary').click()
             assert 'can answer a why question' in pg.locator('.word-entry:visible .usage-note').inner_text()
             click('go-today');pg.locator('[data-action=start]').wait_for()
