@@ -16,6 +16,17 @@ with tempfile.TemporaryDirectory() as td:
                 def snap():return pg.evaluate('window.__snapshot')
                 def wait(predicate):pg.wait_for_function(predicate)
                 def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                def introductions():
+                    # Adaptive planning may introduce fewer than all four probed words.
+                    run=snap()['run'];planned=run.get('introductions',[]);cursor=run.get('introductionCursor',0)
+                    previous=set(snap().get('introducedTargets',[]));base=len(run['events'])
+                    assert len(planned)==len(set(planned))
+                    for i in range(cursor,len(planned)):
+                        click('intro-next');wait(f'window.__snapshot.run.introductionCursor==={i+1}')
+                        assert len(snap()['run']['events'])==base;overflow()
+                    assert set(snap().get('introducedTargets',[]))==previous.union(planned[cursor:])
+                    assert pg.locator('[data-action=intro-next]').count()==0
+                    return len(planned)-cursor
                 pg.locator('[data-action=start]').wait_for();overflow()
                 if theme=='dark':click('go-settings');click('theme');wait("document.documentElement.dataset.theme==='dark'");click('go-today')
                 assert 'Written first look' in pg.locator('main').inner_text()
@@ -30,18 +41,22 @@ with tempfile.TemporaryDirectory() as td:
                     pg.locator('label').last.click();wait("!document.querySelector('[data-action=confirm]').disabled");assert len(snap()['run']['events'])==i;click('confirm');wait(f'window.__snapshot.run.events.length==={i+1}');assert snap()['run']['events'][-1]['outcome']=='not_sure';assert pg.locator('#feedback').count()==0
                 pg.locator('[data-action=next]').wait_for();click('next');pg.locator('[data-action=intro-next]').wait_for();assert len(snap()['run']['events'])==4
                 if width==390:pg.screenshot(path=str(P/f'{theme}_intro.png'))
-                for i in range(4):
-                    click('intro-next');wait(f"window.__snapshot.run.introductionCursor==={i+1}");assert len(snap()['run']['events'])==4;overflow()
-                pg.locator('input[name=answer]').first.wait_for();assert len(snap()['introducedTargets'])==4
+                initial_plan=snap()['run'];assert initial_plan['adaptiveBudget']['itemLimit']==4
+                assert 1<=len(initial_plan['introductions'])<=4
+                assert introductions()>=1
+                pg.locator('input[name=answer]').first.wait_for()
                 pg.locator('input[name=answer]').first.focus();pg.keyboard.press('ArrowDown');wait("!document.querySelector('[data-action=confirm]').disabled");assert pg.evaluate('document.activeElement.name')=='answer'
                 pg.locator('label').last.click();wait("window.__snapshot.run.draft==='not_sure' && !document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('#feedback').wait_for();assert "Here's the answer" in pg.locator('#feedback').inner_text();assert pg.locator('#feedback').get_attribute('class')=='neutral';assert pg.locator('label.good').count()==1;assert pg.locator('label.bad').count()==0;assert pg.evaluate("document.activeElement.id==='feedback'");overflow()
                 click('finish');pg.locator('[data-action=weekly-skip]').wait_for();click('weekly-skip');pg.locator('[data-action=close]').wait_for();click('close');pg.locator('[data-action=start]').wait_for();assert len(snap()['completedPracticeDates'])==1
-                click('go-explore');click('focus-sentence');pg.locator('[data-action=reveal]').wait_for();assert 'Reveal words' in pg.locator('[data-action=reveal]').inner_text()
-                for step,name in enumerate(['Words','Structure','Meaning'],1):
-                    click('reveal');wait(f"document.querySelectorAll('.cue').length==={step}");assert name in pg.locator('.cue').last.inner_text();overflow()
+                click('go-explore');click('focus-sentence');pg.wait_for_function("window.__snapshot.run?.focus==='sentence'");introductions()
+                pg.locator('[data-action=reveal]').wait_for();initial_hint=snap()['run']['hint'];assert 0<=initial_hint<3
+                names=['Words','Structure','Meaning'];assert pg.locator('.cue').count()==initial_hint
+                assert ['Reveal words','Reveal structure','Reveal meaning'][initial_hint] in pg.locator('[data-action=reveal]').inner_text()
+                for step in range(initial_hint+1,4):
+                    click('reveal');wait(f"document.querySelectorAll('.cue').length==={step}");assert names[step-1] in pg.locator('.cue').last.inner_text();overflow()
                 if width==390:pg.screenshot(path=str(P/f'{theme}_reveal.png'))
                 pg.locator('label').last.click();wait("!document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('#feedback').wait_for();assert snap()['run']['events'][-1]['hintLevel']==3;click('finish');click('close');pg.locator('[data-action=start]').wait_for()
-                click('go-explore');click('focus-construction');pg.locator('.tile-builder').wait_for();base=len(snap()['run']['events']);q=pg.locator('.tile-row').last.locator('button').all_text_contents();words=['她','今天','没','看','书'] if '她' in q else ['他','昨天','没','听','音乐']
+                click('go-explore');click('focus-construction');pg.wait_for_function("window.__snapshot.run?.focus==='construction'");introductions();pg.locator('.tile-builder').wait_for();base=len(snap()['run']['events']);q=pg.locator('.tile-row').last.locator('button').all_text_contents();words=['她','今天','没','看','书'] if '她' in q else ['他','昨天','没','听','音乐']
                 for j,word in enumerate(words):
                     pg.locator('.tile-row').last.get_by_role('button',name=word,exact=True).click();wait(f'window.__snapshot.run.draft.length==={j+1}');assert len(snap()['run']['events'])==base
                 overflow()
