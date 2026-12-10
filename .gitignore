@@ -22,3 +22,7 @@ _tools/__pycache__/
 
 # Hill Climb execution state
 .climb/
+
+# Local worktrees (never commit nested Git links)
+.worktrees/
+.claude/worktrees/
