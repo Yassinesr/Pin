@@ -1,0 +1,720 @@
+[
+  {
+    "id": "get-a-drink",
+    "traces": [
+      {
+        "opening": "correct",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-you-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-you-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-you-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-i-drink-water",
+          "v2-you-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-i-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-i-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-i-drink-water",
+          "v2-you-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-i-drink-water",
+          "v2-you-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-journey-water-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-request--beverage-water",
+          "v2-drink-water",
+          "v2-journey-water-close"
+        ]
+      }
+    ],
+    "duplicateAcrossRoutes": [
+      "v2-you-drink-water"
+    ],
+    "status": "no-repeat-in-legacy-paths"
+  },
+  {
+    "id": "friendly-encounter",
+    "traces": [
+      {
+        "opening": "correct",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-agreement",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-agreement",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-agreement",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-agreement",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-agreement",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-greeting",
+          "v2-thanks",
+          "v2-journey-social-close"
+        ]
+      }
+    ],
+    "duplicateAcrossRoutes": [
+      "v2-thanks"
+    ],
+    "status": "no-repeat-in-legacy-paths"
+  },
+  {
+    "id": "choose-a-drink",
+    "traces": [
+      {
+        "opening": "correct",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-request--beverage-coffee",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-request--beverage-coffee",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-request--beverage-coffee",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-request--beverage-tea",
+          "v2-request--beverage-coffee",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-request--beverage-tea",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-request--beverage-tea",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-request--beverage-tea",
+          "v2-request--beverage-coffee",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-request--beverage-tea",
+          "v2-request--beverage-coffee",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-preference-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-preference--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-preference-close"
+        ]
+      }
+    ],
+    "duplicateAcrossRoutes": [
+      "v2-request--beverage-coffee"
+    ],
+    "status": "no-repeat-in-legacy-paths"
+  },
+  {
+    "id": "explain-a-choice",
+    "traces": [
+      {
+        "opening": "correct",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "correct",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-reason",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-reason-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "v2-decline--beverage-water",
+          "v2-negative-preference--beverage-water",
+          "v2-journey-reason-close"
+        ]
+      }
+    ],
+    "duplicateAcrossRoutes": [
+      "v2-reason"
+    ],
+    "status": "no-repeat-in-legacy-paths"
+  },
+  {
+    "id": "life-reason-friend",
+    "traces": [
+      {
+        "opening": "correct",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-friend-open",
+          "life-reason-friend-help",
+          "life-reason-friend-close"
+        ]
+      }
+    ],
+    "duplicateAcrossRoutes": [],
+    "status": "no-repeat-in-legacy-paths"
+  },
+  {
+    "id": "life-reason-cafe",
+    "traces": [
+      {
+        "opening": "correct",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "correct",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "assisted",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "incorrect",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "correct",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "incorrect",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      },
+      {
+        "opening": "not_sure",
+        "supportOutcome": "not_sure",
+        "sequence": [
+          "life-reason-cafe-open",
+          "life-reason-cafe-help",
+          "life-reason-cafe-close"
+        ]
+      }
+    ],
+    "duplicateAcrossRoutes": [],
+    "status": "no-repeat-in-legacy-paths"
+  }
+]
