@@ -1,0 +1,21 @@
+// Compile the draft source and full transitive review queue, never publish content.
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {compileContexts} from './context_core.mjs';
+import {refineBank} from './context_refined.mjs';
+import {refinedQueue,checkRefinedReviews} from './context_refined_review.mjs';
+import {validateReviews} from './context_review.mjs';
+import {practicalPack,taskReviewQueue,generatedModule} from './practical_expansion.mjs';
+const root=new URL('../',import.meta.url);
+const read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
+const args=process.argv.slice(2);if(args.length!==0&&(args.length!==2||args[0]!=='--reviews'))throw Error('Usage: node scripts/compile_practical_expansion.mjs [--reviews path.json]');
+const source=read('content/practical_expansion_source.json'),spec=read('content/practical_expansion_tasks.json');
+const bank=refineBank(source,compileContexts(source)),pack=practicalPack(source,bank,spec);
+const hash=s=>createHash('sha256').update(s).digest('hex');
+const queue=taskReviewQueue(source,bank,spec,pack,refinedQueue(source,bank,hash),hash);
+const report=checkRefinedReviews(queue,args.length?JSON.parse(readFileSync(args[1],'utf8')):[],validateReviews);
+const out=new URL('build/practical-expansion/',root);mkdirSync(out,{recursive:true});
+for(const [name,data] of Object.entries({contexts_draft:bank,review_queue:queue,review_report:report,runtime_draft:pack}))writeFileSync(new URL(name+'.json',out),JSON.stringify(data,null,2)+'\n');
+const generated=generatedModule(pack),path=new URL('packages/learning-engine/practical-expansion.generated.ts',root);
+if(readFileSync(path,'utf8').replace(/\r\n/g,'\n')!==generated)throw Error('Generated draft runtime differs from authored source; regenerate explicitly and review versions before committing.');
+console.log('Draft only:',bank.contexts.length,'contexts;',pack.items.length,'practice tasks;',pack.journeys.length,'journeys;',JSON.stringify(report.counts));
