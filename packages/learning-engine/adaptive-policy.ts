@@ -2,6 +2,8 @@
 // These are provisional practice-planning signals, NOT mastery, placement or independent assessment.
 import type {Item,Release} from './content.js';
 import type {Event,Slot} from './session.js';
+import {projectLearner,skillIdentity,skillKey,type SkillRow} from './learner-intelligence.js';
+import type {JourneyReason} from './adaptive-journeys.js';
 export type AdaptiveLevel='discover'|'consolidate'|'steady'|'stretch';
 export type AdaptiveModality='written'|'audio';
 export interface AdaptiveBudget {
@@ -17,6 +19,7 @@ export interface AdaptiveProfile {
  readonly level:AdaptiveLevel;
  readonly modality:AdaptiveModality;
  readonly recent:readonly Event[];
+ readonly skills:ReadonlyMap<string,SkillRow>;
  readonly familiarCharacters:ReadonlySet<string>;
  readonly familiarSenses:ReadonlySet<string>;
  readonly familiarGrammar:ReadonlySet<string>;
@@ -65,7 +68,8 @@ export function deriveAdaptiveProfile(r:Release,observations:readonly Event[],at
  gaps.sort((a,b)=>a-b);
  // Response intervals include feedback time and cannot measure fatigue or active study.
  const secondsPerItem=gaps.length>=4?Math.max(15,Math.min(120,Math.round(gaps[Math.floor(gaps.length/2)]))):45;
- return {level,modality,recent,familiarCharacters,familiarSenses,familiarGrammar,secondsPerItem};
+ const skills=new Map(projectLearner(r,valid).skills.map(row=>[skillKey(row),row]));
+ return {level,modality,recent,skills,familiarCharacters,familiarSenses,familiarGrammar,secondsPerItem};
 }
 export function adaptiveBudget(profile:AdaptiveProfile,minutes:number|null=null):AdaptiveBudget {
  if(!validStudyMinutes(minutes))throw Error('Invalid practice time preference');
@@ -94,6 +98,39 @@ export function adaptiveRank(q:Item,p:AdaptiveProfile):number {
  const target={discover:4,consolidate:4,steady:8,stretch:16}[p.level];
  const allowance={discover:2,consolidate:1,steady:3,stretch:5}[p.level];
  return 100*noveltyOverflow(q,p)+Math.abs(b.length-target)+3*Math.max(0,b.unfamiliarCharacters-allowance)+4*Math.max(0,b.unfamiliarSenses-(p.level==='stretch'?3:1))+4*b.unfamiliarGrammar;
+}
+export type ObjectiveKind='discover'|'repair'|'review'|'transfer'|'practice';
+export interface AdaptiveObjective {version:1;kind:ObjectiveKind;itemId:string;itemVersion:string;modality:AdaptiveModality}
+export const objectiveText:Readonly<Record<ObjectiveKind,string>>={
+ discover:'Explore a meaning you have not demonstrated here yet.',
+ repair:'Work through language that has been uncertain or difficult.',
+ review:'Revisit a word that is due for practice.',
+ transfer:'Try a meaning in another context.',
+ practice:'Practice something you have encountered before.'
+};
+export function objectiveKind(q:Item,p:AdaptiveProfile,due=false,journeyReason?:JourneyReason):ObjectiveKind{
+ if(due&&q.kind==='recognition')return 'review';
+ if(journeyReason==='unfinished'||journeyReason==='revisit-with-support')return 'repair';
+ if(journeyReason==='connected-discovery'||journeyReason==='revisit-familiar')return 'transfer';
+ const skill=p.skills.get(skillKey(skillIdentity(q)));
+ if(!skill)return 'discover';
+ if(skill.state!=='observed')return 'repair';
+ return q.kind!=='recognition'&&!skill.families.includes(q.family)?'transfer':'practice';
+}
+export function makeAdaptiveObjective(q:Item,p:AdaptiveProfile,due=false,journeyReason?:JourneyReason):AdaptiveObjective{
+ return {version:1,kind:objectiveKind(q,p,due,journeyReason),itemId:q.id,itemVersion:q.version,modality:q.modality};
+}
+export function validAdaptiveObjective(value:unknown,q:Item):value is AdaptiveObjective{
+ if(!value||typeof value!=='object')return false;
+ const o=value as AdaptiveObjective;
+ return o.version===1&&Object.hasOwn(objectiveText,o.kind)&&o.itemId===q.id&&o.itemVersion===q.version&&o.modality===q.modality&&q.bank==='practice'&&(o.kind!=='review'||q.kind==='recognition');
+}
+/** Skill-specific preference is weaker than an excessive novelty penalty and cannot
+ * displace due review, unavailable material, frozen probes or reserved transfer slots. */
+export function adaptivePreference(q:Item,p:AdaptiveProfile):number{
+ if(q.modality!==p.modality)return adaptiveRank(q,p);
+ const priority:Record<ObjectiveKind,number>={repair:0,review:0,transfer:1,discover:2,practice:3};
+ return adaptiveRank(q,p)+6*priority[objectiveKind(q,p)];
 }
 export function adaptiveHint(q:Item,p:AdaptiveProfile,minimum:0|1|2|3=0):0|1|2|3 {
  // Never attach pre-reveal to recognition or audio; existing journey minimum remains authoritative.
@@ -130,11 +167,11 @@ export function chooseAdaptiveNext(plan:readonly Slot[],cursor:number,lookup:(sl
  if(!slot||slot.transfer||slot.guard)return plan;
  const first=lookup(slot);
  if(first.bank!=='practice'||first.modality!=='written'||first.modality!==profile.modality||!['sentence','grammar','construction'].includes(first.kind??''))return plan;
- const rank=adaptiveRank(first,profile);let bestRank=rank,best:readonly Slot[]=plan;
+ const rank=adaptivePreference(first,profile);let bestRank=rank,best:readonly Slot[]=plan;
  for(let j=next+1;j<plan.length;j++){
   const candidate=plan[j],q=lookup(candidate);
   if(candidate.transfer||candidate.guard||q.bank!==first.bank||q.modality!==first.modality||q.kind!==first.kind)continue;
-  const score=adaptiveRank(q,profile);if(score>=bestRank)continue;
+  const score=adaptivePreference(q,profile);if(score>=bestRank)continue;
   const swapped=[...plan];[swapped[next],swapped[j]]=[swapped[j],swapped[next]];
   const boundaries=new Set([next,next+1,j,j+1]);
   if([...boundaries].some(k=>k>0&&k<swapped.length&&clashes(lookup(swapped[k-1]),lookup(swapped[k]))))continue;

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveAdaptiveProfile,adaptiveBudget,contextualBurden,adaptiveRank,adaptiveHint,practiceBudgetReached,validAdaptiveBudget,reviseAdaptiveBudget,noveltyBudget,noveltyOverflow,chooseAdaptiveNext} from '../build/packages/learning-engine/adaptive-policy.js';
+import {deriveAdaptiveProfile,adaptiveBudget,contextualBurden,adaptiveRank,adaptiveHint,practiceBudgetReached,validAdaptiveBudget,reviseAdaptiveBudget,noveltyBudget,noveltyOverflow,chooseAdaptiveNext,objectiveKind,makeAdaptiveObjective,validAdaptiveObjective,adaptivePreference} from '../build/packages/learning-engine/adaptive-policy.js';
 
 const at='2026-12-10T12:00:00Z';
 const makeItem=(id,stimulus,targetId=id,modality='written')=>({id,version:'1',family:id,bank:'practice',targetId,modality,kind:'sentence',stimulus,hints:['word','structure','meaning']});
@@ -80,4 +80,27 @@ test('next-item selection adapts length without moving due recognition, transfer
  assert.equal(chooseAdaptiveNext(plan,0,lookup,cold,(a,b)=>a.id===other[0].id&&b.id===short.id||clash(a,b)),plan);
  const protectedPlan=[plan[0],{...plan[1],guard:true},...plan.slice(2)];
  assert.equal(chooseAdaptiveNext(protectedPlan,0,lookup,cold,clash),protectedPlan);
+});
+
+test('direct skills, not broad proficiency or constituent exposure, choose the learning objective',()=>{
+ const word={...makeItem('word','水','drink'),kind:'recognition',hints:[]};
+ const spoken={...word,id:'spoken',family:'spoken',modality:'audio'};
+ const grammar={...makeItem('grammar','没喝水','drink'),kind:'grammar',constructionId:'negation'};
+ const context={...short,context:{required:['drink'],characters:['我','喝','水'],grammar:['negation'],group:'drink-request',intent:'request'}};
+ const variant={...context,id:'variant',family:'variant'};
+ const rel={items:[word,spoken,grammar,context,variant,...other]};
+ const observed=deriveAdaptiveProfile(rel,[...other.map((q,i)=>event(q,i)),event(context,9),event(word,10,'not_sure')],at);
+ assert.equal(objectiveKind(word,observed),'repair');
+ assert.equal(objectiveKind(word,observed,true),'review');
+ assert.equal(objectiveKind(grammar,observed),'discover');
+ assert.equal(objectiveKind(variant,observed),'transfer');
+ assert.equal(objectiveKind(context,observed),'practice');
+ assert.equal(objectiveKind(spoken,deriveAdaptiveProfile(rel,[event(word,1)],at,'audio')),'discover');
+ const objective=makeAdaptiveObjective(word,observed);
+ assert.equal(validAdaptiveObjective(objective,word),true);
+ assert.equal(validAdaptiveObjective({...objective,itemId:'forged'},word),false);
+ assert.equal(validAdaptiveObjective({...objective,kind:'review'},context),false);
+ const cold=deriveAdaptiveProfile(rel,[],at);
+ const fragile=deriveAdaptiveProfile(rel,[event(word,0,'incorrect')],at);
+ assert.ok(adaptivePreference(word,fragile)<adaptivePreference(word,cold));
 });

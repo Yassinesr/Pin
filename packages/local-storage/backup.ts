@@ -1,4 +1,4 @@
-import {validAdaptiveBudget,validStudyMinutes,practiceBudgetReached} from '../learning-engine/adaptive-policy.js';
+import {validAdaptiveBudget,validStudyMinutes,practiceBudgetReached,validAdaptiveObjective} from '../learning-engine/adaptive-policy.js';
 import {nextExperienceStep,experienceHint} from '../learning-engine/experience-policy.js';
 import {EXPERIENCE_JOURNEYS,allJourneys} from '../learning-engine/journeys.js';
 import {journeyReasonText} from '../learning-engine/adaptive-journeys.js';
@@ -37,6 +37,7 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
  const ids=new Set<string>(),runs=new Set<string>();
  function validateRun(r:Run,archived:boolean){if(!r||typeof r.id!=='string'||!r.id||runs.has(r.id)||typeof r.seed!=='string'||!['first_look','probe_review','practice','check','review'].includes(r.stage)||!Array.isArray(r.plan)||!r.plan.length||r.plan.length>CAP||!integer(r.cursor,0,r.plan.length-1)||!Array.isArray(r.events)||r.events.length>CAP||!integer(r.hint,0,3)||typeof r.feedback!=='boolean'||typeof r.probeComplete!=='boolean'||typeof r.early!=='boolean'||r.draft!==null&&r.draft!=='not_sure'&&!Array.isArray(r.draft)&&!integer(r.draft,0,3))throw Error('Invalid session');runs.add(r.id);
   if(r.adaptiveBudget!==undefined&&(!validAdaptiveBudget(r.adaptiveBudget)||r.stage==='check'||r.events.filter(e=>e.mode==='practice').length>r.adaptiveBudget.itemLimit))throw Error('Invalid adaptive practice budget');
+  if(r.adaptiveObjective!==undefined&&(!r.adaptiveBudget||!['practice','review'].includes(r.stage)||!validAdaptiveObjective(r.adaptiveObjective,item(release,r.plan[0]))))throw Error('Invalid adaptive objective');
   if(r.adaptiveStop!==undefined&&(r.adaptiveStop!=='practice-budget'||r.stage!=='review'||!r.adaptiveBudget||!practiceBudgetReached(r.events,r.adaptiveBudget)))throw Error('Invalid adaptive stopping reason');
   if(r.focus!==undefined&&!['recognition','sentence','grammar','construction','listening'].includes(r.focus)||r.introductions!==undefined&&(!Array.isArray(r.introductions)||new Set(r.introductions).size!==r.introductions.length||r.introductions.some(t=>!release.introductions?.[t])||!integer(r.introductionCursor,0,r.introductions.length)))throw Error('Invalid introduction plan');
   if(Array.isArray(r.draft)){const q=item(release,r.plan[r.cursor]);if(q.kind!=='construction'||new Set(r.draft).size!==r.draft.length||r.draft.some(t=>!q.tiles?.includes(t)))throw Error('Invalid tile draft');}
