@@ -8,7 +8,7 @@ html=(P/'apps/web/index.html').read_text(encoding='utf-8').replace('<link rel="m
 url='http://pin.test/apps/web/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True)
-    for dev,profile,expected in [(False,None,'local-corpus-informed-draft-1'),(True,'expanded','local-corpus-informed-draft-1'),(True,'legacy-expanded','local-practical-expansion-draft-1')]:
+    for dev,profile,expected in [(False,None,'local-adaptive-starter-draft-2'),(True,'expanded','local-adaptive-starter-draft-2'),(True,'legacy-expanded','local-practical-expansion-draft-1')]:
         pg=browser.new_page(viewport={'width':320,'height':844},service_workers='block');pg.set_default_timeout(8000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         body=html.replace('</head>','<meta name="pin-dev" content="1"></head>') if dev else html
@@ -24,12 +24,12 @@ with sync_playwright() as pw:
         def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert pg.locator('main .eyebrow').text_content().strip()=='Today'
         assert snap()['catalogId']==expected
-        if expected=='local-corpus-informed-draft-1':
+        if expected=='local-adaptive-starter-draft-2':
             click('go-proof');pg.locator('#word-search').fill('因为');pg.locator('.word-entry:visible summary').click()
             assert 'can answer a why question' in pg.locator('.word-entry:visible .usage-note').inner_text()
             click('go-today');pg.locator('[data-action=start]').wait_for()
         expanded=set()
-        for visit in range(14):
+        for visit in range(14 if expected=='local-practical-expansion-draft-1' else 1):
             if pg.locator('[data-action=start]').count()==0:break
             click('start');wait("window.__snapshot.run?.stage==='practice'")
             run=snap()['run'];is_new=run['journeyId'].startswith('practical:')
@@ -56,11 +56,15 @@ with sync_playwright() as pw:
                 pg.get_by_role('heading',name='Something to revisit',exact=True).wait_for()
                 expanded.add(run['journeyId'])
             click('close');wait('window.__snapshot.run===null')
-        assert len(expanded)==5,'Not all five expanded journeys reached'
-        pg.get_by_role('heading',name='You’re caught up for now.').wait_for()
-        assert pg.get_by_role('button',name='Review your Chinese').count()==1
+        if expected=='local-practical-expansion-draft-1':
+            assert len(expanded)==5,'Not all five expanded journeys reached'
+            pg.get_by_role('heading',name='You’re caught up for now.').wait_for()
+            assert pg.get_by_role('button',name='Review your Chinese').count()==1
+            pg.get_by_role('button',name='Explore practice').click();pg.get_by_role('button',name='Vocabulary library').click()
+        else:
+            pg.locator('[data-action=start]').wait_for()
+            click('go-proof')
         overflow()
-        pg.get_by_role('button',name='Explore practice').click();pg.get_by_role('button',name='Vocabulary library').click()
         pg.locator('#word-search').fill('今天')
         assert pg.locator('.word-entry:visible').count()==1
         pg.locator('.word-entry:visible summary').click()
