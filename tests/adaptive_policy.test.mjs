@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveAdaptiveProfile,adaptiveBudget,contextualBurden,adaptiveRank,adaptiveHint,practiceBudgetReached,validAdaptiveBudget,reviseAdaptiveBudget} from '../build/packages/learning-engine/adaptive-policy.js';
+import {deriveAdaptiveProfile,adaptiveBudget,contextualBurden,adaptiveRank,adaptiveHint,practiceBudgetReached,validAdaptiveBudget,reviseAdaptiveBudget,noveltyBudget,noveltyOverflow,chooseAdaptiveNext} from '../build/packages/learning-engine/adaptive-policy.js';
 
 const at='2026-12-10T12:00:00Z';
 const makeItem=(id,stimulus,targetId=id,modality='written')=>({id,version:'1',family:id,bank:'practice',targetId,modality,kind:'sentence',stimulus,hints:['word','structure','meaning']});
@@ -56,4 +56,28 @@ test('a struggling visit reduces the dose, without rewriting answered work or pu
  assert.deepEqual(reviseAdaptiveBudget(initial,profile,difficult.slice(0,1)),initial);
  const committed=[...difficult,...difficult.map((e,i)=>({...e,id:'extra'+i}))];
  assert.ok(reviseAdaptiveBudget(initial,profile,committed).itemLimit>=committed.length);
+});
+
+test('novelty budget changes with recent performance and counts distinct new characters',()=>{
+ const cold=deriveAdaptiveProfile(r,[],at),expert=deriveAdaptiveProfile(r,other.map((q,i)=>event(q,i)),at);
+ assert.equal(noveltyBudget(cold).characters,5);assert.ok(noveltyBudget(expert).characters>noveltyBudget(cold).characters);
+ assert.equal(contextualBurden({...short,stimulus:'水水水'},cold).unfamiliarCharacters,1);
+ assert.ok(noveltyOverflow(long,cold)>0);assert.equal(noveltyOverflow(long,expert),0);
+});
+test('next-item selection adapts length without moving due recognition, transfer or answered slots',()=>{
+ const review={...makeItem('review','好'),kind:'recognition',hints:[]};
+ const applied=makeItem('application','我喜欢茶','application');
+ const byId=new Map([short,long,review,applied,...other].map(q=>[q.id,q]));
+ const slot=(q,flags={})=>({itemId:q.id,itemVersion:q.version,options:[0,1,2,3],...flags});
+ const plan=[slot(other[0]),slot(long),slot(review),slot(short),slot(applied,{transfer:true})];
+ const lookup=s=>byId.get(s.itemId),clash=(a,b)=>a.targetId===b.targetId||a.family===b.family;
+ const cold=deriveAdaptiveProfile(r,[],at),expert=deriveAdaptiveProfile(r,other.map((q,i)=>event(q,i)),at);
+ const changed=chooseAdaptiveNext(plan,0,lookup,cold,clash);
+ assert.deepEqual(changed.map(s=>s.itemId),[other[0].id,short.id,review.id,long.id,applied.id]);
+ assert.equal(changed[0],plan[0]);assert.equal(changed[2],plan[2]);assert.equal(changed[4],plan[4]);
+ assert.equal(chooseAdaptiveNext(plan,0,lookup,expert,clash),plan);
+ assert.equal(chooseAdaptiveNext(plan,1,lookup,cold,clash),plan);
+ assert.equal(chooseAdaptiveNext(plan,0,lookup,cold,(a,b)=>a.id===other[0].id&&b.id===short.id||clash(a,b)),plan);
+ const protectedPlan=[plan[0],{...plan[1],guard:true},...plan.slice(2)];
+ assert.equal(chooseAdaptiveNext(protectedPlan,0,lookup,cold,clash),protectedPlan);
 });

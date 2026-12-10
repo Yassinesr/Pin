@@ -1,7 +1,7 @@
 // Learning criterion: make a previously inaccessible meaning usable through reachable practice.
 // These are provisional practice-planning signals, NOT mastery, placement or independent assessment.
 import type {Item,Release} from './content.js';
-import type {Event} from './session.js';
+import type {Event,Slot} from './session.js';
 export type AdaptiveLevel='discover'|'consolidate'|'steady'|'stretch';
 export type AdaptiveModality='written'|'audio';
 export interface AdaptiveBudget {
@@ -74,9 +74,18 @@ export function adaptiveBudget(profile:AdaptiveProfile,minutes:number|null=null)
  return {version:1,level:profile.level,modality:profile.modality,itemLimit:Math.min(24,base,timeLimit),availableMinutes:minutes,secondsPerItem:profile.secondsPerItem};
 }
 export function contextualBurden(q:Item,p:AdaptiveProfile){
- const chars=q.modality==='written'?han(q.stimulus):[];
+ const chars=q.modality==='written'?han(q.kind==='construction'&&q.acceptedOrders?.length?q.acceptedOrders[0].join(''):q.stimulus):[];
  const unique=new Set(q.context?.characters??chars);
  return {length:chars.length,unfamiliarCharacters:[...unique].filter(c=>!p.familiarCharacters.has(c)).length,unfamiliarSenses:(q.context?.required??q.targetIds??[q.targetId]).filter(t=>!p.familiarSenses.has(t)).length,unfamiliarGrammar:(q.context?.grammar??(q.constructionId?[q.constructionId]:[])).filter(g=>!p.familiarGrammar.has(g)).length};
+}
+/** Per-item novelty limits guide selection, not certification of known language. */
+export function noveltyBudget(p:AdaptiveProfile){
+ return {discover:{characters:5,senses:2,grammar:1},consolidate:{characters:3,senses:1,grammar:1},steady:{characters:8,senses:3,grammar:2},stretch:{characters:12,senses:5,grammar:3}}[p.level];
+}
+export function noveltyOverflow(q:Item,p:AdaptiveProfile):number {
+ if(q.modality!==p.modality)return 0;
+ const b=contextualBurden(q,p),limit=noveltyBudget(p);
+ return Math.max(0,b.unfamiliarCharacters-limit.characters)+Math.max(0,b.unfamiliarSenses-limit.senses)+Math.max(0,b.unfamiliarGrammar-limit.grammar);
 }
 /** Lower score = more reachable opening among otherwise eligible, equally prioritized items. */
 export function adaptiveRank(q:Item,p:AdaptiveProfile):number {
@@ -84,7 +93,7 @@ export function adaptiveRank(q:Item,p:AdaptiveProfile):number {
  const b=contextualBurden(q,p);
  const target={discover:4,consolidate:4,steady:8,stretch:16}[p.level];
  const allowance={discover:2,consolidate:1,steady:3,stretch:5}[p.level];
- return Math.abs(b.length-target)+3*Math.max(0,b.unfamiliarCharacters-allowance)+4*Math.max(0,b.unfamiliarSenses-(p.level==='stretch'?3:1))+4*b.unfamiliarGrammar;
+ return 100*noveltyOverflow(q,p)+Math.abs(b.length-target)+3*Math.max(0,b.unfamiliarCharacters-allowance)+4*Math.max(0,b.unfamiliarSenses-(p.level==='stretch'?3:1))+4*b.unfamiliarGrammar;
 }
 export function adaptiveHint(q:Item,p:AdaptiveProfile,minimum:0|1|2|3=0):0|1|2|3 {
  // Never attach pre-reveal to recognition or audio; existing journey minimum remains authoritative.
@@ -111,4 +120,25 @@ export function reviseAdaptiveBudget(current:AdaptiveBudget,profile:AdaptiveProf
  if(recent.length<3||(misses<2&&needsSupport<3)||profile.level!=='consolidate')return current;
  const candidate=adaptiveBudget(profile,current.availableMinutes);
  return {...current,level:candidate.level,itemLimit:Math.min(current.itemLimit,Math.max(practice.length,candidate.itemLimit))};
+}
+
+/** Reorder only interchangeable, unanswered practice items. Keep due recognition, reserved
+ * transfer/guard slots, introductions and independent assessment plans under their original rules.
+ * Never invent content or turn an unsupported item into a scored assessment. */
+export function chooseAdaptiveNext(plan:readonly Slot[],cursor:number,lookup:(slot:Slot)=>Item,profile:AdaptiveProfile,clashes:(a:Item,b:Item)=>boolean):readonly Slot[] {
+ const next=cursor+1,slot=plan[next];
+ if(!slot||slot.transfer||slot.guard)return plan;
+ const first=lookup(slot);
+ if(first.bank!=='practice'||first.modality!=='written'||first.modality!==profile.modality||!['sentence','grammar','construction'].includes(first.kind??''))return plan;
+ const rank=adaptiveRank(first,profile);let bestRank=rank,best:readonly Slot[]=plan;
+ for(let j=next+1;j<plan.length;j++){
+  const candidate=plan[j],q=lookup(candidate);
+  if(candidate.transfer||candidate.guard||q.bank!==first.bank||q.modality!==first.modality||q.kind!==first.kind)continue;
+  const score=adaptiveRank(q,profile);if(score>=bestRank)continue;
+  const swapped=[...plan];[swapped[next],swapped[j]]=[swapped[j],swapped[next]];
+  const boundaries=new Set([next,next+1,j,j+1]);
+  if([...boundaries].some(k=>k>0&&k<swapped.length&&clashes(lookup(swapped[k-1]),lookup(swapped[k]))))continue;
+  best=swapped;bestRank=score;
+ }
+ return best;
 }

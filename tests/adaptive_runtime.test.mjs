@@ -39,3 +39,9 @@ test('adaptive support never automatically reveals an otherwise unaided final ap
  s=answer(s,'e2');assert.equal(s.run.stage,'practice');assert.equal(s.run.hint,0);
  s=answer(s,'e3');assert.equal(s.run.stage,'review');assert.equal(s.run.events.length,3);
 });
+
+test('adaptive saved plans reject invalid practice budgets',()=>{
+ const s=start(initial(r),r,'budget-validation','seed',at,[],undefined,{availableMinutes:1});
+ assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveBudget:{...s.run.adaptiveBudget,itemLimit:25}}},r));
+ assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveStop:'practice-budget'}},r));
+});
