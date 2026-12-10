@@ -30,6 +30,16 @@ describe('Catalog Lineage Compatibility', ()=>{
    assert.ok(!migrated.releaseId,'Should remove releaseId field');
   });
 
+  it('rejects unrelated releaseId-only snapshots but accepts a matching release', ()=>{
+   const raw={schema:1,releaseId:'unknown-release',revision:5,history:[],exposures:[],completedPracticeDates:[],lastCheckAt:null,run:null};
+   const release={id:'catalog-1',lineageId:'lineage-1',lineageVersion:1};
+   assert.throws(()=>migrateLegacySnapshot(raw,release),/releaseId.*does not match/);
+   const migrated=migrateLegacySnapshot({...raw,releaseId:release.id},release);
+   assert.equal(migrated.catalogId,release.id);
+   assert.equal(migrated.lineageId,release.lineageId);
+   assert.ok(!migrated.releaseId);
+  });
+
   it('preserves valid lineage fields without migration', ()=>{
    const snapshot={
     schema:1,
