@@ -17,6 +17,19 @@ with sync_playwright() as pw:
         pg.locator(f'[data-action="{act}"]').first.click()
         expect(pg.locator('#app')).not_to_have_attribute('aria-busy','true')
     def snap():return pg.evaluate('window.__snapshot')
+    def close_review():
+        assert snap()['run']['stage']=='review'
+        prior=snap()['run']
+        # The first non-journey review invites an optional weekly practice plan.
+        # Decline it explicitly, and ensure doing so does not change the answers.
+        if pg.locator('[data-action="weekly-skip"]').count():
+            click('weekly-skip')
+            assert snap()['preferences']['asked'] is True
+            assert snap()['preferences']['weeklyPlan'] is None
+            assert snap()['run']==prior
+        expect(pg.locator('[data-action="close"]')).to_be_visible()
+        click('close')
+        assert snap()['run'] is None
     def solve():
         for step in range(75):
             run=snap()['run']
@@ -35,19 +48,19 @@ with sync_playwright() as pw:
         raise AssertionError('Session did not end')
     expect(pg.locator('[data-action=start]')).to_be_visible()
     assert snap()['catalogId']=='local-adaptive-starter-draft-2'
-    click('start');assert snap()['run']['journeyId'];solve();click('close')
+    click('start');assert snap()['run']['journeyId'];solve();close_review()
     click('start');run=snap()['run'];assert not run.get('journeyId')
     # The first new starter visit can open a short written first look.
     assert run['stage'] in ['practice','first_look']
     solve();assert any(e['mode']=='practice' for e in snap()['run']['events'])
     assert all(e['outcome']=='not_sure' for e in snap()['run']['events'])
-    click('close')
+    close_review()
     for focus in ['sentence','grammar','construction','recognition']:
         click('go-explore');click('focus-'+focus)
         assert snap()['run']['focus']==focus
         solve();events=snap()['run']['events'];assert any(e['mode']=='practice' for e in events)
         assert len(events)<=24 and all(e['mode']!='check' for e in events)
-        click('close')
+        close_review()
     click('go-proof');pg.locator('#word-search').fill('水果')
     expect(pg.locator('.word-entry:visible')).to_have_count(1)
     assert not errors,errors

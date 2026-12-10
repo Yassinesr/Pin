@@ -24,6 +24,12 @@ export function migrateLegacySnapshot(raw: unknown, release: Release): Snapshot 
       throw Error(`Snapshot catalogId '${snap.catalogId}' does not match release catalogId '${release.id}'`);
     }
 
+    // Without an explicit catalog identity, releaseId is the only provenance.
+    // Never assign an unknown pre-lineage release to the currently open catalog.
+    if (!snap.catalogId && snap.releaseId !== release.id) {
+      throw Error(`Snapshot releaseId '${snap.releaseId}' does not match release catalogId '${release.id}'`);
+    }
+
     const migrated = {
       ...snap,
       catalogId: snap.catalogId || release.id,  // Use existing catalogId or set from release
