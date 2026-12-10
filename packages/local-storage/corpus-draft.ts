@@ -1,0 +1,21 @@
+import {corpusInformedRelease as release} from '../learning-engine/corpus-informed-release.js';
+import {initial,type Snapshot} from '../learning-engine/session.js';
+import {validateSnapshot} from './backup.js';
+import type {LocalStore} from './index.js';
+// Owner confirmed the pre-release learner records are disposable test records.
+// Reset only recognized previous draft catalogs in the current local store.
+// Never migrate old answers into revised content or clear unrelated/unknown data.
+const obsolete:Readonly<Record<string,string>>={
+ 'local-draft-2':'local-context-v2',
+ 'local-draft-3':'local-context-v2',
+ 'local-context-v2-draft-1':'local-context-v2',
+ 'local-practical-expansion-draft-1':'local-practical-expansion'
+};
+export async function loadCorpusDraft(store:Pick<LocalStore,'load'|'commit'>):Promise<Snapshot>{
+ const prior=await store.load();
+ if(!prior)return validateSnapshot(initial(release),release);
+ if(prior.schema===1&&Object.hasOwn(obsolete,prior.catalogId)&&obsolete[prior.catalogId]===prior.lineageId&&Number.isSafeInteger(prior.revision)&&prior.revision>=0&&prior.revision<Number.MAX_SAFE_INTEGER){
+  return store.commit(prior.revision,validateSnapshot({...initial(release),revision:prior.revision},release));
+ }
+ return validateSnapshot(prior,release);
+}
