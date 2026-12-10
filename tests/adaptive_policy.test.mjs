@@ -104,3 +104,11 @@ test('direct skills, not broad proficiency or constituent exposure, choose the l
  const fragile=deriveAdaptiveProfile(rel,[event(word,0,'incorrect')],at);
  assert.ok(adaptivePreference(word,fragile)<adaptivePreference(word,cold));
 });
+
+test('unseen item never starts with a full word gloss just because the learner is struggling',()=>{
+ const p=deriveAdaptiveProfile(r,[event(short,0,'incorrect'),event(other[0],1,'incorrect'),event(other[1],2,'not_sure')],at);
+ assert.equal(p.level,'consolidate');
+ assert.equal(adaptiveHint(long,p),0);
+ assert.equal(adaptiveHint(long,p,1),1);
+ assert.equal(adaptiveHint(short,p),1);
+});

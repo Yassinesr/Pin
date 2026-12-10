@@ -60,3 +60,13 @@ const extra:Item[]=[
 export const identityRelease:Release={...fixture,lineageId:'local-context-v2',lineageVersion:1,compatibleFrom:1,id:'local-draft-3',introductions:{he:{hanzi:'他',pinyin:'tā',meaning:'he / him',example:'他在学校。',translation:'He is at school.'},she:{hanzi:'她',pinyin:'tā',meaning:'she / her',example:'她在家。',translation:'She is at home.'},book:{hanzi:'书',pinyin:'shū',meaning:'book',example:'这本书很好。',translation:'This book is very good.'},listen:{hanzi:'听',pinyin:'tīng',meaning:'to listen',example:'请听我说。',translation:'Please listen to me.'}},items:[...fixture.items.map(q=>({...q,version:'3',hints:reveals[q.id]??q.hints})),...extra.map(q=>({...q,version:'3'}))]};
 // The sample is not in any scored bank, and it never creates an observation.
 export const sampleChallenge={stimulus:'我昨天没去学校。',options:['I went to school yesterday.','I did not go to school yesterday.','I do not go to school every day.','I did not go to school today.'],answer:1,hints:['昨天 = yesterday; 学校 = school.','没 + 去 describes an action that did not occur here.','I did not go to school yesterday.']};
+
+const bare=(t:string)=>t.replace(/[\s\p{P}]/gu,'');
+/** Answer plus explanation for feedback, without repeating an explanation that already restates the answer and without a stray full stop after 。？！?!. */
+export const joinAnswerExplanation=(answer:string,explanation?:string)=>{const a=answer.trim(),x=(explanation??'').trim();if(!x)return a;const core=a.replace(/[\s\p{P}]+$/u,'');const quoted=core&&new RegExp(`(^|[\\s\\p{P}])${core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([\\s\\p{P}]|$)`,'u').test(x);if(!a||bare(x)===bare(a)||quoted)return x;const sep=/[.?!…。？！]$/u.test(a)?' ':/\p{Script=Han}$/u.test(a)?(/^[\x00-\x7F]/.test(x)?'。 ':'。'):'. ';return a+sep+x;};
+export const feedbackText=(q:Item)=>joinAnswerExplanation(answerText(q),q.explanation);
+
+/** Render authored word glosses clearly, without changing the stored item definition. */
+export function displayHint(hint:string,level:number):string{
+ return level===0?hint.split(' · ').map(part=>part.replace(/^(\p{Script=Han}+) \((.*)\)$/u,'$1 — $2')).join(' · '):hint;
+}

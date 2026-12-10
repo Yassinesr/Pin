@@ -9,6 +9,7 @@ import {validateReviews} from '../scripts/context_review.mjs';
 import {practicalPack,taskReviewQueue,generatedModule} from '../scripts/practical_expansion.mjs';
 import {expandedPracticalRelease as r,experienceRelease as legacy} from '../build/packages/learning-engine/contextual-release.js';
 import {practicalExpansion} from '../build/packages/learning-engine/practical-expansion.generated.js';
+import {vocabularyDisplay} from '../build/packages/learning-engine/identity.js';
 import {validateRelease} from '../build/packages/learning-engine/content.js';
 import {journeyById,journeyResult} from '../build/packages/learning-engine/journeys.js';
 import {initial,start,draft,draftTiles,confirm,next,item,closeReview,cards} from '../build/packages/learning-engine/session.js';
@@ -68,4 +69,12 @@ test('real adaptive sessions can reach all five new journeys and preserve honest
   assert.ok(result.closing);s=closeReview(s);validateSnapshot(s,r);
  }
  assert.equal(expanded.size,5);assert.equal(cards(s,r).size,0);
+});
+
+test('equivalent vocabulary rows share a display entry, but retain their distinct identities',()=>{
+ const today=vocabularyDisplay(initial(r),r).filter(row=>row.hanzi==='今天');
+ assert.equal(today.length,1);
+ assert.ok(today[0].entries.length===2);
+ assert.equal(new Set(today[0].entries.map(x=>x.id)).size,2);
+ assert.ok(today[0].entries.every(x=>!x.observations.length));
 });

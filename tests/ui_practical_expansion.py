@@ -9,7 +9,7 @@ url='http://pin.test/apps/web/?profile=expanded'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True)
     for dev in [False,True]:
-        pg=browser.new_page(viewport={'width':390,'height':844},service_workers='block');pg.set_default_timeout(8000)
+        pg=browser.new_page(viewport={'width':320,'height':844},service_workers='block');pg.set_default_timeout(8000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         body=html.replace('</head>','<meta name="pin-dev" content="1"></head>') if dev else html
         pg.route('http://pin.test/**',lambda route:route.fulfill(status=200,content_type='text/html',body=body))
@@ -23,16 +23,22 @@ with sync_playwright() as pw:
         def wait(expr):pg.wait_for_function(expr)
         def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if not dev:
-            assert 'Expanded draft preview' not in pg.locator('main .eyebrow').text_content()
+            assert pg.locator('main .eyebrow').text_content().strip()=='Today'
             assert snap()['catalogId']=='local-draft-3'
+            click('go-explore');click('focus-recognition')
+            pg.locator('input[name=answer]').first.wait_for()
+            assert pg.locator('input[name=sample]').count()==0
         else:
-            assert 'Expanded draft preview' in pg.locator('main .eyebrow').text_content()
+            assert pg.locator('main .eyebrow').text_content().strip()=='Today'
             assert snap()['catalogId']=='local-practical-expansion-draft-1'
-            expanded=False
-            for visit in range(8):
+            expanded=set()
+            for visit in range(14):
+                if pg.locator('[data-action=start]').count()==0:break
                 click('start');wait("window.__snapshot.run?.stage==='practice'")
                 run=snap()['run'];is_new=run['journeyId'].startswith('practical:')
                 if is_new:
+                    assert run['hint']==0
+                    assert pg.locator('.cue').count()==0
                     before=run['plan'][0]['itemId'];click('pause');pg.locator('[data-action=resume]').wait_for()
                     click('resume');pg.locator('[data-action=confirm]').wait_for();assert snap()['run']['plan'][0]['itemId']==before
                 for step in range(3):
@@ -49,11 +55,20 @@ with sync_playwright() as pw:
                 if is_new:
                     assert len(snap()['run']['events'])==3
                     assert snap()['run']['events'][1]['hintLevel']>=1
+                    assert snap()['run']['events'][2]['hintLevel']==0
                     pg.get_by_role('heading',name='Something to revisit',exact=True).wait_for()
-                    expanded=True
+                    expanded.add(run['journeyId'])
                 click('close');wait('window.__snapshot.run===null')
-                if expanded:break
-            assert expanded,'No expanded journey reached in bounded practice'
+            assert len(expanded)==5,'Not all five expanded journeys reached'
+            pg.get_by_role('heading',name='You’re caught up for now.').wait_for()
+            assert pg.get_by_role('button',name='Review your Chinese').count()==1
+            overflow()
+            pg.get_by_role('button',name='Explore practice').click();pg.get_by_role('button',name='Vocabulary library').click()
+            pg.locator('#word-search').fill('今天')
+            assert pg.locator('.word-entry:visible').count()==1
+            pg.locator('.word-entry:visible summary').click()
+            assert 'In writing' in pg.locator('.word-entry:visible').inner_text()
+            overflow()
         assert not errors,errors;pg.close()
     browser.close()
 print('Expanded draft profile gate, adaptive support, pause/resume and mobile layout passed (memory adapter)')

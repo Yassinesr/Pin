@@ -18,10 +18,10 @@ export function nextExperienceStep(j:Journey,events:readonly JourneyObservation[
  return j.support.find(id=>!events.some(e=>e.itemId===id))??j.closing;
 }
 export function experienceHint(j:Journey,id:string,events:readonly JourneyObservation[],reason?:JourneyReason):0|1|2|3{
- if(id===j.opening)return reason==='revisit-with-support'||reason==='unfinished'?1:0;
- if(id!==j.closing)return 1;
- const previous=events.at(-1);
- return previous&&previous.outcome!=='correct'?3:0;
+ // Encounters and final applications begin without an answer on screen.
+ // Explicit Reveal remains available, and the dedicated teaching step keeps its cue.
+ if(id===j.opening||id===j.closing)return 0;
+ return 1;
 }
 export function selectExperience(r:Release,eligible:readonly Event[],history:readonly Run[],exposures:readonly string[],at:string,openingRank?:(q:Item)=>number):Recommendation|undefined{
  const now=Date.parse(at);if(!Number.isFinite(now))throw Error('Invalid selection time');
