@@ -7,7 +7,9 @@ import {refinedQueue,checkRefinedReviews} from './context_refined_review.mjs';
 import {validateReviews} from './context_review.mjs';
 import {practicalPack,taskReviewQueue,generatedModule} from './practical_expansion.mjs';
 import {compile as compileStarter} from './compile_starter.mjs';
-import {corpusInformedRelease as release} from '../build/packages/learning-engine/corpus-informed-release.js';
+import {adaptiveCompleteRelease as release} from '../build/packages/learning-engine/adaptive-complete-release.js';
+import {adaptiveStarterBank} from '../build/packages/learning-engine/starter-adaptive.generated.js';
+import {adaptiveStarterPack} from './starter_adaptive_pack.mjs';
 import {corpusPracticalExpansion} from '../build/packages/learning-engine/corpus-practical.generated.js';
 import {corpusRevisions,corpusIntroductions} from '../build/packages/learning-engine/corpus-revisions.generated.js';
 import {JOURNEYS,EXPERIENCE_JOURNEYS} from '../build/packages/learning-engine/journeys.js';
@@ -34,7 +36,9 @@ for(const [id,v] of Object.entries(release.introductions??{}))local('runtime','i
 for(const [id,v] of Object.entries(release.vocabulary??{}))if(!release.introductions?.[id]&&!pack.targets.some(t=>t.id===id))local('runtime','vocabulary',id,v,['meaning','register']);
 local('runtime','sample','sample-challenge',sampleChallenge,criteria);
 for(const j of [...JOURNEYS,...EXPERIENCE_JOURNEYS])local('runtime','journey',j.id,{...j,items:[...new Set([j.opening,...j.support,...j.stretch,j.closing])].map(id=>{const q=release.items.find(q=>q.id===id);if(!q)throw Error('Unknown journey member '+id);return q;})},['goal-coherence','support-relevance','application-relevance']);
-const starter=compileStarter(json('content/starter_bank_source.json'));
+const starterSource=json('content/starter_bank_source.json'),starter=compileStarter(starterSource);
+const integrated=adaptiveStarterPack(starterSource,starter);
+if(JSON.stringify(integrated)!==JSON.stringify(adaptiveStarterBank))throw Error('Stale adaptive starter module');
 for(const [kind,entities] of [['sense',starter.bank.entries],['support',starter.bank.support],['construction',starter.bank.constructions],['item',starter.bank.items]])for(const e of entities)local('starter',kind,e.id,e,kind==='item'?criteria:['meaning','scope','examples']);
 for(const name of ['runtime','refined']){const s=json('content/context_frames_'+name+'.json');canonical('reference-'+name,refinedQueue(s,refineBank(s,compileContexts(s)),hash));}
 if(new Set(rows.map(r=>r.uid)).size!==rows.length)throw Error('Duplicate review identity');
@@ -44,7 +48,7 @@ const write=(name,value)=>writeFileSync(new URL(name,out),JSON.stringify(value,n
 write('native-review-queue.json',{status:'draft-review-only',catalog:release.id,groups,rows});
 write('practical-review-queue.json',practical);write('practical-review-report.json',report);
 write('starter-manifest.json',starter.manifest);
-write('starter-release-draft.json',starter.release);
+write('starter-release-draft.json',starter.release);write('starter-adaptive-release-draft.json',integrated);
 const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';
 const cols=['group','kind','id','sha256','Chinese / stimulus','English / pinyin','Answer options / explanations / source','criteria','decision','notes','reviewer','date'];
 const csv=[cols.map(cell).join(','),...rows.map(r=>{const p=r.payload,c=p.context?.text?p.context:p;const zh=c.hanzi??c.surface??c.text??c.stimulus??c.pattern??c.example??(c.turns?.map(t=>t.context.text).join('\n')??'');const en=[c.pinyin,c.gloss??c.meaning??c.translation??c.description,c.options?.[c.answer]].filter(Boolean).join(' | ');return [r.group,r.kind,r.id,r.sha256,zh,en,JSON.stringify(p),r.criteria.join('; '),'pending','','',''].map(cell).join(',');})].join('\r\n')+'\r\n';

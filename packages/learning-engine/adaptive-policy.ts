@@ -113,7 +113,7 @@ export function objectiveKind(q:Item,p:AdaptiveProfile,due=false,journeyReason?:
  if(journeyReason==='unfinished'||journeyReason==='revisit-with-support')return 'repair';
  if(journeyReason==='connected-discovery'||journeyReason==='revisit-familiar')return 'transfer';
  const skill=p.skills.get(skillKey(skillIdentity(q)));
- if(!skill)return 'discover';
+ if(!skill){if(q.id.startsWith('s1-')&&q.kind==='sentence'&&p.skills.get(skillKey({dimension:q.modality==='written'?'written-word':'spoken-word',id:q.targetId}))?.state==='observed')return 'transfer';return 'discover';}
  if(skill.state!=='observed')return 'repair';
  return q.kind!=='recognition'&&!skill.families.includes(q.family)?'transfer':'practice';
 }

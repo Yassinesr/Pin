@@ -17,10 +17,10 @@ try:
   # Seed an explicitly obsolete test snapshot in the real default IndexedDB store.
   # The reset must be atomic, keep monotonic revisions, and never import old evidence.
   pg.locator('[data-action=start]').wait_for()
-  before=read();assert before['catalogId']=='local-corpus-informed-draft-1'
+  before=read();assert before['catalogId']=='local-adaptive-starter-draft-2'
   pg.evaluate('''async()=>{const req=indexedDB.open('pin-local-draft-v3',1);const db=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});try{await new Promise((resolve,reject)=>{const tx=db.transaction('guest','readwrite');const store=tx.objectStore('guest'),get=store.get('snapshot');get.onsuccess=()=>store.put({...get.result,catalogId:'local-draft-3',lineageId:'local-context-v2',revision:50,exposures:['obsolete-test-family'],completedPracticeDates:['2026-12-01T00:00:00Z'],sampleSeen:true},'snapshot');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)})}finally{db.close()}}''')
   pg.reload();pg.locator('[data-action=start]').wait_for();reset=read()
-  assert reset['catalogId']=='local-corpus-informed-draft-1' and reset['revision']>50
+  assert reset['catalogId']=='local-adaptive-starter-draft-2' and reset['revision']>50
   assert not reset['history'] and not reset['exposures'] and not reset['completedPracticeDates'] and not reset.get('sampleSeen')
   def choose_unsure():
    # A checked radio from the old feedback screen can survive until the async commit
