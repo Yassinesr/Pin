@@ -1,8 +1,9 @@
+import {validStudyMinutes} from './adaptive-policy.js';
 import type {Snapshot} from './session.js';
-export interface Preferences {theme:'light'|'dark';weeklyPlan:number|null;asked:boolean;summaryWeek:string|null;checkDeferredOn?:string}
+export interface Preferences {studyMinutes?:number|null;theme:'light'|'dark';weeklyPlan:number|null;asked:boolean;summaryWeek:string|null;checkDeferredOn?:string}
 export const defaults:Preferences={theme:'light',weeklyPlan:null,asked:false,summaryWeek:null};
 export const prefs=(s:Snapshot):Preferences=>s.preferences??defaults;
-export function changePreferences(s:Snapshot,patch:Partial<Preferences>):Snapshot{const p={...prefs(s),...patch};if(p.weeklyPlan!==null&&(!Number.isInteger(p.weeklyPlan)||p.weeklyPlan<3||p.weeklyPlan>7))throw Error('Choose 3–7 days');return {...s,preferences:p};}
+export function changePreferences(s:Snapshot,patch:Partial<Preferences>):Snapshot{const p={...prefs(s),...patch};if(p.weeklyPlan!==null&&(!Number.isInteger(p.weeklyPlan)||p.weeklyPlan<3||p.weeklyPlan>7))throw Error('Choose 3–7 days');if(p.studyMinutes!==undefined&&!validStudyMinutes(p.studyMinutes))throw Error('Choose 1–30 minutes or adaptive pacing');return {...s,preferences:p};}
 export function localDate(d:Date){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 export function monday(at:Date){const d=new Date(at);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;}
 export function practiceDays(s:Snapshot,start:Date,end:Date):number{const dates=new Set<string>();for(const r of [...s.history,...(s.run?[s.run]:[])])for(const e of r.events){const d=new Date(e.occurredAt);if(e.mode==='practice'&&e.firstAttempt&&e.outcome!=='skipped'&&e.outcome!=='technical_failure'&&d>=start&&d<end)dates.add(localDate(d));}return dates.size;}
