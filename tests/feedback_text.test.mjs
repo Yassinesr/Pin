@@ -2,7 +2,7 @@
 // Feedback should state the answer once and read cleanly, so the learner can take in the explanation rather than a duplicated line.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {joinAnswerExplanation, feedbackText, answerText} from '../build/packages/learning-engine/content.js';
+import {joinAnswerExplanation, feedbackText, answerText, displayHint} from '../build/packages/learning-engine/content.js';
 import {expandedPracticalRelease,experienceRelease} from '../build/packages/learning-engine/contextual-release.js';
 import {identityRelease} from '../build/packages/learning-engine/content.js';
 
@@ -38,4 +38,11 @@ test('no released item renders a duplicated answer or ".." / "?." / "。."', () 
       if (a.length > 3) assert.ok(text.indexOf(a) === text.lastIndexOf(a), `${release.id} ${q.id} repeats the answer: ${text}`);
     }
   }
+});
+
+test('word gloss display removes nested outer brackets but does not alter meaning',()=>{
+ const raw='两 (two (with measure words)) · 水 (water)';
+ assert.equal(displayHint(raw,0),'两 — two (with measure words) · 水 — water');
+ assert.equal(displayHint(raw,1),raw);
+ assert.equal(displayHint('水 = water',0),'水 = water');
 });

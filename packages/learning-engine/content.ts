@@ -65,3 +65,8 @@ const bare=(t:string)=>t.replace(/[\s\p{P}]/gu,'');
 /** Answer plus explanation for feedback, without repeating an explanation that already restates the answer and without a stray full stop after 。？！?!. */
 export const joinAnswerExplanation=(answer:string,explanation?:string)=>{const a=answer.trim(),x=(explanation??'').trim();if(!x)return a;const core=a.replace(/[\s\p{P}]+$/u,'');const quoted=core&&new RegExp(`(^|[\\s\\p{P}])${core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([\\s\\p{P}]|$)`,'u').test(x);if(!a||bare(x)===bare(a)||quoted)return x;const sep=/[.?!…。？！]$/u.test(a)?' ':/\p{Script=Han}$/u.test(a)?(/^[\x00-\x7F]/.test(x)?'。 ':'。'):'. ';return a+sep+x;};
 export const feedbackText=(q:Item)=>joinAnswerExplanation(answerText(q),q.explanation);
+
+/** Render authored word glosses clearly, without changing the stored item definition. */
+export function displayHint(hint:string,level:number):string{
+ return level===0?hint.split(' · ').map(part=>part.replace(/^(\p{Script=Han}+) \((.*)\)$/u,'$1 — $2')).join(' · '):hint;
+}

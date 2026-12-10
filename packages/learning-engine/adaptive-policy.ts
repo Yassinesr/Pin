@@ -135,6 +135,9 @@ export function adaptivePreference(q:Item,p:AdaptiveProfile):number{
 export function adaptiveHint(q:Item,p:AdaptiveProfile,minimum:0|1|2|3=0):0|1|2|3 {
  // Never attach pre-reveal to recognition or audio; existing journey minimum remains authoritative.
  if(q.bank!=='practice'||q.modality!=='written'||q.kind==='recognition'||!q.hints.length)return minimum;
+ // Do not expose a new item's meaning before the learner has had a chance to try it.
+ // The explicit teaching-step minimum is preserved; past help is still recorded.
+ if(minimum===0&&!p.recent.some(e=>e.itemId===q.id&&e.itemVersion===q.version))return 0;
  const related=p.recent.filter(e=>e.targetId===q.targetId||e.familyId===q.family).slice(-3);
  const unresolved=related.at(-1);
  const needsSupport=!!unresolved&&(unresolved.outcome==='incorrect'||unresolved.outcome==='not_sure'||unresolved.hintLevel>0);
