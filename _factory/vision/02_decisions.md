@@ -29,7 +29,7 @@ date: 2026-12-04
 | D16 | Placement optional, 20 pairs; check >=6 days/3 sessions; 10-min sessions | Defaults; resolve earlier contradictory required placement by guest-first policy |
 | D17 | No automatic pronunciation grading, no diagnostic claims | Retained |
 | D18 | Monetization and app-store memberships | Deferred |
-| D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner preference; commercial rights and corpus suitability pending |
+| D19 | OpenSubtitles-en-zh-cn-20m first candidate for subtitle-based counts, independent of external ranked lists | Owner approved for local aggregate analysis (see D38); publication of statistics and text redistribution not approved |
 | D20 | Everyday layout + Guided Sheet response list and segmented progress; same layout in dark theme | Owner approved |
 | D21 | Ink & Amber palette, paper/ink surfaces, amber action, dark amber boundaries, green/red semantic feedback (owner revision) | Owner approved |
 | D22 | Explicit confirmation for all scored responses; keyboard focus and separate independent check mode | Adopted from owner review |
@@ -56,3 +56,5 @@ Owner-approved vision may not be silently narrowed. Defaults versioned in config
 **Does this make something the learner previously couldn't understand or use become genuinely accessible?**
 
 Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism, and evidence; retain safeguards and disclose uncertainty. See [00_criterion.md](00_criterion.md). This requirement applies even when older specifications use different priorities.
+
+| D38 | Full OpenSubtitles-en-zh-cn-20m aggregate run (19,628,420 rows, revision 41f084d8) accepted as input for Pīn's own in-house corpus | Owner approved 2026-12-07, confirmed 2026-12-08. Owner's basis: public dataset, no personal identifiers, used only as aggregate statistics to inform original in-house content. Aggregate outputs stay local (build/corpus/, gitignored); no subtitle text in Git, app or lessons. Publishing statistics or redistributing text is not covered. The source register's chain-of-title caveat remains on record. Execution record retained in the corpus workstream; local verification artifacts are not release assets |
