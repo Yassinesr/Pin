@@ -45,3 +45,13 @@ test('adaptive saved plans reject invalid practice budgets',()=>{
  assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveBudget:{...s.run.adaptiveBudget,itemLimit:25}}},r));
  assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveStop:'practice-budget'}},r));
 });
+
+test('actual adaptive run retains a concrete objective tied to its initial practice item',()=>{
+ let s=start(initial(r),r,'objective','seed',at,[],undefined,{});
+ const q=item(r,s.run.plan[0]),objective=s.run.adaptiveObjective;
+ assert.equal(objective.itemId,q.id);assert.equal(objective.itemVersion,q.version);assert.equal(objective.kind,'discover');
+ validateSnapshot(s,r);
+ assert.throws(()=>validateSnapshot({...s,run:{...s.run,adaptiveObjective:{...objective,itemId:'different'}}},r));
+ s=answer(s,'objective-e1');assert.deepEqual(s.run.adaptiveObjective,objective);
+ s=answer(s,'objective-e2');assert.deepEqual(closeReview(s).history[0].adaptiveObjective,objective);
+});
