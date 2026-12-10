@@ -1,0 +1,1345 @@
+{
+  "id": "context-refined-draft-v3",
+  "status": "draft",
+  "senses": [
+    {
+      "id": "hello",
+      "hanzi": "你好",
+      "pinyin": "nǐ hǎo",
+      "gloss": "hello",
+      "roles": [
+        "greeting"
+      ]
+    },
+    {
+      "id": "i",
+      "hanzi": "我",
+      "pinyin": "wǒ",
+      "gloss": "I",
+      "roles": []
+    },
+    {
+      "id": "you",
+      "hanzi": "你",
+      "pinyin": "nǐ",
+      "gloss": "you",
+      "roles": []
+    },
+    {
+      "id": "we",
+      "hanzi": "我们",
+      "pinyin": "wǒmen",
+      "gloss": "we",
+      "roles": []
+    },
+    {
+      "id": "want",
+      "hanzi": "想",
+      "pinyin": "xiǎng",
+      "gloss": "want to",
+      "roles": []
+    },
+    {
+      "id": "think",
+      "hanzi": "想",
+      "pinyin": "xiǎng",
+      "gloss": "think about",
+      "roles": []
+    },
+    {
+      "id": "drink",
+      "hanzi": "喝",
+      "pinyin": "hē",
+      "gloss": "drink",
+      "roles": []
+    },
+    {
+      "id": "tea",
+      "hanzi": "茶",
+      "pinyin": "chá",
+      "gloss": "tea",
+      "roles": [
+        "beverage"
+      ]
+    },
+    {
+      "id": "water",
+      "hanzi": "水",
+      "pinyin": "shuǐ",
+      "gloss": "water",
+      "roles": [
+        "beverage"
+      ]
+    },
+    {
+      "id": "coffee",
+      "hanzi": "咖啡",
+      "pinyin": "kāfēi",
+      "gloss": "coffee",
+      "roles": [
+        "beverage"
+      ]
+    },
+    {
+      "id": "today",
+      "hanzi": "今天",
+      "pinyin": "jīntiān",
+      "gloss": "today",
+      "roles": []
+    },
+    {
+      "id": "tomorrow",
+      "hanzi": "明天",
+      "pinyin": "míngtiān",
+      "gloss": "tomorrow",
+      "roles": []
+    },
+    {
+      "id": "not",
+      "hanzi": "不",
+      "pinyin": "bù",
+      "gloss": "not",
+      "roles": []
+    },
+    {
+      "id": "ma",
+      "hanzi": "吗",
+      "pinyin": "ma",
+      "gloss": "yes/no question particle",
+      "roles": []
+    },
+    {
+      "id": "go",
+      "hanzi": "去",
+      "pinyin": "qù",
+      "gloss": "go",
+      "roles": []
+    },
+    {
+      "id": "home",
+      "hanzi": "家",
+      "pinyin": "jiā",
+      "gloss": "home",
+      "roles": []
+    },
+    {
+      "id": "first",
+      "hanzi": "先",
+      "pinyin": "xiān",
+      "gloss": "first",
+      "roles": []
+    },
+    {
+      "id": "then",
+      "hanzi": "再",
+      "pinyin": "zài",
+      "gloss": "then",
+      "roles": []
+    },
+    {
+      "id": "eat",
+      "hanzi": "吃",
+      "pinyin": "chī",
+      "gloss": "eat",
+      "roles": []
+    },
+    {
+      "id": "meal",
+      "hanzi": "饭",
+      "pinyin": "fàn",
+      "gloss": "meal",
+      "roles": []
+    },
+    {
+      "id": "but",
+      "hanzi": "但是",
+      "pinyin": "dànshì",
+      "gloss": "but",
+      "roles": []
+    },
+    {
+      "id": "now",
+      "hanzi": "现在",
+      "pinyin": "xiànzài",
+      "gloss": "now",
+      "roles": []
+    },
+    {
+      "id": "really",
+      "hanzi": "真",
+      "pinyin": "zhēn",
+      "gloss": "really",
+      "roles": []
+    },
+    {
+      "id": "busy",
+      "hanzi": "忙",
+      "pinyin": "máng",
+      "gloss": "busy",
+      "roles": []
+    },
+    {
+      "id": "little",
+      "hanzi": "一点",
+      "pinyin": "yìdiǎn",
+      "gloss": "a little",
+      "roles": []
+    },
+    {
+      "id": "although",
+      "hanzi": "虽然",
+      "pinyin": "suīrán",
+      "gloss": "although",
+      "roles": []
+    },
+    {
+      "id": "still",
+      "hanzi": "还是",
+      "pinyin": "háishi",
+      "gloss": "still",
+      "roles": []
+    },
+    {
+      "id": "time",
+      "hanzi": "时间",
+      "pinyin": "shíjiān",
+      "gloss": "time",
+      "roles": []
+    },
+    {
+      "id": "problem",
+      "hanzi": "问题",
+      "pinyin": "wèntí",
+      "gloss": "problem",
+      "roles": []
+    },
+    {
+      "id": "this",
+      "hanzi": "这",
+      "pinyin": "zhè",
+      "gloss": "this",
+      "roles": []
+    },
+    {
+      "id": "ge",
+      "hanzi": "个",
+      "pinyin": "gè",
+      "gloss": "general classifier",
+      "roles": []
+    },
+    {
+      "id": "about",
+      "hanzi": "一下",
+      "pinyin": "yíxià",
+      "gloss": "for a moment",
+      "roles": []
+    },
+    {
+      "id": "thanks",
+      "hanzi": "谢谢",
+      "pinyin": "xièxie",
+      "gloss": "thank you",
+      "roles": []
+    },
+    {
+      "id": "sorry",
+      "hanzi": "对不起",
+      "pinyin": "duìbuqǐ",
+      "gloss": "sorry",
+      "roles": []
+    },
+    {
+      "id": "okay",
+      "hanzi": "好",
+      "pinyin": "hǎo",
+      "gloss": "okay",
+      "roles": []
+    },
+    {
+      "id": "please",
+      "hanzi": "请",
+      "pinyin": "qǐng",
+      "gloss": "please",
+      "roles": []
+    },
+    {
+      "id": "can",
+      "hanzi": "可以",
+      "pinyin": "kěyǐ",
+      "gloss": "may / can",
+      "roles": []
+    },
+    {
+      "id": "where",
+      "hanzi": "哪儿",
+      "pinyin": "nǎr",
+      "gloss": "where",
+      "roles": []
+    },
+    {
+      "id": "at",
+      "hanzi": "在",
+      "pinyin": "zài",
+      "gloss": "be located at",
+      "roles": []
+    },
+    {
+      "id": "station",
+      "hanzi": "车站",
+      "pinyin": "chēzhàn",
+      "gloss": "station",
+      "roles": [
+        "destination"
+      ]
+    },
+    {
+      "id": "school",
+      "hanzi": "学校",
+      "pinyin": "xuéxiào",
+      "gloss": "school",
+      "roles": [
+        "destination"
+      ]
+    },
+    {
+      "id": "hospital",
+      "hanzi": "医院",
+      "pinyin": "yīyuàn",
+      "gloss": "hospital",
+      "roles": [
+        "destination"
+      ]
+    },
+    {
+      "id": "return",
+      "hanzi": "回",
+      "pinyin": "huí",
+      "gloss": "return",
+      "roles": []
+    },
+    {
+      "id": "like",
+      "hanzi": "喜欢",
+      "pinyin": "xǐhuan",
+      "gloss": "like",
+      "roles": []
+    },
+    {
+      "id": "because",
+      "hanzi": "因为",
+      "pinyin": "yīnwèi",
+      "gloss": "because",
+      "roles": []
+    },
+    {
+      "id": "thirsty",
+      "hanzi": "渴",
+      "pinyin": "kě",
+      "gloss": "thirsty",
+      "roles": []
+    },
+    {
+      "id": "help",
+      "hanzi": "帮",
+      "pinyin": "bāng",
+      "gloss": "help",
+      "roles": []
+    },
+    {
+      "id": "say",
+      "hanzi": "说",
+      "pinyin": "shuō",
+      "gloss": "say / speak",
+      "roles": []
+    },
+    {
+      "id": "slowly",
+      "hanzi": "慢",
+      "pinyin": "màn",
+      "gloss": "slow",
+      "roles": []
+    },
+    {
+      "id": "understand",
+      "hanzi": "懂",
+      "pinyin": "dǒng",
+      "gloss": "understand",
+      "roles": []
+    }
+  ],
+  "frames": [
+    {
+      "id": "greeting",
+      "scene": "meeting",
+      "construction": "fixed-greeting",
+      "sequence": [
+        "hello"
+      ],
+      "translation": "Hello!",
+      "targets": [
+        "hello"
+      ],
+      "slots": {},
+      "end": "！",
+      "intent": "greet",
+      "diversityGroup": "social-contact",
+      "grammar": []
+    },
+    {
+      "id": "request",
+      "scene": "cafe",
+      "construction": "desire",
+      "sequence": [
+        "i",
+        "want",
+        "drink",
+        "$beverage"
+      ],
+      "translation": "I'd like to drink {beverage}.",
+      "targets": [
+        "want",
+        "drink",
+        "$beverage"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "express-desire",
+      "diversityGroup": "drink-desire",
+      "grammar": [
+        "desire"
+      ]
+    },
+    {
+      "id": "offer",
+      "scene": "hospitality",
+      "construction": "desire-question",
+      "sequence": [
+        "you",
+        "want",
+        "drink",
+        "$beverage",
+        "ma"
+      ],
+      "translation": "Would you like to drink {beverage}?",
+      "targets": [
+        "want",
+        "drink",
+        "$beverage",
+        "ma"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "？",
+      "intent": "offer",
+      "diversityGroup": "drink-offer",
+      "grammar": [
+        "desire",
+        "yes-no"
+      ]
+    },
+    {
+      "id": "decline",
+      "scene": "meal",
+      "construction": "negative-desire",
+      "sequence": [
+        "i",
+        "today",
+        "not",
+        "want",
+        "drink",
+        "$beverage"
+      ],
+      "translation": "I don't want to drink {beverage} today.",
+      "targets": [
+        "want",
+        "drink",
+        "$beverage",
+        "not"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "decline",
+      "diversityGroup": "drink-decline",
+      "grammar": [
+        "time",
+        "negation",
+        "desire"
+      ]
+    },
+    {
+      "id": "plan",
+      "scene": "travel",
+      "construction": "desire",
+      "sequence": [
+        "we",
+        "tomorrow",
+        "want",
+        "return",
+        "home"
+      ],
+      "translation": "We want to go home tomorrow.",
+      "targets": [
+        "want",
+        "return",
+        "home"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "return-plan",
+      "grammar": [
+        "time",
+        "desire"
+      ]
+    },
+    {
+      "id": "sequence",
+      "scene": "meal",
+      "construction": "sequence",
+      "sequence": [
+        "i",
+        "want",
+        "first",
+        "drink",
+        "$beverage",
+        "，",
+        "then",
+        "eat",
+        "meal"
+      ],
+      "translation": "I want to drink {beverage} first, then have a meal.",
+      "targets": [
+        "want",
+        "drink",
+        "$beverage",
+        "first",
+        "then"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "sequence-actions",
+      "diversityGroup": "meal-sequence",
+      "grammar": [
+        "desire",
+        "sequence"
+      ]
+    },
+    {
+      "id": "concession",
+      "scene": "work",
+      "construction": "concessive",
+      "sequence": [
+        "although",
+        "i",
+        "now",
+        "busy",
+        "，",
+        "but",
+        "i",
+        "still",
+        "want",
+        "drink",
+        "little",
+        "$beverage"
+      ],
+      "translation": "Although I'm busy right now, I still want to drink a little {beverage}.",
+      "targets": [
+        "want",
+        "drink",
+        "$beverage",
+        "although",
+        "but",
+        "still"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "concede",
+      "diversityGroup": "drink-concession",
+      "grammar": [
+        "concession",
+        "time",
+        "continuation",
+        "desire"
+      ],
+      "reviewNotes": "Bare 忙 is acceptable in concessive/contrastive context; 很忙 is a neutral alternative."
+    },
+    {
+      "id": "consider",
+      "scene": "work",
+      "construction": "deliberation",
+      "sequence": [
+        "i",
+        "think",
+        "about",
+        "this",
+        "ge",
+        "problem"
+      ],
+      "translation": "Let me think about this problem for a moment.",
+      "targets": [
+        "think"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "deliberate",
+      "diversityGroup": "problem-deliberation",
+      "grammar": [
+        "duration",
+        "classifier"
+      ]
+    },
+    {
+      "id": "thanks",
+      "scene": "hospitality",
+      "construction": "fixed-thanks",
+      "sequence": [
+        "thanks"
+      ],
+      "translation": "Thank you!",
+      "targets": [
+        "thanks"
+      ],
+      "slots": {},
+      "end": "！",
+      "intent": "thank",
+      "diversityGroup": "social-contact",
+      "grammar": []
+    },
+    {
+      "id": "apology",
+      "scene": "social",
+      "construction": "fixed-apology",
+      "sequence": [
+        "sorry"
+      ],
+      "translation": "Sorry.",
+      "targets": [
+        "sorry"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "apologize",
+      "diversityGroup": "social-contact",
+      "grammar": []
+    },
+    {
+      "id": "agreement",
+      "scene": "social",
+      "construction": "fixed-agreement",
+      "sequence": [
+        "okay"
+      ],
+      "translation": "Okay.",
+      "targets": [
+        "okay"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "agree",
+      "diversityGroup": "social-contact",
+      "grammar": []
+    },
+    {
+      "id": "permission-drink",
+      "scene": "hospitality",
+      "construction": "permission-question",
+      "sequence": [
+        "i",
+        "can",
+        "drink",
+        "$beverage",
+        "ma"
+      ],
+      "translation": "May I drink {beverage}?",
+      "targets": [
+        "can",
+        "drink",
+        "$beverage",
+        "ma"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "？",
+      "intent": "ask-permission",
+      "diversityGroup": "drink-permission",
+      "grammar": [
+        "permission",
+        "yes-no"
+      ]
+    },
+    {
+      "id": "destination-location",
+      "scene": "navigation",
+      "construction": "location-question",
+      "sequence": [
+        "$place",
+        "at",
+        "where"
+      ],
+      "translation": "Where is {place}?",
+      "targets": [
+        "$place",
+        "at",
+        "where"
+      ],
+      "slots": {
+        "place": {
+          "role": "destination",
+          "values": [
+            {
+              "sense": "station",
+              "english": "the station"
+            },
+            {
+              "sense": "school",
+              "english": "the school"
+            },
+            {
+              "sense": "hospital",
+              "english": "the hospital"
+            }
+          ]
+        }
+      },
+      "end": "？",
+      "intent": "ask-location",
+      "diversityGroup": "destination-location",
+      "grammar": [
+        "location",
+        "wh"
+      ]
+    },
+    {
+      "id": "destination-plan",
+      "scene": "navigation",
+      "construction": "desire",
+      "sequence": [
+        "i",
+        "want",
+        "go",
+        "$place"
+      ],
+      "translation": "I'd like to go to {place}.",
+      "targets": [
+        "want",
+        "go",
+        "$place"
+      ],
+      "slots": {
+        "place": {
+          "role": "destination",
+          "values": [
+            {
+              "sense": "station",
+              "english": "the station"
+            },
+            {
+              "sense": "school",
+              "english": "the school"
+            },
+            {
+              "sense": "hospital",
+              "english": "the hospital"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "destination-plan",
+      "grammar": [
+        "desire"
+      ]
+    },
+    {
+      "id": "destination-time",
+      "scene": "travel",
+      "construction": "time-placement",
+      "sequence": [
+        "we",
+        "tomorrow",
+        "go",
+        "$place"
+      ],
+      "translation": "We're going to {place} tomorrow.",
+      "targets": [
+        "tomorrow",
+        "go",
+        "$place"
+      ],
+      "slots": {
+        "place": {
+          "role": "destination",
+          "values": [
+            {
+              "sense": "station",
+              "english": "the station"
+            },
+            {
+              "sense": "school",
+              "english": "the school"
+            },
+            {
+              "sense": "hospital",
+              "english": "the hospital"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "plan",
+      "diversityGroup": "destination-plan",
+      "grammar": [
+        "time"
+      ]
+    },
+    {
+      "id": "preference",
+      "scene": "cafe",
+      "construction": "preference",
+      "sequence": [
+        "i",
+        "like",
+        "drink",
+        "$beverage"
+      ],
+      "translation": "I like drinking {beverage}.",
+      "targets": [
+        "like",
+        "drink",
+        "$beverage"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "express-preference",
+      "diversityGroup": "drink-preference",
+      "grammar": [
+        "preference"
+      ]
+    },
+    {
+      "id": "negative-preference",
+      "scene": "cafe",
+      "construction": "negative-preference",
+      "sequence": [
+        "i",
+        "not",
+        "like",
+        "drink",
+        "$beverage"
+      ],
+      "translation": "I don't like drinking {beverage}.",
+      "targets": [
+        "not",
+        "like",
+        "drink",
+        "$beverage"
+      ],
+      "slots": {
+        "beverage": {
+          "role": "beverage",
+          "values": [
+            {
+              "sense": "tea",
+              "english": "tea"
+            },
+            {
+              "sense": "water",
+              "english": "water"
+            },
+            {
+              "sense": "coffee",
+              "english": "coffee"
+            }
+          ]
+        }
+      },
+      "end": "。",
+      "intent": "decline",
+      "diversityGroup": "drink-preference",
+      "grammar": [
+        "negation",
+        "preference"
+      ]
+    },
+    {
+      "id": "reason",
+      "scene": "meal",
+      "construction": "reason",
+      "sequence": [
+        "i",
+        "want",
+        "drink",
+        "water",
+        "，",
+        "because",
+        "i",
+        "really",
+        "thirsty"
+      ],
+      "translation": "I want to drink water because I'm really thirsty.",
+      "targets": [
+        "want",
+        "drink",
+        "water",
+        "because",
+        "thirsty"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "explain",
+      "diversityGroup": "drink-desire",
+      "grammar": [
+        "desire",
+        "reason",
+        "degree",
+        "predicate"
+      ],
+      "reviewNotes": "真渴 emphasizes thirst. 很渴 is a neutral alternative; 因为 still introduces the reason."
+    },
+    {
+      "id": "help-request",
+      "scene": "social",
+      "construction": "request-question",
+      "sequence": [
+        "you",
+        "can",
+        "help",
+        "i",
+        "ma"
+      ],
+      "translation": "Can you help me?",
+      "targets": [
+        "can",
+        "help",
+        "ma"
+      ],
+      "slots": {},
+      "end": "？",
+      "intent": "ask-help",
+      "diversityGroup": "help-request",
+      "grammar": [
+        "yes-no"
+      ]
+    },
+    {
+      "id": "slow-request",
+      "scene": "language-learning",
+      "construction": "polite-request",
+      "sequence": [
+        "please",
+        "say",
+        "slowly",
+        "little"
+      ],
+      "translation": "Please speak a little more slowly.",
+      "targets": [
+        "please",
+        "say",
+        "slowly",
+        "little"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "ask-clarification",
+      "diversityGroup": "speech-clarification",
+      "grammar": [
+        "request",
+        "degree"
+      ]
+    },
+    {
+      "id": "not-understood",
+      "scene": "language-learning",
+      "construction": "negative-understanding",
+      "sequence": [
+        "i",
+        "not",
+        "understand"
+      ],
+      "translation": "I don't understand.",
+      "targets": [
+        "not",
+        "understand"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "clarify",
+      "diversityGroup": "speech-clarification",
+      "grammar": [
+        "negation"
+      ]
+    },
+    {
+      "id": "busy-today",
+      "scene": "work",
+      "construction": "adjectival-predicate",
+      "sequence": [
+        "i",
+        "today",
+        "really",
+        "busy"
+      ],
+      "translation": "I'm really busy today.",
+      "targets": [
+        "today",
+        "really",
+        "busy"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "describe-state",
+      "diversityGroup": "availability",
+      "grammar": [
+        "time",
+        "degree",
+        "predicate"
+      ]
+    },
+    {
+      "id": "return-time",
+      "scene": "travel",
+      "construction": "time-placement",
+      "sequence": [
+        "i",
+        "now",
+        "return",
+        "home"
+      ],
+      "translation": "I'm going home now.",
+      "targets": [
+        "now",
+        "return",
+        "home"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "announce-plan",
+      "diversityGroup": "return-plan",
+      "grammar": [
+        "time"
+      ]
+    },
+    {
+      "id": "no-time",
+      "scene": "work",
+      "construction": "fixed-availability-question",
+      "sequence": [
+        "you",
+        "now",
+        "busy",
+        "ma"
+      ],
+      "translation": "Are you busy right now?",
+      "targets": [
+        "now",
+        "busy",
+        "ma"
+      ],
+      "slots": {},
+      "end": "？",
+      "intent": "ask-availability",
+      "diversityGroup": "availability",
+      "grammar": [
+        "time",
+        "predicate",
+        "yes-no"
+      ]
+    },
+    {
+      "id": "accept-thanks",
+      "scene": "hospitality",
+      "construction": "fixed-acceptance",
+      "sequence": [
+        "okay",
+        "，",
+        "thanks"
+      ],
+      "translation": "Okay, thank you!",
+      "targets": [
+        "okay",
+        "thanks"
+      ],
+      "slots": {},
+      "end": "！",
+      "intent": "accept",
+      "diversityGroup": "social-contact",
+      "grammar": []
+    },
+    {
+      "id": "permission-answer",
+      "scene": "social",
+      "construction": "fixed-permission",
+      "sequence": [
+        "can"
+      ],
+      "translation": "Sure.",
+      "targets": [
+        "can"
+      ],
+      "slots": {},
+      "end": "。",
+      "intent": "agree",
+      "diversityGroup": "help-request",
+      "grammar": []
+    }
+  ],
+  "grammar": [
+    {
+      "id": "desire",
+      "description": "想 + verb expresses intention or desire."
+    },
+    {
+      "id": "yes-no",
+      "description": "吗 marks a yes/no question."
+    },
+    {
+      "id": "negation",
+      "description": "不 negates a state or habitual/intended action."
+    },
+    {
+      "id": "time",
+      "description": "A time expression precedes the predicate."
+    },
+    {
+      "id": "sequence",
+      "description": "先…再… orders actions."
+    },
+    {
+      "id": "concession",
+      "description": "虽然…但是… expresses concession and contrast."
+    },
+    {
+      "id": "continuation",
+      "description": "还是 here expresses persistence despite circumstances."
+    },
+    {
+      "id": "duration",
+      "description": "一下 softens or limits the duration of an action."
+    },
+    {
+      "id": "classifier",
+      "description": "这 + classifier + noun forms a demonstrative noun phrase."
+    },
+    {
+      "id": "permission",
+      "description": "可以 + verb expresses permission."
+    },
+    {
+      "id": "location",
+      "description": "在 + place expresses location."
+    },
+    {
+      "id": "wh",
+      "description": "哪儿 requests a location."
+    },
+    {
+      "id": "preference",
+      "description": "喜欢 + verb/object expresses preference."
+    },
+    {
+      "id": "reason",
+      "description": "因为 introduces an explanation."
+    },
+    {
+      "id": "request",
+      "description": "请 + verb makes a polite request."
+    },
+    {
+      "id": "degree",
+      "description": "真 + adjective can emphasize a state, e.g. 真渴; it is not limited to exclamations. Adjective + 一点 expresses a small degree difference or request, e.g. 慢一点."
+    },
+    {
+      "id": "predicate",
+      "description": "An adjectival predicate describes a state."
+    },
+    {
+      "id": "vocative",
+      "description": "A fixed greeting or acknowledgement is a complete speech act."
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "cafe-choice",
+      "scene": "cafe",
+      "intent": "choose-drink",
+      "turns": [
+        {
+          "speaker": "A",
+          "context": "offer--beverage-coffee"
+        },
+        {
+          "speaker": "B",
+          "context": "negative-preference--beverage-coffee"
+        },
+        {
+          "speaker": "A",
+          "context": "offer--beverage-tea"
+        },
+        {
+          "speaker": "B",
+          "context": "accept-thanks"
+        }
+      ]
+    },
+    {
+      "id": "ask-for-help",
+      "scene": "clarify-speech",
+      "intent": "request-clarification",
+      "turns": [
+        {
+          "speaker": "A",
+          "context": "slow-request"
+        },
+        {
+          "speaker": "B",
+          "context": "agreement"
+        },
+        {
+          "speaker": "A",
+          "context": "thanks"
+        }
+      ],
+      "reviewNotes": "A and B have already been speaking; A asks B to speak more slowly."
+    },
+    {
+      "id": "check-availability",
+      "scene": "work",
+      "intent": "ask-availability",
+      "turns": [
+        {
+          "speaker": "A",
+          "context": "no-time"
+        },
+        {
+          "speaker": "B",
+          "context": "busy-today"
+        }
+      ]
+    }
+  ]
+}
