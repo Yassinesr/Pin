@@ -1,4 +1,4 @@
-// Separate opt-in draft catalog. Never replace pinned definitions or migrate evidence implicitly.
+// Current default editorial draft. Never reinterpret previous test evidence.
 import {experienceRelease,expandedPracticalRelease} from './contextual-release.js';
 import {corpusPracticalExpansion} from './corpus-practical.generated.js';
 import {corpusRevisions,corpusIntroductions} from './corpus-revisions.generated.js';

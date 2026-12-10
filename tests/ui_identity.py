@@ -11,7 +11,9 @@ with tempfile.TemporaryDirectory() as td:
         for width,height in [(320,740),(390,844),(768,1024),(1440,900)]:
             for theme in ['light','dark']:
                 pg=b.new_page(viewport={'width':width,'height':height});pg.set_default_timeout(4000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
-                pg.set_content(html);pg.add_script_tag(content=script,type='module')
+                body=html.replace('</head>','<meta name="pin-dev" content="1"></head>')
+                pg.route('http://pin.test/**',lambda route:route.fulfill(status=200,content_type='text/html',body=body))
+                pg.goto('http://pin.test/apps/web/?profile=identity');pg.add_script_tag(content=script,type='module')
                 def click(act):pg.locator(f'[data-action="{act}"]').first.click()
                 def snap():return pg.evaluate('window.__snapshot')
                 def wait(predicate):pg.wait_for_function(predicate)
