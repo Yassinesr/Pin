@@ -100,3 +100,15 @@ export function practiceBudgetReached(events:readonly Event[],budget:AdaptiveBud
  // Count committed practice responses, including unavailable audio; never extend a scored cap.
  return events.filter(e=>e.mode==='practice').length>=budget.itemLimit;
 }
+
+/** Reassess the dose only after actual practice responses. A difficult visit may be shorter,
+ * but never discard committed responses, expand a time budget, or shorten an assessment. */
+export function reviseAdaptiveBudget(current:AdaptiveBudget,profile:AdaptiveProfile,events:readonly Event[]):AdaptiveBudget {
+ const practice=events.filter(e=>e.mode==='practice');
+ const recent=practice.filter(e=>e.modality===current.modality&&['correct','incorrect','not_sure'].includes(e.outcome)).slice(-4);
+ const misses=recent.filter(e=>e.outcome==='incorrect'&&e.hintLevel===0).length;
+ const needsSupport=recent.filter(e=>e.outcome==='not_sure'||e.hintLevel>0).length;
+ if(recent.length<3||(misses<2&&needsSupport<3)||profile.level!=='consolidate')return current;
+ const candidate=adaptiveBudget(profile,current.availableMinutes);
+ return {...current,level:candidate.level,itemLimit:Math.min(current.itemLimit,Math.max(practice.length,candidate.itemLimit))};
+}

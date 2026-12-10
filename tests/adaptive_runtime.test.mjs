@@ -32,3 +32,10 @@ test('legacy sessions and new sessions without adaptation retain existing semant
  assert.equal(s.run.adaptiveBudget,undefined);
  assert.equal(validateSnapshot(s,r).run.stage,'practice');
 });
+
+test('adaptive support never automatically reveals an otherwise unaided final application',()=>{
+ let s=start(initial(r),r,'r','seed',at,[],undefined,{});
+ s=answer(s,'e1',false);assert.equal(s.run.stage,'practice');assert.ok(s.run.hint>0);
+ s=answer(s,'e2');assert.equal(s.run.stage,'practice');assert.equal(s.run.hint,0);
+ s=answer(s,'e3');assert.equal(s.run.stage,'review');assert.equal(s.run.events.length,3);
+});

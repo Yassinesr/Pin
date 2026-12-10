@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveAdaptiveProfile,adaptiveBudget,contextualBurden,adaptiveRank,adaptiveHint,practiceBudgetReached,validAdaptiveBudget} from '../build/packages/learning-engine/adaptive-policy.js';
+import {deriveAdaptiveProfile,adaptiveBudget,contextualBurden,adaptiveRank,adaptiveHint,practiceBudgetReached,validAdaptiveBudget,reviseAdaptiveBudget} from '../build/packages/learning-engine/adaptive-policy.js';
 
 const at='2026-12-10T12:00:00Z';
 const makeItem=(id,stimulus,targetId=id,modality='written')=>({id,version:'1',family:id,bank:'practice',targetId,modality,kind:'sentence',stimulus,hints:['word','structure','meaning']});
@@ -44,4 +44,16 @@ test('pacing uses bounded within-session response intervals and practice-only ca
  assert.equal(practiceBudgetReached([event(short,0),event(long,1)],budget),true);
  assert.equal(validAdaptiveBudget({...budget,itemLimit:25}),false);
  assert.throws(()=>adaptiveBudget(p,-1));
+});
+
+test('a struggling visit reduces the dose, without rewriting answered work or punishing a single uncertain response',()=>{
+ const established=deriveAdaptiveProfile(r,other.map((q,i)=>event(q,i)),at);
+ const initial=adaptiveBudget(established);
+ const difficult=[event(short,10,'incorrect'),event(long,11,'not_sure'),event(other[0],12,'incorrect')];
+ const profile=deriveAdaptiveProfile(r,difficult,at);
+ const reduced=reviseAdaptiveBudget(initial,profile,difficult);
+ assert.equal(reduced.itemLimit,4);assert.equal(reduced.level,'consolidate');
+ assert.deepEqual(reviseAdaptiveBudget(initial,profile,difficult.slice(0,1)),initial);
+ const committed=[...difficult,...difficult.map((e,i)=>({...e,id:'extra'+i}))];
+ assert.ok(reviseAdaptiveBudget(initial,profile,committed).itemLimit>=committed.length);
 });
