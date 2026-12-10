@@ -94,3 +94,22 @@ test('additive adoption preserves a current draft run and prior evidence, and pi
  const store={load:async()=>prior,commit:async(expected,n)=>{assert.equal(expected,prior.revision);commits++;return prior={...n,revision:expected+1};}};
  const upgraded=await loadCorpusDraft(store,r);assert.equal(upgraded.catalogId,r.id);assert.equal(upgraded.minLineageVersion,2);assert.deepEqual(upgraded.run,s.run);assert.equal(upgraded.revision,13);ok(upgraded);assert.throws(()=>validateSnapshot(upgraded,old));assert.deepEqual(await loadCorpusDraft(store,r),upgraded);assert.equal(commits,1);
 });
+
+test('real independent check is frozen, excludes exposed families, and quarantines abandonment',()=>{
+ let s=initial(r),serial=0;
+ // A deliberately synthetic high-coverage practice history, generated through real sessions.
+ const covered=new Set();
+ for(let i=0;i<100&&covered.size<80;i++){
+  let v;try{v=launch(s,'sentence',at);}catch{break;}
+  s=complete(v,'correct');for(const e of s.history.at(-1).events)covered.add(e.targetId);
+ }
+ assert.ok(covered.size>=40,'starter progression must expose a broad set, not loop on easy items');
+ const eligible=pack.items.filter(q=>q.bank==='check'&&starterCheckReady(q,s,r,eligibleObservations(s,r)));
+ assert.ok(eligible.length>0,'some independent check material should be reachable');
+ s=ok(startCheck(s,r,'check-'+(++seq),'frozen',later));
+ const frozen=s.run.plan.map(p=>p.itemId);assert.ok(frozen.length<=CAP);
+ assert.ok(frozen.every(id=>eligible.some(q=>q.id===id)));
+ const before=eligibleObservations(s,r).length;s=answer(s,'not_sure',later);
+ if(s.run.stage==='check'){assert.deepEqual(s.run.plan.map(p=>p.itemId),frozen);assert.equal(eligibleObservations(s,r).length,before);s=ok(abandonProbe(s));assert.equal(eligibleObservations(s,r).length,before);}
+ else assert.equal(s.run.stage,'review');
+});
