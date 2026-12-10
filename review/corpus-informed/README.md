@@ -25,3 +25,7 @@ Ten unreferenced grammar placeholders removed. Two practical task versions bumpe
 - Full app build, TypeScript tests, browser tests and new canonical review hashes are pending activation. Do not overwrite old versioned definitions in an existing persisted catalog. Review and version all changed content, use an isolated draft lineage or validated migration, and obtain genuine native sign-off before any production release.
 - No additional corpus processing is required for this editorial pass.
 
+
+## Default draft integration (owner-authorized reset)
+
+The current app default uses the corrected practical tasks and versioned runtime revisions in a fresh catalog lineage. The default store atomically replaces only recognized obsolete test snapshots, preserving monotonic revisions; unrelated stores are not erased. Explicit dev-only legacy profiles remain regression fixtures. Usage notes are shown during introductions and in the vocabulary library. The starter and reference banks are compiled for review, not added wholesale to the active learning catalog. Run `npm run content:corpus-informed` for the regenerated pending review queue and CSV, then `npm run test:all`, `python tests/ui_identity.py`, `python tests/ui_practical_expansion.py`, and `python tests/real_origin.py`. No native approval, production release, authentication, or cloud synchronization is implied.
