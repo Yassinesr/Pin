@@ -34,8 +34,9 @@ with tempfile.TemporaryDirectory() as td:
                 assert 'Written first look' in pg.locator('main').inner_text()
                 if width==390:pg.screenshot(path=str(P/f'{theme}_today.png'))
                 click('start');pg.locator('input[name=sample]').first.wait_for();assert not snap().get('run');assert not snap().get('history');overflow()
-                for step,name in enumerate(['Words','Structure','Meaning'],1):
-                    click('sample-reveal');assert name in pg.locator('.cue').last.inner_text()
+                # Attempt before help (learning audit C1): no hint until the learner chooses Not sure; glosses and the answer are never cues.
+                assert pg.locator('[data-action=sample-reveal]').count()==0;assert 'Choose Not sure' in pg.locator('.hint-note').inner_text()
+                pg.locator('input[name=sample]').last.check();click('sample-reveal');assert 'Structure' in pg.locator('.cue').last.inner_text();assert pg.locator('.cue').count()==1;assert pg.locator('[data-action=sample-reveal]').count()==0
                 pg.locator('input[name=sample]').last.check();click('sample-confirm');pg.locator('#feedback').wait_for();assert pg.locator('label.bad').count()==0;assert pg.locator('#feedback').get_attribute('class')=='neutral';assert not snap().get('run')
                 if width==390:pg.screenshot(path=str(P/f'{theme}_sample.png'))
                 click('sample-next');pg.locator('input[name=answer]').first.wait_for();overflow();assert snap()['sampleSeen']
@@ -51,13 +52,17 @@ with tempfile.TemporaryDirectory() as td:
                 pg.locator('label').last.click();wait("window.__snapshot.run.draft==='not_sure' && !document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('#feedback').wait_for();assert "Here's the answer" in pg.locator('#feedback').inner_text();assert pg.locator('#feedback').get_attribute('class')=='neutral';assert pg.locator('label.good').count()==1;assert pg.locator('label.bad').count()==0;assert pg.evaluate("document.activeElement.id==='feedback'");overflow()
                 click('finish');pg.locator('[data-action=weekly-skip]').wait_for();click('weekly-skip');pg.locator('[data-action=close]').wait_for();click('close');pg.locator('[data-action=start]').wait_for();assert len(snap()['completedPracticeDates'])==1
                 click('go-explore');click('focus-sentence');pg.wait_for_function("window.__snapshot.run?.focus==='sentence'");introductions()
-                pg.locator('[data-action=reveal]').wait_for();initial_hint=snap()['run']['hint'];assert 0<=initial_hint<3
-                names=['Words','Structure','Meaning'];assert pg.locator('.cue').count()==initial_hint
-                assert ['Reveal words','Reveal structure','Reveal meaning'][initial_hint] in pg.locator('[data-action=reveal]').inner_text()
-                for step in range(initial_hint+1,4):
-                    click('reveal');wait(f"document.querySelectorAll('.cue').length==={step}");assert names[step-1] in pg.locator('.cue').last.inner_text();overflow()
+                pg.locator('input[name=answer]').first.wait_for();assert pg.locator('[data-action=reveal]').count()==0;assert pg.locator('[data-action=show-answer]').count()==0
+                shown=pg.locator('.cue').count();revealed=0
+                while True:
+                    pg.locator('label').last.click();wait("window.__snapshot.run.draft==='not_sure'");pg.locator('[data-action=show-answer]').wait_for()
+                    if pg.locator('[data-action=reveal]').count()==0:break
+                    assert 'hint' in pg.locator('[data-action=reveal]').inner_text().lower()
+                    click('reveal');wait(f"document.querySelectorAll('.cue').length==={shown+revealed+1} && window.__snapshot.run.draft===null");revealed+=1;overflow()
+                    assert pg.locator('.cue').last.inner_text().split('\n')[0] in ['Structure','Meaning'];assert ' = ' not in pg.locator('.cue').last.inner_text()
+                assert revealed>=1
                 if width==390:pg.screenshot(path=str(P/f'{theme}_reveal.png'))
-                pg.locator('label').last.click();wait("!document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('#feedback').wait_for();assert snap()['run']['events'][-1]['hintLevel']==3;click('finish');click('close');pg.locator('[data-action=start]').wait_for()
+                level=snap()['run']['hint'];click('show-answer');pg.locator('#feedback').wait_for();e=snap()['run']['events'][-1];assert e['outcome']=='not_sure';assert e['hintLevel']==level;assert pg.locator('#feedback').get_attribute('class')=='neutral';click('finish');click('close');pg.locator('[data-action=start]').wait_for()
                 click('go-explore');click('focus-construction');pg.wait_for_function("window.__snapshot.run?.focus==='construction'");introductions();pg.locator('.tile-builder').wait_for();base=len(snap()['run']['events']);q=pg.locator('.tile-row').last.locator('button').all_text_contents();words=['她','今天','没','看','书'] if '她' in q else ['他','昨天','没','听','音乐']
                 for j,word in enumerate(words):
                     pg.locator('.tile-row').last.get_by_role('button',name=word,exact=True).click();wait(f'window.__snapshot.run.draft.length==={j+1}');assert len(snap()['run']['events'])==base

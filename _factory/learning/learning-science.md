@@ -26,3 +26,13 @@ These are broad methodological anchors; a Mandarin-specific literature and measu
 
 ## Baseline comparison
 Eventually compare adaptive selection with fixed, frequency-informed contextual practice plus the same retrieval scheduler, equal time and content exposure. Use delayed unseen family tests; report missingness and uncertainty. See [evaluation](../../docs/16_EVALUATION_PROTOCOL.md).
+
+## 2026-12 learning audit (implemented)
+See [learning-audit-2026-12.md](learning-audit-2026-12.md). Implemented in code:
+- **Attempt before help (C1):** learner-requested cues appear only after the learner chooses Not sure; word-by-word glosses and cues that state the answer are withheld (`cueLevels`). "Show the answer" records a neutral Not sure, never correct-with-help.
+- **Answers after a completed check (C2):** shown openly once the check is complete; nothing during the check; nothing for incomplete checks.
+- **Use, not only recognition (C3):** 33 English → Chinese choose-the-sentence items and 18 guided builds (`study-additions.ts`, draft, native review pending).
+- **Listening placeholders (C4):** 46 practice recordings (voices A/B) hidden until approved via `npm run audio:approve`.
+- **Two-day rule (C5):** My Chinese shows "On your own" only after unhinted correct answers on two separate local days. Display only.
+- **When-plan (C6):** optional implementation-intention cue stored with the weekly plan, shown on Today.
+- **Not sure** is rated Again by the scheduler (owner decision, 2026-12-11) and stays visually neutral.
