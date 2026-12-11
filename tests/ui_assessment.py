@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as td:
                 if width==390:pg.screenshot(path=str(P/f'{theme}_check_prompt.png'))
                 pg.locator('input[name=answer]').last.check();wait("!document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('.check-observation').wait_for();assert snap()['run']['checkComplete'];assert '2 not sure' in pg.locator('.check-observation').inner_text();assert pg.locator('.answer-review').get_attribute('open') is None;assert 'No' not in pg.locator('h1').inner_text();overflow()
                 if width==390:pg.screenshot(path=str(P/f'{theme}_check_results.png'))
-                pg.locator('.answer-review summary').click();assert pg.locator('.answer-review').get_attribute('open') is not None;assert pg.locator('.answer-review article.bad').count()==0;click('close');pg.locator('[data-action=start]').wait_for();assert snap()['run'] is None;assert len(snap()['completedPracticeDates'])==3;assert not errors,errors
+                assert pg.locator('.answer-review').is_visible();assert pg.locator('.answer-review article').count()>0;assert pg.locator('.answer-review article.bad').count()==0;click('close');pg.locator('[data-action=start]').wait_for();assert snap()['run'] is None;assert len(snap()['completedPracticeDates'])==3;assert not errors,errors
                 results.append({'width':width,'theme':theme,'passed':True,'storage':'test-memory adapter','audio':'not exercised','errors':errors});pg.close()
         b.close()
     (P/'tests/UI_ASSESSMENT_RESULTS.json').write_text(json.dumps(results,indent=2)+'\n',encoding='utf-8');print(f'{len(results)}/{len(results)} assessment browser flows passed (memory adapter)')

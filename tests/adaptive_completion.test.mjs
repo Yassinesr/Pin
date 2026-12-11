@@ -35,7 +35,7 @@ function launch(s,focus,time=at,minutes=null){
  return ok(start(s,r,'run-'+(++seq),'seed-'+seq,time,[],focus,{availableMinutes:minutes}));
 }
 test('additive reviewed starter draft, shared recognition targets, and check prerequisites',()=>{
- validateRelease(r,true);assert.throws(()=>validateRelease(r));assert.equal(r.items.length,309);assert.equal(r.targets.length,125);
+ validateRelease(r,true);assert.throws(()=>validateRelease(r));assert.equal(r.items.length,309+97);/* + learning-audit additions: 33 choose-the-sentence, 18 builds, 46 listening placeholders */assert.equal(r.targets.length,125);
  assert.deepEqual(adaptiveStarterPack(source,compile(source)),pack);
  for(const q of old.items)assert.deepEqual(r.items.find(x=>x.id===q.id),q);
  const known=new Set(r.items.filter(q=>starterItem(q)&&q.bank==='practice').flatMap(q=>q.contextWords??[]));

@@ -64,6 +64,10 @@ export const sampleChallenge={stimulus:'我昨天没去学校。',options:['I we
 const bare=(t:string)=>t.replace(/[\s\p{P}]/gu,'');
 /** Answer plus explanation for feedback, without repeating an explanation that already restates the answer and without a stray full stop after 。？！?!. */
 export const joinAnswerExplanation=(answer:string,explanation?:string)=>{const a=answer.trim(),x=(explanation??'').trim();if(!x)return a;const core=a.replace(/[\s\p{P}]+$/u,'');const quoted=core&&new RegExp(`(^|[\\s\\p{P}])${core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([\\s\\p{P}]|$)`,'u').test(x);if(!a||bare(x)===bare(a)||quoted)return x;const sep=/[.?!…。？！]$/u.test(a)?' ':/\p{Script=Han}$/u.test(a)?(/^[\x00-\x7F]/.test(x)?'。 ':'。'):'. ';return a+sep+x;};
+/** Learner-visible support levels (1-based). Word-by-word glosses and cues that simply state the answer are withheld:
+ * support stays sentence-level and never replaces the learner's own retrieval (owner addendum; learning audit C1). */
+const wordGloss=(h:string)=>/(^|;\s*)\S+ = /.test(h);
+export function cueLevels(q:Item):number[]{return (q.hints??[]).slice(0,3).map((h,i)=>!wordGloss(h)&&h.trim()!==String(answerText(q)).trim()&&!(q.options??[]).includes(h)?i+1:0).filter(Boolean);}
 export const feedbackText=(q:Item)=>joinAnswerExplanation(answerText(q),q.explanation);
 
 /** Render authored word glosses clearly, without changing the stored item definition. */
