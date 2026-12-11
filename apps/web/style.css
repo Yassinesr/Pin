@@ -4,12 +4,12 @@
 */
 
 :root {
-  --bg:#F8F7F3;--surface:#FFFFFF;--ink:#222328;--muted:#62636B;--line:#D8D7D2;
+  --bg:#F8F7F3;--surface:#FFFFFF;--ink:#222328;--muted:#4E4F57;--line:#D8D7D2;
   --accent:#FFC34B;--focus:#996000;--selection:#FFF0CE;
   --outline:#76777F;--correct:#236B45;--correct-bg:#E7F3EA;--error:#A33B42;--error-bg:#FBE9E8;color-scheme:light
 }
 [data-theme=dark] {
-  --bg:#191A20;--surface:#24252C;--ink:#F6F4EF;--muted:#B6B5BF;--line:#41424A;
+  --bg:#191A20;--surface:#24252C;--ink:#F6F4EF;--muted:#CFCED6;--line:#41424A;
   --accent:#FFC34B;--focus:#FFC34B;--selection:#49381F;
   --outline:#83838E;--correct:#8ED5A8;--correct-bg:#21382C;--error:#FF9CA3;--error-bg:#422A30;color-scheme:dark
 }
@@ -227,3 +227,36 @@ nav button{min-width:0;flex:1}
 .reconstruct-sheet path.reconstruct-outline{stroke:none;fill:var(--ink);opacity:1}.reconstruct-sheet path.reconstruct-outline.reconstruct-placeholder{fill:var(--line);opacity:.8}.reconstruct-sheet path.reconstruct-outline.reconstruct-current-shape{fill:var(--accent);opacity:.65}.reconstruct-sheet path.reconstruct-outline.reconstruct-filled{fill:var(--ink);opacity:1}.reconstruct-sheet path.reconstruct-outline-ghost{opacity:.18}.reconstruct-sheet path.reconstruct-outline-animate{opacity:0;animation:pin-stroke-fill .24s ease-out var(--stroke-delay) forwards}@keyframes pin-stroke-fill{to{opacity:1}}.reconstruct-sheet path.reconstruct-placeholder-line{stroke:var(--line);opacity:.8}.reconstruct-sheet path.reconstruct-trace-path{stroke:var(--focus);stroke-width:1.25;stroke-dasharray:2 2;opacity:.9}.reconstruct-sheet path.reconstruct-trace-path.reconstruct-hint{stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100;animation:pin-stroke .85s ease-out forwards}.reconstruct-pair .reconstruct-printed{width:100%;font-size:clamp(70px,22vw,130px)}.reconstruct a{color:var(--focus);text-underline-offset:3px}@media(prefers-reduced-motion:reduce){.reconstruct-sheet path.reconstruct-outline-animate{animation:none;opacity:1}.reconstruct-sheet path.reconstruct-trace-path.reconstruct-hint{animation:none;stroke-dashoffset:0}}
 
 
+
+/* Completion: results as a row of numbers */
+dl.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin:12px 0 16px}
+dl.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;padding:0;border:0}
+dl.stats dd{font-size:24px;line-height:1.1;color:var(--ink)}
+dl.stats dt{font-size:12px;color:var(--muted)}
+
+/* Completion: weekly plan collapsed to one row */
+details.plan-row{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:8px 0 16px}
+details.plan-row summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;min-height:48px;cursor:pointer;list-style:none}
+details.plan-row summary::-webkit-details-marker{display:none}
+details.plan-row summary:after{content:'›';font-size:22px;color:var(--muted);transition:transform .15s}
+details.plan-row[open] summary:after{transform:rotate(90deg)}
+details.plan-row summary span{display:flex;flex-direction:column;gap:2px}
+details.plan-row summary small{font-size:13px;font-weight:400;color:var(--muted)}
+details.plan-row .weekly-plan{border:0;margin:0;padding:0 14px 14px}
+
+/* Today: this week */
+.week-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px;margin:16px 0}
+.week-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.week-head h2{font-size:15px;margin:0}
+.week-head span{font-size:14px;color:var(--muted)}
+.week-days{display:flex;justify-content:space-between;list-style:none;padding:0;margin:12px 0 0}
+.week-days li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.week-days i{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}
+.week-days li.done i{background:var(--accent);border-color:var(--accent)}
+.week-days li.today i{border:2px solid var(--focus)}
+.week-days li.today span{color:var(--ink);font-weight:700}
+.week-card .quiet{margin:10px 0 0}
+details.plan-row summary b{font-size:15px;font-weight:700}
+.weekly-plan label.plan-cue{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;border:0;min-height:0}
+.weekly-plan label.plan-cue:has(input:checked){background:none}
+.weekly-plan .plan-cue input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
