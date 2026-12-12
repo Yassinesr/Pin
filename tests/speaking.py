@@ -22,6 +22,24 @@ with sync_playwright() as pw:
   p.locator('.mix-preview summary').click()
   assert 'Listening 0' in ' '.join(p.locator('.mix-grid').inner_text().split())
   act('sound-speak')
+  act('mix-start')
+  def has(a):return p.locator('[data-action="'+a+'"]').count()
+  for i in range(50):
+   if p.locator('.speech[open]').count():break
+   if has('reconstruct-end'):act('reconstruct-end');continue
+   if has('next'):act('next');continue
+   if has('intro-next'):act('intro-next');continue
+   if has('play'):act('play')
+   if has('tile-unsure'):act('tile-unsure')
+   else:p.locator('input[name=answer]').last.check()
+   act('confirm')
+  say('compare')
+  say('easy')
+  say('play')
+  say('compare')
+  say('hard')
+  p.locator('.speech').wait_for(state='detached')
+  act('close')
   act('go-explore')
   act('talk-read')
   say('record')
@@ -47,7 +65,7 @@ with sync_playwright() as pw:
   p.locator('.speech').wait_for(state='detached')
   p.reload()
   act('go-proof')
-  expect(p.locator('.capabilities')).to_contain_text('1 / 1')
+  expect(p.locator('.capabilities')).to_contain_text('2 / 2')
   assert not errors,errors
   ctx.close()
   print('Speaking passed',width)
