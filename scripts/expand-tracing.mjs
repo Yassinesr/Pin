@@ -3,7 +3,7 @@ import {pinyin} from 'pinyin-pro';
 import {adaptiveCompleteRelease as r} from '../build/packages/learning-engine/adaptive-complete-release.js';
 // Run after building, with the directory of hanzi-writer-data@2.0.1.
 const dir=process.argv[2],base='packages/learning-engine/',data={},rows=[];
-const chars=new Set((JSON.stringify(r)+read('apps/web/onboarding.ts','utf8')).match(/\p{Script=Han}/gu));
+const chars=new Set((JSON.stringify(r)+read(base+"speaking.ts","utf8")+read('apps/web/onboarding.ts','utf8')).match(/\p{Script=Han}/gu));
 for(const c of chars){
  const file=dir+'/'+c+'.json';
  const {strokes,medians}=JSON.parse(read(file));

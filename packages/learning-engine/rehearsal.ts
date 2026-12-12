@@ -39,3 +39,20 @@ export function rateRecall(s:Snapshot,card:Rehearsal,remembered:boolean,at:numbe
  const keep=(s.preferences?.rehearsals??[]).filter(m=>m.event!==card.event.id);
  return [...keep.slice(-499),{event:card.event.id,step:remembered?card.step+1:0,at}];
 }
+
+// One delayed attempt per written word, with no intervening direct word drill.
+// This measures recall on that task only, without implying spoken proficiency.
+export function delayedRecall(history:readonly Event[],r:Release){
+ const words=new Set(r.items.filter(q=>q.kind==='recognition'&&q.bank==='practice'&&q.modality==='written').map(q=>q.id));
+ const previous=new Map<string,number>(),seen=new Set<string>();
+ let correct=0;
+ for(const e of history){
+  if(!words.has(e.itemId)||e.mode!=='practice'||!e.firstAttempt||['skipped','technical_failure'].includes(e.outcome))continue;
+  const at=Date.parse(e.occurredAt),last=previous.get(e.targetId);
+  previous.set(e.targetId,at);
+  if(last===undefined||at-last<day||seen.has(e.targetId))continue;
+  seen.add(e.targetId);
+  if(e.outcome==='correct'&&!e.hintLevel)correct++;
+ }
+ return {correct,reviewed:seen.size};
+}

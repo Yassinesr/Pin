@@ -55,7 +55,7 @@ if(hosted){
  const media=Object.values(APPROVED_RECORDINGS).map(a=>'./'+a.file);
  if(practice)media.push('../../build/apps/web/listening.html');
  writeFileSync(worker,readFileSync(worker,'utf8')
-   .replace('learning-v12',version.digest('hex').slice(0,16))
+   .replace('learning-v13',version.digest('hex').slice(0,16))
    .replace('const files=[','const files=[...'+JSON.stringify(media)+','));
  writeFileSync(resolve(dist,'index.html'),'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/apps/web/"><title>Pīn</title><a href="/apps/web/">Open Pīn</a>');
 }

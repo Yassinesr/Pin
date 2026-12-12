@@ -1128,6 +1128,54 @@ export const traceCatalog=[
   "translation": ""
  },
  {
+  "id": "hz-20301",
+  "hanzi": "位",
+  "pinyin": "wèi",
+  "meaning": "In context",
+  "context": "位",
+  "translation": ""
+ },
+ {
+  "id": "hz-25163",
+  "hanzi": "手",
+  "pinyin": "shǒu",
+  "meaning": "In context",
+  "context": "手",
+  "translation": ""
+ },
+ {
+  "id": "hz-26426",
+  "hanzi": "机",
+  "pinyin": "jī",
+  "meaning": "In context",
+  "context": "机",
+  "translation": ""
+ },
+ {
+  "id": "hz-20123",
+  "hanzi": "些",
+  "pinyin": "xiē",
+  "meaning": "In context",
+  "context": "些",
+  "translation": ""
+ },
+ {
+  "id": "hz-21150",
+  "hanzi": "办",
+  "pinyin": "bàn",
+  "meaning": "In context",
+  "context": "办",
+  "translation": ""
+ },
+ {
+  "id": "hz-27861",
+  "hanzi": "法",
+  "pinyin": "fǎ",
+  "meaning": "In context",
+  "context": "法",
+  "translation": ""
+ },
+ {
   "id": "hz-26519",
   "hanzi": "林",
   "pinyin": "lín",
@@ -1165,30 +1213,6 @@ export const traceCatalog=[
   "pinyin": "yǔ",
   "meaning": "In context",
   "context": "雨",
-  "translation": ""
- },
- {
-  "id": "hz-20301",
-  "hanzi": "位",
-  "pinyin": "wèi",
-  "meaning": "In context",
-  "context": "位",
-  "translation": ""
- },
- {
-  "id": "hz-25163",
-  "hanzi": "手",
-  "pinyin": "shǒu",
-  "meaning": "In context",
-  "context": "手",
-  "translation": ""
- },
- {
-  "id": "hz-26426",
-  "hanzi": "机",
-  "pinyin": "jī",
-  "meaning": "In context",
-  "context": "机",
   "translation": ""
  },
  {
@@ -1248,30 +1272,6 @@ export const traceCatalog=[
   "translation": ""
  },
  {
-  "id": "hz-20123",
-  "hanzi": "些",
-  "pinyin": "xiē",
-  "meaning": "In context",
-  "context": "些",
-  "translation": ""
- },
- {
-  "id": "hz-21150",
-  "hanzi": "办",
-  "pinyin": "bàn",
-  "meaning": "In context",
-  "context": "办",
-  "translation": ""
- },
- {
-  "id": "hz-27861",
-  "hanzi": "法",
-  "pinyin": "fǎ",
-  "meaning": "In context",
-  "context": "法",
-  "translation": ""
- },
- {
   "id": "hz-25151",
   "hanzi": "房",
   "pinyin": "fáng",
@@ -1288,19 +1288,11 @@ export const traceCatalog=[
   "translation": ""
  },
  {
-  "id": "hz-20808",
-  "hanzi": "先",
-  "pinyin": "xiān",
+  "id": "hz-33529",
+  "hanzi": "苹",
+  "pinyin": "píng",
   "meaning": "In context",
-  "context": "先",
-  "translation": ""
- },
- {
-  "id": "hz-36335",
-  "hanzi": "路",
-  "pinyin": "lù",
-  "meaning": "In context",
-  "context": "路",
+  "context": "苹",
   "translation": ""
  },
  {
@@ -1312,19 +1304,19 @@ export const traceCatalog=[
   "translation": ""
  },
  {
-  "id": "hz-25913",
-  "hanzi": "改",
-  "pinyin": "gǎi",
+  "id": "hz-20808",
+  "hanzi": "先",
+  "pinyin": "xiān",
   "meaning": "In context",
-  "context": "改",
+  "context": "先",
   "translation": ""
  },
  {
-  "id": "hz-24555",
-  "hanzi": "快",
-  "pinyin": "kuài",
+  "id": "hz-38656",
+  "hanzi": "需",
+  "pinyin": "xū",
   "meaning": "In context",
-  "context": "快",
+  "context": "需",
   "translation": ""
  },
  {
@@ -1336,83 +1328,139 @@ export const traceCatalog=[
   "translation": ""
  },
  {
-  "id": "hz-20849",
-  "hanzi": "共",
-  "pinyin": "gòng",
+  "id": "hz-24537",
+  "hanzi": "忙",
+  "pinyin": "máng",
   "meaning": "In context",
-  "context": "共",
+  "context": "忙",
   "translation": ""
  },
  {
-  "id": "hz-25171",
-  "hanzi": "打",
-  "pinyin": "dǎ",
+  "id": "hz-29992",
+  "hanzi": "用",
+  "pinyin": "yòng",
   "meaning": "In context",
-  "context": "打",
+  "context": "用",
   "translation": ""
  },
  {
-  "id": "hz-36214",
-  "hanzi": "赶",
-  "pinyin": "gǎn",
+  "id": "hz-25945",
+  "hanzi": "教",
+  "pinyin": "jiào",
   "meaning": "In context",
-  "context": "赶",
+  "context": "教",
   "translation": ""
  },
  {
-  "id": "hz-36710",
-  "hanzi": "车",
-  "pinyin": "chē",
+  "id": "hz-33521",
+  "hanzi": "英",
+  "pinyin": "yīng",
   "meaning": "In context",
-  "context": "车",
+  "context": "英",
   "translation": ""
  },
  {
-  "id": "hz-31080",
-  "hanzi": "票",
-  "pinyin": "piào",
+  "id": "hz-35821",
+  "hanzi": "语",
+  "pinyin": "yǔ",
   "meaning": "In context",
-  "context": "票",
+  "context": "语",
   "translation": ""
  },
  {
-  "id": "hz-24471",
-  "hanzi": "得",
-  "pinyin": "dé",
+  "id": "hz-20799",
+  "hanzi": "儿",
+  "pinyin": "ér",
   "meaning": "In context",
-  "context": "得",
+  "context": "儿",
   "translation": ""
  },
  {
-  "id": "hz-21152",
-  "hanzi": "加",
-  "pinyin": "jiā",
+  "id": "hz-21335",
+  "hanzi": "南",
+  "pinyin": "nán",
   "meaning": "In context",
-  "context": "加",
+  "context": "南",
   "translation": ""
  },
  {
-  "id": "hz-29677",
-  "hanzi": "班",
-  "pinyin": "bān",
-  "meaning": "In context",
-  "context": "班",
-  "translation": ""
- },
- {
-  "id": "hz-24050",
-  "hanzi": "已",
-  "pinyin": "yǐ",
-  "meaning": "In context",
-  "context": "已",
-  "translation": ""
- },
- {
-  "id": "hz-32463",
-  "hanzi": "经",
+  "id": "hz-20140",
+  "hanzi": "京",
   "pinyin": "jīng",
   "meaning": "In context",
-  "context": "经",
+  "context": "京",
+  "translation": ""
+ },
+ {
+  "id": "hz-24403",
+  "hanzi": "当",
+  "pinyin": "dāng",
+  "meaning": "In context",
+  "context": "当",
+  "translation": ""
+ },
+ {
+  "id": "hz-28982",
+  "hanzi": "然",
+  "pinyin": "rán",
+  "meaning": "In context",
+  "context": "然",
+  "translation": ""
+ },
+ {
+  "id": "hz-20037",
+  "hanzi": "久",
+  "pinyin": "jiǔ",
+  "meaning": "In context",
+  "context": "久",
+  "translation": ""
+ },
+ {
+  "id": "hz-21313",
+  "hanzi": "十",
+  "pinyin": "shí",
+  "meaning": "In context",
+  "context": "十",
+  "translation": ""
+ },
+ {
+  "id": "hz-20998",
+  "hanzi": "分",
+  "pinyin": "fēn",
+  "meaning": "In context",
+  "context": "分",
+  "translation": ""
+ },
+ {
+  "id": "hz-38047",
+  "hanzi": "钟",
+  "pinyin": "zhōng",
+  "meaning": "In context",
+  "context": "钟",
+  "translation": ""
+ },
+ {
+  "id": "hz-24038",
+  "hanzi": "左",
+  "pinyin": "zuǒ",
+  "meaning": "In context",
+  "context": "左",
+  "translation": ""
+ },
+ {
+  "id": "hz-21491",
+  "hanzi": "右",
+  "pinyin": "yòu",
+  "meaning": "In context",
+  "context": "右",
+  "translation": ""
+ },
+ {
+  "id": "hz-34892",
+  "hanzi": "行",
+  "pinyin": "xíng",
+  "meaning": "In context",
+  "context": "行",
   "translation": ""
  },
  {
@@ -1432,11 +1480,531 @@ export const traceCatalog=[
   "translation": ""
  },
  {
+  "id": "hz-21152",
+  "hanzi": "加",
+  "pinyin": "jiā",
+  "meaning": "In context",
+  "context": "加",
+  "translation": ""
+ },
+ {
+  "id": "hz-31958",
+  "hanzi": "糖",
+  "pinyin": "táng",
+  "meaning": "In context",
+  "context": "糖",
+  "translation": ""
+ },
+ {
+  "id": "hz-22774",
+  "hanzi": "壶",
+  "pinyin": "hú",
+  "meaning": "In context",
+  "context": "壶",
+  "translation": ""
+ },
+ {
+  "id": "hz-20116",
+  "hanzi": "五",
+  "pinyin": "wǔ",
+  "meaning": "In context",
+  "context": "五",
+  "translation": ""
+ },
+ {
+  "id": "hz-22359",
+  "hanzi": "块",
+  "pinyin": "kuài",
+  "meaning": "In context",
+  "context": "块",
+  "translation": ""
+ },
+ {
+  "id": "hz-22815",
+  "hanzi": "够",
+  "pinyin": "gòu",
+  "meaning": "In context",
+  "context": "够",
+  "translation": ""
+ },
+ {
+  "id": "hz-20184",
+  "hanzi": "付",
+  "pinyin": "fù",
+  "meaning": "In context",
+  "context": "付",
+  "translation": ""
+ },
+ {
+  "id": "hz-36716",
+  "hanzi": "转",
+  "pinyin": "zhuǎn",
+  "meaning": "In context",
+  "context": "转",
+  "translation": ""
+ },
+ {
+  "id": "hz-32511",
+  "hanzi": "绿",
+  "pinyin": "lǜ",
+  "meaning": "In context",
+  "context": "绿",
+  "translation": ""
+ },
+ {
+  "id": "hz-38468",
+  "hanzi": "附",
+  "pinyin": "fù",
+  "meaning": "In context",
+  "context": "附",
+  "translation": ""
+ },
+ {
+  "id": "hz-36817",
+  "hanzi": "近",
+  "pinyin": "jìn",
+  "meaning": "In context",
+  "context": "近",
+  "translation": ""
+ },
+ {
+  "id": "hz-24215",
+  "hanzi": "店",
+  "pinyin": "diàn",
+  "meaning": "In context",
+  "context": "店",
+  "translation": ""
+ },
+ {
+  "id": "hz-36865",
+  "hanzi": "送",
+  "pinyin": "sòng",
+  "meaning": "In context",
+  "context": "送",
+  "translation": ""
+ },
+ {
+  "id": "hz-24320",
+  "hanzi": "开",
+  "pinyin": "kāi",
+  "meaning": "In context",
+  "context": "开",
+  "translation": ""
+ },
+ {
+  "id": "hz-36710",
+  "hanzi": "车",
+  "pinyin": "chē",
+  "meaning": "In context",
+  "context": "车",
+  "translation": ""
+ },
+ {
+  "id": "hz-22352",
+  "hanzi": "坐",
+  "pinyin": "zuò",
+  "meaning": "In context",
+  "context": "坐",
+  "translation": ""
+ },
+ {
+  "id": "hz-22806",
+  "hanzi": "外",
+  "pinyin": "wài",
+  "meaning": "In context",
+  "context": "外",
+  "translation": ""
+ },
+ {
+  "id": "hz-25343",
+  "hanzi": "拿",
+  "pinyin": "ná",
+  "meaning": "In context",
+  "context": "拿",
+  "translation": ""
+ },
+ {
+  "id": "hz-28779",
+  "hanzi": "火",
+  "pinyin": "huǒ",
+  "meaning": "In context",
+  "context": "火",
+  "translation": ""
+ },
+ {
+  "id": "hz-36214",
+  "hanzi": "赶",
+  "pinyin": "gǎn",
+  "meaning": "In context",
+  "context": "赶",
+  "translation": ""
+ },
+ {
+  "id": "hz-40635",
+  "hanzi": "麻",
+  "pinyin": "má",
+  "meaning": "In context",
+  "context": "麻",
+  "translation": ""
+ },
+ {
+  "id": "hz-28902",
+  "hanzi": "烦",
+  "pinyin": "fán",
+  "meaning": "In context",
+  "context": "烦",
+  "translation": ""
+ },
+ {
+  "id": "hz-24555",
+  "hanzi": "快",
+  "pinyin": "kuài",
+  "meaning": "In context",
+  "context": "快",
+  "translation": ""
+ },
+ {
   "id": "hz-31354",
   "hanzi": "空",
   "pinyin": "kōng",
   "meaning": "In context",
   "context": "空",
+  "translation": ""
+ },
+ {
+  "id": "hz-21834",
+  "hanzi": "啊",
+  "pinyin": "a",
+  "meaning": "In context",
+  "context": "啊",
+  "translation": ""
+ },
+ {
+  "id": "hz-26679",
+  "hanzi": "样",
+  "pinyin": "yàng",
+  "meaning": "In context",
+  "context": "样",
+  "translation": ""
+ },
+ {
+  "id": "hz-24471",
+  "hanzi": "得",
+  "pinyin": "dé",
+  "meaning": "In context",
+  "context": "得",
+  "translation": ""
+ },
+ {
+  "id": "hz-29677",
+  "hanzi": "班",
+  "pinyin": "bān",
+  "meaning": "In context",
+  "context": "班",
+  "translation": ""
+ },
+ {
+  "id": "hz-21602",
+  "hanzi": "呢",
+  "pinyin": "ne",
+  "meaning": "In context",
+  "context": "呢",
+  "translation": ""
+ },
+ {
+  "id": "hz-20254",
+  "hanzi": "伞",
+  "pinyin": "sǎn",
+  "meaning": "In context",
+  "context": "伞",
+  "translation": ""
+ },
+ {
+  "id": "hz-25913",
+  "hanzi": "改",
+  "pinyin": "gǎi",
+  "meaning": "In context",
+  "context": "改",
+  "translation": ""
+ },
+ {
+  "id": "hz-21608",
+  "hanzi": "周",
+  "pinyin": "zhōu",
+  "meaning": "In context",
+  "context": "周",
+  "translation": ""
+ },
+ {
+  "id": "hz-20845",
+  "hanzi": "六",
+  "pinyin": "liù",
+  "meaning": "In context",
+  "context": "六",
+  "translation": ""
+ },
+ {
+  "id": "hz-27493",
+  "hanzi": "步",
+  "pinyin": "bù",
+  "meaning": "In context",
+  "context": "步",
+  "translation": ""
+ },
+ {
+  "id": "hz-25171",
+  "hanzi": "打",
+  "pinyin": "dǎ",
+  "meaning": "In context",
+  "context": "打",
+  "translation": ""
+ },
+ {
+  "id": "hz-22826",
+  "hanzi": "太",
+  "pinyin": "tài",
+  "meaning": "In context",
+  "context": "太",
+  "translation": ""
+ },
+ {
+  "id": "hz-25026",
+  "hanzi": "懂",
+  "pinyin": "dǒng",
+  "meaning": "In context",
+  "context": "懂",
+  "translation": ""
+ },
+ {
+  "id": "hz-20214",
+  "hanzi": "件",
+  "pinyin": "jiàn",
+  "meaning": "In context",
+  "context": "件",
+  "translation": ""
+ },
+ {
+  "id": "hz-34915",
+  "hanzi": "衣",
+  "pinyin": "yī",
+  "meaning": "In context",
+  "context": "衣",
+  "translation": ""
+ },
+ {
+  "id": "hz-26381",
+  "hanzi": "服",
+  "pinyin": "fú",
+  "meaning": "In context",
+  "context": "服",
+  "translation": ""
+ },
+ {
+  "id": "hz-39064",
+  "hanzi": "题",
+  "pinyin": "tí",
+  "meaning": "In context",
+  "context": "题",
+  "translation": ""
+ },
+ {
+  "id": "hz-25442",
+  "hanzi": "换",
+  "pinyin": "huàn",
+  "meaning": "In context",
+  "context": "换",
+  "translation": ""
+ },
+ {
+  "id": "hz-21495",
+  "hanzi": "号",
+  "pinyin": "hào",
+  "meaning": "In context",
+  "context": "号",
+  "translation": ""
+ },
+ {
+  "id": "hz-35797",
+  "hanzi": "试",
+  "pinyin": "shì",
+  "meaning": "In context",
+  "context": "试",
+  "translation": ""
+ },
+ {
+  "id": "hz-39068",
+  "hanzi": "颜",
+  "pinyin": "yán",
+  "meaning": "In context",
+  "context": "颜",
+  "translation": ""
+ },
+ {
+  "id": "hz-33394",
+  "hanzi": "色",
+  "pinyin": "sè",
+  "meaning": "In context",
+  "context": "色",
+  "translation": ""
+ },
+ {
+  "id": "hz-36319",
+  "hanzi": "跟",
+  "pinyin": "gēn",
+  "meaning": "In context",
+  "context": "跟",
+  "translation": ""
+ },
+ {
+  "id": "hz-29031",
+  "hanzi": "照",
+  "pinyin": "zhào",
+  "meaning": "In context",
+  "context": "照",
+  "translation": ""
+ },
+ {
+  "id": "hz-29255",
+  "hanzi": "片",
+  "pinyin": "piàn",
+  "meaning": "In context",
+  "context": "片",
+  "translation": ""
+ },
+ {
+  "id": "hz-36864",
+  "hanzi": "退",
+  "pinyin": "tuì",
+  "meaning": "In context",
+  "context": "退",
+  "translation": ""
+ },
+ {
+  "id": "hz-36135",
+  "hanzi": "货",
+  "pinyin": "huò",
+  "meaning": "In context",
+  "context": "货",
+  "translation": ""
+ },
+ {
+  "id": "hz-23436",
+  "hanzi": "完",
+  "pinyin": "wán",
+  "meaning": "In context",
+  "context": "完",
+  "translation": ""
+ },
+ {
+  "id": "hz-21457",
+  "hanzi": "发",
+  "pinyin": "fā",
+  "meaning": "In context",
+  "context": "发",
+  "translation": ""
+ },
+ {
+  "id": "hz-26368",
+  "hanzi": "最",
+  "pinyin": "zuì",
+  "meaning": "In context",
+  "context": "最",
+  "translation": ""
+ },
+ {
+  "id": "hz-21320",
+  "hanzi": "午",
+  "pinyin": "wǔ",
+  "meaning": "In context",
+  "context": "午",
+  "translation": ""
+ },
+ {
+  "id": "hz-20043",
+  "hanzi": "之",
+  "pinyin": "zhī",
+  "meaning": "In context",
+  "context": "之",
+  "translation": ""
+ },
+ {
+  "id": "hz-21069",
+  "hanzi": "前",
+  "pinyin": "qián",
+  "meaning": "In context",
+  "context": "前",
+  "translation": ""
+ },
+ {
+  "id": "hz-36152",
+  "hanzi": "贸",
+  "pinyin": "mào",
+  "meaning": "In context",
+  "context": "贸",
+  "translation": ""
+ },
+ {
+  "id": "hz-24433",
+  "hanzi": "影",
+  "pinyin": "yǐng",
+  "meaning": "In context",
+  "context": "影",
+  "translation": ""
+ },
+ {
+  "id": "hz-37096",
+  "hanzi": "部",
+  "pinyin": "bù",
+  "meaning": "In context",
+  "context": "部",
+  "translation": ""
+ },
+ {
+  "id": "hz-21095",
+  "hanzi": "剧",
+  "pinyin": "jù",
+  "meaning": "In context",
+  "context": "剧",
+  "translation": ""
+ },
+ {
+  "id": "hz-36335",
+  "hanzi": "路",
+  "pinyin": "lù",
+  "meaning": "In context",
+  "context": "路",
+  "translation": ""
+ },
+ {
+  "id": "hz-20849",
+  "hanzi": "共",
+  "pinyin": "gòng",
+  "meaning": "In context",
+  "context": "共",
+  "translation": ""
+ },
+ {
+  "id": "hz-31080",
+  "hanzi": "票",
+  "pinyin": "piào",
+  "meaning": "In context",
+  "context": "票",
+  "translation": ""
+ },
+ {
+  "id": "hz-24050",
+  "hanzi": "已",
+  "pinyin": "yǐ",
+  "meaning": "In context",
+  "context": "已",
+  "translation": ""
+ },
+ {
+  "id": "hz-32463",
+  "hanzi": "经",
+  "pinyin": "jīng",
+  "meaning": "In context",
+  "context": "经",
   "translation": ""
  },
  {

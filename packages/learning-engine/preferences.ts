@@ -1,7 +1,7 @@
 import {validStudyMinutes} from './adaptive-policy.js';
 import type {FollowUpCharacter,OnboardingProgress} from './onboarding.js';
 import type {Snapshot} from './session.js';
-export interface Preferences {rehearsals?:readonly import('./rehearsal.js').Mark[];pinyin?:boolean;onboarding?:OnboardingProgress;hanziFollowUps?:readonly FollowUpCharacter[];studyMinutes?:number|null;theme:'light'|'dark';weeklyPlan:number|null;asked:boolean;summaryWeek:string|null;checkDeferredOn?:string;planCue?:string|null}
+export interface Preferences {sound?:import("./speaking.js").Sound;speaking?:readonly import("./speaking.js").Attempt[];rehearsals?:readonly import('./rehearsal.js').Mark[];pinyin?:boolean;onboarding?:OnboardingProgress;hanziFollowUps?:readonly FollowUpCharacter[];studyMinutes?:number|null;theme:'light'|'dark';weeklyPlan:number|null;asked:boolean;summaryWeek:string|null;checkDeferredOn?:string;planCue?:string|null}
 export const defaults:Preferences={theme:'light',weeklyPlan:null,asked:false,summaryWeek:null};
 export const prefs=(s:Snapshot):Preferences=>s.preferences??defaults;
 export function changePreferences(s:Snapshot,patch:Partial<Preferences>):Snapshot{const p={...prefs(s),...patch};if(p.weeklyPlan!==null&&(!Number.isInteger(p.weeklyPlan)||p.weeklyPlan<3||p.weeklyPlan>7))throw Error('Choose 3–7 days');if(p.studyMinutes!==undefined&&!validStudyMinutes(p.studyMinutes))throw Error('Choose 1–30 minutes or adaptive pacing');if(p.planCue!==undefined&&!validPlanCue(p.planCue))throw Error('Keep the practice cue under 60 characters');return {...s,preferences:p};}

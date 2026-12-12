@@ -5,4 +5,4 @@ data/书.json git blob b9b14512b921ea477c129e558eb5a81ce1ecc691
 data/听.json git blob efbf9afbd2d5e566b2ef94bfe494e743620127f9
 ARPHICPL.TXT git blob de7491ae3d4e485c9667d95bcde031dd54b42392
 data/到.json git blob 6278d2eb5c3336d2db67a71321ed4f84f5e115a8
-2026-12-12: Expanded the same wrapper to 187 course glyphs using hanzi-writer-data@2.0.1. Original files accompany this notice.
+2026-12-12: Expanded the same wrapper to 258 course glyphs using hanzi-writer-data@2.0.1. Original files accompany this notice.

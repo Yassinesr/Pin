@@ -574,3 +574,33 @@ body { line-height:1.48; }
 .trace-list{max-height:48vh;overflow:auto}
 .trace-list [hidden]{display:none}
 #trace-search{width:100%;padding:12px;margin:12px 0;background:transparent;color:inherit;border:1px solid currentColor;border-radius:12px}
+
+.sound-options{display:flex;gap:3px;background:var(--bg);padding:4px;border:1px solid var(--line);border-radius:16px;margin:12px 0}
+#app .sound-options button{flex:1;min-width:0;width:auto;margin:0;padding:8px 2px;min-height:44px;border:none;background:transparent;color:var(--ink);font-size:.82rem;border-radius:12px}
+#app .sound-options button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.speech{background:var(--bg);color:var(--ink);border:none;border-radius:26px;width:min(94vw,440px);padding:22px;max-height:92dvh;margin:auto;overscroll-behavior:contain}
+.speech::backdrop{background:#11131bb0;backdrop-filter:blur(5px)}
+.speech header,.capabilities>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.speech header button{width:auto;padding:8px 14px;margin:0}
+.speech progress,.capabilities progress{display:block;width:100%;height:6px;accent-color:var(--focus);margin:10px 0 16px}
+.speech h2{font-size:1.45rem;margin:20px 0}
+.speech article,.speech section{border-radius:18px;padding:16px;margin:12px 0;background:var(--surface);text-align:center}
+.speech [lang=zh-Hans]{font-size:1.55rem;line-height:1.5;display:block}
+.speech small,.speech [role=status]{display:block;color:var(--muted);line-height:1.45}
+.speech button{width:100%;margin:5px 0;min-height:46px;height:auto;white-space:normal}
+.speech button[data-say^=branch]{display:block;padding:12px}
+.speech details{margin:14px 0}
+.sound-wave{display:flex;justify-content:center;align-items:center;gap:5px;height:108px;background:var(--surface);border-radius:20px}
+.sound-wave i{width:6px;background:var(--focus);border-radius:5px}
+.capabilities>div{margin-top:12px;font-size:.9rem}
+@media(prefers-reduced-motion:no-preference){
+ .speech[open],.speech article,.speech section,.capabilities>div{animation:say-in .24s ease-out both}
+ .speech:has([data-say=stop]) .sound-wave i{animation:breath .7s ease-in-out infinite alternate}
+ .speech .sound-wave i:nth-child(even){animation-delay:-.32s}
+ @keyframes say-in{from{opacity:0;transform:translateY(7px)}}
+ @keyframes breath{to{transform:scaleY(.45)}}
+}
+.mix-preview{margin:14px 0}
+.mix-preview summary{font-size:.89rem;cursor:pointer;line-height:1.55;font-weight:600;padding:9px 0;border-bottom:1px solid var(--line)}
+.speech button:not(.primary){text-align:center}
+.speech button.primary{text-align:center}

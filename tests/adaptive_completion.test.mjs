@@ -35,7 +35,7 @@ function launch(s,focus,time=at,minutes=null){
  return ok(start(s,r,'run-'+(++seq),'seed-'+seq,time,[],focus,{availableMinutes:minutes}));
 }
 test('additive reviewed starter draft, shared recognition targets, and check prerequisites',()=>{
- validateRelease(r,true);assert.throws(()=>validateRelease(r));assert.equal(r.items.length,309+97);/* + learning-audit additions: 33 choose-the-sentence, 18 builds, 46 listening placeholders */assert.equal(r.targets.length,125);
+ validateRelease(r,true);assert.throws(()=>validateRelease(r));assert.equal(r.items.length,309+97+38);/* + learning-audit additions: 33 choose-the-sentence, 18 builds, 46 listening placeholders */assert.equal(r.targets.length,125);
  assert.deepEqual(adaptiveStarterPack(source,compile(source)),pack);
  for(const q of old.items)assert.deepEqual(r.items.find(x=>x.id===q.id),q);
  const known=new Set(r.items.filter(q=>starterItem(q)&&q.bank==='practice').flatMap(q=>q.contextWords??[]));
@@ -195,4 +195,36 @@ test('all course strokes fit the writing pad and accept canonical input',()=>{
   assert.ok(points.flat().every(v=>v>=0&&v<=100),g.hanzi);
   assert.equal(strokeCue(points,g.paths,i),'accepted',g.hanzi);
  });
+});
+
+import {scenes,speakingPlan,nextScene} from '../build/packages/learning-engine/speaking.js';
+test('every conversation has two complete paths and traceable text',()=>{
+ assert.equal(new Set(scenes.map(x=>x[1])).size,16);
+ for(const scene of scenes){
+  for(const branch of scene.slice(3))assert.equal(branch.filter(Boolean).length,4);
+  for(const c of JSON.stringify(scene).match(/\p{Script=Han}/gu))assert.ok(COURSE_GUIDES.some(g=>g.hanzi===c),c);
+ }
+ const log=[];
+ for(let i=0;i<16;i++){
+  const id=String(nextScene(log,'everyday'));
+  assert.ok(!log.some(x=>x.id===id));
+  log.push({mode:'scene',id,at,easy:true,support:false});
+ }
+ assert.deepEqual(speakingPlan([],'new'),['read','reply']);
+ log.at(-1).easy=false;
+ assert.equal(speakingPlan(log,'everyday').filter(x=>x==='scene').length,2);
+});
+test('speaking self-ratings survive validation and cannot advance scored recall',()=>{
+ const s=initial(r),mark={mode:'reply',id:'0',at,easy:true,support:false};
+ const rated=ok({...s,preferences:{theme:'light',asked:false,weeklyPlan:null,summaryWeek:null,sound:'speak',speaking:[mark]}});
+ assert.equal(eligibleObservations(rated,r).length,0);
+ assert.throws(()=>ok({...rated,preferences:{...rated.preferences,speaking:[{...mark,id:'-1'}]}}));
+});
+import {delayedRecall} from '../build/packages/learning-engine/rehearsal.js';
+test('delayed recall counts the first qualifying attempt, without credit for a hint or a retry',()=>{
+ const word={itemId:'practice-he',targetId:'he',mode:'practice',outcome:'correct',firstAttempt:true,occurredAt:at};
+ const nextDay={...word,occurredAt:later};
+ assert.deepEqual(delayedRecall([word,word],r),{correct:0,reviewed:0});
+ assert.deepEqual(delayedRecall([word,nextDay],r),{correct:1,reviewed:1});
+ assert.deepEqual(delayedRecall([word,{...nextDay,hintLevel:1},nextDay],r),{correct:0,reviewed:1});
 });

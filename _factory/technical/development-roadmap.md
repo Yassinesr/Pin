@@ -2,6 +2,8 @@
 
 Updated 2026-12-12 · [Current delivery sequence](#delivery-sequence) · [Everyday UI](https://www.figma.com/design/iTsYUPgaVwpzwuyvzEnD4J)
 
+[Speaking release status and evaluation plan](../../docs/SPEAKING_RELEASE.md)
+
 | Gate | Deliverable | Exit criteria |
 |---|---|---|
 | L0 | Local TypeScript core and development harness | Deterministic typed observations, confirm-only commits, local build/test, approved UI as reference |

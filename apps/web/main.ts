@@ -50,6 +50,7 @@ const availableAudio=approvedAudio.map(q=>q.recordingId!);
 const standalone=document.getElementById('listening-data');
 import {startMix} from '../../packages/learning-engine/session.js';
 type Clip={key:string;clips:Record<string,string>};
+const dialogAudio:Record<string,string>=JSON.parse(document.querySelector('#dialogue-data')?.textContent??'{}');
 const recordings=new Map<string,string>();
 if(standalone){
  const page:string=JSON.parse(standalone.textContent!);
@@ -57,8 +58,53 @@ if(standalone){
  if(cards)for(const card of JSON.parse(cards) as Clip[])
   for(const [voice,url] of Object.entries(card.clips))recordings.set(card.key+'-'+voice,url);
 }
+import {delayedRecall} from '../../packages/learning-engine/rehearsal.js';
+import {openSpeaking} from './speaking.js';
+import {scenes,speakingPlan,type Mode,type Sound} from '../../packages/learning-engine/speaking.js';
+const sound=()=>prefs(s).sound??'listen';
+const planVoice=()=>speakingPlan(prefs(s).speaking??[],prefs(s).onboarding?.level);
+function practiceVoice(plan:Mode[],sessionOnly=false){
+ stop();
+ const log=prefs(s).speaking??[],level=prefs(s).onboarding?.level;
+ const seen=eligibleObservations(s,r).reverse().filter(e=>!sessionOnly||e.sessionId===s.run?.id);
+ const choices=seen.map(e=>r.items.find(q=>q.id===e.itemId)).filter(q=>q?.bank==='practice'&&q.modality==='written'&&['sentence','recognition'].includes(q.kind??'')&&/\p{Script=Han}/u.test(q.stimulus));
+ const readings=choices.map(q=>({id:q!.id,text:q!.stimulus,meaning:q!.options[q!.answer]}));
+ if(!readings.length)readings.push({id:'water',text:'水',meaning:'water'},{id:'drink',text:'我想喝茶。',meaning:'I want to drink tea.'});
+ openSpeaking({plan,readings,log,level,pinyin:showPinyin(),clip:text=>{
+  if(dialogAudio[text])return dialogAudio[text];
+  const matches=r.items.filter(q=>q.stimulus===text&&q.recordingId&&recordings.has(q.recordingId));
+  const match=matches[log.length%matches.length];
+  return match?recordings.get(match.recordingId!):onboardingRecording(text);
+ },save:async mark=>{
+  await change(()=>changePreferences(s,{speaking:[...(prefs(s).speaking??[]),mark].slice(-500)}));
+  return prefs(s).speaking?.at(-1)?.at===mark.at;
+ }});
+}
+function voiceModes(){
+ return '<div class="sound-options" role="group" aria-label="Practice environment">'+
+ ['speak','listen','quiet'].map((v,i)=>'<button aria-pressed="'+(sound()===v)+'" data-action="sound-'+v+'">'+['Speaking','Listening','Quiet'][i]+'</button>').join('')+'</div>';
+}
+function capabilityView(){
+ const history=eligibleObservations(s,r).filter(e=>e.mode==='practice');
+ const groups=['recognition','sentence','construction','grammar','listening'];
+ const names=['Word recall','Sentence meaning','Sentence building','Grammar','Listening'];
+ const marks=prefs(s).speaking??[];
+ const traces=reconstruction(s).history;
+ const delayed=delayedRecall(history,r);
+ const row=(name:string,n:number,total:number)=>'<div><span>'+name+'</span><b>'+(total?n+' / '+total:'—')+'</b><progress max="'+(total||1)+'" value="'+n+'" aria-label="'+name+'"></progress></div>';
+ return '<section class="capabilities"><h2>How practice is going</h2><small>First word review after a gap of at least 24 hours</small>'+
+ row('Remembered without help',delayed.correct,delayed.reviewed)+'<small>Correct without hints · last 20 per skill</small>'+
+ groups.map((key,i)=>{
+  const recent=history.filter(e=>{const q=r.items.find(q=>q.id===e.itemId);return (q?.modality==='audio'?'listening':q?.kind)===key}).slice(-20);
+  return row(names[i],recent.filter(e=>e.outcome==='correct'&&!e.hintLevel&&!e.replayCount).length,recent.length);
+ }).join('')+'<small>Character practice · completed attempts</small>'+row('Writing',traces.slice(-20).filter(t=>t.status==='completed').length,Math.min(20,traces.length))+
+ '<small>Speaking · self-rated comfortable without revealing the prompt</small>'+['read','reply','scene'].map((m,i)=>{
+  const a=marks.filter(x=>x.mode===m).slice(-20);
+  return row(['Read aloud','Spontaneous replies','Conversations'][i],a.filter(x=>x.easy&&!x.support).length,a.length);
+ }).join('')+'<small>Rehearsal recordings and self-ratings stay separate from scored answers.</small></section>';
+}
 function dailyMix(){
- return startMix(s,r,uid(),uid(),now(),[...availableAudio,...recordings.keys()]);
+ return startMix(s,r,uid(),uid(),now(),sound()==='quiet'?[]:[...availableAudio,...recordings.keys()]);
 }
 function mixView(){
  const run=dailyMix().run!,mix=run.mix!;
@@ -68,12 +114,19 @@ function mixView(){
   const q=item(r,p);
   counts[q.modality==='audio'?5:q.kind==='recognition'?1:q.kind==='sentence'?2:q.kind==='construction'?3:4]++;
  }
- return '<div class="mix-grid">'+labels.map((label,i)=>'<span>'+label+' <b>'+counts[i]+'</b></span>').join('')+'</div>'+
- '<small>New words today · '+mix.today+' / '+mix.daily+(mix.freshCount?'':' · Review only')+'</small>'+
- (!counts[5]?'<small>Listening unlocks with reviewed recordings.</small>':'');
+ if(sound()==='speak'){
+  const plan=planVoice();
+  labels.push('Read aloud','Spoken replies','Conversations');
+  for(const mode of ['read','reply','scene'])counts.push(plan.filter(m=>m===mode).length);
+ }
+ const total=counts.reduce((a,b)=>a+b,0);
+ const voiceCount=counts.slice(7).reduce((a,b)=>a+b,0);
+ return voiceModes()+'<details class="mix-preview"><summary>'+total+' activities · '+counts[0]+' new words'+(voiceCount?' · '+voiceCount+' spoken':'')+'</summary><div class="mix-grid">'+labels.map((label,i)=>'<span>'+label+' <b>'+counts[i]+'</b></span>').join('')+'</div>'+
+ '</details><small>New words today · '+mix.today+' / '+mix.daily+(mix.freshCount?'':' · Review only')+'</small>'+
+ (!counts[5]&&sound()!=='quiet'?'<small>Listening unlocks with reviewed recordings.</small>':'');
 }
 const pairedListening=corpus&&availableAudio.some(id=>id.startsWith('pin-')&&id.endsWith('-A')&&availableAudio.includes(id.slice(0,-1)+'B'));
-const onboardingRecording=(text:string)=>approvedAudio.find(q=>q.bank==='practice'&&q.stimulus===text)?.audioPath;
+const onboardingRecording=(text:string)=>dialogAudio[text]??approvedAudio.find(q=>q.bank==='practice'&&q.stimulus===text)?.audioPath;
 const esc=(s:string)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const uid=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
 const btn=(label:string,action:string,primary=false,disabled=false)=>`<button class="${primary?'primary':'secondary'}" data-action="${action}" ${disabled?'disabled':''}>${label}${primary?' <span aria-hidden="true">→</span>':''}</button>`;
@@ -144,7 +197,7 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
  const description=run?'Your place is saved.':journey?.scene??(planned?'Stop any time.':'Explore another activity or review your Chinese.');
  const date=new Date().toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'});
  return `<section class="daily-hero" data-recall="${cards.length}"><div class="day-line"><span class="eyebrow">Today</span> · ${esc(date)}</div>
-   <h1 tabindex="-1">${esc(run?title:"Your daily mix")}</h1><p>${esc(run?description:"Extra practice where you’ve needed help.")}</p>
+   <h1 tabindex="-1">${esc(run?title:"Your daily mix")}</h1><p>${esc(run?description:s.history.length?'Practice what you found difficult last time.':'Start with a few words. Use them in sentences.')}</p>
    ${!run&&pace&&planned?.stage==='practice'?'<small>Practice target · '+pace+' minutes</small>':''}
    ${run?meter(run):landscape}
    ${run?btn('Resume','resume',!due):mixView()+btn('Start daily mix','mix-start',!due)}</section>
@@ -243,7 +296,8 @@ function practiceReview(run:NonNullable<Snapshot['run']>){
    ${returnNote(prefs(s).onboarding)}
    ${plan?reviewPlan():''}
    ${events.length?`<details><summary>Review your answers</summary>${journey?`<p>${esc(journey.title)} · ${outcomes[journeyResult(journey,events).status]}</p>`:''}${reviewEvents(events)}</details>`:''}
-   ${btn('Done','close',true)}
+   ${run.mix&&sound()==='speak'?btn('Practice speaking','talk-mix',true):''}
+   ${btn('Done','close',!run.mix||sound()!=='speak')}
    ${writing&&reconstruction(s).history.length<RECONSTRUCT_MAX_HISTORY?btn('Try writing '+esc(writing.hanzi)+' · optional','write-after-review-'+writing.id):''}`;
 }
 
@@ -280,8 +334,8 @@ function render(focus=false){const run=s.run;document.documentElement.dataset.th
 
  if(!run||paused){const due=checkReady(),suggestCheck=due&&checkInvitationAllowed(s,new Date()),w=weekly(s,new Date());
  if(page==='settings'){body=`<h1 tabindex="-1">Settings</h1>${accountSettings()}<section><h2>Appearance</h2>${btn(prefs(s).theme==='dark'?'Use light mode':'Use dark mode','theme')}</section><section><h2>Pinyin</h2><p>Use pinyin as a pronunciation aid during training.</p>${btn(showPinyin()?'Hide pinyin':'Show pinyin','toggle-pinyin')}</section><section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
- else if(page==='proof'){body=`<h1 tabindex="-1">My Chinese</h1>${evidenceView()}${v2?`<section><h2>Useful distinctions to revisit</h2>${projectLearner(r,eligibleObservations(s,r)).contrastHypotheses.map(x=>`<article><p>${esc(x.note)}</p><small>Seen in a previous answer; a possible source of difficulty, not a diagnosis.</small></article>`).join('')||'<p>No specific contrasts identified yet.</p>'}</section>`:''}${v2?`<section><h2>Everyday contexts</h2><p>Practice observations, not proof of independent transfer.</p>${contextEvidence(s,r).map(x=>`<article><h3>${esc(x.intent.replaceAll('-',' '))}</h3><p>${x.events.filter(e=>e.outcome==='correct'&&!e.hintLevel).length} correct without Reveal · ${x.events.filter(e=>e.outcome==='correct'&&e.hintLevel).length} correct with Reveal · ${x.events.filter(e=>e.outcome==='not_sure').length} not sure</p></article>`).join('')||'<p>No context observations yet.</p>'}</section>`:''}<section><h2>Character practice</h2><p>${reconstruction(s).history.filter(x=>x.status==='completed').length} completed character activities. These are self-reflections, not word recognition or handwriting grades.</p></section><p>${s.completedPracticeDates.length} completed practice sessions</p>`;}
- else if(page==='explore'){const choices:[Focus,string][]=[['recognition',v2?'Practice starter words':'Word recognition'],['sentence','Sentence meaning'],['grammar','Grammar contrast'],['construction','Sentence building'],['listening','Listening']];body=`<h1 tabindex="-1">Explore</h1><p>What would you like to practice?</p>${(pairedListening||standalone)&&!run?'<section class="pattern"><h2>One message, two voices</h2><p>Listen first, switch speakers or slow it down. Practice without a score.</p><button class="secondary" data-action="listen-extra">Start listening →</button></section>':''}<section class="focus-list">${v2?`<div>${btn('Vocabulary library','go-proof')}<p class="quiet">Browse words and your observations.</p></div>`:''}${choices.filter(([key])=>key!=='listening'||!standalone).map(([key,label])=>{const ready=!run&&!!propose(key);
+ else if(page==='proof'){body=`<h1 tabindex="-1">My Chinese</h1>${corpus?capabilityView():''}${evidenceView()}${v2?`<section><h2>Useful distinctions to revisit</h2>${projectLearner(r,eligibleObservations(s,r)).contrastHypotheses.map(x=>`<article><p>${esc(x.note)}</p><small>Seen in a previous answer; a possible source of difficulty, not a diagnosis.</small></article>`).join('')||'<p>No specific contrasts identified yet.</p>'}</section>`:''}${v2?`<section><h2>Everyday contexts</h2><p>Practice observations, not proof of independent transfer.</p>${contextEvidence(s,r).map(x=>`<article><h3>${esc(x.intent.replaceAll('-',' '))}</h3><p>${x.events.filter(e=>e.outcome==='correct'&&!e.hintLevel).length} correct without Reveal · ${x.events.filter(e=>e.outcome==='correct'&&e.hintLevel).length} correct with Reveal · ${x.events.filter(e=>e.outcome==='not_sure').length} not sure</p></article>`).join('')||'<p>No context observations yet.</p>'}</section>`:''}<section><h2>Character practice</h2><p>${reconstruction(s).history.filter(x=>x.status==='completed').length} completed character activities. These are self-reflections, not word recognition or handwriting grades.</p></section><p>${s.completedPracticeDates.length} completed practice sessions</p>`;}
+ else if(page==='explore'){const choices:[Focus,string][]=[['recognition',v2?'Practice starter words':'Word recognition'],['sentence','Sentence meaning'],['grammar','Grammar contrast'],['construction','Sentence building'],['listening','Listening']];body=`<h1 tabindex="-1">Explore</h1><p>What would you like to practice?</p>${corpus&&!run?'<section class="voice-card"><h2>Speak Mandarin</h2><p>Practice familiar words or answer someone in your own way.</p>'+btn('Read aloud','talk-read')+btn('Listen and respond','talk-reply')+btn('Conversation · '+scenes.length+' situations','talk-scene')+'<small>Example voices use recordings where available or your device’s Mandarin voice. Self-rated.</small></section>':''}${(pairedListening||standalone)&&!run?'<section class="pattern"><h2>One message, two voices</h2><p>Listen first, switch speakers or slow it down. Practice without a score.</p><button class="secondary" data-action="listen-extra">Start listening →</button></section>':''}<section class="focus-list">${v2?`<div>${btn('Vocabulary library','go-proof')}<p class="quiet">Browse words and your observations.</p></div>`:''}${choices.filter(([key])=>key!=='listening'||!standalone).map(([key,label])=>{const ready=!run&&!!propose(key);
  if(key==='recognition'&&!run&&!ready&&recentWords(s,r).length)return '<div>'+btn('Review familiar words','word-review')+'<p>Take a break from new words. Your next scheduled review will appear on Today.</p></div>';
  return `<div>${ready?btn(icon(key)+'<span>'+label+'</span><span aria-hidden="true">›</span>','focus-'+key):`<b>${label}</b><p class="quiet">${run?'Resume the current activity first.':key==='listening'?'Reviewed recordings are not available yet.':'No eligible material available right now.'}</p>`}</div>`;}).join('')}</section>${!run&&reconstruction(s).history.length<2000?reconstructMenu(btn,delayedReviews(s,now()),corpus):''}<section><h2>Independent checks</h2>${run?'<p>Resume your current activity first.</p>':due?btn('Check in','check',true)+'<p>Optional. Answers come at the end.</p>':checkEligible(s,now())?'<p>No unused eligible check material is available right now. You can keep practicing.</p>':'<p>Available after at least six days and three completed practice sessions, with unused material.</p>'}</section>`;}
 
@@ -330,7 +384,7 @@ function render(focus=false){const run=s.run;document.documentElement.dataset.th
  }
  if(focus)(root.querySelector<HTMLElement>('#feedback')??root.querySelector<HTMLElement>('h1'))?.focus();
 }
-async function change(fn:()=>Snapshot,redraw=true,focusAction?:string){if(busy)return;busy=true;root.setAttribute('aria-busy','true');try{s=await store.commit(s.revision,validateSnapshot(fn(),r));queueCloud();if(redraw){render(!focusAction);if(focusAction&&focusAction!=='none'){(root.querySelector<HTMLElement>(`[data-action="${focusAction}"]:not(:disabled)`)??root.querySelector<HTMLElement>('[data-action^=tile-add-]:not(:disabled)')??root.querySelector<HTMLElement>('[data-action=reconstruct-next]')??root.querySelector<HTMLElement>('[data-action=confirm]'))?.focus();}if(focusAction==='none'&&reconstruction(s).active){live.textContent=[root.querySelector('#reconstruct-step')?.textContent,root.querySelector('#reconstruct-cue')?.textContent].filter(Boolean).join('. ')||root.querySelector('h1')?.textContent||'Drawing saved';}else live.textContent=root.querySelector('#feedback')?.textContent??([root.querySelector('#task-counter')?.textContent,root.querySelector('h1')?.textContent].filter(Boolean).join('. ')||'Saved');}else{const b=root.querySelector<HTMLButtonElement>('[data-action=confirm]');if(b)b.disabled=false;}}catch(e){fail(e);}finally{busy=false;root.removeAttribute('aria-busy');}}
+async function change(fn:()=>Snapshot,redraw=true,focusAction?:string){if(busy)return;const completing=s.run?.mix&&s.run.stage==='practice'&&s.run.feedback&&s.run.cursor===s.run.plan.length-1;busy=true;root.setAttribute('aria-busy','true');try{s=await store.commit(s.revision,validateSnapshot(fn(),r));queueCloud();if(redraw){render(!focusAction);if(focusAction&&focusAction!=='none'){(root.querySelector<HTMLElement>(`[data-action="${focusAction}"]:not(:disabled)`)??root.querySelector<HTMLElement>('[data-action^=tile-add-]:not(:disabled)')??root.querySelector<HTMLElement>('[data-action=reconstruct-next]')??root.querySelector<HTMLElement>('[data-action=confirm]'))?.focus();}if(focusAction==='none'&&reconstruction(s).active){live.textContent=[root.querySelector('#reconstruct-step')?.textContent,root.querySelector('#reconstruct-cue')?.textContent].filter(Boolean).join('. ')||root.querySelector('h1')?.textContent||'Drawing saved';}else live.textContent=root.querySelector('#feedback')?.textContent??([root.querySelector('#task-counter')?.textContent,root.querySelector('h1')?.textContent].filter(Boolean).join('. ')||'Saved');}else{const b=root.querySelector<HTMLButtonElement>('[data-action=confirm]');if(b)b.disabled=false;}}catch(e){fail(e);}finally{busy=false;root.removeAttribute('aria-busy');}}
 async function saveSetting(action:string,patch:Parameters<typeof changePreferences>[1],message:string){
  const revision=s.revision;
  await change(()=>changePreferences(s,patch),true,action);
@@ -372,7 +426,9 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
  root.querySelector('#match-count')!.textContent=!query?'':count?count+(count===1?' match':' matches'):'No matches. Try a shorter word or pinyin without tones.';
 }});
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
-root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act==='mix-start'){paused=false;void change(dailyMix);return;}if(act.startsWith('account-')){void accountAction(act);return;}if(handleOnboarding(act))return;
+root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('sound-')&&!s.run){void change(()=>changePreferences(s,{sound:act.slice(6) as Sound}),true,act);return;}
+ if(act.startsWith('talk-')){practiceVoice(act==='talk-mix'?planVoice():[act.slice(5) as Mode],act==='talk-mix');return;}
+ if(act==='mix-start'){paused=false;void change(dailyMix);return;}if(act.startsWith('account-')){void accountAction(act);return;}if(handleOnboarding(act))return;
  if(act.startsWith('write-after-review-')&&s.run?.stage==='review'){
   const id=act.slice('write-after-review-'.length);
   reconstructOpen=true;

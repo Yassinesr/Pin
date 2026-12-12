@@ -35,6 +35,9 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
 
  const families=new Set(release.items.map(q=>q.family));if(s.exposures.some(f=>!families.has(f))||new Set(s.exposures).size!==s.exposures.length||s.completedPracticeDates.some(x=>!validDate(x)))throw Error('Invalid saved history');
  if(s.preferences){const p=s.preferences;if(!['light','dark'].includes(p.theme)||typeof p.asked!=='boolean'||p.weeklyPlan!==null&&!integer(p.weeklyPlan,3,7)||p.summaryWeek!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(p.summaryWeek)||p.checkDeferredOn!==undefined&&(typeof p.checkDeferredOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.checkDeferredOn)))throw Error('Invalid preferences');}
+ if(s.preferences?.sound!==undefined&&!['speak','listen','quiet'].includes(s.preferences.sound))throw Error('Invalid sound setting');
+ const marks=s.preferences?.speaking;
+ if(marks!==undefined&&(!Array.isArray(marks)||marks.length>500||marks.some(a=>!a||!['read','reply','scene'].includes(a.mode)||typeof a.id!=='string'||a.id.length>120||!validDate(a.at)||typeof a.easy!=='boolean'||typeof a.support!=='boolean'||a.mode!=='read'&&!/^(?:[0-9]|1[0-5])$/.test(a.id))))throw Error('Invalid speaking history');
  if(s.preferences?.pinyin!==undefined&&typeof s.preferences.pinyin!=='boolean')throw Error('Invalid pinyin preference');
  if(s.preferences?.rehearsals!==undefined&&!validMarks(s.preferences.rehearsals))throw Error('Invalid review history');
  if(s.preferences?.onboarding!==undefined)validateOnboarding(s.preferences.onboarding);

@@ -1,3 +1,4 @@
+import {extendWords} from './lexical-extension.js';
 import {corpusInformedRelease} from './corpus-informed-release.js';
 import {adaptiveStarterBank} from './starter-adaptive.generated.js';
 import {validateRelease,type Release} from './content.js';
@@ -11,5 +12,5 @@ const baseRelease:Release={
 };
 // Learning audit 2026-12-11: additive production, guided building and listening placeholders (draft, review pending).
 const additions=studyAdditions(baseRelease);
-export const adaptiveCompleteRelease:Release={...baseRelease,items:[...baseRelease.items,...additions.items]};
+export const adaptiveCompleteRelease:Release={...baseRelease,items:[...baseRelease.items,...additions.items,...extendWords(baseRelease)]};
 validateRelease(adaptiveCompleteRelease,true);
