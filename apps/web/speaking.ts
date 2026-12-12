@@ -1,3 +1,4 @@
+import {intent,readingFeedback,nextReply} from './coach.js';
 import {scenes,nextScene,type Attempt,type Mode} from '../../packages/learning-engine/speaking.js';
 import {escapeText as esc,pronunciation} from './onboarding.js';
 export type Reading={id:string;text:string;meaning:string};
@@ -10,6 +11,7 @@ export function openSpeaking(p:Params){
  let index=0,turn=0,scene=0,reading=p.readings[0],branch=0,log=[...p.log];
  let revealed=false,compared=false,support=false,played=false,waiting=false,recording=false;
  let mic:MediaStream|undefined,rec:MediaRecorder|undefined,audio:HTMLAudioElement|undefined,url='',ticket=0;
+ let blob:Blob|undefined,analysis:AbortController|undefined,feedback='',suggestion:number|undefined;
  let timer=0,heard='',recognizer:{abort():void}|undefined;
  const mode=()=>p.plan[index];
  const model=()=>mode()==='read'?reading.text:turn?scenes[scene][3+branch as 3|4][1]:scenes[scene][1];
@@ -17,12 +19,12 @@ export function openSpeaking(p:Params){
  const button=(action:string,text:string,main=false)=>'<button type="button" data-say="'+action+'" class="'+(main?'primary':'secondary')+'">'+text+'</button>';
  const phrase=(text:string)=>'<span lang="zh-Hans">'+esc(text)+'</span>'+(p.pinyin?'<small>'+pronunciation(text,true)+'</small>':'');
  function stop(){
-  ticket++;clearTimeout(timer);audio?.pause();audio=undefined;
+  analysis?.abort();ticket++;clearTimeout(timer);audio?.pause();audio=undefined;
   window.speechSynthesis?.cancel();recognizer?.abort();recognizer=undefined;
   if(rec?.state==='recording')rec.stop();
   mic?.getTracks().forEach(t=>t.stop());mic=undefined;rec=undefined;recording=false;waiting=false;
  }
- function clear(){stop();if(url)URL.revokeObjectURL(url);url='';heard=''}
+ function clear(){stop();if(url)URL.revokeObjectURL(url);url='';heard='';feedback='';suggestion=undefined;blob=undefined}
  function reset(){
   clear();turn=0;support=false;compared=false;revealed=false;played=false;
   scene=nextScene(log,p.level);
@@ -42,13 +44,14 @@ export function openSpeaking(p:Params){
    (recording?button('stop','Stop recording',true):waiting?button('cancel','Cancel'):(
    button('play',played?'Listen again':'Play prompt',!read&&!played)+
    (!visible?button('show','Show transcript'):'')+
-   (visible||played?button('record',url?'Record again':'Record my voice',!url)+(url?button('mine','Hear my recording'):'')+
+   (visible||played?button('record',url?'Record again':'Record my voice',!url)+(url?button('mine','Hear my recording')+button('assess',read?'Check my reading':'Understand my reply',true):'')+
+    '<label class="voice-import">Use a recorded audio file<input type="file" accept="audio/*" capture="user"></label>'+
     (!compared?button('compare',read?'I read it aloud':'Compare my reply',!!url):''):'')+
    (compared?'<section><b>'+(read?'Listen for tone and rhythm':turn?'One possible reply':m==='scene'?'Which is closest to your reply?':'Possible replies')+'</b>'+
     (!read?choices.map((x,i)=>m==='scene'&&!turn?button('branch'+i,phrase(x)):'<article>'+phrase(x)+'</article>').join(''):
      '<p>Play the prompt, then your recording. Try again if a syllable sounds different.</p>')+
     (m==='scene'&&!turn?button('retry','Try another reply'):button('easy','I said it comfortably',true)+button('hard','Bring this back'))+'</section>':'')+
-    (heard?'<p>Browser heard · '+esc(heard)+'</p>':'')+
+    (heard?'<article>Heard · '+esc(heard)+'<p>'+esc(feedback)+'</p>'+(!read?'<details><summary>Correct the transcript</summary><input id="correct-words" aria-label="Your reply" maxlength="180" value="'+esc(heard)+'">'+button('correct','Use this reply')+'</details>':'')+(suggestion!==undefined&&m==='scene'&&!turn?button('branch'+suggestion,'Continue from my answer',true):'')+'</article>':'')+
     (read&&('SpeechRecognition' in window||'webkitSpeechRecognition' in window)?'<details><summary>Check a second reading</summary><p>Your browser may send this attempt to its speech service. Transcription cannot verify tones.</p>'+button('recognize','Use browser transcription')+'</details>':'')+
    button('skip','Skip this exercise')))+
    '<small>Self-check · Your recording is discarded when you leave this turn. Only practice ratings are saved.</small>';
@@ -74,20 +77,53 @@ export function openSpeaking(p:Params){
  async function record(){
   clear();const t=ticket;waiting=true;draw('Allow microphone access to record.');
   try{
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Recording unsupported');
    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
    if(t!==ticket){stream.getTracks().forEach(x=>x.stop());return}
-   mic=stream;const recorder=rec=new MediaRecorder(stream),chunks:Blob[]=[];
+   mic=stream;const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));
+   const recorder=rec=new MediaRecorder(stream,mimeType?{mimeType}:undefined),chunks:Blob[]=[];
    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
    recorder.onstop=()=>{
     stream.getTracks().forEach(x=>x.stop());if(t!==ticket)return;
-    clearTimeout(timer);recording=false;
-    if(chunks.length)url=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));
+    clearTimeout(timer);recording=false;waiting=false;
+    if(chunks.length){blob=new Blob(chunks,{type:recorder.mimeType||chunks[0].type});url=URL.createObjectURL(blob)}
     draw(url?'Ready to replay.':'No audio captured. Try again.');
    };
    recorder.onerror=()=>{stop();draw('Could not record. Try saying it aloud.')};
    recorder.start();waiting=false;recording=true;draw('Recording · up to 30 seconds');
    timer=window.setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},30000);
-  }catch{if(t===ticket){stop();draw('Microphone unavailable. You can still practice aloud.')}}
+  }catch(e){if(t===ticket){stop();
+   const name=(e as Error).name;
+   draw(!window.isSecureContext?'Open Pīn over HTTPS or attach an audio recording.':name==='NotAllowedError'?'Allow microphone access in your browser settings, or attach a recording.':name==='NotReadableError'?'Close any other app using the microphone and try again.':name==='NotFoundError'?'No microphone detected. Connect one or attach a recording.':'This browser cannot record here. Open in Chrome or Safari, or attach an audio file.');
+  }}
+ }
+ d.onchange=e=>{
+  const f=(e.target as HTMLInputElement).files?.[0];if(!f)return;
+  if(f.size>8*1024*1024||!f.type.startsWith('audio/')){draw('Choose an audio file under 8 MB.');return}
+  clear();blob=f;url=URL.createObjectURL(f);draw('Audio ready. Replay or check your answer.');
+ };
+ async function assess(){
+  if(!blob||!window.PinMandarinASR)return draw('Local speech analysis is unavailable. You can still replay your recording.');
+  stop();const t=ticket;analysis=new AbortController();
+  const signal=analysis.signal;
+  waiting=true;draw('Checking your recording on this device…');
+  try{
+   const engine=window.PinMandarinASR;
+   const a=await engine.transcribe(blob,{signal,details:true,onStatus:m=>{if(t===ticket)draw(m)}});
+   if(t!==ticket)return;
+   if(!a.text){waiting=false;draw('No clear words detected. Move closer and try again.');return}
+   heard=a.text;
+   if(mode()==='read'){
+    const clip=p.clip(model());
+    const ref=clip?await engine.transcribe(await (await fetch(clip,{signal})).blob(),{signal,details:true,onStatus:()=>{}}).catch(()=>undefined):undefined;
+    if(t!==ticket)return;
+    feedback=readingFeedback(model(),a,ref);
+   }else{
+    suggestion=turn?undefined:intent(scene,heard);
+    feedback=turn?nextReply(scene,branch,heard):suggestion===undefined?'I could not confidently match that reply. Try again or choose the closest example.':'Closest example · '+scenes[scene][3+suggestion as 3|4][0];
+   }
+   compared=true;waiting=false;draw();d.querySelectorAll('article')[d.querySelectorAll('article').length-1]?.scrollIntoView({block:'nearest'});
+  }catch{if(t===ticket){waiting=false;draw('Could not analyze this recording. Check the audio, then retry or use self-check.')}}
  }
  function transcribe(){
   stop();const t=ticket;
@@ -107,8 +143,14 @@ export function openSpeaking(p:Params){
   if(!a||saving)return;
   if(a==='exit'){d.close();return}
   if(a==='play'||a==='mine')return play(a==='mine');
-  if(a==='record')return record();
-  if(a==='stop'){if(rec?.state==='recording')rec.stop();return}
+  if(a==='correct'){
+   const value=d.querySelector<HTMLInputElement>('#correct-words')?.value.trim();if(!value)return;
+   heard=value;suggestion=turn?undefined:intent(scene,heard);
+   feedback=turn?nextReply(scene,branch,value):suggestion===undefined?'Choose a similar reply, or try again.':'Closest example · '+scenes[scene][3+suggestion as 3|4][0];
+   draw();return;
+  }
+  if(a==='record')return record();if(a==='assess')return assess();
+  if(a==='stop'){if(rec?.state==='recording'){rec.stop();recording=false;waiting=true;draw('Saving recording…')}return}
   if(a==='recognize')return transcribe();
   stop();
   if(a==='show'){revealed=true;support=true}

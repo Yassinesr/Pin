@@ -136,7 +136,7 @@ try:
                 click("close")
             page.clock.set_fixed_time(datetime(2026,12,2,11,59))
             page.reload()
-            expect(page.locator('[data-action=start]')).to_be_visible()
+            expect(page.locator('[data-action=mix-start]')).to_be_visible()
             expect(page.locator('[data-action=message-open]')).to_have_count(0)
             page.clock.set_fixed_time(datetime(2026,12,2,12))
             page.evaluate("window.dispatchEvent(new Event('focus'))")
@@ -153,7 +153,7 @@ try:
             expect(page.locator(".comparison [lang=zh-Hans]")).to_be_visible()
             click("hanzi-close")
             page.reload()
-            expect(page.locator('[data-action=start]')).to_be_visible()
+            expect(page.locator('[data-action=mix-start]')).to_be_visible()
             after=snapshot()
             assert after["preferences"]["onboarding"]["revisitAnswer"]==3
             assert all(before[k]==after[k] for k in ("history","run","exposures"))

@@ -12,11 +12,21 @@ const legacyGuides=[
 ] as const;
 export interface Guide {id:string;version:string;hanzi:string;pinyin:string;meaning:string;paths:readonly string[];context:string;translation:string;outlines?:readonly string[]}
 export const LEGACY_GUIDES:readonly Guide[]=legacyGuides;
-export const COURSE_GUIDES:readonly Guide[]=[...legacyGuides,{id:'arrive',hanzi:'到',pinyin:'dào',meaning:'to arrive',context:'我快到了。',translation:'I’m almost there.'},...traceCatalog].map(g=>{
+import glyphPack from './glyphs.generated.js';
+const extras:Guide[]=[];
+const known=new Set([...legacyGuides,...traceCatalog].map(g=>g.hanzi).concat('到'));
+const glyphs:Record<string,[string,string,string[],[number,number][][]]>=JSON.parse(glyphPack);
+for(const [hanzi,[pinyin,definition,outlines,medians]] of Object.entries(glyphs)){
+ if(known.has(hanzi))continue;
+ const meaning=definition.replace(/[<>&]/g,'').split(';')[0]||'Character practice';
+ extras.push({id:'hz-'+hanzi.codePointAt(0),hanzi,version:'font-draft-2',meaning,pinyin,context:hanzi,translation:meaning,outlines,
+  paths:medians.map(m=>m.map(([x,y],i)=>(i?'L':'M')+Math.max(0,Math.min(100,x*100/1024))+' '+Math.max(0,Math.min(100,(900-y)*100/1024))).join(' '))});
+}
+export const COURSE_GUIDES:readonly Guide[]=[...[...legacyGuides,{id:'arrive',hanzi:'到',pinyin:'dào',meaning:'to arrive',context:'我快到了。',translation:'I’m almost there.'},...traceCatalog].map(g=>{
  const data=strokeData[g.hanzi];if(!data||data.strokes.length!==data.medians.length)throw Error('Missing local stroke data');
  const paths=data.medians.map(m=>m.map(([x,y],i)=>(i?'L':'M')+(x*100/1024)+' '+((900-y)*100/1024)).join(' '));
  return {...g,version:'font-draft-2',paths,outlines:data.strokes};
-});
+}),...extras];
 export const GUIDES=COURSE_GUIDES.slice(0,5);
 export type Point=readonly [number,number];
 export type Ink=readonly (readonly Point[])[];
@@ -29,7 +39,7 @@ export type ReconstructionKind='encoding'|'delayed';
 export interface Activity {recallRetries?:number;recallRetry?:boolean;protocol?:Protocol;kind?:ReconstructionKind;guidedHints?:number;assistedSteps?:number;cue?:StrokeCue|null;id:string;guideId:string;guideVersion:string;startedAt:string;parentRunId:string|null;parentEventId:string|null;phase:Phase;traces:number;ink:Ink;recall:Ink|null;reflection:Reflection|null}
 export interface ReconstructionEvent {recallRetries?:number;recallMatched?:number|null;protocol?:Protocol;kind?:ReconstructionKind;guidedHints?:number;assistedSteps?:number;id:string;guideId:string;guideVersion:string;startedAt:string;endedAt:string;parentRunId:string|null;parentEventId:string|null;traces:number;recallSubmitted:boolean;reflection:Reflection|null;contextSeen:boolean;status:'completed'|'ended'}
 export interface Reconstruction {active:Activity|null;history:readonly ReconstructionEvent[]}
-export const RECONSTRUCT_MAX_STROKES=24,RECONSTRUCT_MAX_POINTS=160,RECONSTRUCT_MAX_HISTORY=2000;
+export const RECONSTRUCT_MAX_STROKES=32,RECONSTRUCT_MAX_POINTS=160,RECONSTRUCT_MAX_HISTORY=2000;
 export const reconstruction=(s:Snapshot):Reconstruction=>s.reconstruct??{active:null,history:[]};
 export const guide=(id:string,version?:string)=>[...COURSE_GUIDES,...LEGACY_GUIDES].find(g=>g.id===id&&(!version||g.version===version));
 const validDate=(x:unknown):x is string=>typeof x==='string'&&Number.isFinite(Date.parse(x));

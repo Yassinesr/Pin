@@ -228,3 +228,28 @@ test('delayed recall counts the first qualifying attempt, without credit for a h
  assert.deepEqual(delayedRecall([word,nextDay],r),{correct:1,reviewed:1});
  assert.deepEqual(delayedRecall([word,{...nextDay,hintLevel:1},nextDay],r),{correct:0,reviewed:1});
 });
+
+import {courseRelease,corpus} from '../build/packages/learning-engine/course.js';
+import {intent,readingFeedback} from '../build/apps/web/coach.js';
+test('all four levels receive stage-specific daily plans across tasks',()=>{
+ const full=courseRelease(r);
+ validateRelease(full,true);
+ assert.equal(corpus.chars.length,3000);
+ assert.equal(corpus.chars.filter(c=>!COURSE_GUIDES.some(g=>g.hanzi===c)).length,8);
+ const recordings=full.items.flatMap(q=>q.recordingId?[q.recordingId]:[]);
+ for(const [band,level] of ['new','short','everyday','complex'].entries()){
+  const start={...initial(full),preferences:{onboarding:{step:'done',focus:'reading',level},asked:false,theme:'light',weeklyPlan:null,summaryWeek:null}};
+  const state=validateSnapshot(startMix(start,full,'mix','seed',at,recordings),full);
+  const items=state.run.plan.map(p=>item(full,p));
+  assert.ok(items.every(q=>(q.band??0)===band));
+  assert.equal(new Set(items.map(q=>q.modality==='audio'?'listening':q.kind)).size,5);
+  if(level==='complex')assert.ok(items.some(q=>['执行','项目','风险','并非','仔细'].includes(q.stimulus)));
+ }
+});
+test('speech routing can abstain and rejects unreliable corrections',()=>{
+ assert.equal(intent(10,'没空，我要加班'),1);
+ assert.equal(intent(10,'有空啊'),0);
+ assert.equal(intent(10,'我想吃面条'),undefined);
+ const a={text:'我想水',spans:[]};
+ assert.match(readingFeedback('我想喝水',a,a),/No correction/);
+});

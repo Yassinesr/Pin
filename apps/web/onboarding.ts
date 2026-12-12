@@ -168,7 +168,7 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
         {value:'complex',label:'A change of plans',example:'要是你没空，我们就改天见。'},
       ])+
       '<label class="reading-choice">Pinyin support<select name="reading-support"><option value="auto">Match my level</option><option value="on">Show pinyin</option><option value="off">Hide pinyin</option></select></label>'+
-      btn('Continue','onboard-focus',true,true)+btn('Skip setup','onboard-skip');
+      btn('Continue','onboard-focus',true,true)+btn('Find my level · short check','placement')+btn('Skip setup','onboard-skip');
   }else{
     const q=firstExercise(progress!);
 

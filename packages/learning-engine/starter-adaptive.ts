@@ -1,3 +1,4 @@
+import {baseLevel,levelFor} from "./placement.js";
 // Planning over the existing starter bank, not a second scheduler or a mastery model.
 import type {Item,Release} from './content.js';
 import type {Event,Focus,Snapshot} from './session.js';
@@ -38,7 +39,7 @@ export function wordPace(s:Snapshot,r:Release,events:readonly Event[],at:string)
   if(e.mode==='practice')latest.set(e.targetId,e);
  }
  const weak=new Set([...latest.values()].filter(e=>e.outcome!=='correct'||e.hintLevel>0).map(e=>e.targetId));
- const level=s.preferences?.onboarding?.level;
+ const level=['new','short','everyday','complex'][baseLevel(s)];
  const [daily,perVisit]=level==='complex'?[8,4]:level==='everyday'?[5,3]:[3,2];
  return {known,weak,latest,daily,today:today.size,left:weak.size>=2?0:Math.max(0,Math.min(perVisit-visit.size,daily-today.size))};
 }
@@ -64,6 +65,7 @@ export function selectStarter(s:Snapshot,r:Release,events:readonly Event[],deck:
   return !familyLast.has(q.family)||now-Date.parse(familyLast.get(q.family)!.occurredAt)>=86400000;
  });
  candidates=ready;
+ const desired=levelFor(s,r,events,focus??"recognition");if(r.items.some(q=>q.band!==undefined))candidates=candidates.filter(q=>due(q)||repair(q)||(q.band??0)===desired);
  if(!candidates.length)return undefined;
  const priority=(q:Item)=>{
   if(due(q))return -10000;

@@ -1,3 +1,4 @@
+import {levelFor,baseLevel} from "./placement.js";
 import {classify,firstLookNeeded,type Observation,type Outcome,type ProbeEvidence} from './index.js';
 import {validateRelease,classifyItem,cueLevels,type Response,type Release,type Item} from './content.js';
 import {validateCompatibility} from './compatibility.js';
@@ -100,7 +101,7 @@ function starterRun(s:Snapshot,r:Release,id:string,seed:string,at:string,availab
  const freshStarter=!obs.some(e=>e.itemId.startsWith('s1-'));
  const pace=wordPace(s,r,obs,at);
  const needsReview=pace.weak.size>0||dueEverydayReview(s,r,seed,at,1).length>0;
- const probe=pace.left&&!needsReview&&(focus==='recognition'||!focus&&freshStarter)?buildFirstLook(order(starterProbeTargets(s,r,obs),seed,t=>t.id).sort((a,b)=>{const x=r.items.find(q=>q.bank==='probe'&&q.targetId===a.id),y=r.items.find(q=>q.bank==='probe'&&q.targetId===b.id);return x&&y?adaptiveRank(x,profile)-adaptiveRank(y,profile):0;}),r,evidence(s,r),Math.min(pace.left,budget.itemLimit)).map(q=>slot(q,seed)):[];
+ const probe=!baseLevel(s)&&pace.left&&!needsReview&&(focus==='recognition'||!focus&&freshStarter)?buildFirstLook(order(starterProbeTargets(s,r,obs),seed,t=>t.id).sort((a,b)=>{const x=r.items.find(q=>q.bank==='probe'&&q.targetId===a.id),y=r.items.find(q=>q.bank==='probe'&&q.targetId===b.id);return x&&y?adaptiveRank(x,profile)-adaptiveRank(y,profile):0;}),r,evidence(s,r),Math.min(pace.left,budget.itemLimit)).map(q=>slot(q,seed)):[];
  const p=probe.length?probe:(()=>{const q=starterSlot(s,r,seed,at,focus);return q?[q]:[];})();
  if(!p.length)return undefined;
  const run:Run={...fresh(id,seed,probe.length?'first_look':'practice',p,availableAudio),adaptiveBudget:budget,...(focus?{focus}:{}),...(probe.length?{probePlan:probe}:{})};
@@ -190,30 +191,32 @@ export function checkEligible(s:Snapshot,at:string):boolean{if(s.run||!Number.is
 export function startCheck(s:Snapshot,r:Release,id:string,seed:string,at:string,availableAudio:readonly string[]=[]):Snapshot{if(s.reconstruct?.active)throw Error('Complete or end character practice before changing the learning activity');const compat=validateCompatibility(s,r);if(!checkEligible(s,at)||!compat.compatible||!id||s.history.some(x=>x.id===id))throw Error('Check not due or invalid');validateRelease(r,true);const allowed=eligible(s,r);const candidates=order(r.items.filter(q=>q.bank==='check'&&available(q,availableAudio)&&(r.starterLearning&&starterItem(q)?starterCheckReady(q,s,r,eligibleObservations(s,r)):eligibleItem(q,allowed))&&!s.exposures.includes(q.family)),seed,q=>q.id);const plan=buildMatchedCheck(order(r.targets.filter(t=>allowed.has(t.id)),seed,t=>t.id),candidates).map(q=>slot(q,seed));if(plan.length>CAP)throw Error('Check cap exceeded');if(!plan.length)throw Error('No unseen check items');return replace(s,r,fresh(id,seed,'check',plan,availableAudio));}
 // Allocate one place to each available skill, then distribute the remaining
 // places by recent independent difficulty. Never backfill with unseen words.
-export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,audio:readonly string[]=[]):Snapshot{
+export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,audio:readonly string[]=[],only?:'listening'):Snapshot{
  validTime(at);
  if(s.run||s.reconstruct?.active||!r.starterLearning||s.catalogId!==r.id||!id||s.history.some(x=>x.id===id))throw Error('Unavailable mix');
  const history=eligibleObservations(s,r),pace=wordPace(s,r,history,at);
  // Unreviewed clips influence rotation and rehearsal load only.
  const listening=events(s).filter(e=>e.mode==='practice'&&e.modality==='audio'&&!['skipped','technical_failure'].includes(e.outcome));
  const activity=s.reconstruct?.history??[];
- const pool=r.items.filter(q=>q.bank==='practice'&&starterItem(q)&&(q.modality==='written'||audio.includes(q.recordingId!)));
+ const pool=r.items.filter(q=>(!only||q.modality==='audio')&&q.bank==='practice'&&starterItem(q)&&(q.modality==='written'||audio.includes(q.recordingId!)));
  const skill=(q:Item)=>q.modality==='audio'?'listening':q.kind;
  const byId=new Map(pool.map(q=>[q.id,q]));
  const due=new Set(dueEverydayReview(s,r,seed,at,4).map(p=>p.itemId));
  const limit=Math.max(6,Math.min(20,Math.round((s.preferences?.studyMinutes??6)*2)));
  const weakTrace=activity.slice(-5).filter(a=>a.assistedSteps||a.reflection==='practice_more'||a.status==='ended').length;
- const traceGoal=Math.min(2000-activity.length,limit-5,1+Math.min(2,weakTrace));
- const ranked=pool.map(q=>{
+ const traceGoal=only?0:Math.min(2000-activity.length,limit-5,1+Math.min(2,weakTrace));
+ const levels=new Map(["recognition","grammar","sentence","construction","listening"].map(key=>[key,levelFor(s,r,key==="listening"?listening:history,key)]));
+ const staged=pool.some(q=>q.band!==undefined);
+ const ranked=pool.filter(q=>!staged||due.has(q.id)||pace.weak.has(q.targetId)||(q.band??0)===levels.get(skill(q)??"sentence")).map(q=>{
   const past=q.modality==='audio'?listening:history;
   const attempts=past.filter(e=>e.itemId===q.id),last=attempts.at(-1);
   const score=due.has(q.id)?100:q.kind==='recognition'&&pace.weak.has(q.targetId)?80:
    last&&last.outcome!=='correct'?20:!last?10:0;
   const recent=past.slice(-5).some(e=>byId.get(e.itemId)?.stimulus===q.stimulus);
-  const simple=q.id.startsWith('s1-')?1:0;
+  const simple=q.band&&q.id.startsWith('s1-corpus-')&&r.introductions?.[q.targetId]?.example?4:q.band===0?-1:q.id.startsWith('s1-')?1:0;
   return {q,score:score+simple-attempts.length*.25-(recent?15:0)};
  }).sort((a,b)=>b.score-a.score).map(x=>x.q);
- const groups=['recognition','sentence','construction','listening','grammar'].map(key=>{
+ const groups=(baseLevel(s)?['sentence','recognition','construction','listening','grammar']:['recognition','sentence','construction','listening','grammar']).map(key=>{
   const recent=(key==='listening'?listening:history).filter(e=>{const q=byId.get(e.itemId);return q&&skill(q)===key}).slice(-8);
   const errors=recent.filter(e=>e.outcome!=='correct'||e.hintLevel||e.replayCount).length;
   return {key,count:0,weight:1+4*errors/(2+recent.length)+(key==='recognition'?Math.min(3,due.size):0)};

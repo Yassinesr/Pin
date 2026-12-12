@@ -2,7 +2,7 @@ import {build} from 'esbuild';
 // Optional, local-only owner build. Never include review media in Amplify.
 import {createHash} from 'node:crypto';
 import {scenes} from '../build/packages/learning-engine/speaking.js';
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {readdirSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {listeningPage} from './listening.mjs';
 const read=file=>readFileSync(file,'utf8');
 const css=read('apps/web/style.css').replace(/\.\/fonts\/(Inter_\d+\w+\.ttf)/g,(_,font)=>
@@ -21,7 +21,17 @@ if(existsSync(directory+'manifest.json')){
   dialogAudio[prompt.text]='data:audio/mpeg;base64,'+bytes.toString('base64');
  }
 }
-const html=read('apps/web/index.html').replace('</body>',()=>'<script type="text/plain" id="stroke-license">'+read('apps/web/stroke-data/NOTICE.txt')+read('apps/web/stroke-data/ARPHICPL.TXT')+'</script></body>')
+const stages='private-audio/stages/';
+if(existsSync(stages))for(const name of readdirSync(stages).filter(n=>n.endsWith('.json'))){
+ for(const clip of JSON.parse(read(stages+name)).clips){
+  const bytes=readFileSync(stages+clip.file);
+  if(createHash('sha256').update(bytes).digest('hex')!==clip.sha256)throw Error('Altered clip');
+  dialogAudio[clip.text]='data:audio/mpeg;base64,'+bytes.toString('base64');
+ }
+}
+const dir='apps/web/mandarin/';
+const speech=readdirSync(dir).filter(x=>x!=='asr.js').map(x=>'<script type="text/plain" id="local-'+x+'">'+readFileSync(dir+x).toString('base64')+'</script>').join('');
+const html=read('apps/web/index.html').replace('<script src="mandarin/asr.js"></script>',()=>speech+'<script>'+read(dir+'asr.js')+'</script>').replace('</body>',()=>'<script type="text/plain" id="stroke-license">'+read('apps/web/stroke-data/NOTICE.txt')+read('apps/web/stroke-data/ARPHICPL.TXT')+'</script></body>')
  .replace('<link rel="manifest" href="manifest.webmanifest">','')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
  .replace(/<script type="module".*?<\/script>/,()=>'<script type="application/json" id="dialogue-data">'+JSON.stringify(dialogAudio)+'</script><script type="application/json" id="listening-data">'+JSON.stringify(listening).replaceAll('<','\\u003c')+'</script><script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>');

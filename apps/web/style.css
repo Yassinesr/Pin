@@ -604,3 +604,8 @@ body { line-height:1.48; }
 .mix-preview summary{font-size:.89rem;cursor:pointer;line-height:1.55;font-weight:600;padding:9px 0;border-bottom:1px solid var(--line)}
 .speech button:not(.primary){text-align:center}
 .speech button.primary{text-align:center}
+.voice-import,.rank-browser summary{display:block;font-size:.9rem;cursor:pointer;padding:14px 0;color:var(--ink)}
+.voice-import input,.rank-browser input{display:block;width:100%;font-size:1rem;min-height:44px;padding:10px 4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;margin-top:8px}
+.rank-browser article{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.rank-browser b{font-size:1.3rem}
+.speech article{overflow-wrap:anywhere}

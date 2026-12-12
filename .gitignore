@@ -30,3 +30,6 @@ _tools/__pycache__/
 # Amplify's machine-local settings and backend secrets
 amplify.local.json
 .secrets/
+
+packages/learning-engine/glyphs.generated.ts
+packages/learning-engine/lexicon.generated.ts
