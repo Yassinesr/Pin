@@ -46,7 +46,9 @@ const devProfile=document.querySelector('meta[name=pin-dev]')!==null?new URLSear
 // The corrected draft is the default. Explicit legacy dev profiles exist only for regression checks.
 const expanded=devProfile==='legacy-expanded',legacyIdentity=devProfile==='identity',corpus=!expanded&&!legacyIdentity&&devProfile!=='legacy-v2',v2=corpus||expanded||devProfile==='legacy-v2';
 import {courseRelease,bands,corpus as ranks} from '../../packages/learning-engine/course.js';
-import {levelNames,baseLevel} from '../../packages/learning-engine/placement.js';
+import {contexts,credit,freehand} from './context.js';
+import {practiceBand} from '../../packages/learning-engine/contexts.js';
+import {levelNames,baseLevel,levelFor} from '../../packages/learning-engine/placement.js';
 import {lessons} from '../../packages/learning-engine/levels.js';
 import {placement,librarySearch} from './placement.js';
 const r=corpus?courseRelease(adaptiveCompleteRelease):expanded?expandedPracticalRelease:v2?experienceRelease:identityRelease;validateRelease(r,true);let store:LocalStore,s:Snapshot,busy=false,paused=true,page='today',weekMessage:number|null=null;let recommendation:Snapshot|null=null, checkOffer:Snapshot|null=null, sampleOpen=false,sampleHint=0,sampleChoice:number|null=null,sampleConfirmed=false;let pendingChoice:number|'not_sure'|null=null;let player:HTMLAudioElement|null=null;const approvedAudio=r.items.filter(q=>q.modality==='audio'&&q.audioStatus==='approved'&&q.recordingId&&q.audioPath);
@@ -55,6 +57,11 @@ const standalone=document.getElementById('listening-data');
 import {startMix} from '../../packages/learning-engine/session.js';
 type Clip={key:string;clips:Record<string,string>};
 const dialogAudio:Record<string,string>=JSON.parse(document.querySelector('#dialogue-data')?.textContent??'{}');
+for(const [i,[word]] of ranks.course.slice(3000).entries()){
+ const el=document.getElementById('snd-'+(15000+i));
+ if(el&&!dialogAudio[word])Object.defineProperty(dialogAudio,word,{get:()=> 'data:audio/mpeg;base64,'+el.textContent});
+}
+
 const recordings=new Map<string,string>();
 if(standalone){
  const page:string=JSON.parse(standalone.textContent!);
@@ -67,10 +74,10 @@ import {openSpeaking} from './speaking.js';
 import {scenes,speakingPlan,type Mode,type Sound} from '../../packages/learning-engine/speaking.js';
 for(const q of r.items)if(q.band!==undefined&&q.recordingId&&dialogAudio[q.stimulus])recordings.set(q.recordingId,dialogAudio[q.stimulus]);
 const sound=()=>prefs(s).sound??'listen';
-const planVoice=()=>speakingPlan(prefs(s).speaking??[],levelNames[baseLevel(s)]);
+const planVoice=()=>speakingPlan(prefs(s).speaking??[],levelNames[practiceBand(s,'speaking',baseLevel(s))]);
 function practiceVoice(plan:Mode[],sessionOnly=false){
  stop();
- const log=prefs(s).speaking??[],level=levelNames[baseLevel(s)];
+ const log=prefs(s).speaking??[],level=levelNames[practiceBand(s,'speaking',baseLevel(s))];
  const seen=eligibleObservations(s,r).reverse().filter(e=>!sessionOnly||e.sessionId===s.run?.id);
  const choices=seen.map(e=>r.items.find(q=>q.id===e.itemId)).filter(q=>q?.bank==='practice'&&q.modality==='written'&&['sentence','recognition'].includes(q.kind??'')&&/\p{Script=Han}/u.test(q.stimulus));
  const readings=choices.filter(q=>!baseLevel(s)||q!.band===baseLevel(s)).map(q=>({id:q!.id,text:q!.stimulus,meaning:q!.options[q!.answer]}));
@@ -98,7 +105,11 @@ function capabilityView(){
  const traces=reconstruction(s).history;
  const delayed=delayedRecall(history,r);
  const row=(name:string,n:number,total:number)=>'<div><span>'+name+'</span><b>'+(total?n+' / '+total:'—')+'</b><progress max="'+(total||1)+'" value="'+n+'" aria-label="'+name+'"></progress></div>';
- return '<section class="capabilities"><h2>How practice is going</h2><small>First word review after a gap of at least 24 hours</small>'+
+ const counts=prefs(s).contexts??[];
+ const skills=['sentence','listening','construction','grammar','writing','speaking'];
+ const levels=skills.map(k=>levelFor(s,r,history,k));
+ const gap=levels[0]>levels[2]||levels[0]>levels[5];
+ return '<section class="capabilities"><h2>Practice levels</h2>'+skills.map((k,i)=>'<div><span>'+['Reading','Listening','Sentence building','Grammar','Writing','Speaking'][i]+'</span><b>'+bands[levels[i]]+'</b></div>').join('')+'<small>Writing and speaking include self-checks.</small>'+(gap?'<p>You recognise more than you can produce. Try building sentences or replying aloud.</p>':'')+row('Context turns without help',counts.filter(x=>x.correct&&!x.help).length,counts.length)+'</section><section class="capabilities"><h2>How practice is going</h2><small>First word review after a gap of at least 24 hours</small>'+
  row('Remembered without help',delayed.correct,delayed.reviewed)+'<small>Correct without hints · last 20 per skill</small>'+
  groups.map((key,i)=>{
   const recent=history.filter(e=>{const q=r.items.find(q=>q.id===e.itemId);return (q?.modality==='audio'?'listening':q?.kind)===key}).slice(-20);
@@ -210,6 +221,7 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
    ${!run&&pace&&planned?.stage==='practice'?'<small>Practice target · '+pace+' minutes</small>':''}
    ${run?meter(run):landscape}
    ${run?btn('Resume','resume',!due):mixView()+btn('Start daily mix','mix-start',!due)}</section>
+   ${!run&&corpus?btn('Practice in context','contexts'):''}
    ${!run?btn('Check my level · '+bands[baseLevel(s)],'placement'):''}
    ${!run&&planned&&!baseLevel(s)?btn('Everyday practice · '+esc(title),'start'):''}
    ${due?'<section class="pattern"><h2>A new message</h2><p>Try a familiar idea in a different situation.</p>'+btn('Try another situation','message-open',true)+'</section>':returnNote(progress)}
@@ -291,6 +303,7 @@ function practiceReview(run:NonNullable<Snapshot['run']>){
  const plan=eligible.length&&!prefs(s).asked;
  return `<header class="taskbar"><b>Pīn</b></header>
    <h1 tabindex="-1">${run.early||journey&&!journeyResult(journey,events).closing?'Practice ended':'Practice complete'}</h1>
+   ${corpus?btn('Practice in context','contexts'):''}
    ${example?.question?`<section class="recap"><p>You answered this without a hint</p>
      <h2 lang="zh-Hans">${esc(example.question.stimulus)}</h2>${annotated(example.question.stimulus)}
      <p>${esc(feedbackText(example.question))}</p></section>`:word&&!revisit?`<section class="recap"><p>You practised${scenes.size?' in '+scenes.size+(scenes.size===1?' situation':' situations'):''}</p>
@@ -353,7 +366,7 @@ function render(focus=false){const run=s.run;document.documentElement.dataset.th
    recommendation=run?null:propose();
    body=todayView(run??recommendation?.run,suggestCheck&&!run);
  } else {recommendation=run?null:suggestCheck?propose(undefined,true):propose();const planned=run??recommendation?.run;const journey=journeyById(planned?.journeyId,r);const followUp=corpus&&!run?dueHanziFollowUp(s,now()):undefined;body=`<div class="eyebrow">Today</div><h1 tabindex="-1">${journey?esc(journey.title):run?'Continue your session.':planned?.stage==='check'?'See what you recognize.':planned?'Ready to practice?':v2?'You’re caught up for now.':'You’ve practiced everything available for now.'}</h1><p>${run?'Your place is saved.':journey?esc(journey.scene):planned?.stage==='check'?'An optional check-in using independent material.':!s.sampleSeen?'Try a short example before practice.':'Your practice stays on this device.'}</p>${!planned?`<p class="quiet">More practice may be ready later. Explore another activity or review what you have encountered.</p>${btn('Explore practice','go-explore',true)}${btn('Review your Chinese','go-proof')}`:''}${planned?btn(run?'Resume':planned.stage==='check'?'Check in':journey?'Begin':'Start practice',run?'resume':planned.stage==='check'?'check':'start',true):''}${!run&&planned?.stage==='check'?btn('Not now','decline-check'):''}${run&&['first_look','check'].includes(run.stage)?btn('End unfinished activity','abandon'):''}${run&&run.stage==='practice'?btn('Finish now','finish'):''}${planned?`<section><h2>${journey?'What this helps you do':'What’s inside'}</h2>${!journey&&!s.sampleSeen&&!run&&planned.stage!=='check'?'<ul class="parts"><li>Sample challenge <span>1 unrecorded response</span></li></ul>':''}${preview(planned)}${practicePacing(planned)}${v2&&planned.stage==='practice'&&!journey&&planned.focus!=='recognition'?'<p class="quiet">The next activity is chosen after your response.</p>':''}<p class="quiet">Stop or resume whenever you need.</p></section>`:''}<div class="statline"><span>${w.days} ${w.days===1?'day':'days'} this week</span>${prefs(s).weeklyPlan!==null?`<span>Plan: ${prefs(s).weeklyPlan} days</span>`:''}${prefs(s).planCue?`<span>When: ${esc(prefs(s).planCue!)}</span>`:''}</div>${!run&&prefs(s).onboarding?.revisitAfter&&!prefs(s).onboarding?.revisited&&Date.parse(prefs(s).onboarding!.revisitAfter!)<=Date.now()?'<section><h2>A new message</h2>'+btn('Try another situation','message-open')+'</section>':''}${followUp?'<section><h2>Recognize a character in a new sentence</h2>'+btn('Try a character revisit','hanzi-open')+'</section>':''}${weekMessage!==null?`<p>You practiced on ${weekMessage} days last week.</p>`:''}`;}}
- else if(run.stage==='practice'&&introductionPending(run)){const intro=r.introductions![introductionPending(run)!];body=`<header class="taskbar"><span>New word</span>${btn('Finish now','finish')}</header><h1 tabindex="-1">Meet this word.</h1><div class="hanzi" lang="zh-Hans">${esc(intro.hanzi)}</div>${pronunciation(intro.hanzi,showPinyin(),intro.pinyin)}<h2>${esc(intro.meaning)}</h2>${sound()!=='quiet'&&dialogAudio[intro.hanzi]?btn('Hear the word','word-audio'):''}<article ${!intro.example?'hidden':''}><b lang="zh-Hans">${esc(intro.example)}</b>${annotated(intro.example)}<p>${esc(intro.translation)}</p>${intro.usageNote?`<p class="usage-note">${esc(intro.usageNote)}</p>`:''}</article><p class="quiet">Read the example, then try the word from memory.</p>${btn('Continue','intro-next',true)}`;}
+ else if(run.stage==='practice'&&introductionPending(run)){const intro=r.introductions![introductionPending(run)!];body=`<header class="taskbar"><span>New word</span>${btn('Finish now','finish')}</header><h1 tabindex="-1">Meet this word.</h1><div class="hanzi" lang="zh-Hans">${esc(intro.hanzi)}</div>${pronunciation(intro.hanzi,showPinyin(),intro.pinyin)}<h2>${esc(intro.meaning)}</h2>${sound()!=='quiet'&&dialogAudio[intro.hanzi]?btn('Hear the word','word-audio'):''}<article ${!intro.example?'hidden':''}><b lang="zh-Hans">${esc(intro.example)}</b>${annotated(intro.example)}<p>${esc(intro.translation)}</p>${intro.contextId!==undefined?credit(intro.contextId):''}${intro.usageNote?`<p class="usage-note">${esc(intro.usageNote)}</p>`:''}</article><p class="quiet">Read the example, then try the word from memory.</p>${btn('Continue','intro-next',true)}`;}
 
  else if(run.stage==='review'&&(run.events.some(e=>e.mode==='check')&&!completeCheck(run)||run.events.some(e=>e.mode==='first_look')&&!run.probeComplete&&!run.events.some(e=>e.mode==='practice'))){const isCheck=run.events.some(e=>e.mode==='check');body=`<div class="eyebrow">${isCheck?'Independent check':'First look'}</div><h1 tabindex="-1">${isCheck?'Check':'First look'} incomplete.</h1><p>We’ve saved your responses. This response set was not completed, so this activity will not be used to choose practice or report results.</p><p>You can return to practice whenever you’re ready.</p>${btn('Back to Today','close',true)}`;}
  else if(run.stage==='review'&&completeCheck(run)){body=`<div class="eyebrow">Check complete</div><h1 tabindex="-1">Here’s what this check showed.</h1><p class="quiet">${esc(new Date(run.events.at(-1)!.occurredAt).toLocaleDateString())}</p>${assessmentResults(run)}${btn('Back to Today','close',true)}`;}
@@ -439,7 +452,16 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
  root.querySelector('#match-count')!.textContent=!query?'':count?count+(count===1?' match':' matches'):'No matches. Try a shorter word or pinyin without tones.';
 }});
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
-root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act==='hear-model'&&s.run?.feedback){
+root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('freehand-'))return freehand(act.slice(9));
+ if(act==='contexts'){
+  stop();
+  const history=eligibleObservations(s,r),known=new Set<string>();
+  for(const e of history)if(e.outcome==='correct'&&!e.hintLevel&&r.introductions?.[e.targetId])known.add(r.introductions[e.targetId].hanzi);
+  contexts({level:k=>levelFor(s,r,history,k),known,focus:[...known].at(-1)??'',log:()=>prefs(s).contexts??[],pinyin:showPinyin(),quiet:sound()==='quiet',
+   save:async mark=>{const revision=s.revision;await change(()=>changePreferences(s,{contexts:[...(prefs(s).contexts??[]),mark].slice(-1000)}),false);return s.revision>revision}
+  });return;
+ }
+ if(act==='hear-model'&&s.run?.feedback){
  const q=item(r,s.run.plan[s.run.cursor]);const line=q.band!==undefined&&q.id.startsWith('s1-stage-')?lessons[Number(q.id.split('-')[2])]?.text:q.stimulus;
  if(dialogAudio[line]){stop();player=new Audio(dialogAudio[line]);void player.play().catch(()=>{live.textContent='Audio unavailable.'})}return;
  }

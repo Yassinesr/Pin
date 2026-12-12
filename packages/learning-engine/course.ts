@@ -1,3 +1,4 @@
+import {bank} from './contexts.js';
 import type {Item,Release,Intro} from './content.js';
 import source from './lexicon.generated.js';
 import {lessons} from './levels.js';
@@ -18,8 +19,9 @@ export function courseRelease(base:Release):Release{
    const other=corpus.course[(i+j*37)%corpus.course.length][2];
    if(!answers.some(a=>a.toLowerCase()===other.toLowerCase()))answers.push(other);
   }
-  const example=topic;
-  introductions[targetId]={hanzi,pinyin,meaning,example:example?.text??'',translation:example?.en??''};
+  const contextId=topic?undefined:bank.examples[hanzi]?.[0];
+  const example=topic??(contextId===undefined?undefined:{text:bank.pairs[contextId][0],en:bank.pairs[contextId][1]});
+  introductions[targetId]={contextId,hanzi,pinyin,meaning,example:example?.text??'',translation:example?.en??''};
   items.push({id,band,version:'1',family:id,kind:'recognition',targetId,bank:'practice',modality:'written',stimulus:hanzi,prompt:'Choose a dictionary meaning.',options:answers,answer:0,explanation:hanzi+' · '+pinyin+' · '+meaning,hints:[]});
  });
  lessons.forEach(({band,text,en,note,tiles,gap,wrong},i)=>{

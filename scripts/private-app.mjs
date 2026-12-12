@@ -35,4 +35,13 @@ const html=read('apps/web/index.html').replace('<script src="mandarin/asr.js"></
  .replace('<link rel="manifest" href="manifest.webmanifest">','')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
  .replace(/<script type="module".*?<\/script>/,()=>'<script type="application/json" id="dialogue-data">'+JSON.stringify(dialogAudio)+'</script><script type="application/json" id="listening-data">'+JSON.stringify(listening).replaceAll('<','\\u003c')+'</script><script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
-writeFileSync('private-audio/Pin-Everyday.html',html);
+const file='private-audio/Pin-Everyday.html';
+const {appendFileSync}=await import('node:fs');
+const end=html.lastIndexOf('</body>');
+writeFileSync(file,html.slice(0,end));
+if(existsSync('private-audio/phase1'))for(let i=0;i<17300;i++){
+ const bytes=readFileSync('private-audio/phase1/'+i+'.mp3');
+ if(bytes.length<750)throw Error('Truncated clip '+i);
+ appendFileSync(file,'<script type="text/plain" id="snd-'+i+'">'+bytes.toString('base64')+'</script>');
+}
+appendFileSync(file,html.slice(end));

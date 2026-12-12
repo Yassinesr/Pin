@@ -609,3 +609,9 @@ body { line-height:1.48; }
 .rank-browser article{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .rank-browser b{font-size:1.3rem}
 .speech article{overflow-wrap:anywhere}
+.contexts .chips{display:flex;flex-wrap:wrap;gap:8px}
+.contexts .chips button{width:auto;flex:1 0 22%;font-size:1.2rem;padding:10px;margin:0}
+.contexts select,.contexts input{display:block;width:100%;padding:12px;background:var(--surface);color:var(--ink);border:1px solid var(--muted);border-radius:12px;margin:10px 0}
+.contexts a{color:inherit}
+.contexts #results{max-height:38dvh;overflow:auto}
+.speech [hidden]{display:none!important}

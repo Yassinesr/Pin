@@ -203,6 +203,7 @@ export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,au
  const byId=new Map(pool.map(q=>[q.id,q]));
  const due=new Set(dueEverydayReview(s,r,seed,at,4).map(p=>p.itemId));
  const limit=Math.max(6,Math.min(20,Math.round((s.preferences?.studyMinutes??6)*2)));
+ const writingBand=levelFor(s,r,history,'writing');
  const weakTrace=activity.slice(-5).filter(a=>a.assistedSteps||a.reflection==='practice_more'||a.status==='ended').length;
  const traceGoal=only?0:Math.min(2000-activity.length,limit-5,1+Math.min(2,weakTrace));
  const levels=new Map(["recognition","grammar","sentence","construction","listening"].map(key=>[key,levelFor(s,r,key==="listening"?listening:history,key)]));
@@ -213,7 +214,7 @@ export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,au
   const score=due.has(q.id)?100:q.kind==='recognition'&&pace.weak.has(q.targetId)?80:
    last&&last.outcome!=='correct'?20:!last?10:0;
   const recent=past.slice(-5).some(e=>byId.get(e.itemId)?.stimulus===q.stimulus);
-  const simple=q.band&&q.id.startsWith('s1-corpus-')&&r.introductions?.[q.targetId]?.example?4:q.band===0?-1:q.id.startsWith('s1-')?1:0;
+  const simple=q.band&&q.id.startsWith('s1-corpus-')&&r.introductions?.[q.targetId]?.example?(r.introductions[q.targetId].contextId===undefined?4:2):q.band===0?-1:q.id.startsWith('s1-')?1:0;
   return {q,score:score+simple-attempts.length*.25-(recent?15:0)};
  }).sort((a,b)=>b.score-a.score).map(x=>x.q);
  const groups=(baseLevel(s)?['sentence','recognition','construction','listening','grammar']:['recognition','sentence','construction','listening','grammar']).map(key=>{
@@ -243,7 +244,7 @@ export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,au
   if(Object.keys(traces).length>=traceGoal)break;
   if(q.modality!=='written'||!['recognition','sentence'].includes(q.kind??''))continue;
   const priority=(id:string)=>{const a=activity.filter(x=>x.guideId===id).at(-1);return !a?1:a.assistedSteps||a.reflection==='practice_more'?2:0};
-  const g=COURSE_GUIDES.filter(g=>q.stimulus.includes(g.hanzi)&&!Object.values(traces).includes(g.id)).sort((a,b)=>priority(b.id)-priority(a.id))[0];
+  const g=COURSE_GUIDES.filter(g=>q.stimulus.includes(g.hanzi)&&!Object.values(traces).includes(g.id)).sort((a,b)=>priority(b.id)-priority(a.id)||Math.abs(a.paths.length-(4+writingBand*3))-Math.abs(b.paths.length-(4+writingBand*3)))[0];
   if(g)traces[i]=g.id;
  }
  const run=fresh(id,seed,'practice',selected.map(q=>slot(q,seed)),audio);

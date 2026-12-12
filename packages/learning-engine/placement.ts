@@ -1,3 +1,4 @@
+import {practiceBand} from "./contexts.js";
 import type {Snapshot,Event} from './session.js';
 import type {Release,Item} from './content.js';
 export const levelNames=['new','short','everyday','complex'] as const;
@@ -18,5 +19,5 @@ export function levelFor(s:Snapshot,r:Release,events:readonly Event[],key:string
   if(miss>=4&&band>0)band--;
   good=miss=0;
  }
- return band;
+ return practiceBand(s,key,band);
 }
