@@ -1,4 +1,5 @@
 /** Optional local character encoding experiment. Original schematic stroke guides, not reviewed reference data. */
+import {traceCatalog} from './trace-catalog.js';
 import {strokeData} from './stroke-data.js';
 import {strokeCue,pathPoints,type StrokeCue} from './stroke-guide.js';
 import type {Snapshot,Run} from './session.js';
@@ -11,11 +12,12 @@ const legacyGuides=[
 ] as const;
 export interface Guide {id:string;version:string;hanzi:string;pinyin:string;meaning:string;paths:readonly string[];context:string;translation:string;outlines?:readonly string[]}
 export const LEGACY_GUIDES:readonly Guide[]=legacyGuides;
-export const GUIDES:readonly Guide[]=legacyGuides.map(g=>{
+export const COURSE_GUIDES:readonly Guide[]=[...legacyGuides,{id:'arrive',hanzi:'到',pinyin:'dào',meaning:'to arrive',context:'我快到了。',translation:'I’m almost there.'},...traceCatalog].map(g=>{
  const data=strokeData[g.hanzi];if(!data||data.strokes.length!==data.medians.length)throw Error('Missing local stroke data');
  const paths=data.medians.map(m=>m.map(([x,y],i)=>(i?'L':'M')+(x*100/1024)+' '+((900-y)*100/1024)).join(' '));
  return {...g,version:'font-draft-2',paths,outlines:data.strokes};
 });
+export const GUIDES=COURSE_GUIDES.slice(0,5);
 export type Point=readonly [number,number];
 export type Ink=readonly (readonly Point[])[];
 export type Phase='observe'|'trace'|'choice'|'recall'|'compare'|'context'|'trace_complete';
@@ -29,7 +31,7 @@ export interface ReconstructionEvent {recallRetries?:number;recallMatched?:numbe
 export interface Reconstruction {active:Activity|null;history:readonly ReconstructionEvent[]}
 export const RECONSTRUCT_MAX_STROKES=24,RECONSTRUCT_MAX_POINTS=160,RECONSTRUCT_MAX_HISTORY=2000;
 export const reconstruction=(s:Snapshot):Reconstruction=>s.reconstruct??{active:null,history:[]};
-export const guide=(id:string,version?:string)=>[...GUIDES,...LEGACY_GUIDES].find(g=>g.id===id&&(!version||g.version===version));
+export const guide=(id:string,version?:string)=>[...COURSE_GUIDES,...LEGACY_GUIDES].find(g=>g.id===id&&(!version||g.version===version));
 const validDate=(x:unknown):x is string=>typeof x==='string'&&Number.isFinite(Date.parse(x));
 const text=(x:unknown):x is string=>typeof x==='string'&&x.length>0&&x.length<=200;
 const ensure=(ok:unknown,msg:string)=>{if(!ok)throw Error(msg)};
@@ -41,7 +43,7 @@ const isDelayed=(a:Activity|ReconstructionEvent)=>a.kind==='delayed';
 const fullyReconstructed=(e:ReconstructionEvent)=>!canonicalRecall(e)||e.recallMatched===guide(e.guideId,e.guideVersion)?.paths.length;
 export function delayedReviews(s:Snapshot,at:string){
  if(!validDate(at)||s.run||reconstruction(s).active)return [];
- return GUIDES.flatMap(g=>{
+ return COURSE_GUIDES.flatMap(g=>{
   const history=reconstruction(s).history.filter(e=>e.guideId===g.id&&e.status==='completed'&&e.recallSubmitted&&e.reflection!==null);
   const last=history.at(-1);if(!last)return [];
   let count=0;for(const e of history)count=e.reflection==='similar'&&fullyReconstructed(e)&&e.kind==='delayed'?count+1:0;
@@ -54,17 +56,22 @@ function validOrigin(a:Pick<Activity,'parentRunId'|'parentEventId'|'guideId'>,s:
  const run=(active?[s.run]:[s.run,...s.history]).find(x=>x?.id===a.parentRunId);
  const e=run?.events.find(e=>e.id===a.parentEventId);
  const q=e&&r.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);
+ if(run?.mix&&e&&q&&e.mode==='practice'&&run.mix.traces[run.plan.findIndex(p=>p.itemId===q.id)]===a.guideId)
+  return q.modality==='written'&&q.stimulus.includes(guide(a.guideId)?.hanzi??'!')&&(!active||run.stage==='practice'&&run.feedback&&run.events.at(-1)?.id===e.id);
  return !!run&&!!e&&e.mode==='practice'&&e.firstAttempt&&e.hintLevel===0&&['incorrect','not_sure'].includes(e.outcome)&&q?.kind==='recognition'&&q.modality==='written'&&q.targetId===a.guideId&&(!active||run.stage==='practice'&&run.feedback&&run.events.at(-1)?.id===e.id);
 }
-export function offerGuide(s:Snapshot,r:Release){
+export function offerGuide(s:Snapshot,r:Release,minimumMisses=1){
  const run=s.run,e=run?.events.at(-1),q=e&&r.items.find(q=>q.id===e.itemId&&q.version===e.itemVersion);
- if(!run||run.stage!=='practice'||!run.feedback||!e||!q||!guide(q.targetId)||reconstruction(s).active||reconstruction(s).history.length>=RECONSTRUCT_MAX_HISTORY||reconstruction(s).history.some(x=>x.parentRunId===run.id))return undefined;
+ if(run?.mix||!run||run.stage!=='practice'||!run.feedback||!e||!q||!guide(q.targetId)||reconstruction(s).active||reconstruction(s).history.length>=RECONSTRUCT_MAX_HISTORY||reconstruction(s).history.some(x=>x.parentRunId===run.id))return undefined;
+ const misses=[...s.history,run].flatMap(activity=>activity.events).filter(event=>
+  event.targetId===q.targetId&&event.mode==='practice'&&event.modality==='written'&&event.firstAttempt&&event.hintLevel===0&&['incorrect','not_sure'].includes(event.outcome));
+ if(misses.length<minimumMisses)return undefined;
  return validOrigin({parentRunId:run.id,parentEventId:e.id,guideId:q.targetId},s,r,true)?guide(q.targetId):undefined;
 }
 export function startReconstruction(s:Snapshot,r:Release,id:string,guideId:string,at:string,kind:ReconstructionKind='encoding'):Snapshot{
  const state=reconstruction(s),g=guide(guideId);
- ensure(r.status==='draft'&&(r.id==='local-draft-3'||r.id==='local-context-v2-draft-1')&&s.catalogId===r.id&&g&&r.targets.some(t=>t.id===guideId)&&text(id)&&validDate(at)&&!state.active&&state.history.length<RECONSTRUCT_MAX_HISTORY&&!state.history.some(e=>e.id===id),'Unavailable character practice');
- const offered=offerGuide(s,r);ensure(!s.run||offered?.id===guideId,'Finish or resume the current activity first');
+ ensure(r.status==='draft'&&(r.id==='local-draft-3'||r.id==='local-context-v2-draft-1'||r.starterLearning)&&s.catalogId===r.id&&g&&(r.targets.some(t=>t.id===guideId)||r.starterLearning&&COURSE_GUIDES.some(x=>x.id===guideId))&&text(id)&&validDate(at)&&!state.active&&state.history.length<RECONSTRUCT_MAX_HISTORY&&!state.history.some(e=>e.id===id),'Unavailable character practice');
+ const offered=offerGuide(s,r);ensure(!s.run||offered?.id===guideId||s.run.mix&&validOrigin({parentRunId:s.run.id,parentEventId:s.run.events.at(-1)?.id??null,guideId},s,r,true),'Finish or resume the current activity first');
  ensure(kind==='encoding'||kind==='delayed'&&!s.run&&delayedReviews(s,at).some(x=>x.guide.id===guideId),'Character revisit is not available');
  return {...s,reconstruct:{...state,active:{id,guideId,guideVersion:g!.version,startedAt:at,parentRunId:s.run?.id??null,parentEventId:s.run?.events.at(-1)?.id??null,protocol:'canonical-recall-v2',kind,guidedHints:0,assistedSteps:0,cue:null,recallRetries:0,recallRetry:false,phase:kind==='delayed'?'recall':'observe',traces:0,ink:[],recall:null,reflection:null}}};
 }
@@ -117,7 +124,7 @@ export function validateReconstruction(s:Snapshot,r:Release):void{
   const g=guide(a?.guideId,a?.guideVersion);ensure(a&&text(a.id)&&!ids.has(a.id)&&g?.version===a.guideVersion&&validDate(a.startedAt)&&Number.isInteger(a.traces)&&a.traces>=0&&a.traces<=3&&(a.reflection===null||reflect(a.reflection))&&validOrigin(a,s,r,active),'Invalid character activity');
   ensure(a.protocol===undefined?a.kind===undefined&&a.guidedHints===undefined&&a.assistedSteps===undefined:stepped(a)&&['encoding','delayed'].includes(a.kind as string)&&bounded(a.guidedHints)&&bounded(a.assistedSteps)&&(!isDelayed(a)||a.traces===0&&a.parentRunId===null&&a.guidedHints===0&&a.assistedSteps===0),'Invalid character protocol');
   ensure(canonicalRecall(a)?bounded(a.recallRetries):a.recallRetries===undefined,'Invalid recall retry count');
-  ensure(a.parentRunId===null||!parents.has(a.parentRunId),'Repeated character invitation');ids.add(a.id);if(a.parentRunId!==null)parents.add(a.parentRunId);
+  ensure(a.parentRunId===null||!parents.has(a.parentRunId+'|'+a.parentEventId),'Repeated character invitation');ids.add(a.id);if(a.parentRunId!==null)parents.add(a.parentRunId+'|'+a.parentEventId);
  };
  for(const e of v.history){common(e,false);ensure(validDate(e.endedAt)&&Date.parse(e.endedAt)>=Date.parse(e.startedAt)&&['completed','ended'].includes(e.status)&&typeof e.recallSubmitted==='boolean'&&typeof e.contextSeen==='boolean'&&(!e.recallSubmitted||isDelayed(e)||e.traces>=2)&&(!e.reflection||e.recallSubmitted)&&e.contextSeen===(e.reflection!==null)&& (e.status!=='completed'||e.contextSeen),'Invalid character observation');ensure(canonicalRecall(e)?(e.recallSubmitted?Number.isInteger(e.recallMatched)&&e.recallMatched!==null&&e.recallMatched!>=0&&e.recallMatched!<=guide(e.guideId,e.guideVersion)!.paths.length:e.recallMatched===null):e.recallMatched===undefined,'Invalid submitted reconstruction');}
  if(v.active!==null){const a=v.active;common(a,true);ensure(['observe','trace','choice','trace_complete','recall','compare','context'].includes(a.phase)&&validInk(a.ink)&&(a.recall===null||validInk(a.recall)&&(canonicalRecall(a)||a.recall.length>0)),'Invalid character ink');

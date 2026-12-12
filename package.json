@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs tests/adaptive.test.mjs tests/identity.test.mjs tests/policy.test.mjs tests/assessment_behavior.test.mjs tests/fsrs.test.mjs tests/starter_bank.test.mjs tests/reconstruct.test.mjs tests/context_runtime.test.mjs tests/learner_intelligence.test.mjs tests/adaptive_journeys.test.mjs tests/experience_policy.test.mjs tests/evidence_projection.test.mjs tests/content_journeys.test.mjs tests/catalog_lineage_regression.test.mjs tests/adaptive_policy.test.mjs tests/adaptive_runtime.test.mjs tests/practical_expansion.test.mjs tests/feedback_text.test.mjs tests/corpus_informed.test.mjs tests/adaptive_completion.test.mjs tests/study_support.test.mjs",
+    "test:core": "npm run build && node --test tests/learning-engine.test.mjs tests/session.test.mjs tests/adaptive.test.mjs tests/identity.test.mjs tests/policy.test.mjs tests/assessment_behavior.test.mjs tests/fsrs.test.mjs tests/starter_bank.test.mjs tests/reconstruct.test.mjs tests/context_runtime.test.mjs tests/learner_intelligence.test.mjs tests/adaptive_journeys.test.mjs tests/experience_policy.test.mjs tests/evidence_projection.test.mjs tests/content_journeys.test.mjs tests/catalog_lineage_regression.test.mjs tests/adaptive_policy.test.mjs tests/adaptive_runtime.test.mjs tests/practical_expansion.test.mjs tests/feedback_text.test.mjs tests/corpus_informed.test.mjs tests/adaptive_completion.test.mjs tests/study_support.test.mjs tests/cloud-sync.test.mjs",
     "dev": "node scripts/dev.mjs",
     "content:build": "node scripts/compile_starter.mjs",
     "test:content": "node --test tests/starter_bank.test.mjs",
@@ -16,16 +16,19 @@
     "audio:approve": "npm run build && node scripts/approve_audio.mjs",
     "audio:list": "npm run build && node scripts/approve_audio.mjs --list",
     "content:practical": "node scripts/compile_practical_expansion.mjs",
-    "content:corpus-informed": "npm run build && node scripts/compile_corpus_informed.mjs"
+    "content:corpus-informed": "npm run build && node scripts/compile_corpus_informed.mjs",
+    "build:amplify": "node scripts/build.mjs --amplify"
   },
   "devDependencies": {
-    "typescript": "6.0.3",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=24.0.0"
   },
   "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "1.0.0",
+    "pinyin-pro": "3.29.5",
     "ts-fsrs": "6.0.1"
   }
 }

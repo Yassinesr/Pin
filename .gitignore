@@ -26,3 +26,7 @@ _tools/__pycache__/
 # Local worktrees (never commit nested Git links)
 .worktrees/
 .claude/worktrees/
+
+# Amplify's machine-local settings and backend secrets
+amplify.local.json
+.secrets/

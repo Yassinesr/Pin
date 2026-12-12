@@ -67,7 +67,17 @@ export const joinAnswerExplanation=(answer:string,explanation?:string)=>{const a
 /** Learner-visible support levels (1-based). Word-by-word glosses and cues that simply state the answer are withheld:
  * support stays sentence-level and never replaces the learner's own retrieval (owner addendum; learning audit C1). */
 const wordGloss=(h:string)=>/(^|;\s*)\S+ = /.test(h);
-export function cueLevels(q:Item):number[]{return (q.hints??[]).slice(0,3).map((h,i)=>!wordGloss(h)&&h.trim()!==String(answerText(q)).trim()&&!(q.options??[]).includes(h)?i+1:0).filter(Boolean);}
+function normalizedCue(text:string){
+ return text.toLowerCase().replace(/[。.!！?？]+$/u,'').trim();
+}
+export function cueLevels(q:Item):number[]{
+ const answers=[...q.options,String(answerText(q))].map(normalizedCue);
+ return q.hints.slice(0,3).flatMap((hint,index)=>{
+   if(wordGloss(hint)||answers.includes(normalizedCue(hint)))return [];
+   if(index===0&&/^\p{Script=Han}+\s+(\(.+?\) )?(means|is) /u.test(hint)&&q.hints[1]&&!answers.includes(normalizedCue(q.hints[1]))&&!wordGloss(q.hints[1]))return [];
+   return [index+1];
+ });
+}
 export const feedbackText=(q:Item)=>joinAnswerExplanation(answerText(q),q.explanation);
 
 /** Render authored word glosses clearly, without changing the stored item definition. */

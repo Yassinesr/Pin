@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pīn · Listening</title>
+<style>
+:root{--paper:#f8f7f3;--ink:#222328;--surface:white;--line:#d8d7d2;--muted:#53535c;--amber:#ffc34b;--green:#236b45;--red:#a33b42}
+@media(prefers-color-scheme:dark){:root{--paper:#191a20;--ink:#f6f4ef;--surface:#24252c;--line:#41424a;--muted:#cfced6;--green:#8ed5a8;--red:#ff9ca3}}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif;margin:auto;padding:24px 18px 42px;max-width:500px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+b{font-size:24px;letter-spacing:-1px}small,p{color:var(--muted)}h1{font-size:27px;line-height:1.15;text-wrap:balance;letter-spacing:-.7px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px;min-height:46px}
+button{width:100%;text-align:left;font-weight:550;margin:4px 0}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b77b00;outline-offset:2px}
+.row button{width:auto;flex:auto;text-align:center;font-size:14px}
+#play,.next{background:var(--amber);color:#222328;text-align:center;font-weight:750;border:0;padding:16px}
+#play{font-size:19px}#play span{margin-right:14px}#progress{display:flex;gap:4px;margin:22px 0}i{height:5px;flex:1;border-radius:6px;background:var(--line)}i.filled{background:var(--amber)}
+section{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:16px 0}
+h2{font-size:28px;margin:6px 0;font-weight:550}p{margin:8px 0}summary{cursor:pointer;padding:10px 0}a{color:inherit}#status{font-size:14px;min-height:22px}#answers{margin-top:12px}.correct{color:var(--green)}.miss{color:var(--red)}
+</style>
+<header><b>Pīn</b><small id="mode"></small><a id="back" href="../../apps/web/">Back to Pīn</a></header>
+<div id="progress"></div><div class="row"><small id="position"></small><select id="jump" aria-label="Choose a recording pair"></select></div>
+<h1 tabindex="-1" id="prompt"></h1>
+<button id="play"></button>
+<div class="row"><button id="slow">Slower · 0.8×</button><button id="switch">Switch speaker</button></div>
+<p id="status" role="status"></p>
+<main id="answers"></main><div id="result"></div>
+<script>
+const cards=/*CARDS*/,preview=/*PREVIEW*/;
+const el=id=>document.getElementById(id);
+el('mode').textContent=preview?'Listening · Private preview':'Listening · Extra practice';
+el('back').hidden=preview;
+let index=0,voice='A',player,answered=false,heard=false,needsReview=new Set(),lineup=cards.slice();
+function button(parent,label,handler){
+ const b=document.createElement('button');b.textContent=label;b.onclick=handler;parent.append(b);return b;
+}
+function stop(){if(player){player.pause();player=null}}
+function choices(){
+ const c=lineup[index],box=el('answers');box.replaceChildren();
+ const order=c.options.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ for(const i of order){
+  const b=button(box,c.options[i],()=>answer(i));
+  if(/\p{Script=Han}/u.test(c.options[i]))b.lang='zh-Hans';
+ }
+ button(box,'Not sure',()=>answer(-1));
+}
+function answer(i){
+ if(answered||!heard)return;
+ stop();answered=true;
+ const c=lineup[index],ok=c.answer===i;
+ if(ok)needsReview.delete(c);else needsReview.add(c);
+ el('answers').replaceChildren();el('status').textContent='';
+ const box=el('result');
+ box.innerHTML='<section><strong tabindex="-1"></strong><h2 lang="zh-Hans"></h2><details><summary>Show pinyin</summary><p lang="zh-Latn"></p></details><p class="explain"></p></section>';
+ const title=box.querySelector('strong');
+ title.textContent=ok?'Correct':i===-1?'Here’s what you heard':'Listen for the difference';
+ title.className=ok?'correct':i===-1?'':'miss';
+ box.querySelector('h2').textContent=c.text;
+ box.querySelector('[lang=zh-Latn]').textContent=c.reading;
+ box.querySelector('.explain').textContent=c.explanation.includes(c.options[c.answer])?c.explanation:c.options[c.answer]+' · '+c.explanation;
+ button(box,index+1===lineup.length?'Finish this round':'Next message →',()=>{
+   if(++index<lineup.length){voice=index%2?'B':'A';render()}else finish();
+ }).className='next';
+ title.focus();
+}
+function finish(){
+ stop();el('result').replaceChildren();el('prompt').textContent='End of this set';
+ for(const id of ['play','slow','switch','jump'])el(id).disabled=true;
+ el('status').textContent=needsReview.size+' to revisit · This practice doesn’t change your learning record.';
+ if(needsReview.size)button(el('result'),'Revisit missed messages',()=>start([...needsReview])).className='next';
+ button(el('result'),'Start over',()=>{needsReview.clear();start(cards.slice())});
+}
+function start(list){
+ lineup=list;index=0;voice='A';
+ for(const id of ['play','slow','switch','jump'])el(id).disabled=false;
+ el('jump').replaceChildren(...list.map((c,i)=>new Option((c.key.startsWith('pin-tone')?'Tone ':'Message ')+(i+1),i)));
+ render();
+}
+function label(){el('play').textContent='▶︎  '+(heard?'Replay':'Listen')+' · Voice '+voice}
+function play(speed){
+ stop();const a=player=new Audio(lineup[index].clips[voice]);a.playbackRate=speed;
+ el('status').textContent='Playing · '+speed+'×';
+ a.onended=()=>{if(player!==a)return;player=null;el('status').textContent=answered?'':'Choose what you heard.';if(!heard&&!answered)choices();heard=true;label()};
+ function failed(){if(player===a){stop();el('status').textContent='Couldn’t play this clip. Try again or switch speaker.'}}
+ a.onerror=failed;a.play().catch(failed);
+}
+function render(){
+ stop();answered=heard=false;label();el('jump').value=String(index);
+ el('position').textContent=(index+1)+' of '+lineup.length;
+ el('prompt').textContent=lineup[index].prompt;
+ el('progress').innerHTML=lineup.map((_,i)=>i<=index?'<i class="filled"></i>':'<i></i>').join('');
+ el('answers').replaceChildren();el('result').replaceChildren();
+ el('status').textContent='Listen once to see the choices.';el('prompt').focus();
+}
+el('jump').onchange=()=>{index=Number(el('jump').value);render()};
+el('play').onclick=()=>play(1);el('slow').onclick=()=>play(.8);
+el('switch').onclick=()=>{voice=voice==='A'?'B':'A';label();play(1)};
+window.addEventListener('pagehide',stop);
+start(lineup);
+</script></html>

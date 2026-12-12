@@ -23,7 +23,7 @@ try:
   def step():
    points=pg.locator('.reconstruct-current').evaluate("(p)=>Array.from({length:25},(_,i)=>{const q=p.getPointAtLength(p.getTotalLength()*i/24);return [q.x,q.y]})")
    draw(points)
-  click('go-explore');click('reconstruct-start-book');ready();click('reconstruct-next');ready();step()
+  click('onboard-skip');click('go-explore');click('reconstruct-start-book');ready();click('reconstruct-next');ready();step()
   s=read();assert s['reconstruct']['active']['guideVersion']=='font-draft-2' and len(s['reconstruct']['active']['ink'])==1
   stale=ctx.new_page();stale.goto(url);click('reconstruct-resume',stale)
   step();before=read();assert len(before['reconstruct']['active']['ink'])==2

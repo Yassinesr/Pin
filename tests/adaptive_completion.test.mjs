@@ -123,3 +123,76 @@ test('a due written retrieval outranks new material without creating a second de
  const future=new Map([[key,{...deck.get(key),dueAt:'2027-01-01T00:00:00Z'}]]);
  assert.notEqual(selectStarter(s,r,[],future,later,p,'recognition',[]).id,q.id);
 });
+
+test('two uncertain words pause discovery across sessions, and due words come back first',()=>{
+ const s=complete(launch(initial(r),'recognition'),'not_sure');
+ const words=new Set(s.history.at(-1).events.map(e=>e.targetId));
+ assert.equal(words.size,2);
+ assert.throws(()=>launch(s,'recognition'),/No eligible/);
+ const laterRun=launch(s,'recognition',later);
+ assert.equal(laterRun.run.stage,'practice');
+ assert.ok(words.has(item(r,laterRun.run.plan[0]).targetId));
+});
+test('successful starter rounds add at most two words per visit and three per day',()=>{
+ let s=initial(r);
+ for(const count of [2,1]){
+  s=complete(launch(s,'recognition'),'correct');
+  assert.equal(new Set(s.history.at(-1).events.map(e=>e.targetId)).size,count);
+ }
+ assert.equal(new Set(s.history.flatMap(x=>x.events.map(e=>e.targetId))).size,3);
+ assert.throws(()=>launch(s,'recognition'),/No eligible/);
+});
+
+import {startMix,playbackComplete} from '../build/packages/learning-engine/session.js';
+import {COURSE_GUIDES,startReconstruction,endReconstruction} from '../build/packages/learning-engine/reconstruct.js';
+import {wordPace} from '../build/packages/learning-engine/starter-adaptive.js';
+const clips=r.items.flatMap(q=>q.recordingId?[q.recordingId]:[]);
+test('course tracing covers every catalog Hanzi and starts a validated activity',()=>{
+ for(const c of new Set(JSON.stringify(r).match(/\p{Script=Han}/gu))){
+  const g=COURSE_GUIDES.find(g=>g.hanzi===c);
+  assert.ok(g?.paths.length,c);
+  ok(startReconstruction(initial(r),r,'trace',g.id,at));
+ }
+});
+test('daily limits vary by level and reset the following day',()=>{
+ for(const [level,n] of [['new',3],['short',3],['everyday',5],['complex',8]]){
+  const s={...initial(r),preferences:{onboarding:{level}}};
+  const seen=r.items.filter(q=>starterItem(q)&&q.kind==='recognition'&&q.bank==='practice').slice(0,n)
+   .map(q=>({modality:'written',itemId:q.id,targetId:q.targetId,mode:'practice',sessionId:'previous',outcome:'correct',occurredAt:at}));
+  assert.equal(wordPace(s,r,seen,at).left,0);
+  assert.ok(wordPace(s,r,seen,later).left>0);
+ }
+});
+test('daily mix validates every transition, weights grammar errors and keeps candidate audio unscored',()=>{
+ let s=ok(startMix(initial(r),r,'mix','seed',at,clips));
+ const count=()=>s.run.plan.filter(p=>item(r,p).kind==='grammar').length;
+ const original=count(),skills=new Set();
+ while(s.run.stage==='practice'){
+  while(introductionPending(s.run))s=ok(acknowledgeIntroduction(s,r));
+  const q=item(r,s.run.plan[s.run.cursor]);
+  skills.add(q.modality==='audio'?'audio':q.kind);
+  if(q.modality==='audio')s=ok(playbackComplete(s,r,q.recordingId));
+  s=answer(s,q.kind==='grammar'?'not_sure':'correct');
+  const id=s.run.mix.traces[s.run.cursor];
+  if(id){
+   s=ok(startReconstruction(s,r,'trace-'+id,id,at));
+   s=ok(endReconstruction(s,at,false));
+  }
+  s=ok(next(s,r,at));
+ }
+ assert.equal(skills.size,5);
+ assert.equal(s.reconstruct.history.length,1);
+ assert.ok(!eligibleObservations(s,r).some(e=>e.modality==='audio'));
+ s=ok(startMix(ok(closeReview(s)),r,'second','seed',at,clips));
+ assert.ok(count()>original);
+ assert.ok(s.run.mix.freshCount<=1);
+});
+
+import {pathPoints,strokeCue} from '../build/packages/learning-engine/stroke-guide.js';
+test('all course strokes fit the writing pad and accept canonical input',()=>{
+ for(const g of COURSE_GUIDES)g.paths.forEach((path,i)=>{
+  const points=pathPoints(path);
+  assert.ok(points.flat().every(v=>v>=0&&v<=100),g.hanzi);
+  assert.equal(strokeCue(points,g.paths,i),'accepted',g.hanzi);
+ });
+});

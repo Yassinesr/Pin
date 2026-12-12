@@ -2,7 +2,7 @@
 
 Draft 2 (2026-12-11): owner accepted decisions 1, 2 and 8 as recommended. Decision 6 is answered by the learning audit (`learning-audit.md`): show answers after a completed check.
 
-Scope: the 23 frames in Figma file `iTsYUPgaVwpzwuyvzEnD4J` (page "Daily Training").
+Scope: the 28 frames in Figma file `iTsYUPgaVwpzwuyvzEnD4J` (page "Daily Training").
 Source of truth for behaviour: `apps/web/main.ts` (click handler) and `packages/learning-engine/session.ts`, `index.ts`, `scheduler.ts`, `preferences.ts`.
 
 **Rule: a control with no row here is not built.** A row marked **DECIDE** is blocked until the owner picks an option.
@@ -152,6 +152,14 @@ In a **check** or engine first look, a skipped or failed item ends the probe ear
 | Explore cards | — | **DECIDE** per card. No row means not built | — | — |
 
 ---
+
+### Additional states in the integrated build
+
+| Frames | Action and stored result | Verification |
+|---|---|---|
+| Not sure selected (25:161, 27:179) | Selecting saves a draft. A hint clears the choice for a supported attempt. Show the answer commits neutral uncertainty once. Only eligible first attempts without hints can be scheduled. | study_support.test.mjs, ui_identity.py |
+| Choose the Chinese (26:184, 27:223) | The same draft and confirmation controls use the current option order. Only confirmation records a response. This measures recognition of a fitting reply. | study_support.test.mjs, ui_adaptive_completion.py |
+| Plan open (34:217) | Opening the plan has no storage effect. Save writes the weekly frequency and optional cue to preferences. Skip dismisses the invitation. Neither creates learning evidence or changes retrieval scheduling. | ui_adaptive_completion.py, study_support.test.mjs |
 
 ## 10. Cross-cutting checks (each becomes a test)
 

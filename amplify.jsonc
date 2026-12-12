@@ -1,0 +1,21 @@
+{
+  "name": "pin",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build:amplify",
+    "output_directory": "build/amplify-site"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Pīn",
+      "emailAndPassword": {
+        "enabled": true,
+        "minPasswordLength": 12,
+        "requireEmailVerification": true
+      },
+      "user": {
+        "deleteUser": { "enabled": true }
+      }
+    }
+  }
+}

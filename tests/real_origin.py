@@ -16,10 +16,10 @@ try:
   def read(page=pg):return page.evaluate('''async()=>{const req=indexedDB.open('pin-local-draft-v3',1);const db=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});try{return await new Promise((resolve,reject)=>{const r=db.transaction('guest','readonly').objectStore('guest').get('snapshot');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}finally{db.close()}}''')
   # Seed an explicitly obsolete test snapshot in the real default IndexedDB store.
   # The reset must be atomic, keep monotonic revisions, and never import old evidence.
-  pg.locator('[data-action=start]').wait_for()
+  click('onboard-skip');pg.locator('[data-action=start]').wait_for()
   before=read();assert before['catalogId']=='local-adaptive-starter-draft-2'
   pg.evaluate('''async()=>{const req=indexedDB.open('pin-local-draft-v3',1);const db=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});try{await new Promise((resolve,reject)=>{const tx=db.transaction('guest','readwrite');const store=tx.objectStore('guest'),get=store.get('snapshot');get.onsuccess=()=>store.put({...get.result,catalogId:'local-draft-3',lineageId:'local-context-v2',revision:50,exposures:['obsolete-test-family'],completedPracticeDates:['2026-12-01T00:00:00Z'],sampleSeen:true},'snapshot');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)})}finally{db.close()}}''')
-  pg.reload();pg.locator('[data-action=start]').wait_for();reset=read()
+  pg.reload();pg.locator('[data-action=onboard-focus]').wait_for();reset=read()
   assert reset['catalogId']=='local-adaptive-starter-draft-2' and reset['revision']>50
   assert not reset['history'] and not reset['exposures'] and not reset['completedPracticeDates'] and not reset.get('sampleSeen')
   def choose_unsure():
@@ -33,7 +33,7 @@ try:
    expect(unsure).to_be_enabled();expect(unsure).not_to_be_checked()
    unsure.check();expect(confirm_button).to_be_enabled()
    assert read()['run']['draft']=='not_sure'
-  click('start');choose_unsure()
+  click('onboard-skip');click('start');choose_unsure()
   before=read();assert before['run']['draft']=='not_sure' and not before['run']['events']
   pg.reload();click('resume');expect(pg.locator('input[value=not_sure]')).to_be_checked();click('confirm');pg.locator('#feedback').wait_for();assert len(read()['run']['events'])==1
   # Open the stale tab before advancing; the old cursor/revision must not overwrite progress.

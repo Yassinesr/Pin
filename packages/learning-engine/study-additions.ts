@@ -88,7 +88,15 @@ export function studyAdditions(base:Release):{items:Item[];targets:Target[]}{
  const items:Item[]=[];
  CHOOSE.forEach((c,k)=>{const q=find(c.source);const {options,answer}=rotate(c.options,k);items.push({id:`${q.family}-produce`,version:'1',family:q.family,bank:'practice',kind:'grammar',targetId:q.targetId,targetIds:q.targetIds,modality:'written',prompt:'Choose the sentence.',stimulus:`Which sentence means: ${c.en}`,options,answer,explanation:q.explanation,hints:[...c.hints],...(q.constructionId?{constructionId:q.constructionId}:{}),contextWords:[]} as Item);});
  BUILD.forEach((b,k)=>{const q=find(b.source);const all=[...b.order,b.extra];const tiles=all.map((_,i)=>all[(i*3+k+1)%all.length]);if(new Set(tiles).size!==all.length)throw Error('Tile shuffle collision '+b.source);items.push({id:`${q.family}-build`,version:'1',family:q.family,bank:'practice',kind:'construction',targetId:q.targetId,targetIds:q.targetIds,modality:'written',prompt:'Build the sentence.',stimulus:`Build: ${b.en}`,options:[],answer:0,explanation:q.explanation,hints:[...b.hints],...(q.constructionId?{constructionId:q.constructionId}:{}),tiles,acceptedOrders:[b.order,...(b.alt?[b.alt]:[])]} as Item);});
- LISTEN.forEach(id=>{const q=find(id);for(const voice of ['A','B'] as const){const rec=`pin-listen-${id}-${voice}`;items.push({id:`${q.family}-listen-${voice.toLowerCase()}`,version:'1',family:`${q.family}-listen`,bank:'practice',kind:'sentence',targetId:q.targetId,targetIds:q.targetIds,modality:'audio',prompt:'Listen. What does it mean?',stimulus:q.stimulus,options:[...q.options],answer:q.answer,explanation:q.explanation,hints:[...q.hints],...(q.constructionId?{constructionId:q.constructionId}:{}),recordingId:rec,voice,audioPath:audioFile(rec),audioStatus:audioStatus(rec)} as Item);}});
+ LISTEN.forEach(id=>{
+ const source=find(id);
+ // Spoken tā cannot distinguish 她 from 他. Keep this contrast in writing only.
+ const q=id==='s1-practice-004'?{...source,
+   options:['At the hospital.','At home.','At school.','On the way to the hospital.'],
+   answer:0,explanation:'在 places someone at the hospital. Spoken tā can mean he or she.',
+   hints:['Listen for the location.','在 introduces where someone is.']
+ }:source;
+ for(const voice of ['A','B'] as const){const rec=`pin-listen-${id}-${voice}`;items.push({id:`${q.family}-listen-${voice.toLowerCase()}`,version:'1',family:`${q.family}-listen`,bank:'practice',kind:'sentence',targetId:q.targetId,targetIds:q.targetIds,modality:'audio',prompt:id==='s1-practice-004'?'Where is the person?':'Listen. What does it mean?',stimulus:q.stimulus,options:[...q.options],answer:q.answer,explanation:q.explanation,hints:[...q.hints],...(q.constructionId?{constructionId:q.constructionId}:{}),recordingId:rec,voice,audioPath:audioFile(rec),audioStatus:audioStatus(rec)} as Item);}});
  TONES.forEach((t,k)=>{for(const voice of ['A','B'] as const){const rec=`pin-${t.id}-${voice}`;const {options,answer}=rotate(t.options,k+1);items.push({id:`${t.id}-${voice.toLowerCase()}`,version:'1',family:`${t.family}-tone`,bank:'practice',kind:'sentence',targetId:t.target,modality:'audio',prompt:'Listen. Which sentence did you hear?',stimulus:t.heard,options,answer,explanation:t.explanation,hints:[],recordingId:rec,voice,audioPath:audioFile(rec),audioStatus:audioStatus(rec)} as Item);}});
  return {items,targets:[]};
 }

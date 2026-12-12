@@ -17,6 +17,7 @@ with sync_playwright() as pw:
         assert pg.evaluate("new URLSearchParams(location.search).get('profile')")==profile
         assert pg.locator('meta[name=pin-dev]').count()==int(dev)
         pg.add_script_tag(content=script,type='module')
+        if expected=='local-adaptive-starter-draft-2':pg.locator('[data-action=onboard-skip]').click()
         pg.locator('[data-action=start]').wait_for()
         def click(act):pg.locator(f'[data-action="{act}"]').first.click()
         def snap():return pg.evaluate('window.__snapshot')

@@ -228,6 +228,131 @@ nav button{min-width:0;flex:1}
 
 
 
+.pinyin-line { display: block; margin: .25rem 0 .65rem; font-size: 1rem; }
+.onboarding .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+
+/* Everyday layout with the Guided Sheet response list in both themes. */
+.onboarding { gap: 12px; }
+.setup-brand, .setup-header {
+  display: flex; align-items: center; gap: 16px; min-height: 48px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.setup-brand, .small-wordmark { font-size: 22px; font-weight: 700; }
+.setup-header button { background: transparent; color: var(--ink); }
+.setup-progress { display: flex; gap: 4px; flex: 1; }
+.setup-progress i { flex: 1; height: 5px; border-radius: 4px; background: var(--line); }
+.setup-progress .filled { background: var(--accent); }
+.onboarding h1 { margin: 12px 0 0; }
+.onboarding > p { margin: 0 0 4px; }
+.onboarding-options label { padding: 12px 8px; min-height: 48px; cursor: pointer; }
+.onboarding-options label > span { display: grid; gap: 4px; }
+.onboarding-options [lang=zh-Hans] { font-size: 21px; }
+.onboarding-options small { color: var(--muted); font-size: 16px; }
+.onboarding > .primary { justify-content: center; margin-top: 8px; }
+.onboarding > .primary span[aria-hidden] { display: none; }
+.onboarding > .secondary { align-self: flex-start; }
+
+/* Shared Everyday shell and Guided Sheet controls. */
+.training .primary, .main .primary { justify-content: center; }
+.training .primary > span[aria-hidden], .main .primary > span[aria-hidden] { display: none; }
+.training .options label { padding: 12px 8px; min-height: 48px; }
+.setup-tools { display: flex; gap: 8px; }
+.setup-tools button { flex: 1; }
+.training [aria-pressed=true] { border-color: var(--focus); background: var(--selection); }
+.check-progress { display: none; }
+
+.main > section, .training > section.stim { min-width: 0; }
+.focus-list > div, .evidence-line { border-bottom: 1px solid var(--line); padding-block: 12px; }
+.focus-list > div:last-child, .evidence-line:last-child { border-bottom: 0; }
+.word-entry summary { cursor: pointer; min-height: 48px; padding-block: 10px; }
+.word-entry summary [lang="zh-Hans"] { font-size: 21px; margin-inline-end: 8px; }
+.main section:has(#study-minutes), .main section:has(#restore) { padding-block: 12px; border-top: 1px solid var(--line); }
+.training .cue { border-inline-start: 3px solid var(--focus); background: var(--surface); padding: 10px 14px; }
+
+/* Everyday UI. The prompt, answer and correction share one reading column. */
+@font-face{font-family:Inter;src:url('./fonts/Inter_400Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('./fonts/Inter_700Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root[data-theme=light]{
+ --bg:#f8f7f3;--line:#e6e1d7;--ink:#222328;--correct:#146e46;
+ --correct-bg:#e5f1e9;--error:#ae2724;--error-bg:#f8e6e3;
+}
+body{font:15px/1.22 Inter,system-ui,sans-serif}
+#app{max-width:390px;overflow-wrap:anywhere}
+#app .brand{padding:34px 22px 0;border:0}
+#app .brand b,.taskbar b{font-size:18px;letter-spacing:-.5px}
+#app .shell{display:flex;flex-direction:column;min-height:calc(100dvh - 56px)}
+#app .main,#app .training{padding:14px 22px;display:flex;flex-direction:column;gap:14px;width:100%;margin:0}
+#app .training{padding-block:34px max(22px,env(safe-area-inset-bottom))}
+#app .training:has(#feedback){gap:8px;padding-top:28px}
+#app :is(h1,h2,p){margin:0;letter-spacing:normal}
+#app h1{font-size:26px;line-height:1.25}
+#app h2{font-size:15px}
+#app .eyebrow{letter-spacing:.04em}
+#app .main small,.scene{color:var(--muted);font-size:13px}
+#app .primary{border:none;min-height:48px;border-radius:12px;justify-content:center;font-size:15px;font-weight:700}
+#app .primary:disabled{background:var(--line);color:var(--muted)}
+#app .main.today>.primary{margin-top:auto}
+#app .shell nav{display:flex;position:sticky;bottom:0;flex-flow:row nowrap;justify-content:space-between;gap:4px;border:0;background:var(--bg);padding:0 22px max(22px,env(safe-area-inset-bottom))}
+#app nav button{position:relative;flex:0 1 auto;padding:0;min-height:44px;background:none;font-size:13px}
+#app nav .active:after{content:'';position:absolute;width:24px;height:3px;bottom:5px;border-radius:2px;background:var(--accent)}
+#app .today section,#app .focus-list>div,#app .settings section,#app .word-entry,#app .weekly-plan{
+ border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);margin:0;display:flex;flex-direction:column;gap:8px;min-width:0
+}
+#app .word-entry[hidden]{display:none}
+#app .taskbar{justify-content:flex-end;gap:8px}
+.taskbar b{margin-right:auto}
+#app .taskbar button{font-size:13px;border-radius:20px;min-height:35px;border:1px solid var(--line);background:var(--surface);padding:7px 14px}
+#app .progress{gap:4px}
+#app .progress .past{background:var(--ink)}
+#app .progress .current{outline:none}
+#app .visually-hidden,#app .practice #task-counter,#app .options legend,#app .options label small{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
+#app .stim{padding:0;margin:0;background:none;border:none}
+#app .stim .hanzi,#app .stim .audio,#app .onboarding>.hanzi{
+ background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;
+ margin:0;font:400 26px/1.46 Inter,'Noto Sans CJK SC','Microsoft YaHei',sans-serif
+}
+#app .stim .audio{display:flex;flex-direction:column;font-size:14px}
+#app .audio [data-action=play]{background:var(--accent);color:#222328;font-weight:700}
+#app .training:has(.stim) h1{font-size:15px;line-height:18px}
+#app .training .options{background:none;border:0;margin:0;padding:0;display:grid;gap:8px}
+#app .options label{padding:10px 14px;min-height:46px;gap:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);margin:0;font-size:15px}
+#app .options label:last-child{border-style:dashed}
+#app .options input{width:18px;height:18px;border:2px solid var(--muted)}
+#app .options input:checked:after{width:8px;height:8px;background:var(--ink)}
+#app .options label:has(:checked:enabled){border:1.5px solid var(--focus);background:var(--selection);font-weight:700}
+#app .options .good,#app .options .bad{border-color:currentColor;font-weight:700}
+#app .options .good{color:var(--correct);background:var(--correct-bg)}
+#app .options .bad{color:var(--error);background:var(--error-bg)}
+#app .options :is(.good,.bad) input:disabled{display:none}
+#app .options .good:before{content:'✓'}
+#app .options .bad:before{content:'×'}
+#app #feedback{padding:14px;border:0;border-radius:12px;margin:0}
+#app #feedback+p,#app .options+p{color:var(--ink)}
+#app .cue{background:var(--selection);border:0;border-radius:8px;padding:12px;font-size:14px}
+#app .actions{position:static;margin-top:auto;padding:0;gap:0}
+#app .actions .secondary{text-decoration:none;color:var(--ink);font-weight:700}
+#app .hint-note{display:none}
+#app .tile-builder{margin:0;display:grid;gap:12px}
+#app .tile-row{border:none;background:transparent;padding:0}
+#app .tile-row:first-of-type{padding:10px;border:1.5px dashed var(--muted)}
+#app .plan-cue{display:grid;gap:4px}
+#app .plan-cue input{width:100%;min-width:0}
+#app .focus-list button{width:100%;font-weight:700;border-color:var(--ink)}
+@media(max-width:360px){
+ #app .shell nav{padding-inline:12px}
+ #app nav button{font-size:12px}
+ #app .taskbar button{padding-inline:10px}
+}
+#app .recap{background:var(--surface);padding:14px;border:1px solid var(--line);border-radius:12px}
+#app .recap h2{font-size:23px;margin-top:4px}
+#app .review>.primary{margin-top:auto}
+#app .review details{margin:0;padding:0}
+#app .review details:not(.plan-row) summary{padding:10px 0}
+#app .weekly-plan select,#app .weekly-plan input{font:inherit;color:var(--ink);background:var(--surface);padding:10px;border-radius:10px;border:1px solid var(--line);min-height:44px}
+#app .weekly-plan legend{font-weight:700;color:var(--ink);font-size:15px}
 /* Completion: results as a row of numbers */
 dl.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin:12px 0 16px}
 dl.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;padding:0;border:0}
@@ -260,3 +385,192 @@ details.plan-row summary b{font-size:15px;font-weight:700}
 .weekly-plan label.plan-cue{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;border:0;min-height:0}
 .weekly-plan label.plan-cue:has(input:checked){background:none}
 .weekly-plan .plan-cue input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+#app .taste b{font-size:13px;color:var(--muted)}
+#app .taste [lang=zh-Hans]{font-size:26px;line-height:1.3}
+#app .taste p{font-size:14px}
+#app .review dl.stats{margin:0;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .review dl.stats:has(div:nth-child(5)){grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+#app .review .plan-row .weekly-plan{border:0;padding:0 14px 14px}
+#app .review .plan-row .weekly-plan button{min-height:44px}
+#app .week-card .week-days{margin:0}
+#app .week-card .quiet{font-size:14px}
+#app .plan-row[open] summary{padding-block:8px}
+#app .plan-row[open] summary small{display:none}
+#app .plan-row .weekly-plan{gap:6px}
+#app .plan-row .weekly-plan p{font-size:14px}
+#app .plan-row .day-choices{display:flex;align-items:center;gap:6px}
+#app .day-choices label,#app .day-choices button.secondary{position:relative;min-width:36px;min-height:32px;justify-content:center;border-radius:20px;border:1px solid var(--line);font-size:14px;padding:6px 10px}
+#app .day-choices input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#app .day-choices label:focus-within{outline:2px solid var(--focus)}
+#app .day-choices label:has(:checked){font-weight:700;border-color:var(--focus);background:var(--selection)}
+#app .plan-row .plan-cue{font-size:13px;font-weight:700;padding:0}
+#app .plan-row .plan-cue input{font-size:15px;font-weight:400}
+
+#app .account-view form{display:grid;gap:14px}
+#app .account-view form label{display:grid;gap:6px;padding:0;border:0}
+#app .account-view input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+#app .account-view [role=alert]{color:var(--error)}
+
+/* Keep support controls secondary to the message and the learner’s response. */
+#app .onboarding { gap: 14px; }
+#app .onboarding h1 { text-wrap: balance; font-size: clamp(24px, 6vw, 32px); line-height: 1.17; }
+#app .onboarding .setup-brand { letter-spacing: -.05em; }
+#app .onboarding .onboarding-options [lang=zh-Hans] { font-size: 19px; line-height: 1.45; }
+#app .onboarding-options:has([name=onboard-focus]) label { border-style: solid; }
+#app .onboarding .pinyin-line { color: var(--muted); margin: -6px 0 0; }
+#app .reading-choice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; font-size:15px; }
+#app .reading-choice select { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--outline); padding:8px; min-height:44px; border-radius:10px; }
+#app .pattern { margin: 4px 0; padding: 14px 16px; border:0; border-inline-start:4px solid var(--accent); background:var(--selection); border-radius:0 12px 12px 0; color:var(--ink); line-height:1.55; }
+#app .onboarding .secondary:not(.setup-header button) { border-color:transparent; background:transparent; color:var(--ink); font-size:15px; min-height:44px; }
+#app .onboarding .setup-tools { border-block:1px solid var(--line); }
+#app .onboarding .setup-tools button + button { border-inline-start:1px solid var(--line); border-radius:0; }
+@media (prefers-reduced-motion:no-preference) {
+ #app .onboarding .pattern, #app .training #feedback { animation: pin-enter .18s ease-out; }
+ @keyframes pin-enter { from { opacity:.3; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+}
+#app .training .hanzi, #app .recap [lang=zh-Hans] { text-wrap:balance; line-break:strict; }
+#app .pattern p { font-weight:600; margin:0 0 8px; }
+#app .pattern [lang=zh-Hans] { font-weight:700; }
+#app .recall details, #app .comparison { border-top:1px solid var(--line); }
+#app .recall summary, #app .comparison summary { cursor:pointer; min-height:44px; padding-block:12px; font-weight:600; }
+#app .comparison [lang=zh-Hans] { font-size:21px; }
+
+/* Everyday · shared page rhythm and navigation */
+:root { --edge:clamp(16px,5vw,32px); --lift:0 5px 18px #22232808; }
+body { line-height:1.48; }
+#app { max-width:580px; }
+#app :is(h1,h2) {text-wrap:balance}
+#app h1 {font-size:clamp(26px,5vw,34px);letter-spacing:-.038em;line-height:1.15}
+#app h2 {font-size:17px;letter-spacing:-.02em}
+#app .brand {display:flex;align-items:baseline;gap:12px;padding: max(18px,env(safe-area-inset-top)) var(--edge) 4px}
+#app .brand b,#app .setup-brand,.taskbar b{font-size:25px;letter-spacing:-1.3px}
+#app .brand small {font-size:12px;color:var(--muted)}
+#app .main,#app .training {padding-inline:var(--edge);gap:16px;max-width:none}
+#app .main {padding-bottom:28px}
+#app .training {padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#app .shell nav {padding:8px 10px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);z-index:4}
+#app .shell nav button {flex:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:58px;font-size:12px;line-height:1.25}
+#app .shell nav button.active {background:var(--selection);color:var(--ink)}
+#app nav .active:after{display:none}
+#app .primary {min-height:52px;gap:12px;font-size:16px;letter-spacing:-.015em;border-radius:15px}
+#app :is(button,select,summary,a,input){touch-action:manipulation}
+#app :is(select,input,summary,a):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#app :is(.taskbar,.setup-header) button {min-height:44px}
+#app :is(.today section,.settings section,.recap,.focus-list>div,.word-entry){border-radius:18px;box-shadow:var(--lift)}
+#app .today .daily-hero {padding:20px;gap:10px}
+#app .eyebrow {font-size:11px;letter-spacing:.11em}
+#app .daily-hero p,#app .settings p,#app .reason p,#app .recall-card p,#app .onboarding>p {color:var(--muted)}
+.landscape {display:block;width:100%;height:auto;max-height:132px}
+#app .daily-hero .landscape {margin:4px 0}
+#app .setup-brand {justify-content:space-between;padding:0;line-height:1.2}
+#app .setup-brand svg {width:53%;max-width:215px}
+#app .onboarding {gap:12px}
+#app .onboarding h1 {margin-top:6px;font-size:clamp(25px,5vw,32px)}
+#app .onboarding .setup-tools {display:flex;gap:2px;align-items:stretch}
+#app .onboarding .setup-tools button {font-size:13px;padding:6px 3px;min-width:0}
+#app .onboarding [data-action=guided-reveal]{padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+#app .onboarding [data-action=onboard-skip],#app .onboarding [data-action=onboard-done].secondary {align-self:center}
+#app .training .options label {line-height:1.38;padding:13px 14px;min-height:52px;border-radius:15px}
+#app .onboarding-options label strong {font-weight:500}
+#app .onboarding-options:has([name=onboard-focus]) label strong {font-weight:700;font-size:13px;color:var(--muted)}
+#app .onboarding-options:has([name=onboard-focus]) label {padding:10px 14px}
+#app .onboarding-options:has([name=onboard-focus]) label span{gap:2px}
+#app .training .options label:has(:checked:enabled){font-weight:500;box-shadow:inset 0 0 0 1px var(--focus)}
+#app .training .options input{flex-shrink:0}
+#app .training .options label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+#app .training .stim .hanzi,#app .onboarding>.hanzi,#app .recall-screen>.hanzi {
+ padding:18px;border-radius:18px;border:1px solid var(--line);font-size:clamp(26px,6.8vw,34px);
+ line-height:1.5;background:var(--surface);box-shadow:var(--lift);text-align:start
+}
+#app .training:has(.stim) h1{line-height:1.45;font-size:16px}
+#app .pinyin-line {line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+#app .training .actions {gap:6px}
+#app .recall-screen .actions {display:grid}
+#app .training #feedback {line-height:1.5}
+#app .review dl.stats {padding:15px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+#app .recap h2 {font-size:24px;line-height:1.45;margin:8px 0}
+#app .task-step {margin-top:4px}
+#app .reason summary,#app .word-entry summary {cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}
+#app .reason summary:after,#app .word-entry summary:after{content:'+';margin-left:auto;font-size:20px}
+#app details[open]:is(.reason,.word-entry)>summary:after{content:'−'}
+#app .focus-list {display:grid;gap:10px}
+#app .focus-list>div:has(button){padding:0;overflow:hidden}
+#app .focus-list button {display:flex;align-items:center;justify-content:flex-start;gap:14px;border:none;min-height:62px;text-align:left;padding:14px 18px}
+#app .focus-list button:focus-visible {outline-offset:-4px}
+#app .focus-list button span:last-child {margin-left:auto;font-size:20px}
+#app .focus-list p {padding:0 14px 14px}
+#app .focus-list>div:has(button) p{margin-top:-12px}
+#app .insight {display:grid;grid-template-columns:1fr 1fr;background:var(--selection);border-radius:18px;padding:18px;gap:16px}
+#app .insight div{display:grid;font-size:13px}
+#app .insight b{font-size:30px;line-height:1.25;font-variant-numeric:tabular-nums}
+#app .search {display:grid;gap:6px;font-weight:700}
+#app #word-search,#app .settings select,#app .account-view input {border:1px solid var(--outline);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;border-radius:12px;min-height:48px;padding:10px 12px;max-width:100%}
+#app #word-search {width:100%;font-weight:400}
+#app #match-count:empty{display:none}
+#app #word-evidence {display:grid;gap:8px}
+#app .word-entry {padding:5px 16px}
+#app .word-entry[open] {padding-bottom:18px}
+#app .word-entry [lang=zh-Hans]{font-size:21px}
+#app .settings section{padding:18px;gap:14px}
+#app .settings .weekly-plan {padding:0;border:none;gap:12px}
+#app .settings [data-action=clear]{color:var(--error)}
+#app .account-view {justify-content:center;min-height:85dvh}
+#app .account-view .taskbar {border:none}
+@media(min-width:800px){
+ #app {max-width:1040px}
+ #app .shell {display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;padding:24px 32px;align-items:start}
+ #app .shell nav {display:grid;grid-row:1;grid-column:1;top:28px;bottom:auto;padding:0;border:0;gap:6px}
+ #app .shell nav button {font-size:15px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 18px;min-height:52px}
+ #app .main {max-width:680px;padding:0 8px 48px;grid-column:2}
+ #app .training {max-width:590px;margin:4vh auto;min-height:min(90dvh,840px);padding:32px;border-radius:26px;border:1px solid var(--line);background:var(--bg);box-shadow:0 18px 64px #2223280a}
+ #app .focus-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .today .daily-hero {padding:28px}
+ #app .today .daily-hero .primary {align-self:flex-start;max-width:300px}
+ #app .onboarding-options:has([name=onboard-focus]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app button,#app .options label {transition:background-color .16s,border-color .16s,transform .14s,box-shadow .18s}
+ #app button:active:enabled{transform:scale(.975)}
+ #app .main,#app .review,#app .arriving .stim,#app .recall-screen,#app .onboarding .pattern,#app .word-entry[open] .evidence-line{animation:surface-in .26s ease-out both}
+ #app .setup-brand .sun,#app .daily-hero .sun {animation:sunrise .85s cubic-bezier(.18,.7,.35,1) both}
+ #app .boat {animation:drift 3s ease-in-out both}
+ #app .options label:has(:checked:enabled) input {animation:choose .25s ease-out}
+ #app .progress .current {animation:advance .3s ease-out;transform-origin:left}
+ @keyframes surface-in{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+ @keyframes sunrise{from{transform:translateY(13px);opacity:.15}to{transform:none;opacity:1}}
+ @keyframes drift{from{transform:translateX(-8px)}to{transform:translateX(4px)}}
+ @keyframes choose{50%{transform:scale(1.18)}}
+ @keyframes advance{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+}
+#app .day-line {text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.listening-sheet {margin:auto;background:var(--bg);color:var(--ink);width:min(100%,550px);max-width:100%;height:min(100dvh,880px);max-height:100dvh;border:0;border-radius:18px;padding:12px}
+.listening-sheet[open]{display:flex;flex-direction:column;align-items:flex-start}
+.listening-sheet iframe {width:100%;flex:1;border:none;min-height:0}
+.listening-sheet::backdrop {background:#15161b99}
+@media(max-width:540px){.listening-sheet{border-radius:0}}
+#app .pace {min-width:0;padding:0;border:0;margin:10px 0 0}
+#app .pace legend {font-weight:700;margin-bottom:10px}
+#app .pace div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#app .pace label {position:relative;padding:0;min-width:0;cursor:pointer}
+#app .pace input {position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#app .pace span {display:grid;place-items:center;min-height:46px;border-radius:12px;border:1px solid var(--line);font-size:13px;background:var(--surface)}
+#app .pace input:checked+span {border-color:var(--focus);background:var(--selection);font-weight:700}
+#app .pace input:focus-visible+span {outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:350px){#app .pace div{grid-template-columns:1fr 1fr}}
+#app .saved-setting {position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:24px;padding:10px 18px;width:max-content;max-width:90vw;z-index:8;pointer-events:none}
+#app .settings .primary {max-width:100%}
+#app .settings select {display:block;width:100%}
+.word-round{background:var(--bg);color:var(--ink);width:min(92vw,440px);margin:auto;border:1px solid var(--line);border-radius:22px;padding:24px;max-height:92dvh}
+.word-round[open]{display:grid;gap:16px}
+.word-round::backdrop{background:#12131899}
+.word-round h1[lang]{font-size:46px;text-align:center;margin:16px 0}
+.word-round article{background:var(--surface);border-radius:14px;padding:16px}
+.word-round article b{font-size:22px}
+.word-round :is(h1,h2,p){margin:0}
+
+.mix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));gap:0 18px;margin:12px 0;text-align:left}
+.mix-grid span{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.875rem;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.mix-grid b{font-variant-numeric:tabular-nums}
+.trace-list{max-height:48vh;overflow:auto}
+.trace-list [hidden]{display:none}
+#trace-search{width:100%;padding:12px;margin:12px 0;background:transparent;color:inherit;border:1px solid currentColor;border-radius:12px}

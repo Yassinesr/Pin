@@ -1,28 +1,33 @@
-# Infrastructure setup runbook
+# Pīn infrastructure setup
 
-No services have been created or paid for. Stack proposed; owner approves before activation. Use owner-controlled project email, MFA and recovery codes, least-privilege agent tokens. Never share secrets in chat or git.
+Pīn uses AWS Amplify Gen 3 for the web app, learner accounts and PostgreSQL. Learners can resume on another device and continue practicing offline on a device that has opened their profile. The auth-free development build still uses the original local store.
 
-| Service | Register / docs | First action |
-|---|---|---|
-| GitHub | https://github.com/signup | Private repo, protected main, Actions, owner-controlled access |
-| Cloudflare | https://dash.cloudflare.com/sign-up | Static staging deployment, restricted preview, separate R2 buckets |
-| Supabase | https://supabase.com/dashboard | Dev/staging project, Singapore candidate, migrations/RLS, Auth callbacks |
-| ElevenLabs | https://elevenlabs.io/pricing/api | Confirm commercial license, generation budget, scoped API key, 50-item benchmark |
-| Resend | https://resend.com/signup | Verified sending domain and SMTP for external email auth |
-| Domain | https://www.cloudflare.com/products/registrar/ | Check availability, trademark, renewal; purchase only after owner approval |
-| Sentry | https://sentry.io/signup/ | Later, redact PII and answer payloads |
-| Apple/Google | https://developer.apple.com/programs/ / https://play.google.com/console/ | Later, after PWA and native capability checks |
+## Run the authenticated app locally
 
-## Smoke tests
-1. Create private repo and CI with test-only data; no secrets in history. Deploy minimal static app to staging.
-2. Provision local Supabase stack and isolated staging project. Apply migrations, RLS and test accounts; verify email redirects, recovery, deletion.
-3. R2 write token restricted to staging bucket; approved test assets readable with correct CORS and range requests. Never expose write key.
-4. From intended development network (including mainland China if relevant), test cold load, auth, database RPC, audio download and reconnect sync; record p50/p95 latency, error rate, region and network conditions. Do not assume access.
-5. Store API keys in local secret manager/CI environments, set spending caps/alerts where supported. Verify backup and restore. Free Supabase projects may pause for inactivity; review before public release.
-6. Review official pricing and plan limits before purchase: https://supabase.com/pricing ; https://developers.cloudflare.com/workers/platform/pricing/ ; https://developers.cloudflare.com/r2/pricing/ ; https://elevenlabs.io/pricing/api ; https://resend.com/pricing . Use free development tiers if adequate; generation and domain are separate costs. No fixed vendor price guaranteed.
+Install Node.js 24+, a current AWS CLI with `amplifygen3`, and Docker or Finch. From the repository root:
 
-## Release checklist
-Separate environments, RLS, audit, content rights, privacy policy, account deletion, accessibility, license compliance, owner release approval. iOS builds require suitable Apple tooling; verify native plugins and store policies before enrollment.
+```sh
+npm ci
+aws amplifygen3 local run
+```
 
-## Sequencing revision
-Account setup and staging are optional parallel activities, not prerequisites for local development. See 17 and 22. No cloud mutations or paid services are required for initial local learning. Supabase plugin reported installed; project access and local Codex MCP authentication have not been verified. Cloudflare/ElevenLabs integration not verified.
+Open the `/apps/web/` path on the dev server and use the Mailpit URL printed by Amplify for verification, password recovery and deletion emails. Amplify applies the files under `migrations/` and supplies the backend origin and publishable key. `npm run dev` on its own opens the local-only build.
+
+The hosted build uses `npm run build:amplify` and writes `build/amplify-site`. Set `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` through Amplify. Use an HTTPS origin for hosted environments. Use the publishable key in browser builds and keep AWS credentials and provider secrets in their respective server or secret stores. [AWS local development](https://docs.aws.amazon.com/amplify/latest/userguide/backend-local.html)
+
+## How progress is stored
+
+The first version syncs a validated practice snapshot per authenticated account. PostgreSQL derives the owner from the user token. Browser roles can call the narrowly scoped read and version-checked save functions. Those roles have no direct write access to the table. Deleting the identity cascades to the cloud progress row.
+
+Each account has a separate IndexedDB store. The app saves locally before syncing, persists in-flight writes for safe retries, and offers to copy compatible guest progress into a new account. It retains the guest copy. When both devices change the same cloud version, the first upload succeeds. The other device keeps its edits locally and can export them before choosing the cloud copy in Settings. Automatic merging of divergent histories remains future work.
+
+## Preview acceptance before production
+
+1. Deploy to an isolated Amplify preview environment under the owner's AWS account. Use a separate production backend and verify region availability, connectivity and plan limits before enabling paid resources.
+2. Walk through sign-up, verification, sign-in, recovery, sign-out, and the confirmation email for account deletion with two test accounts. Confirm deleted accounts lose cloud data and that another account can’t read or change saved practice.
+3. Confirm a second phone resumes the same session. Interrupt a write, continue offline, reconnect and verify the app syncs each confirmed response once. Check conflict handling, compatible guest import, and backup export and restore.
+4. Verify sign-in and email delivery from the intended launch networks. Check the browser cache, deployment rollback, accessibility and production feedback flow before opening access. [AWS deployment guide](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-backend.html)
+
+The learner barrier is losing access to a saved learning sequence when changing devices. Cross-device resume and the checks above establish whether the storage and recovery path preserves confirmed work and privacy.
+
+The existing GitHub, audio-provider, domain and optional store work remains part of launch preparation. Verify audio usage rights and the delivery path on the preview build. Keep integration credentials scoped to their environment.

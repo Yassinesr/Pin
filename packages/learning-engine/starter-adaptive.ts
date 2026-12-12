@@ -21,6 +21,28 @@ export function starterProbeTargets(s:Snapshot,r:Release,events:readonly Event[]
  const exposedSurfaces=new Set([...known].map(surface).filter(Boolean));
  return r.targets.filter(t=>starterTarget(t.id)&&t.isolated&&!known.has(t.id)&&!exposedSurfaces.has(surface(t.id))&&!r.items.some(q=>q.targetId===t.id&&s.exposures.includes(q.family)));
 }
+// Reconstruct the budget from committed answers so reopening the app cannot reset it.
+// Count distinct word targets, including the diagnostic encounter, only once.
+export function wordPace(s:Snapshot,r:Release,events:readonly Event[],at:string){
+ const day=new Date(at).toDateString();
+ const ids=new Set(r.items.filter(q=>starterItem(q)&&q.kind==='recognition').map(q=>q.id));
+ const known=new Set<string>(),today=new Set<string>(),visit=new Set<string>();
+ const latest=new Map<string,Event>();
+ for(const e of events){
+  if(e.modality!=='written'||!ids.has(e.itemId)||!['practice','first_look'].includes(e.mode))continue;
+  if(!known.has(e.targetId)){
+   known.add(e.targetId);
+   if(new Date(e.occurredAt).toDateString()===day)today.add(e.targetId);
+   if(e.sessionId===s.run?.id)visit.add(e.targetId);
+  }
+  if(e.mode==='practice')latest.set(e.targetId,e);
+ }
+ const weak=new Set([...latest.values()].filter(e=>e.outcome!=='correct'||e.hintLevel>0).map(e=>e.targetId));
+ const level=s.preferences?.onboarding?.level;
+ const [daily,perVisit]=level==='complex'?[8,4]:level==='everyday'?[5,3]:[3,2];
+ return {known,weak,latest,daily,today:today.size,left:weak.size>=2?0:Math.max(0,Math.min(perVisit-visit.size,daily-today.size))};
+}
+
 /** Rank an unseen or revisit candidate by actual direct evidence, novelty and recency.
  * Same-family variants never appear twice in a visit. No check/probe items enter practice.
  * Due recognition uses the single FSRS deck. New recognition is taught before its first retrieval.
@@ -31,13 +53,23 @@ export function selectStarter(s:Snapshot,r:Release,events:readonly Event[],deck:
  for(const e of events){if(e.modality!=='written'||!['practice','first_look'].includes(e.mode))continue;latestTarget.set(e.targetId,e);if(e.mode==='practice'){observed.set(e.itemId,e);familyLast.set(e.familyId,e);}}
  let candidates=r.items.filter(q=>starterItem(q)&&q.bank==='practice'&&q.modality==='written'&&starterFocus(q,focus)&&!families.has(q.family)&&(!previous||!(previous.targetIds??[previous.targetId]).some(id=>(q.targetIds??[q.targetId]).includes(id)))&&(!deck.has(cardKey(q))||q.kind!=='recognition'||Date.parse(deck.get(cardKey(q))!.dueAt)<=now));
  const due=(q:Item)=>q.kind==='recognition'&&deck.has(cardKey(q))&&Date.parse(deck.get(cardKey(q))!.dueAt)<=now;
+ const pace=wordPace(s,r,events,at);
+ const repair=(q:Item)=>q.kind==='recognition'&&pace.weak.has(q.targetId)&&!deck.has(cardKey(q));
  const seen=(q:Item)=>s.exposures.includes(q.family);
  // Don't repeat completed contexts immediately just because they have a low novelty score.
- const ready=candidates.filter(q=>due(q)||!familyLast.has(q.family)||now-Date.parse(familyLast.get(q.family)!.occurredAt)>=86400000);
+ const ready=candidates.filter(q=>{
+  if(due(q)||repair(q))return true;
+  if(q.kind==='recognition'&&!pace.known.has(q.targetId)&&!pace.left)return false;
+  if(!focus&&pace.weak.size>=2&&!pace.known.has(q.targetId))return false;
+  return !familyLast.has(q.family)||now-Date.parse(familyLast.get(q.family)!.occurredAt)>=86400000;
+ });
  candidates=ready;
  if(!candidates.length)return undefined;
  const priority=(q:Item)=>{
   if(due(q))return -10000;
+  if(repair(q))return -500;
+  if(q.kind==='recognition'&&pace.known.has(q.targetId)&&!pace.latest.has(q.targetId))return -300;
+  if(q.kind==='sentence'&&pace.known.has(q.targetId)&&!seen(q))return -70;
   const e=observed.get(q.id),t=latestTarget.get(q.targetId);
   // A fresh independent context can test transfer; a just-seen family is less useful.
   if(!seen(q)&&t&&(t.outcome==='incorrect'||t.outcome==='not_sure'||t.hintLevel>0))return q.kind==='recognition'&&t.mode==='first_look'?-200:-35;

@@ -23,6 +23,7 @@ with sync_playwright() as pw:
         # The first non-journey review invites an optional weekly practice plan.
         # Decline it explicitly, and ensure doing so does not change the answers.
         if pg.locator('[data-action="weekly-skip"]').count():
+            pg.locator("details.plan summary").click()
             click('weekly-skip')
             assert snap()['preferences']['asked'] is True
             assert snap()['preferences']['weeklyPlan'] is None
@@ -46,6 +47,7 @@ with sync_playwright() as pw:
             assert len(snap()['run']['events'])==before+1
             assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
         raise AssertionError('Session did not end')
+    click('onboard-skip')
     expect(pg.locator('[data-action=start]')).to_be_visible()
     assert snap()['catalogId']=='local-adaptive-starter-draft-2'
     click('start');assert snap()['run']['journeyId'];solve();close_review()
@@ -55,7 +57,17 @@ with sync_playwright() as pw:
     solve();assert any(e['mode']=='practice' for e in snap()['run']['events'])
     assert all(e['outcome']=='not_sure' for e in snap()['run']['events'])
     close_review()
-    for focus in ['sentence','grammar','construction','recognition']:
+    # After repeated uncertainty the next word visit is unscored rehearsal.
+    click('go-explore')
+    prior=snap()
+    expect(pg.locator('[data-action=focus-recognition]')).to_have_count(0)
+    click('word-review')
+    expect(pg.locator('.word-round')).to_be_visible()
+    pg.locator('[data-round=show]').click()
+    pg.locator('[data-round=again]').click()
+    pg.locator('[data-round=close]').click()
+    assert snap()==prior
+    for focus in ['sentence','grammar','construction']:
         click('go-explore');click('focus-'+focus)
         assert snap()['run']['focus']==focus
         solve();events=snap()['run']['events'];assert any(e['mode']=='practice' for e in events)

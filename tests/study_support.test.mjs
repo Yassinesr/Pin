@@ -16,6 +16,8 @@ import {validateSnapshot} from '../build/packages/local-storage/backup.js';
 const ev=(o)=>({mode:'practice',firstAttempt:true,outcome:'correct',hintLevel:0,occurredAt:'2026-12-01T10:00:00.000Z',...o});
 test('"on your own" needs unhinted correct answers on two separate days',()=>{
  assert.equal(independence([]).status,'none');
+ assert.equal(independence([ev({outcome:'incorrect'})]).status,'attempted');
+ assert.equal(independence([ev({outcome:'not_sure'})]).status,'attempted');
  assert.equal(independence([ev({hintLevel:1})]).status,'with-help');
  assert.equal(independence([ev({}),ev({occurredAt:'2026-12-01T11:00:00.000Z'})]).status,'once');
  assert.equal(independence([ev({}),ev({occurredAt:'2026-12-03T11:00:00.000Z'})]).status,'independent');
@@ -47,4 +49,67 @@ test('an approved recording makes its listening item available',()=>{
  const id='pin-listen-s1-practice-001-A';const approved={...r,items:r.items.map(q=>q.recordingId===id?{...q,audioStatus:'approved'}:q)};
  const s=E.start(E.initial(approved),approved,'run','seed',at,[id],'listening');assert.ok(s.run);
  assert.equal(s.run.focus,'listening');/* without approval the same call throws No eligible local items (test above) */
+});
+
+test('water prompts withhold direct glosses and punctuation-only answers',()=>{
+ for(const id of ['life-water-home-open','life-water-home-help']){
+  const question=r.items.find(item=>item.id===id);
+  assert.deepEqual(cueLevels(question),[2]);
+  assert.equal(E.nextCue(question,0),2);
+  assert.equal(E.nextCue(question,1),null);
+ }
+});
+
+test('guided transfer survives backup without becoming assessment evidence',async()=>{
+ const {exportBackup,importBackup}=await import('../build/packages/local-storage/backup.js');
+ const onboarding={guided:true,focus:'reading',level:'everyday',step:'done',transfer:true,
+   firstExampleAnswer:3,answer:2,revisitAfter:at,revisited:true,revisitAnswer:1};
+ const state=changePreferences(E.initial(r),{onboarding,pinyin:true});
+ const restored=await importBackup(await exportBackup(state,r),r);
+ assert.deepEqual(restored.preferences.onboarding,onboarding);
+ assert.deepEqual(E.eligibleObservations(restored,r),[]);
+ assert.equal(E.cards(restored,r).size,0);
+});
+
+test('legacy guided profiles remain valid and impossible transfer answers are rejected',()=>{
+ const legacy={guided:true,focus:'reading',level:'everyday',step:'done',answer:0,revisitAfter:at,revisited:true};
+ const load=patch=>validateSnapshot(changePreferences(E.initial(r),{onboarding:{...legacy,...patch}}),r);
+ assert.doesNotThrow(()=>load({}));
+ for(const patch of [{transfer:true},{firstExampleAnswer:2},{revisitAnswer:4},
+   {revisitAnswer:1,revisited:false},{transfer:true,firstExampleAnswer:-1},{revisitAnswer:'1'}]){
+   assert.throws(()=>load(patch),/Invalid onboarding progress/);
+ }
+});
+
+test('spoken tā does not require guessing which pronoun was written',()=>{
+ const items=r.items.filter(q=>q.recordingId?.startsWith('pin-listen-s1-practice-004-'));
+ assert.equal(items.length,2);
+ for(const q of items){
+  assert.equal(q.options[q.answer],'At the hospital.');
+  assert.ok(q.options.every(o=>!/^s?he /i.test(o)));
+ }
+});
+
+import {rehearsalQueue,rateRecall} from '../build/packages/learning-engine/rehearsal.js';
+test('missed sentence recall spaces self-ratings and keeps them out of scored history',async()=>{
+ const {exportBackup,importBackup}=await import('../build/packages/local-storage/backup.js');
+ let s=E.confirm(E.draft(practiceWithCue(),'not_sure'),r,'missed-sentence',at);
+ const day=86400000;
+ const events=E.eligibleObservations(s,r);
+ const queue=()=>rehearsalQueue(s,r).find(c=>c.event.id==='missed-sentence');
+ assert.equal(queue().due,Date.parse(at)+day);
+ assert.throws(()=>rateRecall(s,queue(),true,Date.parse(at)));
+ for(const [remembered,days] of [[false,1],[true,3],[true,7],[true,null]]){
+  const time=queue().due;
+  s=changePreferences(s,{rehearsals:rateRecall(s,queue(),remembered,time)});
+  s=await importBackup(await exportBackup(s,r),r);
+  assert.deepEqual(E.eligibleObservations(s,r),events);
+  assert.equal(queue()?.due,days?time+days*day:undefined);
+ }
+});
+test('invalid rehearsal intervals and duplicated ratings cannot enter a profile',()=>{
+ const mark={event:'a',step:1,at:Date.parse(at)};
+ for(const rehearsals of [[mark,mark],[{...mark,step:7}],[{...mark,at:-1}],[null]]){
+  assert.throws(()=>validateSnapshot(changePreferences(E.initial(r),{rehearsals}),r),/Invalid review history/);
+ }
 });

@@ -1,10 +1,12 @@
+import {validMarks} from '../learning-engine/rehearsal.js';
+import {followUpCharacters,validateOnboarding} from '../learning-engine/onboarding.js';
 import {validAdaptiveBudget,validStudyMinutes,practiceBudgetReached,validAdaptiveObjective} from '../learning-engine/adaptive-policy.js';
 import {validPlanCue} from '../learning-engine/preferences.js';
 import {nextExperienceStep,experienceHint} from '../learning-engine/experience-policy.js';
 import {EXPERIENCE_JOURNEYS,allJourneys} from '../learning-engine/journeys.js';
 import {journeyReasonText} from '../learning-engine/adaptive-journeys.js';
 import {journeyById,nextJourney,nextIntelligentJourney} from '../learning-engine/journeys.js';
-import {validateReconstruction} from '../learning-engine/reconstruct.js';
+import {guide,validateReconstruction} from '../learning-engine/reconstruct.js';
 import {classifyItem} from '../learning-engine/content.js';
 import {validateCompatibility,migrateLegacySnapshot,validateEventProvenance} from '../learning-engine/compatibility.js';
 import type {Release} from '../learning-engine/content.js';
@@ -33,10 +35,27 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
 
  const families=new Set(release.items.map(q=>q.family));if(s.exposures.some(f=>!families.has(f))||new Set(s.exposures).size!==s.exposures.length||s.completedPracticeDates.some(x=>!validDate(x)))throw Error('Invalid saved history');
  if(s.preferences){const p=s.preferences;if(!['light','dark'].includes(p.theme)||typeof p.asked!=='boolean'||p.weeklyPlan!==null&&!integer(p.weeklyPlan,3,7)||p.summaryWeek!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(p.summaryWeek)||p.checkDeferredOn!==undefined&&(typeof p.checkDeferredOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.checkDeferredOn)))throw Error('Invalid preferences');}
- if(s.preferences?.studyMinutes!==undefined&&!validStudyMinutes(s.preferences.studyMinutes))throw Error('Invalid practice time preference');if(s.preferences?.planCue!==undefined&&!validPlanCue(s.preferences.planCue))throw Error('Invalid practice cue');
+ if(s.preferences?.pinyin!==undefined&&typeof s.preferences.pinyin!=='boolean')throw Error('Invalid pinyin preference');
+ if(s.preferences?.rehearsals!==undefined&&!validMarks(s.preferences.rehearsals))throw Error('Invalid review history');
+ if(s.preferences?.onboarding!==undefined)validateOnboarding(s.preferences.onboarding);
+ const followUps=s.preferences?.hanziFollowUps;
+ if(followUps!==undefined&&(!Array.isArray(followUps)||new Set(followUps).size!==followUps.length||followUps.some(id=>!followUpCharacters.includes(id))))throw Error('Invalid character follow-ups');
+ if(s.preferences?.studyMinutes!==undefined&&!validStudyMinutes(s.preferences.studyMinutes))throw Error('Invalid practice time preference');
+ if(s.preferences?.planCue!==undefined&&!validPlanCue(s.preferences.planCue))throw Error('Invalid practice cue');
  if(s.sampleSeen!==undefined&&typeof s.sampleSeen!=='boolean'||s.introducedTargets!==undefined&&(!Array.isArray(s.introducedTargets)||new Set(s.introducedTargets).size!==s.introducedTargets.length||s.introducedTargets.some(t=>!release.introductions?.[t])))throw Error('Invalid learning metadata');
  const ids=new Set<string>(),runs=new Set<string>();
  function validateRun(r:Run,archived:boolean){if(!r||typeof r.id!=='string'||!r.id||runs.has(r.id)||typeof r.seed!=='string'||!['first_look','probe_review','practice','check','review'].includes(r.stage)||!Array.isArray(r.plan)||!r.plan.length||r.plan.length>CAP||!integer(r.cursor,0,r.plan.length-1)||!Array.isArray(r.events)||r.events.length>CAP||!integer(r.hint,0,3)||typeof r.feedback!=='boolean'||typeof r.probeComplete!=='boolean'||typeof r.early!=='boolean'||r.draft!==null&&r.draft!=='not_sure'&&!Array.isArray(r.draft)&&!integer(r.draft,0,3))throw Error('Invalid session');runs.add(r.id);
+  if(r.mix!==undefined){
+   const m=r.mix;
+   if(!m||!release.starterLearning||!['practice','review'].includes(r.stage)||r.journeyId||r.adaptiveBudget||
+    ![3,5,8].includes(m.daily)||!integer(m.today,0,1000)||!integer(m.freshCount,0,4)||
+    !m.traces||typeof m.traces!=='object'||Array.isArray(m.traces)||Object.keys(m.traces).length>3||
+    r.plan.some(p=>item(release,p).bank!=='practice'))throw Error('Invalid practice mix');
+   for(const [key,id] of Object.entries(m.traces)){
+    const g=guide(id);
+    if(!g||String(Number(key))!==key||!integer(Number(key),0,r.plan.length-1)||!item(release,r.plan[Number(key)]).stimulus.includes(g.hanzi))throw Error('Invalid practice character');
+   }
+  }
   if(r.adaptiveBudget!==undefined&&(!validAdaptiveBudget(r.adaptiveBudget)||r.stage==='check'||r.events.filter(e=>e.mode==='practice').length>r.adaptiveBudget.itemLimit))throw Error('Invalid adaptive practice budget');
   if(r.adaptiveObjective!==undefined&&(!r.adaptiveBudget||!['practice','review'].includes(r.stage)||!validAdaptiveObjective(r.adaptiveObjective,item(release,r.plan[0]))))throw Error('Invalid adaptive objective');
   if(r.adaptiveStop!==undefined&&(r.adaptiveStop!=='practice-budget'||r.stage!=='review'||!r.adaptiveBudget||!practiceBudgetReached(r.events,r.adaptiveBudget)))throw Error('Invalid adaptive stopping reason');
