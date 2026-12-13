@@ -1,7 +1,7 @@
 import {createClient} from '@aws-amplifygen3/backend-client-js';
 import type {CloudProgress,CloudRecord} from '../../packages/local-storage/cloud-sync.js';
 
-declare const PIN_AMPLIFY:{url:string; key:string}|null;
+declare const PIN_AMPLIFY:{url:string; key:string;coach?:string}|null;
 const configuration=typeof PIN_AMPLIFY==='undefined'?null:PIN_AMPLIFY;
 
 export const amplifyOrigin=configuration?new URL(configuration.url).origin:'';
@@ -35,3 +35,14 @@ export function progressFor(account:string):CloudProgress{
   }
  };
 }
+
+export const cloudCoach=configuration?.coach&&backend?async(id:number,n:number,history:import('../../packages/learning-engine/dialogue.js').Exchange[],signal:AbortSignal)=>{
+ const {data}=await backend.auth.getSession();
+ const token=data?.session?.access_token;
+ if(!token)throw Error('Sign in again');
+ const response=await fetch(configuration.coach!,{method:'POST',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,n,history}),signal:AbortSignal.any([signal,AbortSignal.timeout(9000)])});
+ if(!response.ok)throw Error('Coach unavailable');
+ const result=await response.json();
+ if(typeof result?.reply!=='string'||!/[一-龥]/.test(result.reply)||result.reply.length>180||typeof result.tip!=='string'||result.tip.length>240||typeof result.resolved!=='boolean')throw Error('Invalid response');
+ return result as {reply:string;tip:string;resolved:boolean};
+}:undefined;

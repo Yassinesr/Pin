@@ -22,7 +22,9 @@ if(url){
     endpoint.username||endpoint.password||endpoint.pathname!=='/'||endpoint.search||endpoint.hash||
     !key.startsWith('hpk_v1.'))throw Error('Expected an Amplify backend origin and publishable key.');
 }
-const bundle=await build({absWorkingDir:root,entryPoints:['apps/web/main.ts'],define:{PIN_AMPLIFY:JSON.stringify(url?{url,key}:null)},outfile:'build/apps/web/main.js',bundle:true,platform:'browser',format:'esm',target:'es2022',metafile:true,legalComments:'inline'});
+const coach=process.env.PIN_COACH_URL;
+if(coach&&(!url||!/^https:\/\/[a-z0-9-]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/coach$/.test(coach)))throw Error('Invalid coach endpoint');
+const bundle=await build({absWorkingDir:root,entryPoints:['apps/web/main.ts'],define:{PIN_AMPLIFY:JSON.stringify(url?{url,key,coach}:null)},outfile:'build/apps/web/main.js',bundle:true,platform:'browser',format:'esm',target:'es2022',metafile:true,legalComments:'inline'});
 for(const output of Object.values(bundle.metafile.outputs))if(output.imports.length)throw Error('Browser bundle must not have external imports');
 console.log('Pīn TypeScript + local FSRS browser bundle ready.');
 

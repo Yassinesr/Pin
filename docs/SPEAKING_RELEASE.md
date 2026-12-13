@@ -1,5 +1,7 @@
 # Speaking and daily practice · December 12, 2026
 
+[Phase 2 studio, hosted coach setup and validation](PHASE_2.md) · 13 December 2026
+
 Use Today to choose Speaking, Listening (no microphone), or Quiet. Speaking adds an optional oral round after the written mix. Explore opens standalone practice. The microphone is requested only when recording. Recording requires a supported secure origin or compatible local browser. A learner can answer aloud without granting access.
 
 Read aloud selects familiar material. Reply starts with audio and hides the text. Conversation uses two turns with a learner-selected branch. Speaking ratings record exercise ID, time, whether support was used and self-reported comfort. Up to 500 ratings travel with preferences. Audio and transcripts stay out of saved progress. Optional browser transcription is a separate, explicitly selected reading and may send speech to a browser vendor. It does not score tones. Check local voice availability and privacy settings on launch devices.

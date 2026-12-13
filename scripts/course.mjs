@@ -40,11 +40,11 @@ const extra=eligible.slice(3000).sort(([a],[b])=>Math.min(3,examples.get(b)?.len
 const course=eligible.slice(0,3000).concat(extra);
 out('glyphs',glyphs);out('lexicon',{chars,lex,missing,course});
 let place='';
-const roles=read('resources/course/roles.txt','utf8').trim().split(/\r?\n/).flatMap(line=>{
+const roles=(read('resources/course/roles.txt','utf8').trim()+'\n'+read('resources/course/dialogue.txt','utf8')).trim().split(/\r?\n/).flatMap(line=>{
  if(!line.includes('|')){place=line;return []}
  return [[place,...line.split('|')]];
 });
 const frames=JSON.parse(read('resources/course/frames.json'));
 console.log({frames:frames.length,roles:roles.length});
-if(frames.length<300||roles.length!==150)throw Error('Incomplete bank');
+if(frames.length<300||roles.length!==250)throw Error('Incomplete bank');
 out('contexts',{pairs,cuts,examples:Object.fromEntries(course.map(([w])=>[w,examples.get(w)||[]])),frames,roles});

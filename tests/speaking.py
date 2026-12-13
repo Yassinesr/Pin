@@ -65,7 +65,7 @@ with sync_playwright() as pw:
   p.locator('.speech').wait_for(state='detached')
   p.reload()
   act('go-proof')
-  expect(p.locator('.capabilities')).to_contain_text('2 / 2')
+  expect(p.locator('.capabilities').filter(has_text='Speaking · self-rated')).to_contain_text('2 / 2')
   assert not errors,errors
   ctx.close()
   print('Speaking passed',width)

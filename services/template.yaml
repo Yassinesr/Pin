@@ -1,0 +1,60 @@
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  Issuer: {Type: String}
+  Audience: {Type: String}
+  SiteOrigin: {Type: String}
+  ModelId: {Type: String}
+Resources:
+  Usage:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: bucket, AttributeType: S}]
+      KeySchema: [{AttributeName: bucket, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: expiry, Enabled: true}
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref SiteOrigin]
+        AllowHeaders: [Authorization, Content-Type]
+        AllowMethods: [POST]
+      Auth:
+        DefaultAuthorizer: Pin
+        Authorizers:
+          Pin:
+            IdentitySource: "$request.header.Authorization"
+            JwtConfiguration:
+              issuer: !Ref Issuer
+              audience: [!Ref Audience]
+  Coach:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: coach/
+      Runtime: python3.12
+      Handler: handler.handler
+      Timeout: 10
+      MemorySize: 256
+      ReservedConcurrentExecutions: 3
+      Environment:
+        Variables:
+          TABLE: !Ref Usage
+          MODEL: !Ref ModelId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt Usage.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+      Events:
+        Chat:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /coach
+Outputs:
+  CoachUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/coach'

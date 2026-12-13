@@ -1,6 +1,8 @@
 # Development roadmap and gates — local core first
 
 Updated 2026-12-12 · [Current delivery sequence](#delivery-sequence) · [Everyday UI](https://www.figma.com/design/iTsYUPgaVwpzwuyvzEnD4J)
+[Phase 2 speaking studio and outstanding release gates](../../docs/PHASE_2.md)
+
 [Phase 1 practice expansion and verification](../../docs/CONTEXT_PRACTICE.md)
 
 

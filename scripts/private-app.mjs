@@ -39,9 +39,18 @@ const file='private-audio/Pin-Everyday.html';
 const {appendFileSync}=await import('node:fs');
 const end=html.lastIndexOf('</body>');
 writeFileSync(file,html.slice(0,end));
-if(existsSync('private-audio/phase1'))for(let i=0;i<17300;i++){
+if(existsSync('private-audio/phase1'))for(let i=0;i<17500;i++){
  const bytes=readFileSync('private-audio/phase1/'+i+'.mp3');
  if(bytes.length<750)throw Error('Truncated clip '+i);
  appendFileSync(file,'<script type="text/plain" id="snd-'+i+'">'+bytes.toString('base64')+'</script>');
+}
+if(existsSync('private-audio/phase1')){
+ const lines=JSON.parse(read('resources/course/follow.json'));
+ appendFileSync(file,'<script type="application/json" id="follow-index">'+JSON.stringify(lines)+'</script>');
+ lines.forEach((line,i)=>{
+  const bytes=readFileSync('private-audio/phase1/'+(17500+i)+'.mp3');
+  if(bytes.length<750)throw Error('Missing follow-up '+i);
+  appendFileSync(file,'<script type="text/plain" id="follow-'+i+'">'+bytes.toString('base64')+'</script>');
+ });
 }
 appendFileSync(file,html.slice(end));

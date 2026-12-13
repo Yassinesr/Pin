@@ -9,7 +9,7 @@ test('course reach and attribution',()=>{
  console.log('Distinct active vocabulary',active.size);
  assert.ok(active.size>=5000);
  assert.equal(new Set(bank.pairs.map(a=>a[0])).size,15000);
- assert.equal(new Set(bank.roles.map(a=>a[1])).size,150);
+ assert.equal(new Set(bank.roles.map(a=>a[1])).size,250);
  assert.ok(new Set(bank.frames.map(a=>a[1])).size>=300);
  for(const [w,,ids] of bank.frames)assert.ok(ids.length&&ids.every(id=>bank.pairs[id][0].includes(w)));
  bank.pairs.forEach(([zh,en,a,b,c,d],i)=>{assert.ok(en&&a&&b&&c&&d);assert.equal(words(i).join(''),zh.replace(/[。，！？、]/gu,''))});
