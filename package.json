@@ -20,6 +20,7 @@
     "build:amplify": "node scripts/build.mjs --amplify"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "esbuild": "0.28.2",
     "hanzi-writer-data": "2.0.1",
     "typescript": "6.0.3"

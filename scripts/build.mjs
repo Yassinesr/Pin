@@ -1,3 +1,4 @@
+import {publishable} from './cloud-config.mjs';
 // Compile the pure modules for Node tests, then bundle the browser entry locally.
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -20,7 +21,7 @@ if(url){
  const loopback=['localhost','127.0.0.1','[::1]'].includes(endpoint.hostname);
  if((endpoint.protocol!=='https:'&&(!loopback||endpoint.protocol!=='http:'))||
     endpoint.username||endpoint.password||endpoint.pathname!=='/'||endpoint.search||endpoint.hash||
-    !key.startsWith('hpk_v1.'))throw Error('Expected an Amplify backend origin and publishable key.');
+    !publishable(key)||hosted&&(loopback||key==='hpk_v1.local'))throw Error('Expected an Amplify backend origin and publishable key.');
 }
 const coach=process.env.PIN_COACH_URL;
 if(coach&&(!url||!/^https:\/\/[a-z0-9-]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/coach$/.test(coach)))throw Error('Invalid coach endpoint');
@@ -41,10 +42,12 @@ if(hosted){
  rmSync(dist,{recursive:true,force:true});
  mkdirSync(dist,{recursive:true});
  cpSync(resolve(root,'apps/web'),resolve(dist,'apps/web'),{recursive:true,filter:file=>!file.endsWith('.ts')&&(!file.startsWith(audioDir)||released.has(file))});
- for(const source of ['apps/web','packages/learning-engine','packages/local-storage']){
-  cpSync(resolve(root,'build',source),resolve(dist,'build',source),{recursive:true});
- }
-
+ mkdirSync(resolve(dist,'build/apps/web'),{recursive:true});
+ cpSync(resolve(root,'build/apps/web/main.js'),resolve(dist,'build/apps/web/main.js'));
+ if(practice)cpSync(audioPage,resolve(dist,'build/apps/web/listening.html'));
+ const release=process.env.PIN_RELEASE??'development';
+ if(!/^[a-z0-9-]{1,64}$/.test(release))throw Error('Invalid release');
+ writeFileSync(resolve(dist,'release.json'),JSON.stringify({release,coach:!!coach}));
  const manifest=resolve(dist,'apps/web/manifest.webmanifest');
 
  const webManifest=JSON.parse(readFileSync(manifest,'utf8'));
@@ -59,6 +62,11 @@ if(hosted){
  if(practice)media.push('../../build/apps/web/listening.html');
  writeFileSync(worker,readFileSync(worker,'utf8')
    .replace('learning-v14',version.digest('hex').slice(0,16))
-   .replace('const files=[','const files=[...'+JSON.stringify(media)+','));
+   .replace(/^const files=.*$/m,line=>{
+    const assets=JSON.parse(line.slice('const files='.length,-1).replaceAll("'",'"'));
+    const files=assets.filter(x=>!x.startsWith('../../build/')||x.endsWith('/main.js')).concat(media);
+    for(const path of files)if(!path.endsWith('/'))readFileSync(resolve(dist,'apps/web',path));
+    return 'const files='+JSON.stringify(files)+';';
+   }));
  writeFileSync(resolve(dist,'index.html'),'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/apps/web/"><title>Pīn</title><a href="/apps/web/">Open Pīn</a>');
 }

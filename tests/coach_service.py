@@ -4,7 +4,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'services/coach'))
 from handler import validate,coach,handler
 valid={'id':0,'n':2,'history':[{'q':'喝什么？','a':'不喝咖啡，有茶吗？'}]}
 assert handler({},None)['statusCode']==401
-assert handler({'requestContext':{'authorizer':{'jwt':{'claims':{'sub':'test'}}}},'body':'{}'},None)['statusCode']==400
+assert handler({'requestContext':{'authorizer':{'lambda':{'sub':'test'}}},'body':'{}'},None)['statusCode']==400
 for bad in [dict(valid,id=250),dict(valid,n=-1),dict(valid,audio='private'),dict(valid,history=[]),dict(valid,history=valid['history']*8)]:
  try:validate(bad)
  except ValueError:continue

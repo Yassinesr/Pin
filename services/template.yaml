@@ -1,10 +1,45 @@
 Transform: AWS::Serverless-2016-10-31
 Parameters:
   Issuer: {Type: String}
+  BackendOrigin:
+    Type: String
+    AllowedPattern: 'https://[A-Za-z0-9.-]+'
+  PublishableKey:
+    Type: String
+    NoEcho: true
+  AlarmTopicArn:
+    Type: String
+    Default: ''
   Audience: {Type: String}
   SiteOrigin: {Type: String}
   ModelId: {Type: String}
+Conditions:
+  Notify: !Not [!Equals [!Ref AlarmTopicArn, '']]
 Resources:
+  Identity:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: identity/
+      Runtime: python3.12
+      Handler: authorizer.handler
+      Timeout: 5
+      MemorySize: 256
+      Environment:
+        Variables:
+          ISSUER: !Ref Issuer
+          AUDIENCE: !Ref Audience
+          BACKEND_ORIGIN: !Ref BackendOrigin
+          PUBLIC_KEY: !Ref PublishableKey
+  IdentityLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${Identity}
+      RetentionInDays: 14
+  CoachLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${Coach}
+      RetentionInDays: 14
   Usage:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -15,6 +50,9 @@ Resources:
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 8
+        ThrottlingRateLimit: 3
       CorsConfiguration:
         AllowOrigins: [!Ref SiteOrigin]
         AllowHeaders: [Authorization, Content-Type]
@@ -23,10 +61,13 @@ Resources:
         DefaultAuthorizer: Pin
         Authorizers:
           Pin:
-            IdentitySource: "$request.header.Authorization"
-            JwtConfiguration:
-              issuer: !Ref Issuer
-              audience: [!Ref Audience]
+            FunctionArn: !GetAtt Identity.Arn
+            AuthorizerPayloadFormatVersion: '2.0'
+            EnableSimpleResponses: true
+            EnableFunctionDefaultPermissions: true
+            Identity:
+              Headers: [Authorization]
+              ReauthorizeEvery: 0
   Coach:
     Type: AWS::Serverless::Function
     Properties:
@@ -55,6 +96,21 @@ Resources:
             ApiId: !Ref Api
             Method: POST
             Path: /coach
+  ErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref Api
+      Period: 300
+      EvaluationPeriods: 1
+      Statistic: Sum
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [Notify, [!Ref AlarmTopicArn], !Ref 'AWS::NoValue']
 Outputs:
   CoachUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/coach'

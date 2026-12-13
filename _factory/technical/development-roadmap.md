@@ -1,6 +1,8 @@
 # Development roadmap and gates — local core first
 
 Updated 2026-12-13 · [Current delivery sequence](#delivery-sequence) · [Everyday UI](https://www.figma.com/design/iTsYUPgaVwpzwuyvzEnD4J)
+[Phase 5 cloud deployment and validation](../../docs/CLOUD_RELEASE.md)
+
 [Phases 3 and 4 · adaptive retrieval, placement and interface](../../docs/PHASE_3_4.md)
 
 [Phase 2 speaking studio and outstanding release gates](../../docs/PHASE_2.md)

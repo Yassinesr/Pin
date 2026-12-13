@@ -31,3 +31,7 @@ Each account has a separate IndexedDB store. The app saves locally before syncin
 The learner barrier is losing access to a saved learning sequence when changing devices. Cross-device resume and the checks above establish whether the storage and recovery path preserves confirmed work and privacy.
 
 The existing GitHub, audio-provider, domain and optional store work remains part of launch preparation. Verify audio usage rights and the delivery path on the preview build. Keep integration credentials scoped to their environment.
+
+## Phase 5 release process · 13 December 2026
+
+Use [the preview and production checklist](docs/CLOUD_RELEASE.md) for the source deployment, coach stack and post-deploy checks. The coach verifies the Amplify signing keys using a separate Lambda authorizer. The earlier native JWT authorizer instructions are superseded.

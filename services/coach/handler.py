@@ -1,4 +1,4 @@
-"""Stateless Bedrock conversation coach behind an HTTP API JWT authorizer."""
+"""Stateless Bedrock conversation coach behind an HTTP API Lambda authorizer."""
 import json,os,re,time,hashlib
 
 def answer(status,body):
@@ -22,7 +22,7 @@ def coach(client,model,data):
  return out
 
 def handler(event,context):
- sub=event.get('requestContext',{}).get('authorizer',{}).get('jwt',{}).get('claims',{}).get('sub')
+ sub=event.get('requestContext',{}).get('authorizer',{}).get('lambda',{}).get('sub')
  if not sub:return answer(401,{})
  try:
   raw=event['body']
