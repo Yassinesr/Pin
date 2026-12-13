@@ -1,3 +1,4 @@
+import {pressure} from "./transfer.js";
 import {levelFor,baseLevel} from "./placement.js";
 import {classify,firstLookNeeded,type Observation,type Outcome,type ProbeEvidence} from './index.js';
 import {validateRelease,classifyItem,cueLevels,type Response,type Release,type Item} from './content.js';
@@ -213,14 +214,14 @@ export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,au
   const attempts=past.filter(e=>e.itemId===q.id),last=attempts.at(-1);
   const score=due.has(q.id)?100:q.kind==='recognition'&&pace.weak.has(q.targetId)?80:
    last&&last.outcome!=='correct'?20:!last?10:0;
-  const recent=past.slice(-5).some(e=>byId.get(e.itemId)?.stimulus===q.stimulus);
+  const recent=past.slice(-8).some(e=>e.familyId===q.family||byId.get(e.itemId)?.stimulus===q.stimulus);
   const simple=q.band&&q.id.startsWith('s1-corpus-')&&r.introductions?.[q.targetId]?.example?(r.introductions[q.targetId].contextId===undefined?4:2):q.band===0?-1:q.id.startsWith('s1-')?1:0;
   return {q,score:score+simple-attempts.length*.25-(recent?15:0)};
  }).sort((a,b)=>b.score-a.score).map(x=>x.q);
  const groups=(baseLevel(s)?['sentence','recognition','construction','listening','grammar']:['recognition','sentence','construction','listening','grammar']).map(key=>{
   const recent=(key==='listening'?listening:history).filter(e=>{const q=byId.get(e.itemId);return q&&skill(q)===key}).slice(-8);
   const errors=recent.filter(e=>e.outcome!=='correct'||e.hintLevel||e.replayCount).length;
-  return {key,count:0,weight:1+4*errors/(2+recent.length)+(key==='recognition'?Math.min(3,due.size):0)};
+  return {key,count:0,weight:1+pressure(s,key)+4*errors/(2+recent.length)+(key==='recognition'?Math.min(3,due.size):0)};
  });
  const selected:Item[]=[],used=new Set<string>(),seenText=new Set<string>();
  let freshCount=0;

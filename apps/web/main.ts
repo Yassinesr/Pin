@@ -1,3 +1,5 @@
+import {memoryCard,transfer} from './transfer.js';
+import {memories,queue,pressure,schedule} from '../../packages/learning-engine/transfer.js';
 import {recentWords,openWordReview} from './word-review.js';
 import {icon,landscape,recallView} from './everyday.js';
 import {rehearsalQueue,rateRecall,type Rehearsal} from '../../packages/learning-engine/rehearsal.js';
@@ -127,6 +129,23 @@ function capabilityView(){
 function dailyMix(base=s){
  return startMix(base,r,uid(),uid(),now(),prefs(base).sound==='quiet'?[]:[...availableAudio,...recordings.keys()]);
 }
+function wordPlan(){
+ const items=memories(s,r,eligibleObservations(s,r));
+ const jobs=queue(items,Date.now(),sound(),word=>!!dialogAudio[word]);
+ return {items,jobs};
+}
+function focusLine(){
+ const keys=['listening','construction','grammar','sentence'].filter(k=>k!=='listening'||sound()!=='quiet');
+ const labels:Record<string,string>={listening:'Catch more by ear',construction:'Build sentences from memory',grammar:'Practice the patterns you missed',sentence:'Read for meaning'};
+ const focus=keys.sort((a,b)=>pressure(s,b)-pressure(s,a))[0];
+ return pressure(s,focus)>0?labels[focus]:s.history.length?'Bring familiar words into new situations.':['Learn a few words, then try them in a sentence.','Practice short exchanges you might hear today.','Follow an everyday conversation and build your reply.','Work through longer sentences and finer differences in meaning.'][baseLevel(s)];
+}
+function milestones(){
+ const {items}=wordPlan();
+ const n=items.filter(m=>schedule(m,'recall').delayed).length;
+ const target=[1,5,10,25,50,100,250,500,1000,2500,5000].find(x=>x>n)??n;
+ return '<section class="memory-card"><div class="eyebrow">Next milestone</div><h2>'+n+' / '+target+(target===1?' word':' words')+'</h2><progress aria-label="Delayed recall milestone" value="'+n+'" max="'+target+'"></progress><p>Recall a word in Chinese at least a day after studying it. Each word counts once.</p>'+(items.length?btn('See my words','memory-map'):'')+'</section>';
+}
 function mixView(){
  const run=dailyMix().run!,mix=run.mix!;
  const labels=['New words','Word review','Sentence meaning','Sentence builder','Grammar','Listening','Tracing'];
@@ -142,7 +161,8 @@ function mixView(){
  }
  const total=counts.reduce((a,b)=>a+b,0);
  const voiceCount=counts.slice(7).reduce((a,b)=>a+b,0);
- return voiceModes()+'<details class="mix-preview"><summary>'+total+' activities · '+counts[0]+' new words'+(voiceCount?' · '+voiceCount+' spoken':'')+'</summary><div class="mix-grid">'+labels.map((label,i)=>'<span>'+label+' <b>'+counts[i]+'</b></span>').join('')+'</div>'+
+ const rail='<div class="mix-rail" aria-hidden="true">'+counts.map((c,i)=>c?'<i style="flex:'+c+';--delay:'+i*45+'ms"></i>':'').join('')+'</div>';
+ return voiceModes()+rail+'<details class="mix-preview"><summary>'+total+' activities · '+counts[0]+' new words'+(voiceCount?' · '+voiceCount+' spoken':'')+'</summary><div class="mix-grid">'+labels.map((label,i)=>'<span>'+label+' <b>'+counts[i]+'</b></span>').join('')+'</div>'+
  '</details><small>New words today · '+mix.today+' / '+mix.daily+(mix.freshCount?'':' · Review only')+'</small>'+
  (!counts[5]&&sound()!=='quiet'?'<small>Listening unlocks with reviewed recordings.</small>':'');
 }
@@ -206,6 +226,9 @@ function returnNote(progress?:OnboardingProgress){
  return '<p class="quiet" data-unlock="'+date.getTime()+'">A new message with <span lang="zh-Hans">'+contrast(progress.level).key+'</span> unlocks '+esc(when)+'.</p>';
 }
 
+function shortcut(symbol:string,label:string,action:string,detail=''){
+ return '<button data-action="'+action+'">'+icon(symbol)+'<span>'+label+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><span aria-hidden="true">›</span></button>';
+}
 function todayView(planned:Snapshot['run']|undefined,invite:boolean){
  const run=s.run, journey=journeyById(planned?.journeyId,r);
  const followUp=!run&&dueHanziFollowUp(s,now());
@@ -221,13 +244,12 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
  const description=run?'Your place is saved.':journey?.scene??(planned?'Stop any time.':'Explore another activity or review your Chinese.');
  const date=new Date().toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'});
  return `<section class="daily-hero" data-recall="${cards.length}"><div class="day-line"><span class="eyebrow">Today</span> · ${esc(date)}</div>
-   <h1 tabindex="-1">${esc(run?title:"Your daily mix")}</h1><p>${esc(run?description:s.history.length?'Practice what you found difficult last time.':'Start with a few words. Use them in sentences.')}</p>
+   <h1 tabindex="-1">${esc(run?title:"Your daily mix")}</h1><p>${esc(run?description:focusLine())}</p>
    ${!run&&pace&&planned?.stage==='practice'?'<small>Practice target · '+pace+' minutes</small>':''}
    ${run?meter(run):landscape}
    ${run?btn('Resume','resume',!due):mixView()+btn('Start daily mix','mix-start',!due)}</section>
-   ${!run&&corpus?btn('Practice in context','contexts')+(sound()==='speak'?btn('Conversation studio','dialogue'):''):''}
-   ${!run?btn('Check my level · '+bands[baseLevel(s)],'placement'):''}
-   ${!run&&planned&&!baseLevel(s)?btn('Everyday practice · '+esc(title),'start'):''}
+   ${!run&&corpus?(()=>{const {items,jobs}=wordPlan();return memoryCard(items,jobs)})():''}
+   ${!run?'<div class="side-choices">'+(corpus?shortcut('sentence','Practice in context','contexts')+(sound()==='speak'?shortcut('listening','Conversation studio','dialogue'):''):'')+shortcut('explore','Check my level','placement',bands[baseLevel(s)])+(planned&&!baseLevel(s)?shortcut('proof','Everyday practice','start',title):'')+'</div>':''}
    ${due?'<section class="pattern"><h2>A new message</h2><p>Try a familiar idea in a different situation.</p>'+btn('Try another situation','message-open',true)+'</section>':returnNote(progress)}
    ${!run&&recentWords(s,r).length?btn('Review familiar words','word-review'):''}
    ${cards.length?`<section class="recall-card"><h2>Worth another look</h2><p>${cards.length===1?'One message':cards.length+' messages'} you needed help with or missed. Try recalling the meaning before you look.</p>${btn('Start quick recall','recall-start')}</section>`:''}
@@ -307,7 +329,8 @@ function practiceReview(run:NonNullable<Snapshot['run']>){
  const plan=eligible.length&&!prefs(s).asked;
  return `<header class="taskbar"><b>Pīn</b></header>
    <h1 tabindex="-1">${run.early||journey&&!journeyResult(journey,events).closing?'Practice ended':'Practice complete'}</h1>
-   ${corpus?btn('Practice in context','contexts')+(sound()==='speak'?btn('Conversation studio','dialogue'):''):''}
+   ${corpus&&run.stage==='review'&&wordPlan().jobs.length?btn('Try from memory','memory-start'):''}
+   ${corpus?'<div class="side-choices">'+shortcut('sentence','Practice in context','contexts')+(sound()==='speak'?shortcut('listening','Conversation studio','dialogue'):'')+'</div>':''}
    ${example?.question?`<section class="recap"><p>You answered this without a hint</p>
      <h2 lang="zh-Hans">${esc(example.question.stimulus)}</h2>${annotated(example.question.stimulus)}
      <p>${esc(feedbackText(example.question))}</p></section>`:word&&!revisit?`<section class="recap"><p>You practised${scenes.size?' in '+scenes.size+(scenes.size===1?' situation':' situations'):''}</p>
@@ -361,8 +384,8 @@ function render(focus=false){const run=s.run;document.documentElement.dataset.th
 
  if(!run||paused){const due=checkReady(),suggestCheck=due&&checkInvitationAllowed(s,new Date()),w=weekly(s,new Date());
  if(page==='settings'){body=`<h1 tabindex="-1">Settings</h1>${accountSettings()}<section><h2>Appearance</h2>${btn(prefs(s).theme==='dark'?'Use light mode':'Use dark mode','theme')}</section><section><h2>Pinyin</h2><p>Use pinyin as a pronunciation aid during training.</p>${btn(showPinyin()?'Hide pinyin':'Show pinyin','toggle-pinyin')}</section><section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
- else if(page==='proof'){body=`<h1 tabindex="-1">My Chinese</h1>${corpus?capabilityView():''}${evidenceView()}${v2?`<section><h2>Useful distinctions to revisit</h2>${projectLearner(r,eligibleObservations(s,r)).contrastHypotheses.map(x=>`<article><p>${esc(x.note)}</p><small>Seen in a previous answer; a possible source of difficulty, not a diagnosis.</small></article>`).join('')||'<p>No specific contrasts identified yet.</p>'}</section>`:''}${v2?`<section><h2>Everyday contexts</h2><p>Practice observations, not proof of independent transfer.</p>${contextEvidence(s,r).map(x=>`<article><h3>${esc(x.intent.replaceAll('-',' '))}</h3><p>${x.events.filter(e=>e.outcome==='correct'&&!e.hintLevel).length} correct without Reveal · ${x.events.filter(e=>e.outcome==='correct'&&e.hintLevel).length} correct with Reveal · ${x.events.filter(e=>e.outcome==='not_sure').length} not sure</p></article>`).join('')||'<p>No context observations yet.</p>'}</section>`:''}<section><h2>Character practice</h2><p>${reconstruction(s).history.filter(x=>x.status==='completed').length} completed character activities. These are self-reflections, not word recognition or handwriting grades.</p></section><p>${s.completedPracticeDates.length} completed practice sessions</p>`;}
- else if(page==='explore'){const choices:[Focus,string][]=[['recognition',v2?'Practice starter words':'Word recognition'],['sentence','Sentence meaning'],['grammar','Grammar contrast'],['construction','Sentence building'],['listening','Listening']];body=`<h1 tabindex="-1">Explore</h1><p>What would you like to practice?</p>${corpus?'<details class="rank-browser"><summary>Search '+ranks.lex.length.toLocaleString()+' dictionary entries</summary><input id="rank-search" placeholder="Hanzi, pinyin or English" aria-label="Search the corpus"><small>CC-CEDICT contributors · adapted under CC BY-SA 4.0 · <a href="https://cc-cedict.org/wiki/">Source</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></small><div id="rank-hits"></div></details>':''}${corpus&&!run?'<section class="voice-card"><h2>Speak Mandarin</h2><p>Practice familiar words or answer someone in your own way.</p>'+btn('Read aloud','talk-read')+btn('Listen and respond','talk-reply')+btn('Conversation studio · 250 situations','dialogue')+btn('Conversation · '+scenes.length+' situations','talk-scene')+'<small>Example voices use recordings where available or your device’s Mandarin voice. Self-rated.</small></section>':''}${(pairedListening||standalone)&&!run?'<section class="pattern"><h2>One message, two voices</h2><p>Listen first, switch speakers or slow it down. Practice without a score.</p><button class="secondary" data-action="listen-extra">Start listening →</button></section>':''}<section class="focus-list">${v2?`<div>${btn('Vocabulary library','go-proof')}<p class="quiet">Browse words and your observations.</p></div>`:''}${choices.filter(([key])=>key!=='listening'||!standalone).map(([key,label])=>{const ready=!run&&!!propose(key);
+ else if(page==='proof'){body=`<h1 tabindex="-1">My Chinese</h1>${corpus?milestones()+capabilityView():''}${evidenceView()}${v2?`<section><h2>Useful distinctions to revisit</h2>${projectLearner(r,eligibleObservations(s,r)).contrastHypotheses.map(x=>`<article><p>${esc(x.note)}</p><small>Seen in a previous answer; a possible source of difficulty, not a diagnosis.</small></article>`).join('')||'<p>No specific contrasts identified yet.</p>'}</section>`:''}${v2?`<section><h2>Everyday contexts</h2><p>Practice observations, not proof of independent transfer.</p>${contextEvidence(s,r).map(x=>`<article><h3>${esc(x.intent.replaceAll('-',' '))}</h3><p>${x.events.filter(e=>e.outcome==='correct'&&!e.hintLevel).length} correct without Reveal · ${x.events.filter(e=>e.outcome==='correct'&&e.hintLevel).length} correct with Reveal · ${x.events.filter(e=>e.outcome==='not_sure').length} not sure</p></article>`).join('')||'<p>No context observations yet.</p>'}</section>`:''}<section><h2>Character practice</h2><p>${reconstruction(s).history.filter(x=>x.status==='completed').length} completed character activities. These are self-reflections, not word recognition or handwriting grades.</p></section><p>${s.completedPracticeDates.length} completed practice sessions</p>`;}
+ else if(page==='explore'){const choices:[Focus,string][]=[['recognition',v2?'Practice starter words':'Word recognition'],['sentence','Sentence meaning'],['grammar','Grammar contrast'],['construction','Sentence building'],['listening','Listening']];body=`<h1 tabindex="-1">Explore</h1><p>What would you like to practice?</p>${corpus?'<details class="rank-browser"><summary>Search '+ranks.lex.length.toLocaleString()+' dictionary entries</summary><input id="rank-search" placeholder="Hanzi, pinyin or English" aria-label="Search the corpus"><small>CC-CEDICT contributors · adapted under CC BY-SA 4.0 · <a href="https://cc-cedict.org/wiki/">Source</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></small><div id="rank-hits"></div></details>':''}${corpus&&!run?'<section class="voice-card"><h2>Speak Mandarin</h2><p>Practice familiar words or answer someone in your own way.</p>'+'<div class="side-choices">'+shortcut('proof','Read aloud','talk-read')+shortcut('listening','Listen and respond','talk-reply')+shortcut('sentence','Conversation studio','dialogue','250 situations')+shortcut('explore','Guided conversations','talk-scene',scenes.length+' situations')+'</div>'+'<small>Example voices use recordings where available or your device’s Mandarin voice. Self-rated.</small></section>':''}${(pairedListening||standalone)&&!run?'<section class="pattern"><h2>One message, two voices</h2><p>Listen first, switch speakers or slow it down. Practice without a score.</p><button class="secondary" data-action="listen-extra">Start listening →</button></section>':''}<section class="focus-list">${v2?`<div>${btn('Vocabulary library','go-proof')}<p class="quiet">Browse words and your observations.</p></div>`:''}${choices.filter(([key])=>key!=='listening'||!standalone).map(([key,label])=>{const ready=!run&&!!propose(key);
  if(key==='recognition'&&!run&&!ready&&recentWords(s,r).length)return '<div>'+btn('Review familiar words','word-review')+'<p>Take a break from new words. Your next scheduled review will appear on Today.</p></div>';
  return `<div>${ready?btn(icon(key)+'<span>'+label+'</span><span aria-hidden="true">›</span>','focus-'+key):`<b>${label}</b><p class="quiet">${run?'Resume the current activity first.':key==='listening'?'Reviewed recordings are not available yet.':'No eligible material available right now.'}</p>`}</div>`;}).join('')}</section>${!run&&reconstruction(s).history.length<2000?reconstructMenu(btn,delayedReviews(s,now()),corpus):''}<section><h2>Independent checks</h2>${run?'<p>Resume your current activity first.</p>':due?btn('Check in','check',true)+'<p>Optional. Answers come at the end.</p>':checkEligible(s,now())?'<p>No unused eligible check material is available right now. You can keep practicing.</p>':'<p>Available after at least six days and three completed practice sessions, with unused material.</p>'}</section>`;}
 
@@ -370,7 +393,7 @@ function render(focus=false){const run=s.run;document.documentElement.dataset.th
    recommendation=run?null:propose();
    body=todayView(run??recommendation?.run,suggestCheck&&!run);
  } else {recommendation=run?null:suggestCheck?propose(undefined,true):propose();const planned=run??recommendation?.run;const journey=journeyById(planned?.journeyId,r);const followUp=corpus&&!run?dueHanziFollowUp(s,now()):undefined;body=`<div class="eyebrow">Today</div><h1 tabindex="-1">${journey?esc(journey.title):run?'Continue your session.':planned?.stage==='check'?'See what you recognize.':planned?'Ready to practice?':v2?'You’re caught up for now.':'You’ve practiced everything available for now.'}</h1><p>${run?'Your place is saved.':journey?esc(journey.scene):planned?.stage==='check'?'An optional check-in using independent material.':!s.sampleSeen?'Try a short example before practice.':'Your practice stays on this device.'}</p>${!planned?`<p class="quiet">More practice may be ready later. Explore another activity or review what you have encountered.</p>${btn('Explore practice','go-explore',true)}${btn('Review your Chinese','go-proof')}`:''}${planned?btn(run?'Resume':planned.stage==='check'?'Check in':journey?'Begin':'Start practice',run?'resume':planned.stage==='check'?'check':'start',true):''}${!run&&planned?.stage==='check'?btn('Not now','decline-check'):''}${run&&['first_look','check'].includes(run.stage)?btn('End unfinished activity','abandon'):''}${run&&run.stage==='practice'?btn('Finish now','finish'):''}${planned?`<section><h2>${journey?'What this helps you do':'What’s inside'}</h2>${!journey&&!s.sampleSeen&&!run&&planned.stage!=='check'?'<ul class="parts"><li>Sample challenge <span>1 unrecorded response</span></li></ul>':''}${preview(planned)}${practicePacing(planned)}${v2&&planned.stage==='practice'&&!journey&&planned.focus!=='recognition'?'<p class="quiet">The next activity is chosen after your response.</p>':''}<p class="quiet">Stop or resume whenever you need.</p></section>`:''}<div class="statline"><span>${w.days} ${w.days===1?'day':'days'} this week</span>${prefs(s).weeklyPlan!==null?`<span>Plan: ${prefs(s).weeklyPlan} days</span>`:''}${prefs(s).planCue?`<span>When: ${esc(prefs(s).planCue!)}</span>`:''}</div>${!run&&prefs(s).onboarding?.revisitAfter&&!prefs(s).onboarding?.revisited&&Date.parse(prefs(s).onboarding!.revisitAfter!)<=Date.now()?'<section><h2>A new message</h2>'+btn('Try another situation','message-open')+'</section>':''}${followUp?'<section><h2>Recognize a character in a new sentence</h2>'+btn('Try a character revisit','hanzi-open')+'</section>':''}${weekMessage!==null?`<p>You practiced on ${weekMessage} days last week.</p>`:''}`;}}
- else if(run.stage==='practice'&&introductionPending(run)){const intro=r.introductions![introductionPending(run)!];body=`<header class="taskbar"><span>New word</span>${btn('Finish now','finish')}</header><h1 tabindex="-1">Meet this word.</h1><div class="hanzi" lang="zh-Hans">${esc(intro.hanzi)}</div>${pronunciation(intro.hanzi,showPinyin(),intro.pinyin)}<h2>${esc(intro.meaning)}</h2>${sound()!=='quiet'&&dialogAudio[intro.hanzi]?btn('Hear the word','word-audio'):''}<article ${!intro.example?'hidden':''}><b lang="zh-Hans">${esc(intro.example)}</b>${annotated(intro.example)}<p>${esc(intro.translation)}</p>${intro.contextId!==undefined?credit(intro.contextId):''}${intro.usageNote?`<p class="usage-note">${esc(intro.usageNote)}</p>`:''}</article><p class="quiet">Read the example, then try the word from memory.</p>${btn('Continue','intro-next',true)}`;}
+ else if(run.stage==='practice'&&introductionPending(run)){const intro=r.introductions![introductionPending(run)!];body=`<header class="taskbar"><span>New word</span>${btn('Finish now','finish')}</header><h1 tabindex="-1">Meet this word.</h1><div class="word-face"><div class="hanzi" lang="zh-Hans">${esc(intro.hanzi)}</div>${pronunciation(intro.hanzi,showPinyin(),intro.pinyin)}<h2>${esc(intro.meaning)}</h2></div>${sound()!=='quiet'&&dialogAudio[intro.hanzi]?btn('Hear the word','word-audio'):''}<article ${!intro.example?'hidden':''}><b lang="zh-Hans">${esc(intro.example)}</b>${annotated(intro.example)}<p>${esc(intro.translation)}</p>${intro.contextId!==undefined?credit(intro.contextId):''}${intro.usageNote?`<p class="usage-note">${esc(intro.usageNote)}</p>`:''}</article><p class="quiet">${intro.example?'Read the example, then try the word from memory.':'Look away and try saying the word before you continue.'}</p>${btn('Continue','intro-next',true)}`;}
 
  else if(run.stage==='review'&&(run.events.some(e=>e.mode==='check')&&!completeCheck(run)||run.events.some(e=>e.mode==='first_look')&&!run.probeComplete&&!run.events.some(e=>e.mode==='practice'))){const isCheck=run.events.some(e=>e.mode==='check');body=`<div class="eyebrow">${isCheck?'Independent check':'First look'}</div><h1 tabindex="-1">${isCheck?'Check':'First look'} incomplete.</h1><p>We’ve saved your responses. This response set was not completed, so this activity will not be used to choose practice or report results.</p><p>You can return to practice whenever you’re ready.</p>${btn('Back to Today','close',true)}`;}
  else if(run.stage==='review'&&completeCheck(run)){body=`<div class="eyebrow">Check complete</div><h1 tabindex="-1">Here’s what this check showed.</h1><p class="quiet">${esc(new Date(run.events.at(-1)!.occurredAt).toLocaleDateString())}</p>${assessmentResults(run)}${btn('Back to Today','close',true)}`;}
@@ -457,6 +480,14 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
 }});
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
 root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('freehand-'))return freehand(act.slice(9));
+ if(act==='memory-start'||act==='memory-map'){
+  stop();const {items,jobs}=wordPlan();
+  transfer(items,jobs,act==='memory-map',showPinyin(),w=>sound()==='quiet'?undefined:dialogAudio[w],async mark=>{
+   const rev=s.revision;
+   await change(()=>changePreferences(s,{retrieval:[...(prefs(s).retrieval??[]),mark].slice(-2000)}));
+   return s.revision>rev;
+  });return;
+ }
  if(act==='dialogue'){
   stop();dialogue((prefs(s).talk??[]).filter(t=>t.at>(prefs(s).placement?.at??'')),baseLevel(s),showPinyin(),async mark=>{
    await change(()=>changePreferences(s,{talk:[...(prefs(s).talk??[]),mark].slice(-400)}));
@@ -480,9 +511,10 @@ root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HT
  if(text&&dialogAudio[text]){stop();player=new Audio(dialogAudio[text]);void player.play().catch(()=>{live.textContent='Audio unavailable.'})}return;
  }
  if(act==='placement'&&!s.run){
+  const preference=root.querySelector<HTMLSelectElement>('[name=reading-support]')?.value;
   placement(r,baseLevel(s),sound()==='quiet'?{}:dialogAudio,result=>{
    page='today';paused=true;
-   void change(()=>({...changePreferences(s,{placement:result,onboarding:{step:'done',guided:true,level:levelNames[result.base],focus:'reading'}}),sampleSeen:true}));
+   void change(()=>({...changePreferences(s,{pinyin:preference?(preference==='on'||preference==='auto'&&result.base<2):prefs(s).pinyin,placement:result,onboarding:{step:'done',guided:true,level:levelNames[result.base],focus:'reading'}}),sampleSeen:true}));
   });return;
  }
  if(act.startsWith('sound-')&&!s.run){void change(()=>changePreferences(s,{sound:act.slice(6) as Sound}),true,act);return;}
@@ -643,7 +675,8 @@ function handleOnboarding(action:string):boolean {
    if(!progress||progress.step!=='feedback'&&!(progress.step==='try'&&progress.focus==='starting-point'))break;
    const pace=Number(selected('pace'));
    const studyMinutes=[3,5,10].includes(pace)?pace:prefs(s).studyMinutes??null;
-   const completed={...changePreferences(s,{studyMinutes,onboarding:{...progress,step:'done',revisitAfter:progress.guided?new Date(Date.now()+86400000).toISOString():undefined}}),sampleSeen:true};
+   const environment=root.querySelector<HTMLSelectElement>('[name=environment]')?.value as Sound|undefined;
+   const completed={...changePreferences(s,{sound:environment??prefs(s).sound,studyMinutes,onboarding:{...progress,step:'done',revisitAfter:progress.guided?new Date(Date.now()+86400000).toISOString():undefined}}),sampleSeen:true};
    const unsureStart=progress.focus==='starting-point'&&progress.answer!==undefined
      &&progress.firstAnswer!==firstExercise({...progress,firstAnswer:undefined}).correct
      &&progress.answer!==firstExercise(progress).correct;

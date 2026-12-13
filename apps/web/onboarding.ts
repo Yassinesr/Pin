@@ -6,7 +6,7 @@ export const escapeText = (value: string) => value.replace(/[&<>"']/g, char =>
 
 export function pronunciation(hanzi: string, enabled: boolean, supplied?: string): string {
   if (!enabled || !/\p{Script=Han}/u.test(hanzi)) return '';
-  const reading = supplied ?? pinyin(hanzi, {segmentit: 2});
+  const reading = supplied ?? pinyin(hanzi, {segmentit: 2}).replace(/\s+([。？！、，])/g,'$1');
   return '<span class="pinyin-line" lang="zh-Latn">' + escapeText(reading) + '</span>';
 }
 
@@ -159,16 +159,16 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
   const step=progress?.step??'focus';
   let body:string;
   if(step==='focus'){
-    body='<div class="setup-brand">Pīn</div>'+heading('Where should we start?')+
-      '<p>Choose the hardest line you understand comfortably. It’s fine to start with the first one.</p>'+
+    body='<div class="setup-brand">Pīn</div>'+heading('What feels familiar?')+
+      '<p>Choose the last line you could understand in real life.</p>'+
       options('onboard-focus',[
         {value:'beginner',label:'Start from scratch',example:'谢谢！'},
         {value:'short',label:'A quick question',example:'这个多少钱？'},
-        {value:'reading',label:'An everyday message',example:'我快到了，你们等我一下。'},
-        {value:'complex',label:'A change of plans',example:'要是你没空，我们就改天见。'},
+        {value:'reading',label:'Running late',example:'你们先点菜吧，我还在路上。'},
+        {value:'complex',label:'Weighing options',example:'与其在这儿等，不如先去取票。'},
       ])+
       '<label class="reading-choice">Pinyin support<select name="reading-support"><option value="auto">Match my level</option><option value="on">Show pinyin</option><option value="off">Hide pinyin</option></select></label>'+
-      btn('Continue','onboard-focus',true,true)+btn('Find my level · short check','placement')+btn('Skip setup','onboard-skip');
+      btn('Continue','onboard-focus',true,true)+btn('Unsure? Take a short check','placement')+btn('Skip setup','onboard-skip');
   }else{
     const q=firstExercise(progress!);
 
@@ -187,7 +187,7 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
         feedback(q,answer,showPinyin)+lessonNote(q,progress!.level)+
         (progress!.transfer?`<fieldset class="pace"><legend>How long do you usually have?</legend>
           <div>${[0,3,5,10].map(minutes=>'<label><input type="radio" name="pace" value="'+minutes+'" '+(!minutes?'checked':'')+'><span>'+(minutes?minutes+' min':'Flexible')+'</span></label>').join('')}</div>
-        </fieldset><p class="quiet">You can adjust your practice time in Settings. A new message will be ready tomorrow.</p>`:
+        </fieldset><label class="reading-choice">Practice mode<select name="environment"><option value="listen">Listen and read</option><option value="speak">Include speaking</option><option value="quiet">Quiet practice</option></select></label><p class="quiet">Change this anytime on Today. A new message will be ready tomorrow.</p>`:
           btn('Try another situation','guided-transfer',true))+
         btn('Start Daily Training','onboard-done',!!progress!.transfer);
     }else if(step==='encounter')body=heading('Thank someone')+'<p>'+q.scene+'</p>'+phrase+pronunciation(q.text,showPinyin,q.pinyin)+'<p>Thank you.</p>'+toggle+btn('Try it','onboard-try',true);

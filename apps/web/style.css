@@ -615,3 +615,90 @@ body { line-height:1.48; }
 .contexts a{color:inherit}
 .contexts #results{max-height:38dvh;overflow:auto}
 .speech [hidden]{display:none!important}
+
+/* Guided setup and the daily practice itinerary. */
+#app .onboarding:has([name=onboard-focus]){gap:13px}
+#app .onboarding:has([name=onboard-focus]) h1{font-size:clamp(27px,7vw,38px);letter-spacing:-.045em}
+#app .onboarding:has([name=onboard-focus])>p{font-size:15px;line-height:1.5;color:var(--muted)}
+#app .onboarding .setup-brand{display:flex;align-items:center;font-size:34px;font-weight:700;letter-spacing:-.065em}
+#app .setup-brand .landscape{width:64%;max-width:265px;margin:0}
+#app .options:has([name=onboard-focus]){counter-reset:level;gap:9px}
+#app .options label:has([name=onboard-focus]){counter-increment:level;position:relative;border:1px solid var(--line);border-radius:17px;min-height:76px;padding:12px 13px;gap:13px;align-items:center}
+#app .options label:has([name=onboard-focus])::before{content:counter(level,decimal-leading-zero);font-size:12px;font-weight:700;letter-spacing:.04em;background:var(--bg);color:var(--muted);border-radius:50%;width:34px;height:34px;flex:none;display:grid;place-items:center}
+#app .options label:has([name=onboard-focus]:checked)::before{background:var(--accent);color:#222328}
+#app .options label:has([name=onboard-focus]:checked){background:var(--selection);border-color:var(--focus)}
+#app .options label [name=onboard-focus]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#app .options label:has([name=onboard-focus]:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+#app .onboarding-options:has([name=onboard-focus]) label span[lang]{font-size:clamp(16px,4.5vw,20px);line-height:1.4;font-weight:500;letter-spacing:.015em}
+#app .reading-choice{font-weight:600;font-size:14px}
+#app .reading-choice select{border:1px solid var(--line);border-radius:12px;padding:9px;font-size:16px;font-weight:500}
+#app .onboarding [data-action=placement],#app .onboarding [data-action=onboard-skip]{min-height:42px;margin:0;padding:6px;border:none;background:transparent}
+#app .onboarding [data-action=onboard-skip]{font-size:13px;color:var(--muted)}
+#app .daily-hero .mix-preview,#app .daily-hero .sound-options{margin:0}
+#app .mix-rail{display:flex;gap:4px;height:6px;margin-top:6px}
+#app .mix-rail i{border-radius:999px;background:var(--ink);transform-origin:left}
+#app .mix-rail i:nth-child(3n+1){background:var(--accent)}
+#app .mix-rail i:nth-child(3n+2){opacity:.42}
+#app .memory-card{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:20px}
+#app .memory-card h2{font-size:22px;line-height:1.18;letter-spacing:-.035em}
+#app .memory-card p{font-size:14px;color:var(--muted);line-height:1.55}
+#app .memory-card progress{width:100%;accent-color:var(--focus);height:8px}
+#app .memory-card button{margin:0}
+.word-studio summary{font-size:15px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.word-studio #mem-list{max-height:53dvh;overflow:auto}
+.word-studio input{font-size:17px}
+.word-studio article{font-size:19px;line-height:1.5;overflow-wrap:anywhere}
+.word-studio article b[lang]{font-size:30px}
+.speech:focus-visible{outline:2px solid var(--focus)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes pin-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes pin-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ @keyframes pin-sail{50%{transform:translate(3px,-1.5px)}}
+ #app .mix-rail i{animation:pin-fill .45s cubic-bezier(.2,.7,.2,1) var(--delay) backwards}
+ .speech[open],#app .memory-card,#app .onboarding-options label,#app .practice #feedback,.speech article{animation:pin-arrive .24s ease-out backwards}
+ #app .onboarding-options label:nth-child(2){animation-delay:40ms}
+ #app .onboarding-options label:nth-child(3){animation-delay:80ms}
+ #app .onboarding-options label:nth-child(4){animation-delay:120ms}
+ .landscape .boat{animation:pin-sail 4s ease-in-out 1}
+ #app button,.speech button,#app .options label{transition:transform .14s ease-out,background-color .18s,border-color .18s}
+ #app button:active,.speech button:active{transform:scale(.978)}
+}
+@media(max-width:365px){
+ #app .onboarding:has([name=onboard-focus]){gap:10px}
+ #app .options label:has([name=onboard-focus]){min-height:65px;padding:9px 10px}
+ #app .reading-choice select{width:100%}
+}
+#app .side-choices{display:grid;gap:0;border-block:1px solid var(--line);margin:2px 0}
+#app .side-choices button{background:transparent;font-size:15px;font-weight:600;display:grid;grid-template-columns:24px minmax(0,1fr) 18px;align-items:center;text-align:left;gap:13px;padding:14px 6px;min-height:58px;border:0;border-radius:0;margin:0;width:100%;color:var(--ink)}
+#app .side-choices button+button{border-top:1px solid var(--line)}
+#app .side-choices button small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
+#app .side-choices button span:last-child{font-size:23px;color:var(--focus);text-align:right}
+#app .side-choices button:hover{background:var(--selection)}
+#app .daily-hero .mix-preview summary{border-bottom:none}
+#app .onboarding [data-action=placement]{justify-content:center;align-self:center;color:var(--focus);font-weight:600}
+#app .word-face{display:grid;place-items:center;text-align:center;padding:clamp(28px,6vh,68px) 18px;background:var(--surface);border-radius:24px;border:1px solid var(--line);position:relative;overflow:hidden;isolation:isolate;gap:9px}
+#app .word-face:before{content:"";position:absolute;z-index:-1;top:0;right:0;transform:translate(31%,-34%);background:var(--accent);width:95px;aspect-ratio:1;border-radius:50%}
+#app .word-face .hanzi{font-size:clamp(40px,12vw,62px);line-height:1.28;padding:0;min-height:0;overflow-wrap:anywhere;font-weight:550}
+#app .word-face h2{font-size:19px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+#app .word-face .pinyin-line{color:var(--focus);font-size:19px}
+#app .practice:has(.word-face)>article{background:transparent;border:none;border-left:3px solid var(--accent);border-radius:0;padding:6px 14px}
+#app .practice:has(.word-face)>article b{font-size:21px;line-height:1.45}
+#app .practice:has(.word-face)>article p{margin-top:8px;color:var(--muted)}
+#app :is(.voice-card,.capabilities){border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);display:grid;gap:10px}
+#app .voice-card .side-choices{margin-block:5px}
+#app .voice-card p,#app .voice-card small{color:var(--muted);line-height:1.5}
+#app .capabilities>div{margin-top:3px;gap:4px}
+#app .capabilities progress{margin:2px 0 5px}
+.speech button.primary{text-align:center;justify-content:center;border:none;background:var(--accent);color:#222328;font-weight:700;border-radius:15px}
+.speech .secondary{border:1px solid var(--line);border-radius:14px}
+.speech article{border:1px solid var(--line);border-radius:18px}
+.speech header{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.speech header button{width:auto;min-height:44px}
+.speech progress{height:7px}
+.speech input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.word-studio input[lang]{font-size:22px;text-align:center}
+.word-studio summary{font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes pin-rise{from{transform:translate(45%,-55%)}to{transform:translate(31%,-34%)}}
+ #app .word-face:before{animation:pin-rise .65s cubic-bezier(.18,.8,.28,1) both}
+}

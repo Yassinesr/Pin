@@ -1,3 +1,4 @@
+import {validRetrieval} from "../learning-engine/transfer.js";
 import {validTalk} from "../learning-engine/dialogue.js";
 import {validContexts} from "../learning-engine/contexts.js";
 import {validMarks} from '../learning-engine/rehearsal.js';
@@ -39,6 +40,7 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
  if(s.preferences){const p=s.preferences;if(!['light','dark'].includes(p.theme)||typeof p.asked!=='boolean'||p.weeklyPlan!==null&&!integer(p.weeklyPlan,3,7)||p.summaryWeek!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(p.summaryWeek)||p.checkDeferredOn!==undefined&&(typeof p.checkDeferredOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.checkDeferredOn)))throw Error('Invalid preferences');}
  if(s.preferences?.contexts!==undefined&&!validContexts(s.preferences.contexts))throw Error("Invalid context history");
  if(s.preferences?.talk!==undefined&&!validTalk(s.preferences.talk))throw Error("Invalid conversation history");
+ if(s.preferences?.retrieval!==undefined&&!validRetrieval(s.preferences.retrieval,release))throw Error("Invalid word practice history");
  const placement=s.preferences?.placement;
  if(placement!==undefined&&(!placement||!validDate(placement.at)||!integer(placement.base,0,3)||!placement.skills||typeof placement.skills!=='object'||Array.isArray(placement.skills)||Object.entries(placement.skills).some(([k,v])=>!['recognition','sentence','construction','grammar','listening'].includes(k)||!integer(v,0,3))))throw Error('Invalid placement');
  if(s.preferences?.sound!==undefined&&!['speak','listen','quiet'].includes(s.preferences.sound))throw Error('Invalid sound setting');
