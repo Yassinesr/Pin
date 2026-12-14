@@ -702,3 +702,13 @@ body { line-height:1.48; }
  @keyframes pin-rise{from{transform:translate(45%,-55%)}to{transform:translate(31%,-34%)}}
  #app .word-face:before{animation:pin-rise .65s cubic-bezier(.18,.8,.28,1) both}
 }
+
+/* Keep each feedback mark attached to its word, even when a sentence wraps. */
+.order-review {display:grid;gap:8px;min-width:0;text-align:left;color:var(--ink)}
+.order-review strong {font-size:14px}
+.order-review .order-line {display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.order-review .order-line>span {padding:5px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:clamp(20px,5vw,25px);line-height:1.5;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.order-review .order-line .order-ok {color:var(--correct);background:var(--correct-bg);border-color:transparent}
+.order-review .order-line .order-fix {color:var(--error);background:var(--error-bg);border-color:transparent;border-bottom:3px solid currentColor}
+.order-review .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.order-review .order-line+strong {margin-top:8px}

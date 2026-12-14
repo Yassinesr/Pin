@@ -13,19 +13,39 @@ function resample(points:readonly Point[],count=24):Point[]{
  const out=[points[0]];let segment=1,passed=0;
  for(let k=1;k<count-1;k++){const target=total*k/(count-1);while(segment<points.length-1&&passed+distance(points[segment-1],points[segment])<target){passed+=distance(points[segment-1],points[segment]);segment++;}const a=points[segment-1],b=points[segment],l=distance(a,b),t=l?Math.max(0,Math.min(1,(target-passed)/l)):0;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}out.push(points.at(-1)!);return out;
 }
-function compareStroke(ink:readonly Point[],ref:readonly Point[]){
+function compareStroke(ink:readonly Point[],ref:readonly Point[],guided:boolean){
  const a=resample(ink),b=resample(ref),targetLength=lengthOf(b),inkLength=lengthOf(a),ratio=inkLength/targetLength;
  const start=distance(a[0],b[0]),end=distance(a.at(-1)!,b.at(-1)!),limit=Math.min(12,Math.max(5.5,targetLength*.22+2));
  const mean=a.reduce((n,p,i)=>n+distance(p,b[i]),0)/a.length;
  const ax=a.at(-1)![0]-a[0][0],ay=a.at(-1)![1]-a[0][1],bx=b.at(-1)![0]-b[0][0],by=b.at(-1)![1]-b[0][1];
  const directed=ax*bx+ay*by>0;
- return {ok:directed&&ratio>=.45&&ratio<=2.4&&start<=limit&&end<=limit&&mean<=Math.min(9,Math.max(5,targetLength*.17+2)),error:mean+(start+end)*.25,start,end,limit,ratio,mean};
+ const original=directed&&ratio>=.45&&ratio<=2.4&&start<=limit&&end<=limit&&mean<=Math.min(9,Math.max(5,targetLength*.17+2));
+ if(!guided)return {ok:original,start,end,limit,ratio,mean};
+ // Fingers obscure the guide. Remove a bounded translation on the 100-unit
+ // pad, without rotating the stroke or stretching a partial swipe to fit.
+ const dx=a.reduce((sum,p,i)=>sum+p[0]-b[i][0],0)/a.length;
+ const dy=a.reduce((sum,p,i)=>sum+p[1]-b[i][1],0)/a.length;
+ const residual=a.map((p,i)=>Math.hypot(p[0]-b[i][0]-dx,p[1]-b[i][1]-dy));
+ const shape=residual.reduce((sum,d)=>sum+d,0)/a.length;
+ const tolerance=Math.min(6,1.6+targetLength*.075);
+ const nearby=Math.hypot(dx,dy)<=Math.min(16,10+targetLength*.14);
+ const aligned=ax*bx+ay*by>.65*Math.hypot(ax,ay)*Math.hypot(bx,by);
+ const flexible=nearby&&aligned&&ratio>=.62&&ratio<=1.65&&shape<=tolerance&&Math.max(...residual)<=tolerance*2.6;
+ return {ok:original||flexible,start,end,limit,ratio,mean};
 }
-export function strokeCue(ink:readonly Point[],paths:readonly string[],index:number):StrokeCue|'accepted'{
- const ref=pathPoints(paths[index]),score=compareStroke(ink,ref);
- if(score.ok)return "accepted";
- if(compareStroke([...ink].reverse(),ref).ok)return "direction";
- if(paths.slice(index+1).some(p=>compareStroke(ink,pathPoints(p)).ok))return "order";
+export function strokeCue(ink:readonly Point[],paths:readonly string[],index:number,mode:'trace'|'recall'='trace'):StrokeCue|'accepted'{
+ const guided=mode==='trace',ref=pathPoints(paths[index]),score=compareStroke(ink,ref,guided);
+ if(score.ok){
+  // An unmistakable match for a different bar in e.g. 三 still counts as out of order.
+  if(guided&&score.mean>3&&paths.some((p,i)=>{
+   if(i===index)return false;
+   const other=compareStroke(ink,pathPoints(p),false);
+   return other.ok&&other.mean<3&&other.mean<score.mean*.4;
+  }))return "order";
+  return "accepted";
+ }
+ if(compareStroke([...ink].reverse(),ref,guided).ok)return "direction";
+ if(paths.slice(index+1).some(p=>compareStroke(ink,pathPoints(p),guided).ok))return "order";
  if(score.start>score.limit)return "start";
  if(score.ratio<.45||score.end>score.limit)return "length";
  return "shape";

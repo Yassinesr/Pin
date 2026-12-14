@@ -42,3 +42,22 @@ test('full canonical recall stops accepting new strokes and legacy v1 freehand r
  let legacy=R.advanceReconstruction(twice());legacy=structuredClone(legacy);legacy.reconstruct.active.protocol='stroke-step-v1';delete legacy.reconstruct.active.recallRetries;delete legacy.reconstruct.active.recallRetry;
  legacy=R.addStroke(legacy,stroke);assert.deepEqual(legacy.reconstruct.active.ink,[stroke]);validateSnapshot(legacy,r);legacy=R.advanceReconstruction(legacy);assert.deepEqual(legacy.reconstruct.active.recall,[stroke]);validateSnapshot(legacy,r);
 });
+
+test('finger offset fills the canonical stroke without loosening memory practice',()=>{
+ const g=R.guide('book'),p=pathPoints(g.paths[0]);
+ const shifted=p.map(([x,y],i)=>[x+10+Math.sin(i),y+8]);
+ const s=R.addStroke(R.advanceReconstruction(start()),shifted);
+ assert.deepEqual(s.reconstruct.active.ink,[p]);
+ assert.equal(s.reconstruct.active.cue,null);
+ validateSnapshot(s,r);
+ assert.notEqual(strokeCue(shifted,g.paths,0,'recall'),'accepted');
+ assert.equal(strokeCue([...shifted].reverse(),g.paths,0),'direction');
+});
+test('nearby short and long strokes pass while other bars, fragments and distant swipes fail',()=>{
+ const bars=['M20 20 L80 20','M20 32 L80 32'];
+ assert.equal(strokeCue([[21,30],[52,28],[79,29]],bars,0),'accepted');
+ assert.equal(strokeCue([[30,30],[40,31]],['M30 20 L40 20'],0),'accepted');
+ assert.equal(strokeCue(pathPoints(bars[1]),bars,0),'order');
+ for(const ink of [[[20,60],[80,60]],[[20,20],[30,20]],[[20,20],[45,55],[80,20]]])
+  assert.notEqual(strokeCue(ink,bars,0),'accepted');
+});

@@ -97,7 +97,7 @@ export function addStroke(s:Snapshot,stroke:readonly Point[]):Snapshot{return up
  if(a.phase==='recall'&&canonicalRecall(a)){
   const g=guide(a.guideId,a.guideVersion)!;ensure(a.ink.length<g.paths.length,'Character is complete');
   // Match exactly the next stroke, but do not expose its location, shape or order cue.
-  if(strokeCue(stroke,g.paths,a.ink.length)!=='accepted')return {...a,recallRetry:true,recallRetries:Math.min(MAX_COUNTER,(a.recallRetries??0)+1)};
+  if(strokeCue(stroke,g.paths,a.ink.length,'recall')!=='accepted')return {...a,recallRetry:true,recallRetries:Math.min(MAX_COUNTER,(a.recallRetries??0)+1)};
   return {...a,ink:[...a.ink,pathPoints(g.paths[a.ink.length])],recallRetry:false};
  }
  if(a.phase==='trace'&&stepped(a)){

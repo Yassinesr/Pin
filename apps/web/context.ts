@@ -1,3 +1,4 @@
+import {orderFeedback} from './order-feedback.js';
 import {bank,words,modes,framesById,chooseContextItem,type Mark,type Skill} from '../../packages/learning-engine/contexts.js';
 import {bands} from '../../packages/learning-engine/course.js';
 import {escapeText as esc,pronunciation} from './onboarding.js';
@@ -108,8 +109,8 @@ export function contexts(p:{level:(k:string)=>number;save:(m:Mark)=>Promise<bool
    const saved=skip?false:await p.save(mark);
    if(!d.open)return;
    step++;if(pass&&!mark.help)score++;
-   screen(prompt,'<h2>'+(skip?'Take another look':role?'Speaking self-check':pass?'That’s right':'Compare with the example')+'</h2><article>'+line(zh)+(role?line(en):'<p>'+esc(en)+'</p>')+(f?'<p>'+esc(f[1])+'</p>':'')+'</article>'+
-    (build&&!pass?'<p>Your order · '+esc(picked.map(i=>tiles[i]).join(''))+'. Other word orders may be possible.</p>':'')+
+   const review=build&&!pass&&!skip;
+   screen(prompt,(review?orderFeedback(picked.map(i=>tiles[i]),[tiles])+'<article>'+py(zh)+'<p>'+esc(en)+'</p></article>':'<h2>'+(skip?'Take another look':role?'Speaking self-check':pass?'That’s right':'Compare with the example')+'</h2><article>'+line(zh)+(role?line(en):'<p>'+esc(en)+'</p>')+(f?'<p>'+esc(f[1])+'</p>':'')+'</article>')+
     (role?'':credit(id))+(skip?'<small>Skipped · no score recorded</small>':!saved?'<small>Could not save this answer.</small>':'')+
     button('next',step===5?'See summary':'Next',true)+button('play','Hear the sentence')+(role?button('reply','Hear the reply'):'')+button('menu','Change activity'));
   }
