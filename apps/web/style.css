@@ -712,3 +712,12 @@ body { line-height:1.48; }
 .order-review .order-line .order-fix {color:var(--error);background:var(--error-bg);border-color:transparent;border-bottom:3px solid currentColor}
 .order-review .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .order-review .order-line+strong {margin-top:8px}
+
+/* Leave room above each wrapped line for the reading under the pointer. */
+#app #feedback.gap-review {background:transparent;color:var(--ink);padding:0}
+.gap-line {font-size:clamp(32px,9vw,44px);line-height:2.05;text-align:center;color:var(--ink);padding:14px 8px 0;font-weight:550;overflow-wrap:anywhere}
+.gap-line mark {color:var(--correct);background:var(--correct-bg);border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:750}
+.gap-char {display:inline-block;position:relative;cursor:help;line-height:1.3;touch-action:manipulation}
+.gap-char:is(:active,:focus)::before {content:attr(data-reading)}
+@media (hover:hover) {.gap-char:hover::before {content:attr(data-reading)}.gap-line:has(.gap-char:hover) .gap-char:focus:not(:hover)::before {content:none}}
+.gap-char::before {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:600 16px/1.5 system-ui;padding:2px 7px;border-radius:7px;pointer-events:none;white-space:nowrap;z-index:2}
