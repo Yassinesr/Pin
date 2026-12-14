@@ -1,3 +1,4 @@
+import {deviceVoice,recordingFor} from './mandarin-voice.js';
 import {diagnose} from './pronunciation.js';
 import {intent,nextReply} from './coach.js';
 import {scenes,nextScene,type Attempt,type Mode} from '../../packages/learning-engine/speaking.js';
@@ -6,6 +7,7 @@ export type Reading={id:string;text:string;meaning:string};
 type Params={plan:Mode[];readings:Reading[];log:readonly Attempt[];level?:string;pinyin:boolean;clip:(text:string)=>string|undefined;save:(mark:Attempt)=>Promise<boolean>};
 const label={read:'Read aloud',reply:'Listen and respond',scene:'Conversation'};
 export function openSpeaking(p:Params){
+ void window.PinMandarinASR?.preload?.();
  const d=document.createElement('dialog');
  d.className='speech';d.setAttribute('aria-label','Speaking practice');
  document.body.append(d);d.showModal();
@@ -46,7 +48,6 @@ export function openSpeaking(p:Params){
    button('play',played?'Listen again':'Play prompt',!read&&!played)+
    (!visible?button('show','Show transcript'):'')+
    (visible||played?button('record',url?'Record again':'Record my voice',!url)+(url?button('mine','Hear my recording')+button('assess',read?'Check my reading':'Understand my reply',true):'')+
-    '<label class="voice-import">Use a recorded audio file<input type="file" accept="audio/*" capture="user"></label>'+
     (!compared?button('compare',read?'I read it aloud':'Compare my reply',!!url):''):'')+
    (compared?'<section><b>'+(read?'Listen for tone and rhythm':turn?'One possible reply':m==='scene'?'Which is closest to your reply?':'Possible replies')+'</b>'+
     (!read?choices.map((x,i)=>m==='scene'&&!turn?button('branch'+i,phrase(x)):'<article>'+phrase(x)+'</article>').join(''):
@@ -59,18 +60,14 @@ export function openSpeaking(p:Params){
   d.querySelector<HTMLButtonElement>('[data-say="'+(recording?'stop':focus)+'"]')?.focus({preventScroll:true});
  }
  async function play(mine=false){
-  stop();const t=ticket,src=mine?url:p.clip(model());
+  stop();const t=ticket,src=mine?url:(p.clip(model())??recordingFor(model()));
   const fail=()=>{if(ticket===t){revealed=true;support=true;draw('Audio unavailable. Read the prompt or skip.')}};
   const end=()=>{if(ticket===t){if(!mine)played=true;draw()}};
   try{
    draw(mine?'Playing your recording…':'Listening…');
    if(src){audio=new Audio(src);audio.onended=end;audio.onerror=fail;await audio.play()}
    else{
-    const u=new SpeechSynthesisUtterance(model());u.lang='zh-CN';u.rate=.9;
-    const voices=speechSynthesis.getVoices();
-    const voice=voices.find(v=>/^zh[-_]CN/i.test(v.lang));
-    if(voices.length&&!voice)return fail();
-    if(voice)u.voice=voice;
+    const u=deviceVoice(model(),.97);
     u.onend=end;u.onerror=fail;speechSynthesis.speak(u);
    }
   }catch{fail()}
@@ -95,14 +92,9 @@ export function openSpeaking(p:Params){
    timer=window.setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},30000);
   }catch(e){if(t===ticket){stop();
    const name=(e as Error).name;
-   draw(!window.isSecureContext?'Open Pīn over HTTPS or attach an audio recording.':name==='NotAllowedError'?'Allow microphone access in your browser settings, or attach a recording.':name==='NotReadableError'?'Close any other app using the microphone and try again.':name==='NotFoundError'?'No microphone detected. Connect one or attach a recording.':'This browser cannot record here. Open in Chrome or Safari, or attach an audio file.');
+   draw(!window.isSecureContext?'Open Pīn over HTTPS.':name==='NotAllowedError'?'Allow microphone access in your browser settings.':name==='NotReadableError'?'Close any other app using the microphone and try again.':name==='NotFoundError'?'No microphone detected. Connect one.':'This browser cannot record here. Open in Chrome or Safari.');
   }}
  }
- d.onchange=e=>{
-  const f=(e.target as HTMLInputElement).files?.[0];if(!f)return;
-  if(f.size>8*1024*1024||!f.type.startsWith('audio/')){draw('Choose an audio file under 8 MB.');return}
-  clear();blob=f;url=URL.createObjectURL(f);draw('Audio ready. Replay or check your answer.');
- };
  async function assess(){
   if(!blob||!window.PinMandarinASR)return draw('Local speech analysis is unavailable. You can still replay your recording.');
   stop();const t=ticket;analysis=new AbortController();
@@ -115,7 +107,7 @@ export function openSpeaking(p:Params){
    if(!a.text){waiting=false;draw('No clear words detected. Move closer and try again.');return}
    heard=a.text;
    if(mode()==='read'){
-    const clip=p.clip(model());
+    const clip=p.clip(model())??recordingFor(model());
     const ref=clip?await engine.transcribe(await (await fetch(clip,{signal})).blob(),{signal,details:true,onStatus:()=>{}}).catch(()=>undefined):undefined;
     if(t!==ticket)return;
     const result=diagnose(model(),a,ref);feedback=result.note;report=result.html;

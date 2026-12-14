@@ -169,6 +169,7 @@ function mixView(){
  (!counts[5]&&sound()!=='quiet'?'<small>Listening unlocks with reviewed recordings.</small>':'');
 }
 const pairedListening=corpus&&availableAudio.some(id=>id.startsWith('pin-')&&id.endsWith('-A')&&availableAudio.includes(id.slice(0,-1)+'B'));
+import {registerVoices} from './mandarin-voice.js';
 const onboardingRecording=(text:string)=>dialogAudio[text]??approvedAudio.find(q=>q.bank==='practice'&&q.stimulus===text)?.audioPath;
 const esc=(s:string)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const uid=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
@@ -353,7 +354,14 @@ function practiceReview(run:NonNullable<Snapshot['run']>){
    ${writing&&reconstruction(s).history.length<RECONSTRUCT_MAX_HISTORY?btn('Try writing '+esc(writing.hanzi)+' · optional','write-after-review-'+writing.id):''}`;
 }
 
-function render(focus=false){const run=s.run;document.documentElement.dataset.theme=prefs(s).theme;
+registerVoices(onboardingRecording);
+let warmupQueued=false;
+function render(focus=false){
+ if(!warmupQueued&&sound()==='speak'&&window.PinMandarinASR){
+  warmupQueued=true;
+  window.setTimeout(()=>{if(sound()==='speak')void window.PinMandarinASR?.preload?.();else warmupQueued=false},350);
+ }
+ const run=s.run;document.documentElement.dataset.theme=prefs(s).theme;
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',prefs(s).theme==='dark'?'#191A20':'#F8F7F3');let body='',training=!!run&&!paused;
  if(guestProgress){
   root.innerHTML=`<main class="training account-view"><h1 tabindex="-1">Bring your practice with you</h1><p>Copy practice saved on this device into your account.</p>${btn('Import practice','account-import',true)}${btn('Skip','account-import-skip')}${btn('Sign out','account-sign-out')}<p id="cloud-status" role="status"></p></main>`;

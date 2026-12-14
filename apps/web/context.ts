@@ -1,3 +1,4 @@
+import {deviceVoice,recordingFor} from './mandarin-voice.js';
 import {gapFeedback} from './gap-feedback.js';
 import {orderFeedback} from './order-feedback.js';
 import {bank,words,modes,framesById,chooseContextItem,type Mark,type Skill} from '../../packages/learning-engine/contexts.js';
@@ -29,9 +30,9 @@ export function contexts(p:{level:(k:string)=>number;save:(m:Mark)=>Promise<bool
  const message=(v:string)=>d.querySelector('[role=status]')!.textContent=v;
  function play(id:number,text:string){
   player?.pause();window.speechSynthesis?.cancel();
-  const src=audioUrl(id);
+  const src=recordingFor(text)??audioUrl(id);
   if(src){player=new Audio(src);void player.play().catch(()=>message('Audio unavailable. Try the transcript.'))}
-  else if(window.speechSynthesis){const voice=new SpeechSynthesisUtterance(text);voice.lang='zh-CN';voice.onerror=()=>{if(d.open)message('Voice unavailable. Try the transcript.')};speechSynthesis.speak(voice)}
+  else if(window.speechSynthesis){const voice=deviceVoice(text);voice.onerror=()=>{if(d.open)message('Voice unavailable. Try the transcript.')};speechSynthesis.speak(voice)}
   else message('Use the transcript on this device.');
  }
  const allowed=modes.filter(k=>!p.quiet||!['listening','speaking'].includes(k));
@@ -79,6 +80,7 @@ export function contexts(p:{level:(k:string)=>number;save:(m:Mark)=>Promise<bool
  function turn(skill:Skill,pick?:number,frame?:number){
   stop();
   const version=epoch,role=skill==='speaking',listen=skill==='listening',build=skill==='construction',gap=skill==='grammar';
+  if(role)void window.PinMandarinASR?.preload?.();
   const id=pick??chooseContextItem(skill,p.level(skill),p.log(),p.known,Date.now(),step===0?p.focus:'');
   const band=role?Math.floor(id%10*.4):Math.floor(id/3750);
   const [zh,en]=role?bank.roles[id].slice(1):bank.pairs[id];

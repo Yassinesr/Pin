@@ -1,3 +1,4 @@
+import {deviceVoice,recordingFor} from './mandarin-voice.js';
 import {bank} from '../../packages/learning-engine/contexts.js';
 import {localTip,level,suggest,respond,stages,lengthFor,cue,type Exchange,type Talk} from '../../packages/learning-engine/dialogue.js';
 import {escapeText as esc,pronunciation} from './onboarding.js';
@@ -5,6 +6,7 @@ import {quality} from './pronunciation.js';
 type Remote=(id:number,n:number,h:Exchange[],signal:AbortSignal)=>Promise<{reply:string;tip:string;resolved:boolean}>;
 const button=(k:string,t:string,b=false)=>'<button data-turn="'+k+'" class="'+(b?'primary':'secondary')+'">'+esc(t)+'</button>';
 export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk)=>Promise<boolean>,remote?:Remote){
+ void window.PinMandarinASR?.preload?.();
  const followAudio:string[]=JSON.parse(document.getElementById('follow-index')?.textContent??'[]');
  const d=document.createElement('dialog');d.className='speech contexts';d.setAttribute('aria-label','Conversation studio');document.body.append(d);d.showModal();
  let n=level(log,base),id=suggest(log,n,Date.now()),q='',answer='',heard='',hint=0,help=0,spoken=0,online=false,tip='',resolved=false;
@@ -47,8 +49,9 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
  function play(slow=false){
   stop();const el=history.length?document.querySelector<HTMLElement>('#follow-'+followAudio.indexOf(q)):document.getElementById('snd-'+(17000+id*2));
   const fail=()=>{if(!d.open)return;if(hint<2){hint=2;help=Math.max(2,help);draw('Voice unavailable. Read the question instead.')}};
-  if(el){audio=new Audio('data:audio/mpeg;base64,'+el.textContent);audio.playbackRate=slow?.7:[.82,.88,.94,1,1.04,1.08][n];void audio.play().catch(fail)}
-  else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(q);u.lang='zh-CN';u.rate=slow?.65:.78+.06*n;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')fail()};speechSynthesis.speak(u)}
+  const src=recordingFor(q)??(el?'data:audio/mpeg;base64,'+el.textContent:undefined);
+  if(src){audio=new Audio(src);audio.playbackRate=slow?.7:[.82,.88,.94,1,1.04,1.08][n];void audio.play().catch(fail)}
+  else if(window.speechSynthesis){const u=deviceVoice(q,slow?.72:.94+.02*n);u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')fail()};speechSynthesis.speak(u)}
   else fail();
  }
  async function record(){

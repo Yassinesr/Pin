@@ -156,7 +156,9 @@
     }
   }
 
-  window.PinMandarinASR = { transcribe };
+  // Share the same in-flight promise with transcription. A failed warmup
+  // leaves getModel free to retry on demand, without opening the microphone.
+  window.PinMandarinASR = { transcribe, preload: () => getModel(() => {}).then(() => true, () => false) };
   window.addEventListener("pagehide", () => {
     modelRequest?.abort();
     model?.terminate();

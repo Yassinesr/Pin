@@ -1,7 +1,7 @@
 import {pinyin} from 'pinyin-pro';
 type Span={word:string;start:number;end:number;conf:number};
 export type Analysis={text:string;spans:Span[];samples:Float32Array};
-declare global{interface Window{PinMandarinASR?:{transcribe:(f:Blob,options:{signal:AbortSignal;onStatus:(m:string)=>void;details:true})=>Promise<Analysis>}}}
+declare global{interface Window{PinMandarinASR?:{preload?:()=>Promise<boolean>;transcribe:(f:Blob,options:{signal:AbortSignal;onStatus:(m:string)=>void;details:true})=>Promise<Analysis>}}}
 const han=(s:string)=>s.replace(/[^\u3400-\u9fff]/g,'');
 const syl=(s:string)=>pinyin(han(s),{toneType:'none',type:'array'});
 function pitch(x:Float32Array,i:number){
