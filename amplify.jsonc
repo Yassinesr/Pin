@@ -7,7 +7,7 @@
   },
   "backend": {
     "auth": {
-      "appName": "Pīn",
+      "appName": "Pin",
       "emailAndPassword": {
         "enabled": true,
         "minPasswordLength": 12,
