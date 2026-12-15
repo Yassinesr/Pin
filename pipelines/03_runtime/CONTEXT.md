@@ -10,7 +10,7 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 - `../../_factory/vision/02_decisions.md` (D09, D20-D22, D27-D29 establish UI/behavior policy)
 
 ### Read by the commands (this run)
-- `../../packages/learning-engine/*.ts` (session, journeys, intelligence, fsrs, reconstruct, content modules including practical-expansion.generated.ts from 02_content)
+- `../../packages/learning-engine/*.ts` (session, journeys, intelligence, fsrs, reconstruct, content modules including practical-expansion.generated.ts from 02_content/practical)
 - `../../packages/local-storage/*.ts` (IndexedDB, backup, versioning)
 - `../../apps/web/*.ts` (UI)
 - `../../apps/web/style.css` (Ink & Amber theme), `../../apps/web/index.html`, `../../apps/web/sw.js` (service worker)
@@ -89,7 +89,7 @@ Reviewers check against [ui-ux-specification.md](../../_factory/technical/ui-ux-
 ## Status
 
 Reported by the icm-operator skill's `status`:
-- a source file or a 02_content module changed since the last stamp → needs rebuild
+- a source file or the 02_content/practical module changed since the last stamp → needs rebuild
 - `build/apps/` exists and the dev server runs → development ready
 - `output/check.md` first line is `pass` → gate passed, may deploy (when authorized)
 - Otherwise → blocked or needs QA

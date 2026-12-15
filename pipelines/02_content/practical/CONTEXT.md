@@ -1,0 +1,52 @@
+# 02_content/practical — Practical-v2 Tasks
+
+One job: compile reviewed practical-v2 tasks into the runtime module. The only content stage that changes what the runtime serves.
+
+## Inputs
+
+### Reference (every run)
+- `../../../_factory/content/context-production.md` (context frame rules; the practical source is a refined context bank)
+- `../../../_factory/vision/02_decisions.md` (D07, D15, D33, D37 establish content policy; D36 practical journeys)
+
+### Read by the commands (this run)
+- `../../../content/practical_expansion_source.json`, `../../../content/practical_expansion_tasks.json`
+
+**Do NOT load:** Unreviewed generated content; raw corpus sentences; external word lists; corpus statistics in `build/corpus/`
+
+## Process
+
+1. **Compile practical expansion**
+   ```powershell
+   npm run content:practical
+   ```
+   Writes `build/practical-expansion/` and stops if `packages/learning-engine/practical-expansion.generated.ts` differs from the source.
+
+2. **Run context tests** (the practical compiler reuses the context compile and review code)
+   ```powershell
+   npm run test:context
+   ```
+
+3. **Write the runtime module, only after the check passes**
+   ```powershell
+   npm run content:practical -- --write-generated
+   ```
+   Refuses a changed task without a version bump. Then stamp the stage with `--keep-check`: the verdict covers what this step wrote.
+
+## Outputs
+
+- `../../../build/practical-expansion/` (drafts, review queue, report, runtime draft)
+- `../../../packages/learning-engine/practical-expansion.generated.ts` (changed only by step 3; read by [../../03_runtime/CONTEXT.md](../../03_runtime/CONTEXT.md))
+
+## Check
+
+**Gate: Content Reviewer + Native Reviewer**
+
+Reviewers work from `build/practical-expansion/review_queue.json` through [../references/review-checklist.md](../references/review-checklist.md). Its audio section does not apply: this compiler writes no audio specifications.
+
+**Pass criteria:**
+- Native reviewer signs off on semantic/pragmatic naturalness
+- Context tests pass (`npm run test:context`)
+- Review hashes recorded in `build/practical-expansion/review_queue.json`
+- Write `output/check.md` with verdict: `pass` or `fail: <reason>`
+
+**On fail:** see the checklist. Do not run step 3.
