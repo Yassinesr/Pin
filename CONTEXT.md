@@ -18,7 +18,7 @@ An adaptive Mandarin learning environment that makes the Chinese you know usable
 **Purpose:** Create original contextual learning material: situations, dialogues, assessments  
 **Gate:** Semantic review, family partitioning, audio approval (owner-managed), no unreviewed activation
 
-### 3. Learning Runtime (`runtime/` + `pipelines/03_runtime/`)
+### 3. Learning Runtime (`packages/`, `apps/`, `pipelines/03_runtime/`)
 **Input:** Compiled content releases, learner's IndexedDB evidence  
 **Output:** Adaptive practice sessions, independent assessments, delayed revisits  
 **Purpose:** Observable meaningful access to Chinese through practical journeys  
@@ -58,7 +58,7 @@ The corpus informs what language to prioritize. Content production creates revie
 1. Read `_factory/vision/` to understand product direction
 2. Check `_factory/vision/02_decisions.md` for existing policy
 3. Use `pipelines/*/CONTEXT.md` contracts for each production stage
-4. Implement in `runtime/packages/` and `runtime/apps/`
+4. Implement in `packages/` and `apps/`
 5. Test with `npm run test:all` and Python browser harnesses
 6. Verify via `runtime/CONTEXT.md` acceptance criteria
 
