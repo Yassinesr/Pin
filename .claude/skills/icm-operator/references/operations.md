@@ -7,12 +7,12 @@ Contents: What the script reads · Status · inputs.lock · Load layers · Scrip
 ## What the script reads in a contract
 
 - **A stage** is a `CONTEXT.md` with a heading that starts with Inputs and one that starts with Outputs, at any level. A sub-heading stays inside its section, so `### Reference (every run)` under `## Inputs` works. Folders starting with `.`, and `node_modules/`, `_archive/`, `_templates/`, `raw/` and any `--skip` folder, are not searched.
-- **Inputs** are list items under Inputs. Each backticked token that looks like a path (it has a `/` or a file extension) is one; globs such as `src/*.ts` are expanded. Items in the paper's own style, without backticks (`- Layer 3 (reference): ../../_config/voice.md`), are read too, taking the text after the last colon.
+- **Inputs** are list items under Inputs. Each backticked token that looks like a path (it has a `/` or a file extension) is one; globs such as `src/*.ts` are expanded. A path inside parentheses is an aside, not an input: `` `a.md` (replaces `old.md`) `` declares only `a.md`. Items in the paper's own style, without backticks (`- Layer 3 (reference): ../../_config/voice.md`), are read too, taking the text after the last colon.
 - **Kind** comes from the item's label, the text before its first path (`Reference (every run):`, `Working (this run):`, `Example:`, `Layer 3`, `Layer 4`, `Script-only:`), else from the sub-heading it sits under, else it is working. An item whose label says `optional` is never reported missing.
 - **Paths** resolve against the contract's folder first, then the workspace root.
 - **Do NOT load** lines are shown by `load` and never read.
 - **Verify:** list items under a Verify heading are inputs too, read after the working files.
-- **Outputs** are the backticked paths anywhere in the Outputs section, sub-headings included. `` `draft.md` -> `output/` `` (or the paper's bare `draft.md -> output/`) means `output/draft.md`. With none, the stage's `output/` folder.
+- **Outputs** are the backticked paths in the Outputs section's list items, table rows and sub-headings. Prose and parenthetical asides are not read, so a sentence such as "`build/` is gitignored" declares nothing. `` `draft.md` -> `output/` `` (or the paper's bare `draft.md -> output/`) means `output/draft.md`. With none, the stage's `output/` folder.
 - **The verdict** is `check.md` in the stage's `output/`, else beside the contract, else beside a declared output. First line `pass` or `fail: <why>`; anything after it is notes.
 - **Never product:** `check.md`, `inputs.lock`, `edits.md`, `.gitkeep`, and dot-files.
 

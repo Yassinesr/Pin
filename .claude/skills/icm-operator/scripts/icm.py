@@ -16,7 +16,9 @@ A stage is any CONTEXT.md with an Inputs heading and an Outputs heading. Inputs 
 section's list items (backticked, or after the item's last colon), relative to the contract, else to
 the root; globs are expanded. The item's label, else its sub-heading, says Reference (every run),
 Working (this run) or Example. Paths under a Verify heading are read too. Outputs are the backticked
-paths in the Outputs section (`a.md` -> `output/` means output/a.md); with none, the stage's output/.
+paths in the Outputs section's list items, table rows and sub-headings, never its prose (`a.md` ->
+`output/` means output/a.md); with none, the stage's output/. A path inside parentheses is an aside, not
+an input or output.
 The verdict is check.md beside the outputs: first line `pass` or `fail: <why>`. The contract itself
 counts as an input: changing the instructions makes the output stale.
 """
@@ -92,6 +94,24 @@ def looks_like_path(s):
     return "/" in s or bool(re.search(r"\.\w{1,5}$", s))
 
 
+def drop_asides(text):
+    """The text without its parenthetical asides, so `x` in "(see `x`)" is not taken for a path.
+    Parentheses inside backticks are part of the path and stay."""
+    out, depth, tick = [], 0, False
+    for ch in text:
+        if ch == "`":
+            tick = not tick
+        elif not tick and ch == "(":
+            depth += 1
+            continue
+        elif not tick and ch == ")" and depth:
+            depth -= 1
+            continue
+        if not depth:
+            out.append(ch)
+    return "".join(out)
+
+
 def read_text(p):
     """The text of a file the model could read, or None for a script-only file."""
     try:
@@ -108,8 +128,8 @@ def read_text(p):
 def digest(p):
     try:
         st = p.stat()
-        if st.st_size > HUGE:
-            return f"~{st.st_size:x}-{int(st.st_mtime):x}"[:16]
+        if st.st_size > HUGE:  # fingerprint, not content: "~" then 15 hex of sha256(size, mtime)
+            return "~" + hashlib.sha256(f"{st.st_size}:{st.st_mtime_ns}".encode()).hexdigest()[:15]
         h = hashlib.sha256()
         with p.open("rb") as fh:
             for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -211,7 +231,7 @@ class Stage:
                 if sec and lv > level:  # a sub-heading stays inside its section
                     sub = h.group(2)
                     if sec == "outputs":
-                        self._outputs(h.group(2))
+                        self._outputs(h.group(2), item=True)
                     continue
                 sec, level, sub = section_of(h.group(2)), lv, ""
                 if sec:
@@ -231,7 +251,7 @@ class Stage:
                 self.check.append(re.sub(r"\*\*|^\s*#+\s*|^\s*[-*]\s+", "", line).strip())
 
     def _input(self, text, sec, sub):
-        ticks = [t.strip() for t in TICK.findall(text)]
+        ticks = [t.strip() for t in TICK.findall(drop_asides(text))]
         if ticks:
             label, toks = text.split("`", 1)[0], [t for t in ticks if looks_like_path(t)]
         else:  # paper style: "- Layer 3 (reference): ../../_config/voice.md"
@@ -245,9 +265,15 @@ class Stage:
             paths, found = resolve(tok, self.dir, self.root)
             self.inputs.append([kind, tok, paths, found])
 
-    def _outputs(self, line):
+    def _outputs(self, line, item=False):
         m = ITEM.match(line)
-        text = (m.group(1) if m else line).strip()
+        if m:
+            text = m.group(1)
+        elif item or line.lstrip().startswith("|"):
+            text = line
+        else:  # prose: a path mentioned in a sentence is not a declared output
+            return
+        text = drop_asides(text).strip()
         bare = re.match(r"^(\S+)\s+(?:->|→|=>)\s+(\S+)$", text)
         if bare and not TICK.search(text):  # paper style: "- script_draft.md -> output/"
             names, dest = [bare.group(1)], bare.group(2)

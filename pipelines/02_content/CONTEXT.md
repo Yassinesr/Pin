@@ -5,7 +5,7 @@ One job: Compile hand-authored source JSON into reviewable drafts with review ha
 ## Inputs
 
 ### Reference (every run)
-- `../../_factory/content/starter-content-engine.md` (starter bank rules, generated files, review order)
+- `../../_factory/content/starter-content-engine.md` (starter bank rules, generated files, what reviewers inspect)
 - `../../_factory/content/context-production.md` (context frame rules)
 - `../../_factory/vision/02_decisions.md` (D07, D15, D33, D37 establish content policy)
 
@@ -24,7 +24,7 @@ All commands run from the repository root.
    ```powershell
    npm run content:build
    ```
-   Runs `scripts/compile_starter.mjs` → draft-only `build/content/`: immutable IDs (preserve across versions), explicit token/support references, family partitions (prevent assessment leakage), review queue with SHA256 per entity. Refuses approved status.
+   Runs `scripts/compile_starter.mjs` → draft-only `build/content/`: immutable IDs (preserve across versions), explicit token/support references, family partitions (prevent assessment leakage), review queue.
 
 2. **Compile context frames**
    ```powershell
@@ -60,8 +60,6 @@ Only when the owner asks, not this stage: `npm run content:corpus-informed`, `np
 - `../../build/context-fixture/`, `../../build/context-expanded/`, `../../build/context-refined/`, `../../build/practical-expansion/` (drafts, review queues, reports)
 - `../../packages/learning-engine/practical-expansion.generated.ts` (changed only by step 3 with `--write-generated`; read by [../03_runtime/CONTEXT.md](../03_runtime/CONTEXT.md))
 
-`build/` is gitignored draft output; of these outputs, only the generated module reaches the runtime.
-
 ## Check
 
 **Gate: Content Reviewer + Native Reviewer + Owner (Audio)**
@@ -94,12 +92,12 @@ Reviewers use the compiled review queues, [exercise-specification.md](../../_fac
 
 ## Status
 
-Reported by the icm-operator skill's `status`. `output/check.md` first line `pass` → gate passed, may integrate into runtime.
+`output/check.md` first line `pass` → may integrate into runtime.
 
 ## Dependencies
 
-Node >=24; TypeScript 6.0.3, esbuild 0.28.2; npm scripts `content:build`, `content:practical`, `test:content`, `test:context`.
+Node >=24; TypeScript 6.0.3, esbuild 0.28.2.
 
 ## Notes
 
-Source JSON and review-tracking TSVs live in root `content/`. No command or module reads `content/context_frames_runtime.json`.
+No command or module reads `content/context_frames_runtime.json`.

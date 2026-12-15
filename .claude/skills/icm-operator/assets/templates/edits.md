@@ -7,4 +7,3 @@ Line: `- date | run | kind | note`. Log `none` when the output passed untouched.
 Kinds: direction, structure, length, tone, fact, alignment, format, none. Add one here before using it.
 
 ## Log
-

@@ -27,7 +27,7 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
    ```powershell
    npm run build
    ```
-   Runs `scripts/build.mjs`: `scripts/course.mjs` regenerates the course modules from `resources/`, `tsc` compiles to `build/packages/` and `build/apps/`, esbuild bundles `build/apps/web/main.js`. `npm run test:core` runs this build itself.
+   Runs `scripts/build.mjs`: `scripts/course.mjs` regenerates the course modules (`packages/learning-engine/{contexts,glyphs,lexicon}.generated.ts`, gitignored) from `resources/`, `tsc` compiles to `build/packages/` and `build/apps/`, esbuild bundles `build/apps/web/main.js`. `npm run test:core` runs this build itself.
 
 2. **Development server** (for the check)
    ```powershell
