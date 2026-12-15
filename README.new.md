@@ -12,7 +12,7 @@ npm run test:all
 npm run dev
 ```
 
-Open http://localhost:8000/apps/web/?profile=v2 for current practical-v2 experience.
+Open http://localhost:8000/apps/web/ for the default course. Development builds also serve regression profiles; [pipelines/03_runtime/CONTEXT.md](pipelines/03_runtime/CONTEXT.md) lists them.
 
 ## Repository structure (ICM workspace)
 
