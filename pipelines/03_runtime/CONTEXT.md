@@ -55,8 +55,8 @@ Reviewers check against [ui-ux-specification.md](../../_factory/technical/ui-ux-
 ### Engineering checklist
 - [ ] `npm run test:all` passes (core + context + corpus JS suites)
 - [ ] TypeScript strict mode, no type errors
-- [ ] Python browser tests pass: `python tests/ui_identity.py`, `tests/ui_assessment.py`, `tests/ui_reconstruct.py`, `tests/real_origin.py`
-- [ ] Dev server starts cleanly, both profiles load: `/?profile=v2` (practical-v2) and `/` (identity)
+- [ ] Python browser tests pass: `python tests/ui_identity.py`, `tests/ui_assessment.py`, `tests/ui_reconstruct.py`, `tests/ui_practical_expansion.py` (profile routing), `tests/real_origin.py`
+- [ ] Dev server starts cleanly and every profile under Current profiles loads
 - [ ] 320px mobile + desktop responsive layout
 - [ ] Ink & Amber theme in light/dark mode
 - [ ] No console errors on fresh load or resume
@@ -79,8 +79,8 @@ Reviewers check against [ui-ux-specification.md](../../_factory/technical/ui-ux-
 
 ### Pass criteria
 - All tests pass locally
-- Two profiles work without data loss
-- IndexedDB namespaces stable (local-draft-3, local-context-v2-draft-1)
+- Every profile works without data loss
+- Each profile keeps its own IndexedDB database, named as under Current profiles
 - Service worker cache recovery works (`/__pin_dev/recover`)
 - Write `output/check.md` with verdict: `pass` or `fail: <reason>`
 
@@ -94,17 +94,16 @@ Reported by the icm-operator skill's `status`:
 - `output/check.md` first line is `pass` → gate passed, may deploy (when authorized)
 - Otherwise → blocked or needs QA
 
-## Current profiles (preserve both)
+## Current profiles (preserve all four)
 
-1. **Identity profile** (`/` bare URL)
-   - Profile: `local-draft-3`
-   - Earlier development harness
-   - Intentionally retained for regression and existing local data
+`apps/web/main.ts` reads `?profile=` only in dev builds. The three named profiles are regression fixtures; any other value, `v2` and `expanded` included, opens the default.
 
-2. **Practical-v2 profile** (`/?profile=v2`)
-   - Profile: `local-context-v2-draft-1`
-   - Current experience: 8 scenario variants, guided reply building, adaptive support
-   - Separate IndexedDB namespace (no cross-contamination)
+| URL | Release | IndexedDB database |
+|---|---|---|
+| `/` | default course, `local-adaptive-starter-draft-2`: corpus-informed practical tasks plus the adaptive starter bank | `pin-local-draft-v3` |
+| `?profile=legacy-v2` | practical-v2 context course, `local-context-v2-draft-1` | `pin-local-legacy-context-regression-1` |
+| `?profile=legacy-expanded` | practical expansion from 02_content/practical, `local-practical-expansion-draft-1` | `pin-local-legacy-expanded-regression-1` |
+| `?profile=identity` | identity harness, `local-draft-3` | `pin-local-identity-regression-draft-3` |
 
 ## Dependencies
 
