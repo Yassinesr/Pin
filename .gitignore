@@ -34,3 +34,6 @@ amplify.local.json
 packages/learning-engine/glyphs.generated.ts
 packages/learning-engine/lexicon.generated.ts
 packages/learning-engine/contexts.generated.ts
+
+# Rebuilt from reviewed audio assets at compile time
+/apps/web/voices/

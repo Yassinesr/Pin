@@ -62,7 +62,8 @@ const availableAudio=approvedAudio.map(q=>q.recordingId!);
 const standalone=document.getElementById('listening-data');
 import {startMix} from '../../packages/learning-engine/session.js';
 type Clip={key:string;clips:Record<string,string>};
-const dialogAudio:Record<string,string>=JSON.parse(document.querySelector('#dialogue-data')?.textContent??'{}');
+declare const PIN_VOICES:Record<string,string>;
+const dialogAudio:Record<string,string>=typeof PIN_VOICES!=='undefined'?PIN_VOICES:JSON.parse(document.querySelector('#dialogue-data')?.textContent??'{}');
 for(const [i,[word]] of ranks.course.slice(3000).entries()){
  const el=document.getElementById('snd-'+(15000+i));
  if(el&&!dialogAudio[word])Object.defineProperty(dialogAudio,word,{get:()=> 'data:audio/mpeg;base64,'+el.textContent});
@@ -357,9 +358,9 @@ function practiceReview(run:NonNullable<Snapshot['run']>){
 registerVoices(onboardingRecording);
 let warmupQueued=false;
 function render(focus=false){
- if(!warmupQueued&&sound()==='speak'&&window.PinMandarinASR){
+ if(!warmupQueued&&sound()!=='quiet'&&window.PinMandarinASR){
   warmupQueued=true;
-  window.setTimeout(()=>{if(sound()==='speak')void window.PinMandarinASR?.preload?.();else warmupQueued=false},350);
+  window.setTimeout(()=>{if(sound()!=='quiet')void window.PinMandarinASR?.preload?.();else warmupQueued=false},350);
  }
  const run=s.run;document.documentElement.dataset.theme=prefs(s).theme;
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',prefs(s).theme==='dark'?'#191A20':'#F8F7F3');let body='',training=!!run&&!paused;
