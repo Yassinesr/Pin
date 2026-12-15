@@ -46,9 +46,8 @@
   - `build/` — Compiled output (gitignored)
   - `content/` — Source JSON (working directory for content production)
 
-- **`_releases/`** — Versioned immutable content releases
-  - `local-draft-3/` — Identity development profile
-  - `local-context-v2-draft-1/` — Current practical-v2 experience
+- **`_releases/`** — Release catalog: `README.md` lists each release and the URL profile that serves it
+  - No release folders yet: releases are defined in `packages/learning-engine/` (`content.ts`, `*-release.ts`)
 
 - **`_tools/`** — Shared workspace scripts
   - `dev-server.py` — Development HTTP server

@@ -67,7 +67,7 @@ The corpus informs what language to prioritize. Content production creates revie
 Status lives on disk:
 - Pipeline outputs exist → stage complete
 - `check.md` beside output → pass/fail verdict
-- `_releases/_index.md` → content release catalog
+- `_releases/README.md` → content release catalog
 - IndexedDB (browser) → learner progress (inspect via devtools)
 - Git history → all decisions and migrations
 
