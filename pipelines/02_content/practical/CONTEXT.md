@@ -1,6 +1,6 @@
 # 02_content/practical — Practical-v2 Tasks
 
-One job: compile reviewed practical-v2 tasks into the runtime module. The only content stage that changes what the runtime serves.
+One job: compile reviewed practical-v2 tasks into `practical-expansion.generated.ts`. It appears only in the dev-only `?profile=legacy-expanded` regression preview. The default course takes its practical tasks from `review/corpus-informed/`, rebuilt only when the owner asks, and reads this module only to word journey prompts.
 
 ## Inputs
 
@@ -31,7 +31,10 @@ One job: compile reviewed practical-v2 tasks into the runtime module. The only c
    ```powershell
    npm run content:practical -- --write-generated
    ```
-   Refuses a changed task without a version bump. Then stamp the stage with `--keep-check`: the verdict covers what this step wrote.
+   Refuses a changed task without a version bump. Then record the new output, keeping the verdict, which covers what this step wrote:
+   ```powershell
+   python3 -I .claude/skills/icm-operator/scripts/icm.py stamp 02_content/practical --keep-check
+   ```
 
 ## Outputs
 

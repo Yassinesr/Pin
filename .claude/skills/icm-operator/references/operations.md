@@ -12,7 +12,7 @@ Contents: What the script reads · Status · inputs.lock · Load layers · Scrip
 - **Paths** resolve against the contract's folder first, then the workspace root.
 - **Do NOT load** lines are shown by `load` and never read.
 - **Verify:** list items under a Verify heading are inputs too, read after the working files.
-- **Outputs** are the backticked paths in the Outputs section's list items, table rows and sub-headings. Prose and parenthetical asides are not read, so a sentence such as "`build/` is gitignored" declares nothing. `` `draft.md` -> `output/` `` (or the paper's bare `draft.md -> output/`) means `output/draft.md`. With none, the stage's `output/` folder.
+- **Outputs** are the backticked paths in the Outputs section's list items, table rows and sub-headings. Prose and parenthetical asides are not read, so a sentence such as "`build/` is gitignored" declares nothing. `` `draft.md` -> `output/` `` (or the paper's bare `draft.md -> output/`) means `output/draft.md`. With none, the stage's `output/` folder. An output whose label says `optional` (`` - Optional: `extra.json` ``) may be absent without making the run `partial`.
 - **The verdict** is `check.md` in the stage's `output/`, else beside the contract, else beside a declared output. First line `pass` or `fail: <why>`; anything after it is notes.
 - **Never product:** `check.md`, `inputs.lock`, `edits.md`, `.gitkeep`, and dot-files.
 
@@ -23,6 +23,7 @@ When the script misreads a contract, fix the contract's shape (a path in backtic
 | RUN | Meaning |
 |---|---|
 | `not run` | no output file exists |
+| `partial` | some declared outputs exist and others do not, such as a committed module whose build folder is gone; the note names what is missing, and the next action is run |
 | `fresh` | `inputs.lock` matches every input, the contract included |
 | `stale` | an input or the contract changed since the stamp; the note names which |
 | `stale?` | no stamp, and an input's modification time is newer than the output's. Unreliable after a fresh clone, which resets times; stamp to be exact |
@@ -30,9 +31,9 @@ When the script misreads a contract, fix the contract's shape (a path in backtic
 
 CHECK is `pass`, `fail`, `none` (no `check.md`), `?` (its first line is neither), or `-` (no output to check). A stage is **done** when it is fresh or unstamped and its check passed. Stage B is **downstream** of A when B's inputs include a path A outputs; the script finds this from paths, not folder numbers, and orders stages from it.
 
-`next:` lists every stage that is not done and whose upstream stages are all done, with the action: unblock (a reference is missing, or an input that no stage makes), run, re-run, fix and re-run (the check failed), or check (the output waits for its verdict).
+`next:` lists every stage that is not done and whose upstream stages are all done, with the action: unblock (a reference is missing, or an input that no stage makes), run (when partial, it names the missing output), re-run, fix and re-run (the check failed), or check (the output waits for its verdict).
 
-Notes: `changed` (what made it stale), `edited at gate` (outputs differ from the stamp: someone edited them after the run), `missing reference`, `missing input`, `waiting on` (upstream not done, nothing run yet), `upstream not done, this output may change`, `check.md has no output beside it`.
+Notes: `changed` (what made it stale), `missing output` (why the run is partial), `edited at gate` (outputs differ from the stamp: someone edited them after the run), `missing reference`, `missing input`, `waiting on` (upstream not done, nothing run yet), `upstream not done, this output may change`, `check.md has no output beside it`.
 
 ## inputs.lock
 
