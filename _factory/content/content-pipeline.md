@@ -18,3 +18,10 @@ The initial 80 draft candidates in `content/starter_candidates.tsv` are not rank
 
 ## Expanded draft bank
 See [30](starter-content-engine.md): authored contexts, candidate senses, explicit token offsets and support references, grammar/tile variants, reserved checks, draft audio roles and deterministic review exports. Structural checks do not establish linguistic or near-duplicate approval. Approval import and release activation remain pending.
+
+## Current limitations (from handover, moved from the 02_content contract)
+
+- **Content bottleneck:** 8 practical-v2 variants insufficient for all-level adaptive experience
+- **No dynamic generation:** All content hand-authored; LLM generation is draft-only, never runtime
+- **Audio pending:** Owner generates; agent prepares specs only
+- **Corpus integration incomplete:** Utility rankings are provisional fixtures until corpus analysis passes its gate

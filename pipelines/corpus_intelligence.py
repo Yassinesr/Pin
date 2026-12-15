@@ -88,17 +88,33 @@ def parquet_rows(paths):
         for batch in pf.iter_batches(batch_size=16384, columns=["target"]):
             yield from batch.column(0).to_pylist()
 
+def manifest_rows(manifest):
+    """Row count the manifest promises, as expected_rows or rows (the field subtitle_source.py prepare writes)."""
+    found=[manifest[k] for k in ("expected_rows","rows") if manifest.get(k) is not None]
+    if not found or any(isinstance(v,bool) or not isinstance(v,int) or v<=0 for v in found):
+        raise ValueError("Missing manifest field: expected_rows or rows, a positive integer")
+    if len(set(found))>1:
+        raise ValueError("Conflicting row counts: expected_rows and rows differ")
+    return found[0]
+
+def publication_approved(manifest):
+    return manifest.get("aggregate_publication_approved") is True
+
 def gate(manifest, paths):
+    """Local-analysis gate (D39). Outputs stay in build/corpus/ (D38), so documented analysis approval is
+    required and publication approval is not; the latter is recorded in the outputs for any later
+    publication or export step to check, and this script never publishes."""
     if manifest.get("source") != "FradSer/OpenSubtitles-en-zh-cn-20m":
         raise ValueError("Unexpected source")
-    if not all(manifest.get(k) is True for k in ("analysis_approved","aggregate_publication_approved")):
-        raise ValueError("Document analysis and aggregate publication permission first")
+    if manifest.get("analysis_approved") is not True:
+        raise ValueError("Document analysis permission first")
     for k in ("revision","reviewer","review_date","permission_evidence_sha256","tokenizer_dictionary_sha256"):
         if not isinstance(manifest.get(k),str) or not manifest[k].strip():
             raise ValueError("Missing manifest field: "+k)
     for k in ("permission_evidence_sha256","tokenizer_dictionary_sha256"):
         if not re.fullmatch(r"[0-9a-f]{64}",manifest[k]):
             raise ValueError("Invalid digest: "+k)
+    manifest_rows(manifest)
     expected=manifest.get("files",{})
     if len({p.name for p in paths})!=len(paths) or set(expected)!=set(p.name for p in paths):
         raise ValueError("Exact shard inventory required")
@@ -113,6 +129,9 @@ def main():
     ap.add_argument("--out",type=Path,required=True)
     ap.add_argument("parquet",type=Path,nargs="+")
     args=ap.parse_args()
+    # Fail before hours of counting, not after; mkdir below still refuses a folder created mid-run.
+    if args.out.exists():
+        ap.error(f"--out {args.out} already exists; choose a new folder")
     manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
     paths=sorted(args.parquet)
     gate(manifest,paths)
@@ -143,8 +162,8 @@ def main():
         lengths[length]+=1
         df.update(seen)
         if records%1000000==0: print("Counted records:",records,flush=True)
-    if records!=manifest.get("expected_rows"):
-        raise ValueError("Input row count mismatch")
+    if records!=manifest_rows(manifest):
+        raise ValueError(f"Input row count mismatch: counted {records}, manifest says {manifest_rows(manifest)}")
     if not chars: raise ValueError("No Han data")
     # Second pass: compute exact row coverage without retaining any source text.
     pos={c:i+1 for i,c in enumerate(rank(chars))}
@@ -175,7 +194,8 @@ def main():
     dump("words_within_3000.json",eligible)
     dump("character_word_graph.json",{"status":"unreviewed_surface_candidates","characters":[c["character"] for c in top],
         "words":[{"word":w["word"],"characters":list(w["word"])} for w in eligible]})
-    dump("corpus_manifest.json",{"status":"measured_local_snapshot_not_release_approved","source":manifest["source"],
+    dump("corpus_manifest.json",{"status":"measured_local_snapshot_not_release_approved",
+        "publication_approved":publication_approved(manifest),"source":manifest["source"],
         "revision":manifest["revision"],"input_files":manifest["files"],"dictionary_sha256":manifest["tokenizer_dictionary_sha256"],
         "jieba":importlib.metadata.version("jieba"),"pyarrow":importlib.metadata.version("pyarrow"),"unicode":unicodedata.unidata_version,
         "records":records,"excluded_no_han":excluded,"character_minimum":report["character_minimum"],

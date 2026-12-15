@@ -18,6 +18,7 @@
 | Review technical architecture | `_factory/technical/` |
 | Access historical context | `_factory/_archive/milestones/` |
 | Execute scored improvement climb | `.claude/skills/hill-climb/` + `_factory/technical/engineering-verification.md` |
+| Run a pipeline stage, see what is stale, trace or improve its output | `.claude/skills/icm-operator/` |
 
 ## Repository structure
 

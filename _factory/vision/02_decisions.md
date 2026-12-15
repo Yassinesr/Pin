@@ -47,6 +47,7 @@ date: 2026-12-04
 | D36 | Real-life practical journeys over fixed lessons and gamification | Owner approved direction; current draft practical-v2, see 36–39 |
 | D37 | Author alternative situations, guided reply building, support without inferred mastery; avoid exhausted loops | Implemented development policy; review and native acceptance pending |
 | D38 | Full OpenSubtitles-en-zh-cn-20m aggregate run (19,628,420 rows, revision 41f084d8) accepted as input for Pīn's own in-house corpus | Owner approved 2026-12-07, confirmed 2026-12-08. Owner's basis: public dataset, no personal identifiers, used only as aggregate statistics to inform original in-house content. Aggregate outputs stay local (build/corpus/, gitignored); no subtitle text in Git, app or lessons. Publishing statistics or redistributing text is not covered. The source register's chain-of-title caveat remains on record. Execution record retained in the corpus workstream; local verification artifacts are not release assets |
+| D39 | Corpus gate: local analysis needs documented analysis approval only; publication approval stays a separate flag, recorded in the outputs for any later export step to check | Owner approved 2026-12-15 (option B); implemented and tested, not yet run on the full corpus; D38 scope unchanged. Record: pipelines/01_corpus/references/D39_ANALYSIS_GATE.md |
 
 ## Change control
 
