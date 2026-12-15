@@ -13,7 +13,7 @@ The restructure reached `main` through pull request #15 (merge `9d448ad`). The f
 3. [CONTEXT.md](CONTEXT.md): the workspace map.
 4. The contract for your task, `pipelines/<stage>/CONTEXT.md`, and only the references it lists. `icm.py load STAGE` prints the exact list with token counts; every stage fits the 8,000-token budget (01_corpus ~7,400, starter ~5,600, contexts ~6,600, practical ~7,400, 03_runtime ~7,600).
 
-Do not read the whole of `docs/` or `_factory/`. The root `ICM_*.md` and `HOW_ICM_HELPS.md` files are notes from the migration, not routing.
+Do not read the whole of `docs/` or `_factory/`. The root `ICM_RECONCILIATION.md` and `HOW_ICM_HELPS.md` are notes from the migration, not routing.
 
 ## 3. The stages
 
