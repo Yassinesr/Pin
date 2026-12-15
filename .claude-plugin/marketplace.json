@@ -1,0 +1,17 @@
+{
+  "name": "icm-tools",
+  "description": "Interpretable Context Methodology (ICM) skills for Claude Code, maintained in the Pīn workspace.",
+  "owner": {
+    "name": "Yassinesr"
+  },
+  "plugins": [
+    {
+      "name": "icm",
+      "source": "./.claude/skills",
+      "description": "Build and run ICM workspaces, where folder structure is the agent architecture. icm-architect designs or restructures a workspace; icm-operator runs a stage on only its declared context, reports what is stale, traces wrong output to its source and turns recurring edits into contract fixes.",
+      "license": "MIT",
+      "keywords": ["icm", "interpretable-context-methodology", "workspace", "pipeline", "agents"],
+      "skills": ["./icm-architect", "./icm-operator"]
+    }
+  ]
+}

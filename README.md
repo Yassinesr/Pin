@@ -68,3 +68,13 @@ python _tools/links.py    # Validate cross-references
 ```
 
 Existing acceptance records apply only to their tested commits. New changes must pass local strict build, full tests and browser QA. No fabricated lockfile, permissions, or educational efficacy claims.
+
+## ICM skills as a Claude Code plugin
+
+This repository is also a plugin marketplace, `icm-tools` (`.claude-plugin/marketplace.json`). Its `icm` plugin carries the two ICM skills from `.claude/skills/` to any project: `icm-architect` (MIT, Jake Van Clief) designs or restructures a workspace, and `icm-operator` runs one. Install it in Claude Code 2.1.275 or later:
+
+```text
+/plugin install icm --marketplace Yassinesr/Pin
+```
+
+On older versions, run `/plugin marketplace add Yassinesr/Pin`, then `/plugin install icm@icm-tools`. Installed skills are named `icm:icm-architect` and `icm:icm-operator`; `/plugin marketplace update icm-tools` fetches later changes. Inside this repository the same skills already load as project skills, so there is no need to install the plugin here.
