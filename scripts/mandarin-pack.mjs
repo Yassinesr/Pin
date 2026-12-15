@@ -28,10 +28,10 @@ if(process.argv[2]==='--approve'){
   if(sha(data)!==sha256||data.length<750)throw Error('Invalid approved file');
   pending.push({text,data,sha256});
  }
- mkdirSync('apps/web/voices',{recursive:true});
+ mkdirSync('resources/reviewed-audio',{recursive:true});
  for(const {text,data,sha256} of pending){
   index[text]='voices/'+sha256+'.mp3';
-  writeFileSync('apps/web/'+index[text],data);
+  writeFileSync('resources/reviewed-audio/'+sha256+'.mp3',data);
   queue.delete(text);
  }
  writeFileSync(file+'.tmp',JSON.stringify(index,null,1));

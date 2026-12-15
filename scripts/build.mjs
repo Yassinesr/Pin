@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {resolve,sep} from 'node:path';
 import {build} from 'esbuild';
-import {cpSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {readdirSync,cpSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url));
 if(Number(process.versions.node.split('.')[0])<24)throw Error('Pīn FSRS candidate requires Node.js 24 or newer.');
@@ -27,6 +27,27 @@ const coach=process.env.PIN_COACH_URL;
 if(coach&&(!url||!/^https:\/\/[a-z0-9-]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/coach$/.test(coach)))throw Error('Invalid coach endpoint');
 // Only ship reviewed prompts. Verify the text-to-file index before bundling.
 const voices=JSON.parse(readFileSync(resolve(root,'apps/web/reviewed-voices.json'),'utf8'));
+// Packs contain a sequence of uint32 big-endian lengths and MP3 bytes.
+// Derive filenames from bytes and emit only recordings in the reviewed index.
+const approvedPaths=new Set(Object.values(voices));
+const packDir=resolve(root,'resources/reviewed-audio');
+mkdirSync(resolve(root,'apps/web/voices'),{recursive:true});
+function emitVoice(bytes){
+ const path='voices/'+createHash('sha256').update(bytes).digest('hex')+'.mp3';
+ if(approvedPaths.has(path))writeFileSync(resolve(root,'apps/web',path),bytes);
+}
+for(const name of readdirSync(packDir)){
+ const data=readFileSync(resolve(packDir,name));
+ if(name.endsWith('.mp3'))emitVoice(data);
+ if(!name.endsWith('.bin'))continue;
+ for(let pos=0;pos<data.length;){
+  const length=data.readUInt32BE(pos);
+  pos+=4;
+  if(length<750||pos+length>data.length)throw Error('Invalid voice pack '+name);
+  emitVoice(data.subarray(pos,pos+length));
+  pos+=length;
+ }
+}
 const prompts=new Set();
 for(const [text,path] of Object.entries(voices)){
  if(!text.trim()||!/^voices\/[a-f0-9]{64}\.mp3$/.test(path))throw Error('Invalid reviewed prompt');
