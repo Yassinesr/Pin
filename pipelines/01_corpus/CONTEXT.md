@@ -28,7 +28,7 @@ All commands run from the repository root.
    - permission_evidence_sha256 and tokenizer_dictionary_sha256 (64 hex characters each)
    - review_date, reviewer, analysis_approved: true, aggregate_publication_approved: true
 
-   Never create, edit or set a flag in this manifest. The script refuses to run unless `aggregate_publication_approved` is true, while D38 approves local aggregate analysis but not publication: if the owner has not set that flag, stop and raise the mismatch with the owner.
+   Never create, edit or set a flag in this manifest. The script refuses to run unless `aggregate_publication_approved` is true, while D38 approves local aggregate analysis but not publication: if the owner has not set that flag, stop and raise the mismatch with the owner. Proposed fix, not approved: D39 (`references/D39_ANALYSIS_GATE.md`).
 
 2. **Check the tooling:** `python -m unittest discover -s tests -p test_corpus_intelligence.py`
 
