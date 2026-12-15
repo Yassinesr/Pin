@@ -8,6 +8,7 @@
 
 | Task | Start here |
 |---|---|
+| Pick up current state, hard rules and known pitfalls (dated snapshot) | `HANDOVER.md` |
 | Understand product vision and criterion | `_factory/vision/` |
 | Find a decision or policy | `_factory/vision/02_decisions.md` |
 | Implement learning features | `_factory/learning/` + `runtime/CONTEXT.md` |
