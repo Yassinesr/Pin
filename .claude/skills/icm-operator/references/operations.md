@@ -30,7 +30,7 @@ When the script misreads a contract, fix the contract's shape (a path in backtic
 
 CHECK is `pass`, `fail`, `none` (no `check.md`), `?` (its first line is neither), or `-` (no output to check). A stage is **done** when it is fresh or unstamped and its check passed. Stage B is **downstream** of A when B's inputs include a path A outputs; the script finds this from paths, not folder numbers, and orders stages from it.
 
-`next:` lists every stage that is not done and whose upstream stages are all done, with the action: unblock (a reference is missing), run, re-run, fix and re-run (the check failed), or check (the output waits for its verdict).
+`next:` lists every stage that is not done and whose upstream stages are all done, with the action: unblock (a reference is missing, or an input that no stage makes), run, re-run, fix and re-run (the check failed), or check (the output waits for its verdict).
 
 Notes: `changed` (what made it stale), `edited at gate` (outputs differ from the stamp: someone edited them after the run), `missing reference`, `missing input`, `waiting on` (upstream not done, nothing run yet), `upstream not done, this output may change`, `check.md has no output beside it`.
 

@@ -4,56 +4,53 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 
 ## Inputs
 
-### Working (this run)
-- `../../packages/learning-engine/*.ts` (session, journeys, intelligence, fsrs, reconstruct)
-- `../../packages/local-storage/*.ts` (IndexedDB, backup, versioning)
-- `../../apps/web/*.ts` (UI, service worker)
-- `../../apps/web/style.css` (Ink & Amber theme)
-- Content releases loaded from compiled JSON
-
 ### Reference (every run)
-- `references/ui-spec.md` (from docs/12_UI_UX_SPECIFICATION.md)
-- `references/ui-decisions.md` (from docs/20_UI_DECISION_ADDENDUM.md)
-- `references/runtime-spec.md` (from docs/36_UNIFIED_RUNTIME.md)
-- `references/practical-experience.md` (from docs/39_PRACTICAL_EXPERIENCE.md)
+- `../../_factory/technical/unified-runtime.md` (runtime specification)
+- `../../_factory/technical/technical-architecture.md`
 - `../../_factory/vision/02_decisions.md` (D09, D20-D22, D27-D29 establish UI/behavior policy)
-- `../../_factory/technical/architecture.md`
 
-**Do NOT load:** Test files during production build; unreviewed content; external UI frameworks not in package.json
+### Read by the commands (this run)
+- `../../packages/learning-engine/*.ts` (session, journeys, intelligence, fsrs, reconstruct, content modules including practical-expansion.generated.ts from 02_content)
+- `../../packages/local-storage/*.ts` (IndexedDB, backup, versioning)
+- `../../apps/web/*.ts` (UI)
+- `../../apps/web/style.css` (Ink & Amber theme), `../../apps/web/index.html`, `../../apps/web/sw.js` (service worker)
+- `../../resources/` (course data and reviewed audio the build reads)
+- `../../tsconfig.json`, `../../scripts/build.mjs`
+
+**Do NOT load:** Test files during production build; unreviewed content; external UI frameworks not in package.json; the UI specifications (reviewers use them at the check)
 
 ## Process
 
 **All commands run from repository root:**
 
-1. **Development build** (for local testing)
-   ```powershell
-   npm run dev
-   ```
-   Runs `scripts/build.mjs` with watch mode → compiles to `build/`, starts dev server at http://localhost:8000
-
-2. **Production build** (when authorized)
+1. **Local build**
    ```powershell
    npm run build
    ```
-   Compiles with minification, generates hashes, outputs to `build/`
+   Runs `scripts/build.mjs`: `scripts/course.mjs` regenerates the course modules from `resources/`, `tsc` compiles to `build/packages/` and `build/apps/`, esbuild bundles `build/apps/web/main.js`. `npm run test:core` runs this build itself.
+
+2. **Development server** (for the check)
+   ```powershell
+   npm run dev
+   ```
+   Runs `scripts/dev.mjs`: rebuilds on source edits, serves http://localhost:8000
+
+3. **Hosted build** (only when the owner authorizes a deployment)
+   ```powershell
+   npm run build:amplify
+   ```
+   Needs `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`; packages released assets, `release.json` and the service worker into `build/amplify-site/`
 
 ## Outputs
 
-### Development (to `build/`, gitignored at root)
-- Compiled TypeScript → JavaScript ES modules
-- Bundled CSS
-- Service worker
-- Development reload hooks
-
-### Production (to `build/`, when authorized)
-- Minified bundles with content hashes
-- Static assets ready for hosting
-- Service worker with precache manifest
-- Build manifest (for rollback/versioning)
+- `../../build/packages/`, `../../build/apps/` (compiled ES modules, the `main.js` bundle and listening page; gitignored at root)
+- `../../build/amplify-site/` (hosted build, only when authorized)
 
 ## Check
 
 **Gate: Engineering QA + Accessibility + Owner**
+
+Reviewers check against [ui-ux-specification.md](../../_factory/technical/ui-ux-specification.md), [ui-decision-addendum.md](../../_factory/technical/ui-decision-addendum.md) and [practical-experience.md](../../_factory/learning/practical-experience.md).
 
 ### Engineering checklist
 - [ ] `npm run test:all` passes (core + context + corpus JS suites)
@@ -64,7 +61,7 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 - [ ] Ink & Amber theme in light/dark mode
 - [ ] No console errors on fresh load or resume
 
-### Behavioral checklist (from docs/27_BEHAVIORAL_ASSESSMENT.md)
+### Behavioral checklist (from [behavioral-assessment.md](../../_factory/learning/behavioral-assessment.md))
 - [ ] Explicit confirmation for all scored responses
 - [ ] Neutral "not sure" distinct from wrong
 - [ ] 24-item session cap enforced
@@ -91,8 +88,9 @@ One job: Compile TypeScript/esbuild → bundled web application ready for local 
 
 ## Status
 
-- Source `.ts` files modified → needs rebuild
-- `build/` exists and dev server runs → development ready
+Reported by the icm-operator skill's `status`:
+- a source file or a 02_content module changed since the last stamp → needs rebuild
+- `build/apps/` exists and the dev server runs → development ready
 - `output/check.md` first line is `pass` → gate passed, may deploy (when authorized)
 - Otherwise → blocked or needs QA
 

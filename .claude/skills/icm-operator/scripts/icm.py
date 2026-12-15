@@ -156,7 +156,7 @@ def resolve(token, base, root):
                 hits = sorted(x.resolve() for x in d.glob(pattern) if x.name not in STATUS)
                 if hits:
                     return hits, True
-        return [(base / prefix).resolve()], False
+        return [(base / token).resolve()], False  # unmatched: stays a pattern, never its whole folder
     for b in (base, root):
         p = (b / token).resolve()
         if p.exists():
@@ -219,7 +219,7 @@ class Stage:
                 continue
             if sec in ("inputs", "verify"):
                 if NOLOAD.search(line):
-                    text = re.sub(r"[*_]", "", line).strip().lstrip("-+ ")
+                    text = re.sub(r"\*\*", "", line).strip().lstrip("-+* ")
                     self.exclude.append(NOLOAD.split(text, 1)[-1].lstrip(" :").strip() or text)
                     continue
                 m = ITEM.match(line)
@@ -422,9 +422,9 @@ def assess(s):
     check, why = s.verdict()
     notes = []
     a = {"outs": outs, "check": check, "why": why, "changed": [], "edited": []}
-    a["missing_ref"] = [tok for k, tok, _, found in s.inputs
+    a["missing_ref"] = [rel(paths[0], s.root) for k, tok, paths, found in s.inputs
                         if k == "reference" and not found and tok not in s.optional]
-    a["missing_in"] = [tok for k, tok, _, found in s.inputs
+    a["missing_in"] = [rel(paths[0], s.root) for k, tok, paths, found in s.inputs
                        if k in ("working", "verify", "example", "script") and not found and tok not in s.optional]
     lock = read_lock(s)
     if not outs:
@@ -462,7 +462,7 @@ def next_action(s, a):
     if a["missing_ref"]:
         return f"unblock {s.name}: missing reference {brief(a['missing_ref'])}"
     if a["run"] == "not run":
-        return f"run {s.name}" + (f" (missing input: {brief(a['missing_in'])})" if a["missing_in"] else "")
+        return f"unblock {s.name}: missing input {brief(a['missing_in'])}" if a["missing_in"] else f"run {s.name}"
     if a["run"] == "stale":
         return f"re-run {s.name}: changed {brief(a['changed'])}"
     if a["run"] == "stale?":
@@ -558,6 +558,11 @@ def cmd_load(root, stages, args):
                 add(layer_of[kind], paths[0], tok, False)
                 if kind == "reference" and tok not in s.optional:
                     missing_ref.append(tok)
+                continue
+            if kind == "script" and len(paths) > 1:  # one row per glob: the commands read it, the model does not
+                shown = rel(Path(os.path.normpath(s.dir / tok)), root)
+                n = len(files_under(paths))
+                rows.append((layer_of[kind], shown, f"not loaded: the commands read it ({n} files)"))
                 continue
             for p in paths:
                 add(layer_of[kind], p)
