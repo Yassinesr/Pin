@@ -10,8 +10,8 @@ voice = 'KQ73B5Zp6YgccOfmwmjA'
 model = 'eleven_multilingual_v2'
 client = None
 used = 0
-from mandarin_batch import normalize
-paid = {line for receipt in (root/'paid').glob('*.json')
+from mandarin_batch import normalize, paid_readings
+paid = paid_readings() | {line for receipt in (root/'paid').glob('*.json')
         for line in json.loads(receipt.read_text(encoding='utf8'))['lines']}
 for row in rows:
     key = hashlib.sha256(row['spoken'].encode()).hexdigest()

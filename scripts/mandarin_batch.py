@@ -5,9 +5,13 @@ D=Path('private-audio/elevenlabs')
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def normalize(s):
     return s.strip().translate(str.maketrans('?!,','？！，'))
+def paid_readings():
+    ledger=Path(__file__).resolve().parents[1]/'resources/course/paid-readings.json'
+    return set(json.loads(ledger.read_text(encoding='utf8')))
+
 def plan(rows,size,limit):
     if size<1 or limit<0: raise ValueError('Invalid batch size or limit')
-    reserved=set()
+    reserved=paid_readings()
     for receipt in (D/'paid').glob('*.json'):
         reserved.update(json.loads(receipt.read_text(encoding='utf8'))['lines'])
     groups={}
