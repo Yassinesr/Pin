@@ -62,6 +62,14 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(manifest_rows({"expected_rows":5,"rows":5}),5)
         for bad in ({},{"rows":0},{"rows":-1},{"rows":"5"},{"rows":True},{"expected_rows":5,"rows":6},{"expected_rows":1,"rows":True}):
             with self.subTest(manifest=bad), self.assertRaises(ValueError): manifest_rows(bad)
+    def test_existing_out_folder_refused_before_reading_inputs(self):
+        # The manifest and shard do not exist: the run must stop on --out before it opens either.
+        with tempfile.TemporaryDirectory() as d:
+            cmd=[sys.executable,"pipelines/corpus_intelligence.py","--manifest",str(Path(d,"absent.json")),
+                 "--dictionary",str(Path(d,"absent.txt")),"--out",d,str(Path(d,"absent.parquet"))]
+            run=subprocess.run(cmd,cwd=Path(__file__).resolve().parents[1],capture_output=True,text=True)
+            self.assertEqual(run.returncode,2,run.stderr)
+            self.assertIn("already exists",run.stderr)
     @unittest.skipUnless(importlib.util.find_spec("pyarrow") and importlib.util.find_spec("jieba"),
                          "needs requirements-corpus.txt")
     def test_local_run_records_publication_not_approved(self):

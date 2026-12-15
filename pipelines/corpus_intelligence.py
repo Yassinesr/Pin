@@ -129,6 +129,9 @@ def main():
     ap.add_argument("--out",type=Path,required=True)
     ap.add_argument("parquet",type=Path,nargs="+")
     args=ap.parse_args()
+    # Fail before hours of counting, not after; mkdir below still refuses a folder created mid-run.
+    if args.out.exists():
+        ap.error(f"--out {args.out} already exists; choose a new folder")
     manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
     paths=sorted(args.parquet)
     gate(manifest,paths)

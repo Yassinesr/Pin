@@ -32,7 +32,7 @@ All commands run from the repository root.
 
 2. **Check the tooling:** `python -m unittest discover -s tests -p test_corpus_intelligence.py` (the end-to-end test skips unless `requirements-corpus.txt` is installed; install it before step 3 anyway)
 
-3. **Run aggregate-only analysis** into a new folder; the script refuses to overwrite one:
+3. **Run aggregate-only analysis** into a new folder; the script refuses an existing one before it reads anything:
    ```powershell
    python pipelines/corpus_intelligence.py --manifest pipelines/01_corpus/input/manifest.json --dictionary pipelines/01_corpus/input/dict.txt --out build/corpus/full-analysis-YYYYMMDD raw-corpora/OpenSubtitles-en-zh-cn-20m-v1.parquet
    ```
