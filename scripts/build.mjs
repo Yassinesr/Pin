@@ -25,7 +25,17 @@ if(url){
 }
 const coach=process.env.PIN_COACH_URL;
 if(coach&&(!url||!/^https:\/\/[a-z0-9-]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/coach$/.test(coach)))throw Error('Invalid coach endpoint');
-const bundle=await build({absWorkingDir:root,entryPoints:['apps/web/main.ts'],define:{PIN_AMPLIFY:JSON.stringify(url?{url,key,coach}:null)},outfile:'build/apps/web/main.js',bundle:true,platform:'browser',format:'esm',target:'es2022',metafile:true,legalComments:'inline'});
+// Only ship reviewed prompts. Verify the text-to-file index before bundling.
+const voices=JSON.parse(readFileSync(resolve(root,'apps/web/reviewed-voices.json'),'utf8'));
+const prompts=new Set();
+for(const [text,path] of Object.entries(voices)){
+ if(!text.trim()||!/^voices\/[a-f0-9]{64}\.mp3$/.test(path))throw Error('Invalid reviewed prompt');
+ const file=resolve(root,'apps/web',path);
+ if(path!=='voices/'+createHash('sha256').update(readFileSync(file)).digest('hex')+'.mp3')throw Error('Changed recording for '+text);
+ prompts.add(file);
+}
+const voiceDir=resolve(root,'apps/web/voices')+sep;
+const bundle=await build({absWorkingDir:root,entryPoints:['apps/web/main.ts'],define:{PIN_VOICES:JSON.stringify(voices),PIN_AMPLIFY:JSON.stringify(url?{url,key,coach}:null)},outfile:'build/apps/web/main.js',bundle:true,platform:'browser',format:'esm',target:'es2022',metafile:true,legalComments:'inline'});
 for(const output of Object.values(bundle.metafile.outputs))if(output.imports.length)throw Error('Browser bundle must not have external imports');
 console.log('Pīn TypeScript + local FSRS browser bundle ready.');
 
@@ -41,7 +51,7 @@ if(hosted){
  const dist=resolve(root,'build/amplify-site');
  rmSync(dist,{recursive:true,force:true});
  mkdirSync(dist,{recursive:true});
- cpSync(resolve(root,'apps/web'),resolve(dist,'apps/web'),{recursive:true,filter:file=>!file.endsWith('.ts')&&(!file.startsWith(audioDir)||released.has(file))});
+ cpSync(resolve(root,'apps/web'),resolve(dist,'apps/web'),{recursive:true,filter:file=>(!file.startsWith(voiceDir)||prompts.has(file))&&!file.endsWith('reviewed-voices.json')&&!file.endsWith('.ts')&&(!file.startsWith(audioDir)||released.has(file))});
  mkdirSync(resolve(dist,'build/apps/web'),{recursive:true});
  cpSync(resolve(root,'build/apps/web/main.js'),resolve(dist,'build/apps/web/main.js'));
  if(practice)cpSync(audioPage,resolve(dist,'build/apps/web/listening.html'));
