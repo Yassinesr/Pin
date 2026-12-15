@@ -23,14 +23,14 @@ All commands run from the repository root.
 1. **Verify source integrity** (GATE: must pass before analysis). Stop unless the owner has placed `input/manifest.json` with:
    - source: "FradSer/OpenSubtitles-en-zh-cn-20m"
    - revision: "41f084d8b7e481d376ecfede6b4ab815272e62ac"
-   - expected_rows: 19628420
+   - expected_rows (or rows): 19628420
    - files: exact SHA256 per Parquet file name
    - permission_evidence_sha256 and tokenizer_dictionary_sha256 (64 hex characters each)
-   - review_date, reviewer, analysis_approved: true, aggregate_publication_approved: true
+   - review_date, reviewer, analysis_approved: true
 
-   Never create, edit or set a flag in this manifest. The script refuses to run unless `aggregate_publication_approved` is true, while D38 approves local aggregate analysis but not publication: if the owner has not set that flag, stop and raise the mismatch with the owner. Proposed fix, not approved: D39 (`references/D39_ANALYSIS_GATE.md`).
+   Never create, edit or set a flag in this manifest. Under D39 the run needs analysis approval only. `aggregate_publication_approved` is optional; the script copies it into `corpus_manifest.json` as `publication_approved` and never publishes.
 
-2. **Check the tooling:** `python -m unittest discover -s tests -p test_corpus_intelligence.py`
+2. **Check the tooling:** `python -m unittest discover -s tests -p test_corpus_intelligence.py` (the end-to-end test skips unless `requirements-corpus.txt` is installed; install it before step 3 anyway)
 
 3. **Run aggregate-only analysis** into a new folder; the script refuses to overwrite one:
    ```powershell
@@ -52,6 +52,7 @@ One folder per run, gitignored: under D38 aggregate outputs stay local in `build
 3. Native reviewer samples 50 random entries from each rank band (1-1000, 1001-3000): Are these actually useful recurring Chinese?
 4. Check traditional/simplified policy: Is NFC normalization applied consistently?
 5. Verify no raw subtitle sentences leaked into output (only aggregate statistics)
+6. `corpus_manifest.json` shows `publication_approved: false` unless the owner approved publication; nothing leaves `build/corpus/` either way (D38)
 
 **Pass criteria:** 
 - Counts/denominators documented
