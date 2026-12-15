@@ -29,7 +29,7 @@ npm run test:all
 npm run dev
 ```
 
-Open http://localhost:8000/apps/web/?profile=v2 for the current practical-v2 experience (eight draft scenario variants, guided reply building, adaptive support and delayed variant revisits). http://localhost:8000/apps/web/ retains the earlier identity development profile for regression and existing local data. Same host and port retain the corresponding IndexedDB profile; the two profiles remain separate and backups are release-specific. No automatic migration or deletion. If a stale service worker controls the origin, use http://localhost:8000/__pin_dev/recover to retire Pīn caches only. Do not clear IndexedDB. No public release or automatic cloud deployment.
+Open http://localhost:8000/apps/web/ for the default course: the practical-v2 experience (eight draft scenario variants, guided reply building, adaptive support and delayed variant revisits) with corpus-informed practical tasks, the adaptive starter bank and corpus-ranked vocabulary. Development builds keep three regression profiles: `?profile=legacy-v2` (the practical-v2 course before those additions), `?profile=legacy-expanded` (the expanded practical tasks) and `?profile=identity` (the earlier identity development profile). Any other `?profile=` value, `v2` included, opens the default. Same host and port retain the corresponding IndexedDB profile; each profile has its own database and backups are release-specific. No automatic migration or deletion. If a stale service worker controls the origin, use http://localhost:8000/__pin_dev/recover to retire Pīn caches only. Do not clear IndexedDB. No public release or automatic cloud deployment.
 
 ## Integrated Systems
 

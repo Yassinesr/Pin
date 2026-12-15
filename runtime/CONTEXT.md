@@ -17,9 +17,7 @@ npm install                    # Install pinned dependencies
 npm run dev                    # Start dev server at localhost:8000
 ```
 
-Access:
-- **Practical-v2** (current): http://localhost:8000/apps/web/?profile=v2
-- **Identity** (legacy): http://localhost:8000/apps/web/
+Access: http://localhost:8000/apps/web/ opens the default course. Dev builds also serve three regression profiles; see Profiles below.
 
 ### Testing
 ```powershell
@@ -28,6 +26,7 @@ npm run test:core             # Learning engine unit tests
 python tests/ui_identity.py   # Browser: identity behavior
 python tests/ui_assessment.py # Browser: assessment gates
 python tests/ui_reconstruct.py # Browser: stroke tracing
+python tests/ui_practical_expansion.py # Browser: profile routing
 python tests/real_origin.py   # Browser: full integration
 ```
 
@@ -59,12 +58,9 @@ Core modules (see [../_factory/learning/](../_factory/learning/) for design docs
 - `*.test.mjs` — Core/identity/assessment/policy unit tests
 - `*.py` — Browser integration tests (Playwright)
 
-## Profiles (preserve both)
+## Profiles (preserve all four)
 
-| Profile | URL | IndexedDB namespace | Purpose |
-|---|---|---|---|
-| **local-context-v2-draft-1** | `/?profile=v2` | `local-context-v2-draft-1` | Current practical-v2 experience |
-| **local-draft-3** | `/` (bare) | `local-draft-3` | Earlier identity harness, regression tests |
+`/` opens the default course. Dev builds also read `?profile=legacy-v2`, `legacy-expanded` and `identity`, the regression fixtures; any other value, `v2` included, opens the default. Each profile has its own IndexedDB database. The table of releases and database names is under Current profiles in [../pipelines/03_runtime/CONTEXT.md](../pipelines/03_runtime/CONTEXT.md).
 
 No automatic migration. Same host:port required for IndexedDB identity.
 
@@ -121,7 +117,7 @@ Removes only Pīn cache assets, leaves IndexedDB intact.
 Check status by:
 - `npm run test:all` passes → core logic verified
 - `npm run dev` starts without errors → environment ready
-- Both profiles load in browser → UI functional
+- Every profile loads in browser → UI functional
 - Python tests pass → integration validated
 
 This is **local development only**. Production deployment requires owner authorization (see [../_factory/vision/02_decisions.md](../_factory/vision/02_decisions.md) D11, D14).
