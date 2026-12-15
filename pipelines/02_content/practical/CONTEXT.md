@@ -6,6 +6,7 @@ One job: compile reviewed practical-v2 tasks into the runtime module. The only c
 
 ### Reference (every run)
 - `../../../_factory/content/context-production.md` (context frame rules; the practical source is a refined context bank)
+- `../../../_factory/learning/practical-experience.md` (practical-v2 task policy: two authored variants per capability, encounter, optional support, closing action)
 - `../../../_factory/vision/02_decisions.md` (D07, D15, D33, D37 establish content policy; D36 practical journeys)
 
 ### Read by the commands (this run)
