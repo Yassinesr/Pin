@@ -2,6 +2,8 @@
 import json, os, pathlib, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 P=pathlib.Path(__file__).resolve().parents[1]
+shots=P/'test-results'/'milestone3'
+shots.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory() as td:
     subprocess.run(['tsc','-p',str(P/'tsconfig.json'),'--module','commonjs','--moduleResolution','node','--outDir',td],check=True,cwd=P)
     modules={str(p.relative_to(td)).replace('\\','/'):p.read_text() for p in pathlib.Path(td).rglob('*.js')}
@@ -23,14 +25,14 @@ with tempfile.TemporaryDirectory() as td:
                 def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 pg.locator('[data-action=start]').wait_for();overflow()
                 if theme=='dark':click('go-settings');click('theme');wait("document.documentElement.dataset.theme==='dark'");click('go-today')
-                if width==390:pg.screenshot(path=str(P/f'{theme}_today.png'))
+                if width==390:pg.screenshot(path=str(shots/f'{theme}_today.png'))
                 click('start');pg.locator('input[name=answer]').first.wait_for();overflow()
                 for i in range(4):
                     pg.locator('label').last.click();wait("!document.querySelector('[data-action=confirm]').disabled");assert len(snap()['run']['events'])==i;click('confirm');wait(f'window.__snapshot.run.events.length==={i+1}');assert snap()['run']['events'][-1]['outcome']=='not_sure';assert pg.locator('#feedback').count()==0
                 pg.locator('[data-action=next]').wait_for();click('next');pg.locator('input[name=answer]').first.wait_for();overflow()
                 pg.locator('input[name=answer]').first.focus();pg.keyboard.press('ArrowDown');wait("!document.querySelector('[data-action=confirm]').disabled");assert pg.evaluate('document.activeElement.name')=='answer'
                 pg.locator('label').last.click();wait("window.__snapshot.run.draft==='not_sure' && !document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('#feedback').wait_for();assert "Here's the answer" in pg.locator('#feedback').inner_text();assert pg.locator('#feedback').get_attribute('class')=='neutral';assert pg.locator('label.good').count()==1;assert pg.locator('label.bad').count()==0;assert pg.locator('label.neutral').evaluate('(el)=>getComputedStyle(el).backgroundColor')==('rgb(36, 37, 44)' if theme=='dark' else 'rgb(255, 255, 255)');assert pg.evaluate("document.activeElement.id==='feedback'");overflow()
-                if width==390:pg.screenshot(path=str(P/f'{theme}_feedback.png'))
+                if width==390:pg.screenshot(path=str(shots/f'{theme}_feedback.png'))
                 click('finish');pg.locator('[data-action=weekly-skip]').wait_for();click('weekly-skip');pg.locator('[data-action=close]').wait_for();click('close');pg.locator('[data-action=start]').wait_for();assert len(snap()['completedPracticeDates'])==1;assert snap()['preferences']['asked'];click('go-proof');assert 'Not sure' in pg.locator('main').inner_text();overflow();assert not errors,errors
                 results.append({'width':width,'theme':theme,'passed':True,'storage':'test-memory adapter','errors':errors,'audio':'not exercised','offline':'not exercised'});pg.close()
         b.close()

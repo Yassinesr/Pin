@@ -68,14 +68,3 @@ python _tools/links.py    # Validate cross-references
 ```
 
 Existing acceptance records apply only to their tested commits. New changes must pass local strict build, full tests and browser QA. No fabricated lockfile, permissions, or educational efficacy claims.
-
-## Workspace Status
-
-✅ ICM structure operational — agents navigate via folder contracts  
-✅ Three pipeline contracts with explicit gates  
-✅ Vision layer always loads first  
-✅ Documentation migrated to appropriate layers  
-⏭️ Corpus analysis pending source verification  
-⏭️ Audio integration pending owner-generated assets
-
-See [ICM_IMPLEMENTATION_SUMMARY.md](ICM_IMPLEMENTATION_SUMMARY.md) for migration details.
