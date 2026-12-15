@@ -3,6 +3,25 @@ import {diagnose} from './pronunciation.js';
 import {intent,nextReply} from './coach.js';
 import {scenes,nextScene,type Attempt,type Mode} from '../../packages/learning-engine/speaking.js';
 import {escapeText as esc,pronunciation} from './onboarding.js';
+// Retain only the visible recorded prompt. Learner recordings stay separate.
+function promptPlayer(){
+ let key='',element:HTMLAudioElement|undefined;
+ function release(){
+  if(element){
+   element.onended=null;element.onerror=null;element.pause();
+   element.removeAttribute('src');element.load();
+  }
+  key='';element=undefined;
+ }
+ function prepare(src:string|undefined){
+  if(key!==src||element?.error)release();
+  if(src&&!element){
+   element=new Audio();element.preload='auto';element.src=src;key=src;
+  }
+  return element;
+ }
+ return {prepare,release};
+}
 export type Reading={id:string;text:string;meaning:string};
 type Params={plan:Mode[];readings:Reading[];log:readonly Attempt[];level?:string;pinyin:boolean;clip:(text:string)=>string|undefined;save:(mark:Attempt)=>Promise<boolean>};
 const label={read:'Read aloud',reply:'Listen and respond',scene:'Conversation'};
@@ -17,6 +36,7 @@ export function openSpeaking(p:Params){
  let blob:Blob|undefined,analysis:AbortController|undefined,feedback='',suggestion:number|undefined;
  let report='';let timer=0,heard='',recognizer:{abort():void}|undefined;
  const mode=()=>p.plan[index];
+ const promptAudio=promptPlayer();
  const model=()=>mode()==='read'?reading.text:turn?scenes[scene][3+branch as 3|4][1]:scenes[scene][1];
  const meaning=()=>mode()==='read'?reading.meaning:turn?scenes[scene][3+branch as 3|4][2]:scenes[scene][2];
  const button=(action:string,text:string,main=false)=>'<button type="button" data-say="'+action+'" class="'+(main?'primary':'secondary')+'">'+text+'</button>';
@@ -27,7 +47,7 @@ export function openSpeaking(p:Params){
   if(rec?.state==='recording')rec.stop();
   mic?.getTracks().forEach(t=>t.stop());mic=undefined;rec=undefined;recording=false;waiting=false;
  }
- function clear(){report='';stop();if(url)URL.revokeObjectURL(url);url='';heard='';feedback='';suggestion=undefined;blob=undefined}
+ function clear(){report='';stop();promptAudio.release();if(url)URL.revokeObjectURL(url);url='';heard='';feedback='';suggestion=undefined;blob=undefined}
  function reset(){
   clear();turn=0;support=false;compared=false;revealed=false;played=false;
   scene=nextScene(log,p.level);
@@ -36,6 +56,7 @@ export function openSpeaking(p:Params){
  }
  function draw(note=''){
   if(!d.open)return;
+  if(!note&&!recording&&!waiting)promptAudio.prepare(p.clip(model())??recordingFor(model()));
   const m=mode(),read=m==='read',visible=read||revealed||compared;
   const choices=turn?[scenes[scene][3+branch as 3|4][3]]:[scenes[scene][3][0],scenes[scene][4][0]];
   const focus=d.querySelector<HTMLButtonElement>(':focus')?.dataset.say;
@@ -65,7 +86,7 @@ export function openSpeaking(p:Params){
   const end=()=>{if(ticket===t){if(!mine)played=true;draw()}};
   try{
    draw(mine?'Playing your recording…':'Listening…');
-   if(src){audio=new Audio(src);audio.onended=end;audio.onerror=fail;await audio.play()}
+   if(src){audio=mine?new Audio(src):promptAudio.prepare(src)!;if(audio.currentTime>0)audio.currentTime=0;audio.onended=end;audio.onerror=fail;await audio.play()}
    else{
     const u=deviceVoice(model(),.97);
     u.onend=end;u.onerror=fail;speechSynthesis.speak(u);
@@ -171,3 +192,4 @@ export function openSpeaking(p:Params){
  d.onclose=()=>{clear();document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',clear);d.remove()};
  reset();
 }
+

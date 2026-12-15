@@ -10,12 +10,15 @@ voice = 'KQ73B5Zp6YgccOfmwmjA'
 model = 'eleven_multilingual_v2'
 client = None
 used = 0
+from mandarin_batch import normalize
+paid = {line for receipt in (root/'paid').glob('*.json')
+        for line in json.loads(receipt.read_text(encoding='utf8'))['lines']}
 for row in rows:
     key = hashlib.sha256(row['spoken'].encode()).hexdigest()
     if key != row['id']:
         raise ValueError('Prompt changed')
     target = root/(key+'.mp3')
-    if target.exists():
+    if target.exists() or normalize(row['spoken']) in paid:
         continue
     cost = len(row['spoken'])
     if used + cost > args.characters:
@@ -40,3 +43,4 @@ for row in rows:
         f.write(json.dumps(dict(row,voice=voice,model=model,sha256=hashlib.sha256(data).hexdigest()),ensure_ascii=False)+'\n')
     lock.unlink()
 print('Characters submitted:',used)
+
