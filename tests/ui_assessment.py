@@ -2,6 +2,8 @@
 import json, os, pathlib, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 P=pathlib.Path(__file__).resolve().parents[1]
+shots=P/'test-results'/'assessment'
+shots.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory() as td:
     script=subprocess.check_output(['node','scripts/build-ui-fixture.mjs'],cwd=P,encoding='utf-8')
     html=(P/'apps/web/index.html').read_text(encoding='utf-8').replace('<link rel="manifest" href="manifest.webmanifest">','').replace('<link rel="stylesheet" href="style.css">','<style>'+(P/'apps/web/style.css').read_text(encoding='utf-8')+'</style>').replace('<script type="module" src="../../build/apps/web/main.js"></script>','')
@@ -16,6 +18,7 @@ with tempfile.TemporaryDirectory() as td:
             for theme in ['light','dark']:
                 pg=b.new_page(viewport={'width':width,'height':height});pg.set_default_timeout(4000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
                 pg.route('http://pin.test/**',lambda route:route.fulfill(content_type='text/html',body=html.replace('</head>','<meta name="pin-dev" content="1"></head>')))
+                pg.route('**/mandarin/asr.js',lambda route:route.fulfill(content_type='application/javascript',body=(P/'apps/web/mandarin/asr.js').read_text(encoding='utf8')))
                 pg.goto('http://pin.test/apps/web/?profile=identity')
                 pg.evaluate('(s)=>window.__snapshot=s',{**seed,'preferences':{**seed['preferences'],'theme':theme}});pg.add_script_tag(content=script,type='module')
                 def click(act):pg.locator(f'[data-action="{act}"]').first.click()
@@ -24,14 +27,14 @@ with tempfile.TemporaryDirectory() as td:
                 def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 pg.locator('[data-action=check]').wait_for();before=snap();assert before['run'] is None;assert pg.locator('main .primary').count()==1
                 click('check');pg.locator('[data-action=begin-check]').wait_for();assert snap()==before;assert '2 prompts' in pg.locator('.check-intro').inner_text();overflow()
-                if width==390:pg.screenshot(path=str(P/f'{theme}_check_intro.png'))
+                if width==390:pg.screenshot(path=str(shots/f'{theme}_check_intro.png'))
                 click('decline-check');pg.locator('[data-action=start]').wait_for();after=snap();assert after['run'] is None and after['exposures']==before['exposures'] and after['history']==before['history'];assert after['preferences']['checkDeferredOn'];assert pg.locator('[data-action=check]').count()==0
                 click('go-explore');click('check');pg.locator('[data-action=begin-check]').wait_for();assert snap()==after;click('begin-check');pg.locator('input[name=answer]').first.wait_for();assert snap()['run']['stage']=='check';assert pg.locator('[data-action=reveal]').count()==0;assert 'Check 1 of 2' in pg.locator('#task-counter').inner_text();overflow()
                 pg.locator('input[name=answer]').last.check();wait("!document.querySelector('[data-action=confirm]').disabled");assert len(snap()['run']['events'])==0;click('confirm');wait('window.__snapshot.run.events.length===1');assert pg.locator('#feedback,.good,.bad').count()==0
                 click('finish');pg.locator('[data-action=resume]').wait_for();paused=snap();assert paused['run']['cursor']==1;click('resume');assert 'Check 2 of 2' in pg.locator('#task-counter').inner_text();assert snap()==paused
-                if width==390:pg.screenshot(path=str(P/f'{theme}_check_prompt.png'))
+                if width==390:pg.screenshot(path=str(shots/f'{theme}_check_prompt.png'))
                 pg.locator('input[name=answer]').last.check();wait("!document.querySelector('[data-action=confirm]').disabled");click('confirm');pg.locator('.check-observation').wait_for();assert snap()['run']['checkComplete'];assert '2 not sure' in pg.locator('.check-observation').inner_text();assert pg.locator('.answer-review').get_attribute('open') is None;assert 'No' not in pg.locator('h1').inner_text();overflow()
-                if width==390:pg.screenshot(path=str(P/f'{theme}_check_results.png'))
+                if width==390:pg.screenshot(path=str(shots/f'{theme}_check_results.png'))
                 assert pg.locator('.answer-review').is_visible();assert pg.locator('.answer-review article').count()>0;assert pg.locator('.answer-review article.bad').count()==0;click('close');pg.locator('[data-action=start]').wait_for();assert snap()['run'] is None;assert len(snap()['completedPracticeDates'])==3;assert not errors,errors
                 results.append({'width':width,'theme':theme,'passed':True,'storage':'test-memory adapter','audio':'not exercised','errors':errors});pg.close()
         b.close()

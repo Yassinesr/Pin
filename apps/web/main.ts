@@ -1,3 +1,4 @@
+import {moment,sceneDeck} from './moment.js';
 import {gapFeedback} from './gap-feedback.js';
 import {orderFeedback} from './order-feedback.js';
 import {memoryCard,transfer} from './transfer.js';
@@ -233,6 +234,7 @@ function returnNote(progress?:OnboardingProgress){
 function shortcut(symbol:string,label:string,action:string,detail=''){
  return '<button data-action="'+action+'">'+icon(symbol)+'<span>'+label+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><span aria-hidden="true">›</span></button>';
 }
+let sceneChoice=0;
 function todayView(planned:Snapshot['run']|undefined,invite:boolean){
  const run=s.run, journey=journeyById(planned?.journeyId,r);
  const followUp=!run&&dueHanziFollowUp(s,now());
@@ -248,10 +250,9 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
  const description=run?'Your place is saved.':journey?.scene??(planned?'Stop any time.':'Explore another activity or review your Chinese.');
  const date=new Date().toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'});
  return `<section class="daily-hero" data-recall="${cards.length}"><div class="day-line"><span class="eyebrow">Today</span> · ${esc(date)}</div>
-   <h1 tabindex="-1">${esc(run?title:"Your daily mix")}</h1><p>${esc(run?description:focusLine())}</p>
-   ${!run&&pace&&planned?.stage==='practice'?'<small>Practice target · '+pace+' minutes</small>':''}
-   ${run?meter(run):landscape}
-   ${run?btn('Resume','resume',!due):mixView()+btn('Start daily mix','mix-start',!due)}</section>
+   ${run?'<h1 tabindex="-1">'+esc(title)+'</h1><p>'+esc(description)+'</p>'+meter(run)+btn('Resume','resume',!due):
+   sceneDeck(sceneChoice,sound()==='quiet')+'</section><section class="daily-hero plan-card"><h2>Daily practice</h2><p>'+esc(focusLine())+'</p>'+
+   (pace&&planned?.stage==='practice'?'<small>Practice target · '+pace+' minutes</small>':'')+mixView()+btn('Start daily mix','mix-start',false)}</section>
    ${!run&&corpus?(()=>{const {items,jobs}=wordPlan();return memoryCard(items,jobs)})():''}
    ${!run?'<div class="side-choices">'+(corpus?shortcut('sentence','Practice in context','contexts')+(sound()==='speak'?shortcut('listening','Conversation studio','dialogue'):''):'')+shortcut('explore','Check my level','placement',bands[baseLevel(s)])+(planned&&!baseLevel(s)?shortcut('proof','Everyday practice','start',title):'')+'</div>':''}
    ${due?'<section class="pattern"><h2>A new message</h2><p>Try a familiar idea in a different situation.</p>'+btn('Try another situation','message-open',true)+'</section>':returnNote(progress)}
@@ -491,6 +492,12 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
 }});
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
 root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('freehand-'))return freehand(act.slice(9));
+ if(/^choose-scene-[012]$/.test(act)&&!s.run){
+  sceneChoice=Number(act.slice(-1));render();root.querySelector<HTMLElement>('[data-action="'+act+'"]')?.focus({preventScroll:true});return;
+ }
+ if(act==='scene-preview'&&!s.run){
+  stop();moment(root,onboardingRecording,()=>render(true),sceneChoice,sound()==='quiet',showPinyin());return;
+ }
  if(act==='memory-start'||act==='memory-map'){
   stop();const {items,jobs}=wordPlan();
   transfer(items,jobs,act==='memory-map',showPinyin(),w=>sound()==='quiet'?undefined:dialogAudio[w],async mark=>{
@@ -993,7 +1000,15 @@ async function bootAccount(){
   }catch{accountUnavailable();return;}
  }
  if(!error)rememberAccount(null);
- else cloudMessage='Could not reach Pīn. Check your connection and try again.';
+ if(!error&&!cached&&!action&&!cloudMessage){
+  try{
+   if(!localStorage.getItem('pin.scene.seen')){
+    moment(root,onboardingRecording,()=>{try{localStorage.setItem('pin.scene.seen','1')}catch{}accountScreen()},-1);
+    return;
+   }
+  }catch{}
+ }
+ else if(error)cloudMessage='Could not reach Pīn. Check your connection and try again.';
  accountScreen();
 }
 
