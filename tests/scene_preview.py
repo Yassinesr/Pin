@@ -23,7 +23,12 @@ with sync_playwright() as pw:
             tap((i+1)%3)
             expect(page.locator('.wrong')).to_be_visible()
             tap(i)
-            tap(int(i==1))
+            expect(page.locator('.pick')).to_have_count(0)
+            if width==1280:
+                tap('compare')
+            else:
+                tap('options')
+                tap(int(i==1))
             expect(page.locator('.reply')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             tap('ink')

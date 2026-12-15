@@ -20,14 +20,22 @@ function art(i:number){
  ${i===0?'<g fill="#fff" stroke-width="3"><path d="M65 231l23-11 26 10v29l-24 11-25-10Z"/><path d="M65 231l25 10 24-11m-24 11v29"/><path d="M104 248l22-10 25 8v24l-22 9-25-8Z"/><path d="M104 248l25 8 22-10m-22 10v23"/></g>':''}`}
  </svg>`
 }
-export function moment(host:HTMLElement,clip:Clip,exit:()=>void,start=0,quiet=false){
+const goals=['Order coffee','Choose a side','Make plans'];
+export function sceneDeck(index:number,quiet:boolean){
+ return `<div class="scene-deck"><div class="scene-tabs" role="group" aria-label="Choose a situation">${scenes.map(([name],n)=>`<button data-action="choose-scene-${n}" aria-pressed="${n===index}">${name}</button>`).join('')}</div>
+ <div class="cover"><div><small>ONE EXCHANGE</small><h1 tabindex="-1">${goals[index]}</h1>
+ <p>${['Tell the barista how you like it.','Respond to an offer at lunch.','Answer a friend about dinner.'][index]}</p></div>${art(index)}</div>
+ <button class="primary" data-action="scene-preview">${quiet?'Read and reply':'Listen and reply'} <span aria-hidden="true">→</span></button></div>`
+}
+export function moment(host:HTMLElement,clip:Clip,exit:()=>void,start=0,quiet=false,pinyin=true){
+ let recall=true,helped=false;
  let i=start,step=0,reading=quiet,heard=false,player:HTMLAudioElement|undefined;
- const stop=()=>{player?.pause();player=undefined};
+ const stop=()=>{player?.pause();player=undefined;host.querySelector('.sounds')?.classList.remove('sounds')};
  function play(line:string){
   stop();const src=clip(line),playButton=host.querySelector<HTMLElement>('[data-m=play]');
-  const failed=()=>{if(step===0&&!reading){reading=true;draw()}else host.querySelector('[role=status]')!.textContent='Audio unavailable. Read the line above.'};
+  const failed=()=>{stop();if(step===0&&!reading){reading=true;draw()}else host.querySelector('[role=status]')!.textContent='Audio unavailable. Read the line above.'};
   if(!src){failed();return}
-  const a=player=new Audio(src);
+  const a=player=new Audio(src);a.onerror=()=>{if(player===a)failed()};
   playButton?.classList.add('sounds');
   a.onended=()=>{if(player===a)playButton?.classList.remove('sounds')};
   a.play().catch(()=>{if(player===a)failed()})
@@ -37,15 +45,16 @@ export function moment(host:HTMLElement,clip:Clip,exit:()=>void,start=0,quiet=fa
   const button=(id:string,label:string,cls='')=>'<button type="button" class="'+cls+'" data-m="'+id+'">'+label+'</button>';
   const wave='<span class="pulse" aria-hidden="true">'+[9,17,24,13,20,10].map((h,n)=>'<i style="height:'+h+'px;animation-delay:-'+n*.13+'s"></i>').join('')+'</span>';
   const replay=button('play',wave+(heard||step?'Replay':'Listen'),'listen');
-  const phrase='<div class="phrase" lang="zh-Hans">'+q.replace(key,'<mark>'+key+'</mark>')+(q.endsWith('？')?'':'？')+'</div><div>'+py+'</div>';
+  const phrase='<div class="phrase" lang="zh-Hans">'+q.replace(key,'<mark>'+key+'</mark>')+(q.endsWith('？')?'':'？')+'</div>'+(pinyin?'<div>'+py+'</div>':'');
   const pick=(ids:string[])=>ids.map((v,n)=>button(String(n),v,'pick')).join('');
   host.innerHTML=`<div class="moment"><header><strong>Pīn<span>.</span></strong>${button('exit',start<0?'Sign in':'Back to Today','light')}</header>
    <div class="spread"><div class="print">${art(i)}<div class="caption">0${i+1} &nbsp; / &nbsp; ${place}</div></div>
-   <div class="copy"><div class="steps">${[0,1,2].map((n)=>'<span class="'+(n<=step?'on':'')+'">'+['Catch','Reply','Replay'][n]+'</span>').join('')}</div>
-   <h1 tabindex="-1">${step===0?['Catch the barista’s question.','What’s the waiter offering?','What’s your friend asking?'][i]:step===1?goal:'Your exchange'}</h1>
+   <div class="copy"><div class="steps">${[0,1,2].map((n)=>'<span class="'+(n<=step?'on':'')+'">'+['Catch','Reply','Compare'][n]+'</span>').join('')}</div>
+   <h1 tabindex="-1">${step===0?['Catch the barista’s question.','What’s the waiter offering?','What’s your friend asking?'][i]:step===1?goal:recall?'How did yours sound?':['You declined sugar.','You declined rice.','You welcomed a friend.'][i]}</h1>
    ${step===0?(reading?phrase:replay)+button('mode',reading?'Listen instead':'Read instead','light')+(heard||reading?'<p>What are they asking about?</p>'+pick([a,b,c]):'<p class="hint">Listen for one word. You can replay it.</p>'):
-   step===1?phrase+'<p>'+en+' · <b>'+key+' = '+meaning+'</b></p>'+pick((i===1?[other,answer]:[answer,other]).map(v=>'<span lang="zh-Hans">'+v+'</span>'))+button('play','Hear the question','light'):
-   phrase+'<p>'+en+'</p><div class="reply"><div lang="zh-Hans">'+answer+'</div>'+ap+'<br>'+translation+'</div>'+button('play','Hear question','light')+button('answer','Hear reply','light')+button('ink','Write '+key.slice(-1),'light')+button('next',i===2?(start<0?'Continue to sign in':'Back to Today'):'Next scene →','listen')}
+   step===1&&recall?phrase+'<p>'+en+'</p><p>Say your reply or think it through. Your microphone stays off.</p>'+button('play','Hear the question','light')+button('compare','Show a sample reply','listen')+button('options','Help me choose','light'):
+   step===1?phrase+'<p>'+en+' · <b>'+key+' = '+meaning+'</b></p>'+button('memory','Try without choices →','light')+pick((i===1?[other,answer]:[answer,other]).map(v=>'<span lang="zh-Hans">'+v+'</span>'))+button('play','Hear the question','light'):
+   '<div class="exchange-note">'+(recall?'One possible reply':helped?'With a hint':'Your chosen reply')+'</div>'+phrase+'<p>'+en+'</p><div class="reply"><div lang="zh-Hans">'+answer+'</div>'+(pinyin?ap+'<br>':'')+translation+'</div>'+button('play','Hear question','light')+button('answer','Hear reply','light')+button('ink','Write '+key.slice(-1),'light')+button('retry','Try again','light')+button('next',i===2?(start<0?'Continue to sign in':'Back to Today'):'Next scene →','listen')}
    <div role="status"></div></div></div></div>`;
   host.querySelector('h1')?.focus({preventScroll:true});
   host.onclick=e=>{
@@ -54,11 +63,14 @@ export function moment(host:HTMLElement,clip:Clip,exit:()=>void,start=0,quiet=fa
    if(action==='exit'||(action==='next'&&i===2)){stop();host.onclick=null;exit();return}
    if(action==='play'||action==='answer'){if(!heard&&!step){heard=true;draw()}play(action==='answer'?answer:q);return}
    stop();
+   if(action==='memory'||action==='options'){recall=action==='memory';draw();return}
+   if(action==='compare'){step=2;draw();return}
+   if(action==='retry'){step=0;recall=true;heard=false;helped=false;draw();return}
    if(action==='ink'){freehand(key.slice(-1));return}
    if(action==='mode'){reading=!reading;if(!reading){heard=true;draw();play(q);return}}
-   else if(action==='next'){i++;step=0;heard=false;reading=quiet}
+   else if(action==='next'){i++;step=0;heard=false;recall=true;helped=false}
    else if(Number(action)===(step===0?i:i===1?1:0))step++;
-   else{el.classList.add('wrong');host.querySelector('[role=status]')!.textContent=step===0?'The key word is '+key+' ('+meaning+'). Try again.':other+' means “'+ot+'” '+goal;return}
+   else{helped=true;el.classList.add('wrong');host.querySelector('[role=status]')!.textContent=step===0?'The key word is '+key+' ('+meaning+'). Try again.':other+' means “'+ot+'” '+goal;return}
    draw()
   }
  }
