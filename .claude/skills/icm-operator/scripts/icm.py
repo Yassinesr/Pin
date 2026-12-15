@@ -219,6 +219,7 @@ class Stage:
         self.inputs = []    # [kind, token, paths, found]
         self.optional = set()  # tokens whose item says "optional"
         self.outputs = []   # [token, paths]
+        self.optional_out = set()  # output tokens whose item says "optional"
         self.exclude = []   # text of "Do NOT load" lines
         self.check = []     # first lines of the Check section
         self.has = set()
@@ -273,6 +274,7 @@ class Stage:
             text = line
         else:  # prose: a path mentioned in a sentence is not a declared output
             return
+        optional = "optional" in text.split("`", 1)[0].lower()
         text = drop_asides(text).strip()
         bare = re.match(r"^(\S+)\s+(?:->|→|=>)\s+(\S+)$", text)
         if bare and not TICK.search(text):  # paper style: "- script_draft.md -> output/"
@@ -292,6 +294,8 @@ class Stage:
                 continue
             paths, _ = resolve(tok, self.dir, self.root)
             self.outputs.append([tok, paths])
+            if optional:
+                self.optional_out.add(tok)
 
     # what the stage reads and writes
     def input_paths(self):
@@ -302,6 +306,11 @@ class Stage:
 
     def output_files(self):
         return files_under([p for p in self.output_paths() if p.exists()])
+
+    def missing_outputs(self):
+        """Declared outputs with no file yet, unless their item says optional."""
+        return [rel(paths[0], self.root) for tok, paths in self.outputs if tok not in self.optional_out
+                and not files_under([p for p in paths if p.exists()])]
 
     def input_record(self):
         rec = {rel(self.contract, self.root): digest(self.contract)}
@@ -452,12 +461,16 @@ def assess(s):
                         if k == "reference" and not found and tok not in s.optional]
     a["missing_in"] = [rel(paths[0], s.root) for k, tok, paths, found in s.inputs
                        if k in ("working", "verify", "example", "script") and not found and tok not in s.optional]
+    a["missing_out"] = s.missing_outputs()
     lock = read_lock(s)
     if not outs:
         a["run"] = "not run"
         if check != "none":
             notes.append(f"check.md ({check}) has no output beside it")
             a["check"] = "-"
+    elif a["missing_out"]:  # a committed file alone is not a run: the run makes all of them
+        a["run"] = "partial"
+        notes.append("missing output: " + brief(a["missing_out"]))
     elif lock:
         cur = s.input_record()
         ins, recorded = lock
@@ -487,8 +500,10 @@ def done(a):
 def next_action(s, a):
     if a["missing_ref"]:
         return f"unblock {s.name}: missing reference {brief(a['missing_ref'])}"
-    if a["run"] == "not run":
-        return f"unblock {s.name}: missing input {brief(a['missing_in'])}" if a["missing_in"] else f"run {s.name}"
+    if a["run"] in ("not run", "partial"):
+        if a["missing_in"]:
+            return f"unblock {s.name}: missing input {brief(a['missing_in'])}"
+        return f"run {s.name}" + (f": missing output {brief(a['missing_out'])}" if a["run"] == "partial" else "")
     if a["run"] == "stale":
         return f"re-run {s.name}: changed {brief(a['changed'])}"
     if a["run"] == "stale?":
@@ -510,7 +525,7 @@ def cmd_status(root, stages, args):
         notes = list(a["notes"])
         if up:
             notes.append(("upstream not done, this output may change: " if a["outs"] else "waiting on: ") + brief(up))
-        elif a["missing_in"] and a["run"] == "not run":
+        elif a["missing_in"] and a["run"] in ("not run", "partial"):
             notes.append("missing input: " + brief(a["missing_in"]))
         if not done(a) and not up:
             nexts.append(next_action(s, a))
@@ -668,6 +683,8 @@ def cmd_stamp(root, stages, args):
     print(f"Stamped {s.name}: {len(ins)} inputs (contract included), {len(outs)} outputs -> {rel(path, root)}")
     if missing:
         print("recorded as missing: " + brief(missing))
+    if s.missing_outputs():
+        print("not made yet: " + brief(s.missing_outputs()) + ". Status says partial until the run makes it.")
     chk = s.check_path()
     if chk and not args.keep_check:
         verdict = s.verdict()[0]
@@ -807,6 +824,10 @@ def main():
     common.add_argument("--root", type=Path, help="workspace root (default: found from here)")
     common.add_argument("--skip", action="append", default=[], help="folder name to skip when finding stages")
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    # The same options before the subcommand too: agents write both orders.
+    ap.add_argument("--root", dest="root_before", type=Path, metavar="ROOT", help="workspace root (default: found from here)")
+    ap.add_argument("--skip", dest="skip_before", action="append", default=[], metavar="SKIP",
+                    help="folder name to skip when finding stages")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status", parents=[common], help="each stage's state and what is next")
     p = sub.add_parser("load", parents=[common], help="the files one run of a stage reads")
@@ -826,8 +847,8 @@ def main():
     p.add_argument("stage", nargs="?")
     p.add_argument("--threshold", type=int, default=3)
     args = ap.parse_args()
-    root = (args.root or default_root()).resolve()
-    stages = discover(root, SKIP | set(args.skip))
+    root = (args.root or args.root_before or default_root()).resolve()
+    stages = discover(root, SKIP | set(args.skip) | set(args.skip_before))
     fn = {"status": cmd_status, "load": cmd_load, "impact": cmd_impact,
           "stamp": cmd_stamp, "trace": cmd_trace, "edits": cmd_edits}[args.cmd]
     sys.exit(fn(root, stages, args))
