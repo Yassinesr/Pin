@@ -1,4 +1,5 @@
-import {exchange,moment,sceneDeck} from './moment.js';
+import {browseScenes,exchange,moment,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
+import {audioModes,mixControls} from './mix-controls.js';
 import {icon,wordmark} from './symbols.js';
 import {gapFeedback} from './gap-feedback.js';
 import {orderFeedback} from './order-feedback.js';
@@ -102,10 +103,6 @@ function practiceVoice(plan:Mode[],sessionOnly=false){
   return prefs(s).speaking?.at(-1)?.at===mark.at;
  }});
 }
-function voiceModes(){
- return '<div class="sound-options" role="group" aria-label="Practice environment">'+
- ['speak','listen','quiet'].map((v,i)=>'<button aria-pressed="'+(sound()===v)+'" data-action="sound-'+v+'">'+icon(v)+['Speaking','Listening','Quiet'][i]+'</button>').join('')+'</div>';
-}
 function capabilityView(){
  const history=eligibleObservations(s,r).filter(e=>e.mode==='practice');
  const groups=['recognition','sentence','construction','grammar','listening'];
@@ -166,7 +163,7 @@ function mixView(){
  const total=counts.reduce((a,b)=>a+b,0);
  const voiceCount=counts.slice(7).reduce((a,b)=>a+b,0);
  const rail='<div class="mix-rail" aria-hidden="true">'+counts.map((c,i)=>c?'<i style="flex:'+c+';--delay:'+i*45+'ms"></i>':'').join('')+'</div>';
- return rail+'<details class="mix-preview"><summary>'+total+' activities · '+counts[0]+(counts[0]===1?' new word':' new words')+(voiceCount?' · '+voiceCount+' spoken':'')+'</summary><div class="mix-grid">'+labels.map((label,i)=>'<span>'+label+' <b>'+counts[i]+'</b></span>').join('')+'</div>'+
+ return rail+'<details class="mix-preview"><summary>'+total+' activities · '+counts[0]+(counts[0]===1?' new word':' new words')+(voiceCount?' · '+voiceCount+' spoken':'')+'</summary><p>'+esc(focusLine())+'</p><div class="mix-grid">'+labels.map((label,i)=>counts[i]?'<span>'+label+' <b>'+counts[i]+'</b></span>':'').join('')+'</div>'+
  '<small>New words today · '+mix.today+' / '+mix.daily+(mix.freshCount?'':' · Review only')+'</small></details>'+
  (!counts[5]&&sound()!=='quiet'?'<small>Listening unlocks with reviewed recordings.</small>':'');
 }
@@ -267,6 +264,16 @@ function shortcut(symbol:string,label:string,action:string,detail=''){
  return '<button data-action="'+action+'"><i class="symbol">'+icon(symbol)+'</i><span>'+label+(detail?'<small>'+esc(detail)+'</small>':'')+'</span>'+icon('chevron')+'</button>';
 }
 let sceneChoice=0;
+let sceneDay='';
+function chooseScene(index:number,focus:string){
+ sceneChoice=(index+sceneCount)%sceneCount;
+ const deck=root.querySelector<HTMLElement>('.scene-deck');
+ if(!deck)return;
+ const primary=!!deck.querySelector('.primary');
+ deck.outerHTML=sceneDeck(sceneChoice,sound(),primary);
+ root.querySelector<HTMLElement>('[data-action="'+focus+'"]')?.focus({preventScroll:true});
+ live.textContent=root.querySelector('.cover h1')!.textContent;
+}
 // A sample stays in the view for this visit. It never becomes an answer or a saved observation.
 let comparedScene:number|undefined;
 let practiceScene:number|undefined;
@@ -321,20 +328,25 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
     <button class="profile-link" data-action="go-proof" aria-label="View My Chinese">${icon('profile')}</button></div>`;
  if(run)return `${heading}<section class="daily-hero resume-card" data-recall="0">
   <div class="pano"></div><div class="inset">
-  <h1 tabindex="-1">${esc(title)}</h1><p>${esc(description)}</p>
+  <h1 tabindex="-1">${esc(title)}</h1><p>${run.mix?'Daily mix · '+audioModes[sound()].title:esc(description)}</p>
   ${run.stage==='review'?'':meter(run)}${btn(run.stage==='review'?'Review your practice':'Resume','resume',true)}
   ${run.stage==='practice'?btn('Finish now','finish'):''}
   ${['first_look','check'].includes(run.stage)?btn('End unfinished activity','abandon'):''}
   </div></section>${weekCard(weekly(s,new Date()).days)}`;
  const {items,jobs}=wordPlan();
+ const today=localDate(new Date());
+ if(sceneDay!==today){
+  sceneDay=today;
+  sceneChoice=s.history.length?Math.floor(Date.parse(today)/86400000)%sceneCount:0;
+ }
  const calls=followUp||cards.length||recentWords(s,r).length;
  const starter=planned&&!baseLevel(s)?shortcut('guide','Everyday practice','start',title):'';
  return `${heading}
   ${due?`<section class="pattern"><h2>A new message</h2><p>See what you remember in a different situation.</p>${btn('Try another situation','message-open',true)}</section>`:''}
-  <section class="daily-hero" data-recall="${cards.length}">${sceneDeck(sceneChoice,sound()==='quiet',!due)}</section>
+  <section class="daily-hero" data-recall="${cards.length}">${sceneDeck(sceneChoice,sound(),!due)}</section>
   <section class="plan-card">
-    <div class="section-head"><h2>Daily practice</h2>${pace&&planned?.stage==='practice'?'<small>'+pace+' min target</small>':''}</div>
-    <p>${esc(focusLine())}</p>${voiceModes()}
+    <div class="section-head"><h2>Daily mix</h2>${pace&&planned?.stage==='practice'?'<small>'+pace+' min target</small>':''}</div>
+    ${mixControls(sound())}
     <div class="mix-block">${mixView()}${btn('Start daily mix '+icon('next'),'mix-start')}</div>
   </section>
   ${!due?returnNote(progress):''}
@@ -459,9 +471,9 @@ let warmupQueued=false;
 function render(focus=false){
  updateLibrary=undefined;
  if(focus)window.scrollTo(0,0);
- if(!warmupQueued&&sound()!=='quiet'&&window.PinMandarinASR){
+ if(!warmupQueued&&sound()==='speak'&&window.PinMandarinASR){
   warmupQueued=true;
-  window.setTimeout(()=>{if(sound()!=='quiet')void window.PinMandarinASR?.preload?.();else warmupQueued=false},350);
+  window.setTimeout(()=>{if(sound()==='speak')void window.PinMandarinASR?.preload?.();else warmupQueued=false},350);
  }
  const run=s.run;document.documentElement.dataset.theme=prefs(s).theme;
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',prefs(s).theme==='dark'?'#191A20':'#F8F7F3');let body='',training=!!run&&!paused;
@@ -520,6 +532,9 @@ function render(focus=false){
  else {const q=item(r,run.plan[run.cursor]),e=run.events.at(-1),practice=run.stage==='practice',feedback=run.feedback,picked=run.draft,audio=q.modality==='audio',canRespond=!audio||!!run.heard,building=q.kind==='construction',tiles=Array.isArray(picked)?picked as readonly string[]:[],correction=feedback&&e?.outcome==='incorrect'&&q.kind==='grammar'?gapFeedback(q.stimulus,q.options[q.answer],showPinyin()):'',reviewOrder=building&&feedback&&e?.outcome==='incorrect'&&tiles.length>0,canConfirm=picked!==null&&(!building||picked==='not_sure'||tiles.length>0),j=journeyById(run.journeyId,r),phase=j?journeyPhase(j,q.id):undefined,dynamic=!!r.starterLearning&&practice&&!j&&starterItem(q);body=`<header class="taskbar"><b>Pīn</b>${btn(icon('pause')+'Pause','pause')}<span id="task-counter">${j?esc(j.title):`${practice?(q.context?'Everyday Chinese':run.plan[run.cursor].transfer?'New context':taskLabel(q)):run.stage==='check'?'Check':'First look'} ${run.cursor+1}${dynamic||v2&&practice&&(!run.focus||run.focus==='sentence')?'':` of ${run.plan.length}`}`}</span>${practice||!corpus?btn('Finish now','finish'):''}</header>${meter(run)}${j&&!building?`<div class="scene">${esc(j.scene)}</div>`:''}${!practice?`<p class="quiet">${run.stage==='first_look'?'This helps choose your practice. ':''}Answers come at the end.</p>`:''}<section class="stim"><h1 tabindex="-1" aria-describedby="task-counter">${correction?'Completed sentence':esc(building||q.kind==='grammar'?q.stimulus:j?(corpus?corpusJourneyPrompt(q):journeyPrompt(q)):q.prompt)}</h1>${audio?`<div class="audio">${btn(run.heard?'Play again':'Play audio','play',false,feedback)}<span>${run.heard?'Audio played':'Listen before answering'}</span>${feedback?'':btn(practice?'Skip audio':'Skip audio and end this activity','skip')}</div>${feedback?`<div class="hanzi" lang="zh-Hans">${esc(q.stimulus)}</div>`:''}`:building||q.kind==='grammar'?'':`<div class="hanzi" lang="${/\p{Script=Han}/u.test(q.stimulus)?'zh-Hans':'en'}">${esc(q.stimulus)}</div>`}</section>${run.journeyPolicy==='practical-v2'?cues(q.hints,run.hint,true,cueLevels(q)):''}${reviewOrder?`<div id="feedback" tabindex="-1">${orderFeedback(tiles,q.acceptedOrders!,annotated)}</div>`:building?`<div class="tile-builder"><h2>${run.journeyPolicy==='practical-v2'?'Your reply':'Your sentence'}</h2><div class="tile-row">${tiles.map((t,i)=>`<button data-action="tile-remove-${i}" lang="zh-Hans" ${feedback?'disabled':''}>${esc(t)}</button>`).join('')||'<p>Choose words below.</p>'}</div><h2>${run.journeyPolicy==='practical-v2'?'Put these pieces together':'Available words'}</h2><div class="tile-row">${q.tiles!.map((t,i)=>`<button data-action="tile-add-${i}" lang="zh-Hans" ${feedback||tiles.includes(t)?'disabled':''}>${esc(t)}</button>`).join('')}</div><button class="secondary" data-action="tile-unsure" aria-pressed="${picked==='not_sure'}" ${feedback?'disabled':''}>Not sure</button></div>`:`<fieldset class="options"><legend>Choose one answer</legend>${[...run.plan[run.cursor].options.map(i=>q.options[i]),'Not sure'].map((label,i)=>{const v=i===4?'not_sure':i;const correct=feedback&&i!==4&&run.plan[run.cursor].options[i]===q.answer;const incorrect=feedback&&e?.outcome==='incorrect'&&picked===v;return `<label class="${correct?'good':incorrect?'bad':feedback&&picked===v?'neutral':''}"><input type="radio" name="answer" value="${v}" ${picked===v?'checked':''} ${feedback||!canRespond?'disabled':''}> <span ${i!==4&&/\p{Script=Han}/u.test(label)?'lang="zh-Hans" class="chinese-option"':''}>${esc(label)}</span>${correct?'<small>✓ Correct</small>':incorrect?'<small>Your answer</small>':''}</label>`;}).join('')}</fieldset>`}${run.journeyPolicy==='practical-v2'?'':cues(q.hints,run.hint,false,cueLevels(q))}${reviewOrder?`<div class="order-note"><p>${esc(q.explanation)}${j&&contrastFor(q,e!)?' '+esc(contrastFor(q,e!)!.note):''}</p></div>`:feedback&&e?`<article id="feedback" tabindex="-1" class="${correction?'gap-review':color(e)}">${correction||`<strong>${outcomeLabel(e)}</strong>${annotated(q.stimulus)}`}<p>${esc(feedbackText(q))}${j&&contrastFor(q,e)?` <span>${esc(contrastFor(q,e)!.note)}</span>`:''}</p></article>${practice&&sound()!=='quiet'&&dialogAudio[q.id.startsWith('s1-stage-')?lessons[Number(q.id.split('-')[2])]?.text:q.stimulus]?btn(icon('play')+'Hear the example','hear-model'):''}${practice&&offerGuide(s,r,corpus?2:1)?`<p class="quiet">Want to make this character more familiar?</p>${btn('Reconstruct this character','reconstruct-start-'+offerGuide(s,r,corpus?2:1)!.id)}`:''}`:''}<div class="actions">${btn(feedback?'Continue':run.journeyPolicy==='practical-v2'?(building?'Use this reply':'Confirm'):practice?'Check answer':'Confirm answer',feedback?'next':'confirm',true,!feedback&&(!canConfirm||!canRespond))}${practice&&!feedback&&canRespond&&picked==='not_sure'?`${nextCue(q,run.hint)!==null?btn(icon('lightbulb')+'Show a hint','reveal'):''}${btn(icon('eye')+'Show the answer','show-answer')}`:''}</div>${practice&&!feedback&&canRespond&&picked!=='not_sure'&&nextCue(q,run.hint)!==null?'<p class="quiet hint-note">Stuck? Choose Not sure to get a hint.</p>':''}`;}
  if(training&&run?.mix&&run.stage==='practice'&&item(r,run.plan[run.cursor]).audioStatus==='draft')body='<small>Listening rehearsal · unscored</small>'+body;
  root.innerHTML=training?`<main class="training ${run?.stage??''}">${body}</main>`:`<div class="shell"><header class="brand">${wordmark}</header><main class="main ${page}">${body}</main>${navigation()}</div>`;
+ if(!training&&page==='explore'&&!run){
+  root.querySelector('.focus-list')?.insertAdjacentHTML('beforebegin',`<section class="scene-explore"><h2>Everyday scenes</h2><p>Practice a reply for a moment you might meet today.</p><div class="side-choices">${shortcut('grid','Browse scenes','browse-scenes-explore',sceneCount+' situations · '+sceneTopicCount+' topics')}</div></section>`);
+ }
  if(!training&&page==='proof')showWords('');
  if(focus&&training&&run?.stage==='practice'&&!run.feedback)root.firstElementChild?.classList.add('arriving');
  const stimulus=root.querySelector('.stim');
@@ -573,7 +588,9 @@ function stop(){if(player){player.pause();player=null;}}
 function play(){const run=s.run,q=run&&item(r,run.plan[run.cursor]);if(!run||!q?.audioPath||!q.recordingId||player)return;const a=new Audio(recordings.get(q.recordingId)??q.audioPath);player=a;a.onended=()=>{if(player!==a)return;player=null;void change(()=>playbackComplete(s,r,q.recordingId!));};a.onerror=()=>{if(player===a){player=null;live.textContent='Audio unavailable. Skip or try again.';}};void a.play().catch(()=>{if(player===a){player=null;live.textContent='Audio unavailable. Skip or try again.';}});}
 async function onToday(){page='today';paused=true;const w=weekly(s,new Date());weekMessage=w.previous;if((!account||s.history.length||s.run)&&prefs(s).summaryWeek!==w.week)await change(()=>changePreferences(s,{summaryWeek:w.week}));else render(true);}
 async function restore(file:File){if(busy||s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length)return;try{const restored=await importBackup(await file.text(),r);await change(()=>{if(s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length)throw Error('Local profile is no longer empty');return {...restored,revision:s.revision};});paused=true;page='today';render(true);}catch{live.textContent='Backup could not be restored.';root.insertAdjacentHTML('afterbegin','<p role="alert">Backup could not be restored. Existing data is preserved.</p>');}}
-root.addEventListener('change',ev=>{const el=ev.target as HTMLInputElement;if(el.name.startsWith('onboard-')){
+root.addEventListener('change',ev=>{const el=ev.target as HTMLInputElement;if(el.name==='environment'){
+ root.querySelector('#mix-detail')!.textContent=audioModes[el.value as Sound].detail;
+ }else if(el.name.startsWith('onboard-')){
  const action=followUpOpen?'hanzi-answer':el.name;
  const button=root.querySelector<HTMLButtonElement>('[data-action="'+action+'"]');
  if(button)button.disabled=false;
@@ -589,12 +606,24 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
 root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('freehand-'))return freehand(act.slice(9));
  if(act==='more-words'){showWords(root.querySelector<HTMLInputElement>('#word-search')!.value,true);return}
- if(/^choose-scene-[012]$/.test(act)&&!s.run){
-  sceneChoice=Number(act.slice(-1));render();root.querySelector<HTMLElement>('[data-action="'+act+'"]')?.focus({preventScroll:true});return;
+ if(act==='browse-scenes'&&!s.run){
+  browseScenes(sceneChoice,index=>chooseScene(index,'scene-preview'));return;
+ }
+ if(act==='browse-scenes-explore'&&!s.run){
+  browseScenes(sceneChoice,index=>{
+   sceneChoice=index;
+   page='today';
+   render(true);
+   root.querySelector<HTMLElement>('[data-action="scene-preview"]')?.focus({preventScroll:true});
+   live.textContent='Selected '+root.querySelector('.cover h1')?.textContent;
+  });return;
+ }
+ if((act==='scene-prev'||act==='scene-next')&&!s.run){
+  chooseScene(sceneChoice+(act==='scene-prev'?-1:1),act);return;
  }
  if((act==='scene-preview'||act==='repeat-exchange')&&!s.run){
   if(act==='repeat-exchange'&&comparedScene!==undefined)sceneChoice=comparedScene;
-  stop();moment(root,onboardingRecording,()=>{page='today';paused=true;render(true)},sceneChoice,sound()==='quiet',showPinyin(),(index,practice)=>{
+  stop();moment(root,onboardingRecording,index=>{sceneChoice=index;page='today';paused=true;render(true)},sceneChoice,sound(),showPinyin(),(index,practice)=>{
    comparedScene=index;
    sceneChoice=index;
    if(practice){practiceScene=index;paused=false;void change(dailyMix)}
@@ -799,7 +828,7 @@ function handleOnboarding(action:string):boolean {
    if(!progress||progress.step!=='feedback'&&!(progress.step==='try'&&progress.focus==='starting-point'))break;
    const pace=Number(selected('pace'));
    const studyMinutes=[3,5,10].includes(pace)?pace:prefs(s).studyMinutes??null;
-   const environment=root.querySelector<HTMLSelectElement>('[name=environment]')?.value as Sound|undefined;
+   const environment=root.querySelector<HTMLInputElement>('[name=environment]:checked')?.value as Sound|undefined;
    const completed={...changePreferences(s,{sound:environment??prefs(s).sound,studyMinutes,onboarding:{...progress,step:'done',revisitAfter:progress.guided?new Date(Date.now()+86400000).toISOString():undefined}}),sampleSeen:true};
    const unsureStart=progress.focus==='starting-point'&&progress.answer!==undefined
      &&progress.firstAnswer!==firstExercise({...progress,firstAnswer:undefined}).correct
@@ -891,7 +920,7 @@ function forgetLocalCopy(id:string){
 }
 
 async function openAccount(user:LearnerAccount){
- comparedScene=undefined;practiceScene=undefined;
+ comparedScene=undefined;practiceScene=undefined;sceneDay='';
  account=user;
  rememberAccount(user);
  store=await LocalStore.open(accountScope(user.id));
