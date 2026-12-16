@@ -5,8 +5,11 @@ import {scenes} from '../build/packages/learning-engine/speaking.js';
 import {readdirSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {listeningPage} from './listening.mjs';
 const read=file=>readFileSync(file,'utf8');
-const css=read('apps/web/style.css').replace(/\.\/fonts\/(Inter_\d+\w+\.ttf)/g,(_,font)=>
- 'data:font/ttf;base64,'+readFileSync('apps/web/fonts/'+font).toString('base64'));
+// The single-file interface must also work away from the web app's asset directory.
+const image=path=>'data:'+(path.endsWith('.svg')?'image/svg+xml':path.endsWith('.png')?'image/png':'image/webp')+';base64,'+readFileSync('apps/web/'+path).toString('base64');
+const css=read('apps/web/style.css')
+ .replace(/\.\/fonts\/(Inter_\d+\w+\.ttf)/g,(_,font)=>'data:font/ttf;base64,'+readFileSync('apps/web/fonts/'+font).toString('base64'))
+ .replace(/\.\/(art\/[\w-]+\.(?:svg|webp|png))/g,(_,path)=>image(path));
 const js=(await build({entryPoints:['apps/web/main.ts'],bundle:true,write:false,platform:'browser',format:'esm',target:'es2022',define:{PIN_AMPLIFY:'null'},legalComments:'inline'})).outputFiles[0].text;
 const listening=listeningPage(process.cwd(),true);
 const dialogAudio={};
@@ -33,6 +36,8 @@ const dir='apps/web/mandarin/';
 const speech=readdirSync(dir).filter(x=>x!=='asr.js').map(x=>'<script type="text/plain" id="local-'+x+'">'+readFileSync(dir+x).toString('base64')+'</script>').join('');
 const html=read('apps/web/index.html').replace('<script src="mandarin/asr.js"></script>',()=>speech+'<script>'+read(dir+'asr.js')+'</script>').replace('</body>',()=>'<script type="text/plain" id="stroke-license">'+read('apps/web/stroke-data/NOTICE.txt')+read('apps/web/stroke-data/ARPHICPL.TXT')+'</script></body>')
  .replace('<link rel="manifest" href="manifest.webmanifest">','')
+ .replace('href="icon.svg"','href="'+image('icon.svg')+'"')
+ .replace('href="art/touch.png"','href="'+image('art/touch.png')+'"')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
  .replace(/<script type="module".*?<\/script>/,()=>'<script type="application/json" id="dialogue-data">'+JSON.stringify(dialogAudio)+'</script><script type="application/json" id="listening-data">'+JSON.stringify(listening).replaceAll('<','\\u003c')+'</script><script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
 const file='private-audio/Pin-Everyday.html';

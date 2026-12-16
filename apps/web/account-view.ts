@@ -1,3 +1,4 @@
+import {wordmark} from './symbols.js';
 /** Account access lets learners return to their practice on another device. */
 export type AccountMode='sign-in'|'sign-up'|'forgot'|'reset';
 
@@ -7,7 +8,8 @@ export function accountView(mode:AccountMode,message:string,failed:boolean):stri
  const heading={'sign-in':'Sign in to Pīn','sign-up':'Create your Pīn account',forgot:'Reset your password',reset:'Choose a new password'}[mode];
  const submit={'sign-in':'Sign in','sign-up':'Create account',forgot:'Send reset link',reset:'Save password'}[mode];
  return `<main class="training account-view">
-  <header class="taskbar"><b>Pīn</b></header>
+  <header class="taskbar">${wordmark}</header>
+  <div class="pano" aria-hidden="true"></div>
   <h1 tabindex="-1">${heading}</h1>
   <p>${recovery?(mode==='reset'?'Choose a password to use across your devices.':'Enter your email to get a reset link.'):'Save your practice and pick up where you left off on any device.'}</p>
   <form id="account-form">
