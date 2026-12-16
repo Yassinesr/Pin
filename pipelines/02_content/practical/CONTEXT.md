@@ -31,9 +31,9 @@ One job: compile reviewed practical-v2 tasks into `practical-expansion.generated
    ```powershell
    npm run content:practical -- --write-generated
    ```
-   Refuses a changed task without a version bump. Then record the new output, keeping the verdict, which covers what this step wrote:
+   Refuses a changed task without a version bump. Then record the new output, keeping the verdict, which covers what this step wrote (`<icm-operator>` is the icm-operator skill's folder):
    ```powershell
-   python3 -I .claude/skills/icm-operator/scripts/icm.py stamp 02_content/practical --keep-check
+   python3 -I <icm-operator>/scripts/icm.py stamp 02_content/practical --keep-check
    ```
 
 ## Outputs

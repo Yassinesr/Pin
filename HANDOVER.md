@@ -29,18 +29,25 @@ The three content stages are independent: run whichever has changed. 03_runtime 
 
 ## 4. Run a stage with icm-operator
 
-The [icm-operator skill](.claude/skills/icm-operator/SKILL.md) runs the loop (Codex reads it through `.agents/skills/icm-operator/skill.json`). Its script reads only the contracts:
+The ICM skills are not stored in this repository. They come from the `icm` plugin in the private repository [Yassinesr/icm-plugin](https://github.com/Yassinesr/icm-plugin), which [.claude/settings.json](.claude/settings.json) enables as `icm@icm-plugin`. The plugin has two skills: `icm-operator` runs the loop and `icm-architect` designs workspaces. You need access to that repository. Use one of these two routes, not both:
+
+- **Claude Code on the web, or a terminal signed in to the same account:** add the marketplace once at claude.ai/customize/plugins (Add, then Add marketplace, then `Yassinesr/icm-plugin`) and give the Claude GitHub App access to the repository. The plugin then downloads at the start of each session. Cloud sessions do not add the marketplace that `.claude/settings.json` declares, so this is the only route there.
+- **A terminal, once per clone** (Claude Code 2.1.292 or later): `claude plugin install icm --marketplace Yassinesr/icm-plugin --scope project`.
+
+Codex cannot load Claude Code plugins: `.agents/skills/icm-operator/skill.json` sends it to a checkout of the plugin repository.
+
+Check: the skill list shows `icm:icm-operator` and `icm:icm-architect`. When Claude Code loads a skill it gives the skill's folder; below, `<icm-operator>` stands for that folder. A terminal install puts it under `~/.claude/plugins/cache/icm-plugin/icm/<version>/skills/icm-operator`. The script reads only the contracts. Run it from inside this repository:
 
 ```bash
-python3 -I .claude/skills/icm-operator/scripts/icm.py status
-python3 -I .claude/skills/icm-operator/scripts/icm.py load 02_content/contexts
-python3 -I .claude/skills/icm-operator/scripts/icm.py impact content/practical_expansion_tasks.json
-python3 -I .claude/skills/icm-operator/scripts/icm.py stamp 02_content/contexts
+python3 -I <icm-operator>/scripts/icm.py status
+python3 -I <icm-operator>/scripts/icm.py load 02_content/contexts
+python3 -I <icm-operator>/scripts/icm.py impact content/practical_expansion_tasks.json
+python3 -I <icm-operator>/scripts/icm.py stamp 02_content/contexts
 ```
 
 The loop: `status`, then `load`, read the contract and its references, run the numbered steps, write only the declared outputs, `stamp`, then stop at the check. When the gate names a person, give them the output path and what to judge, and stop.
 
-RUN states: `not run`, `partial` (some declared outputs exist and others do not; run it), `unstamped`, `fresh`, `stale`, `stale?`. Full meanings are in [operations.md](.claude/skills/icm-operator/references/operations.md). `--root` works before or after the subcommand.
+RUN states: `not run`, `partial` (some declared outputs exist and others do not; run it), `unstamped`, `fresh`, `stale`, `stale?`. Full meanings are in the skill's `references/operations.md`. `--root` works before or after the subcommand.
 
 ## 5. Never
 
@@ -95,7 +102,7 @@ No stage has been stamped, no `check.md` exists, and no review has been recorded
 
 Since `9413e4e`, oldest first. Pull request #15 merged everything up to the practical-v2 policy; the rest came after it.
 
-- Added the icm-operator skill.
+- Added the icm-operator skill. It later moved, with icm-architect, into the `icm` plugin (section 4).
 - Made the three pipeline contracts match the commands they actually run.
 - Proposed D39, then implemented it: the corpus gate needs analysis approval only, and the corpus script refuses an existing output folder before it starts counting.
 - Split 02_content into the starter, contexts and practical stages.

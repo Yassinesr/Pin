@@ -65,7 +65,7 @@ One folder per run, gitignored: under D38 aggregate outputs stay local in `build
 
 ## Status
 
-Run `python3 -I .claude/skills/icm-operator/scripts/icm.py status` from the repository root:
+Run `python3 -I <icm-operator>/scripts/icm.py status` from the repository root, where `<icm-operator>` is the icm-operator skill's folder:
 - `input/manifest.json` missing → blocked on the owner
 - a `build/corpus/full-analysis-*/` folder with `corpus_manifest.json` → analysis complete
 - `output/check.md` first line is `pass` → gate passed, may proceed to 02_content

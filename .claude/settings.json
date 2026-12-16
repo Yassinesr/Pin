@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "icm-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "Yassinesr/icm-plugin"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "icm@icm-plugin": true
+  }
+}
