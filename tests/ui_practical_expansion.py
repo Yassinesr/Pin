@@ -13,6 +13,7 @@ with sync_playwright() as pw:
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
         body=html.replace('</head>','<meta name="pin-dev" content="1"></head>') if dev else html
         pg.route('http://pin.test/**',lambda route:route.fulfill(status=200,content_type='text/html',body=body))
+        pg.route('**/mandarin/asr.js',lambda route:route.fulfill(content_type='application/javascript',body=(P/'apps/web/mandarin/asr.js').read_text(encoding='utf8')))
         pg.goto(url+('?profile='+profile if profile else ''))
         assert pg.evaluate("new URLSearchParams(location.search).get('profile')")==profile
         assert pg.locator('meta[name=pin-dev]').count()==int(dev)
@@ -23,11 +24,14 @@ with sync_playwright() as pw:
         def snap():return pg.evaluate('window.__snapshot')
         def wait(expr):pg.wait_for_function(expr)
         def overflow():assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        assert pg.locator('main .eyebrow').text_content().strip()=='Today'
+        # The redesigned Today page has a large title; the legacy-expanded view still uses an eyebrow.
+        assert pg.locator('main.today').locator('.large-title, .eyebrow').first.text_content().strip()=='Today'
         assert snap()['catalogId']==expected
         if expected=='local-adaptive-starter-draft-2':
-            click('go-proof');pg.locator('#word-search').fill('因为');pg.locator('.word-entry:visible summary').click()
-            assert 'can answer a why question' in pg.locator('.word-entry:visible .usage-note').inner_text()
+            click('go-proof');pg.locator('#word-search').fill('因为')
+            # The library also lists the dictionary entry for 因为; open the course word.
+            word=pg.locator('.word-entry').filter(has=pg.get_by_text('because',exact=True));word.locator('summary').click()
+            assert 'can answer a why question' in word.locator('.usage-note').inner_text()
             click('go-today');pg.locator('[data-action=start]').wait_for()
         expanded=set()
         for visit in range(14 if expected=='local-practical-expansion-draft-1' else 1):
