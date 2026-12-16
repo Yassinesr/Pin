@@ -1,86 +1,194 @@
 import {icon,wordmark} from './symbols.js';
 import {freehand} from './context.js';
+import {scenes,type Scene} from './scene-library.js';
+import {audioModes} from './mix-controls.js';
+import type {Sound} from '../../packages/learning-engine/speaking.js';
+
 type Clip=(line:string)=>string|undefined;
-const scenes=[
- ['At the café','You want your coffee without sugar.','要加糖吗？','Yào jiā táng ma?','Would you like sugar?','糖','sugar','不用了谢谢','Bú yòng le, xièxie.','No, thanks.','Sugar','Milk','Ice','小杯就行','A small one is fine.'],
- ['At lunch','You already have enough food.','需要米饭吗','Xūyào mǐfàn ma?','Would you like rice?','米饭','rice','不用了','Bú yòng le.','No, thanks.','A drink','Rice','The bill','我喝水。','I’ll have water.'],
- ['Meeting friends','A friend wants to bring someone. Say yes.','可以带朋友来吗','Kěyǐ dài péngyou lái ma?','Can I bring a friend?','朋友','friend','可以','Kěyǐ.','Sure.','A gift','A pet','A friend','不用了','No, thanks.']
-];
-const goals=['Order coffee','Choose a side','Make plans'];
-const situations=['Café','Lunch','Friends'];
-const badges=['cafe','lunch','friends'];
-const titles=['Tell the barista how you like it.','Respond to an offer at lunch.','Answer a friend about dinner.'];
+export const sceneCount=scenes.length;
+export const sceneTopicCount=new Set(scenes.map(scene=>scene.group)).size;
+const question=(text:string)=>text.endsWith('？')?text:text+'？';
+const inOrder=(index:number,scene:Scene)=>{
+ const topics=[...scene.alternatives];
+ topics.splice(index%3,0,scene.topic);
+ const replies=index%2?[scene.other,scene.reply]:[scene.reply,scene.other];
+ return {topics,replies};
+};
 
 export function exchange(index:number,py:boolean,again=false){
- const [place,,question,reading,english,,,reply,sound,meaning]=scenes[index];
- return `<section class="keepsake"><div class="eyebrow">${icon(badges[index])} ${place} · Sample exchange</div>
-  <div class="bubble"><b lang="zh-Hans">${question}${question.endsWith('？')?'':'？'}</b>${py?'<small lang="zh-Latn">'+reading+'</small>':''}<p>${english}</p></div>
-  <div class="bubble mine"><b lang="zh-Hans">${reply}</b>${py?'<small lang="zh-Latn">'+sound+'</small>':''}<p>${meaning}</p></div>
+ const s=scenes[index];
+ return `<section class="keepsake"><div class="eyebrow">${icon('messages')} ${s.place} · Sample exchange</div>
+  <div class="bubble"><b lang="zh-Hans">${question(s.prompt)}</b>${py?'<small lang="zh-Latn">'+s.reading+'</small>':''}<p>${s.english}</p></div>
+  <div class="bubble mine"><b lang="zh-Hans">${s.reply}</b>${py?'<small lang="zh-Latn">'+s.sound+'</small>':''}<p>${s.translation}</p></div>
   ${again?'<button class="secondary" data-action="repeat-exchange">'+icon('repeat')+'Try the exchange again</button>':''}</section>`;
 }
-export function sceneDeck(index:number,quiet:boolean,primary=true){
+
+export function sceneDeck(index:number,mode:Sound,primary=true){
+ const s=scenes[index];
+ const label={quiet:'Read and choose',listen:'Listen and choose',speak:'Listen and reply aloud'}[mode];
  return `<div class="scene-deck">
-  <div class="scene-tabs" role="group" aria-label="Choose a situation">
-  ${situations.map((name,n)=>`<button data-action="choose-scene-${n}" aria-pressed="${n===index}">${icon(badges[n])}${name}</button>`).join('')}
+  <div class="scene-toolbar" role="group" aria-label="Choose a scene">
+   <button data-action="browse-scenes" aria-haspopup="dialog">${icon('grid')} All ${sceneCount} scenes</button>
+   <button data-action="scene-prev" aria-label="Previous scene">${icon('chevron')}</button>
+   <button data-action="scene-next" aria-label="Next scene">${icon('chevron')}</button>
   </div>
-  <div class="cover setting-${index}">
-    <div class="place">${icon('pin')}${scenes[index][0]}</div>
-    <h1 tabindex="-1">${goals[index]}</h1>
-    <p>${titles[index]}</p>
-    <button class="${primary?'primary':'secondary'}" data-action="scene-preview">${icon(quiet?'proof':'listening')}${quiet?'Read and reply':'Listen and reply'}</button>
+  <div class="cover setting-${s.art}">
+    <div class="place">${icon('pin')}${s.place}</div>
+    <h1 tabindex="-1">${s.title}</h1>
+    <p>${s.summary}</p>
+    <button class="${primary?'primary':'secondary'}" data-action="scene-preview">${icon(mode==='quiet'?'proof':mode)}${label}</button>
   </div>
  </div>`;
 }
-export function moment(host:HTMLElement,clip:Clip,exit:()=>void,start=0,quiet=false,pinyin=true,finish?:(scene:number,practice:boolean)=>void){
- let recall=true,helped=false;
- let i=start,step=0,reading=quiet,heard=false,player:HTMLAudioElement|undefined;
- const stop=()=>{player?.pause();player=undefined;host.querySelector('.sounds')?.classList.remove('sounds')};
- function play(line:string){
-  stop();const src=clip(line),playButton=host.querySelector<HTMLElement>('[data-m=play]');
-  const failed=()=>{stop();if(step===0&&!reading){reading=true;draw()}else host.querySelector('[role=status]')!.textContent='Audio unavailable. Read the line above.'};
-  if(!src){failed();return}
-  const a=player=new Audio(src);a.onerror=()=>{if(player===a)failed()};
-  playButton?.classList.add('sounds');
-  a.onended=()=>{if(player===a)playButton?.classList.remove('sounds')};
-  a.play().catch(()=>{if(player===a)failed()})
+
+const fold=(text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const searchTerms=scenes.map(s=>fold([s.title,s.place,s.group,s.summary,s.english,s.prompt,s.reply,s.reading,s.sound,s.translation,s.goal].join(' ')));
+export function browseScenes(current:number,select:(index:number)=>void){
+ const dialog=document.createElement('dialog');
+ dialog.className='scene-picker';
+ dialog.setAttribute('aria-labelledby','scene-picker-title');
+ dialog.innerHTML=`<header><h2 id="scene-picker-title">Everyday scenes</h2><button autofocus>Close</button></header>
+  <div class="scene-search">
+    <label>${icon('search')}<input type="search" placeholder="Find a scene" aria-label="Search scenes in English, Chinese or pinyin" autocomplete="off"></label>
+    <select aria-label="Filter by topic"><option value="">All topics</option>${[...new Set(scenes.map(s=>s.group))].sort().map(group=>'<option>'+group+'</option>').join('')}</select>
+  </div>
+  <div class="scene-count"><small role="status"></small><button data-reset hidden>Clear filters</button></div>
+  <div class="scene-results"></div>`;
+ const results=dialog.querySelector<HTMLElement>('.scene-results')!;
+ const filter=dialog.querySelector('select')!, search=dialog.querySelector('input')!;
+ const reset=dialog.querySelector<HTMLButtonElement>('[data-reset]')!;
+ function update(){
+   const term=fold(search.value);
+   const matches=scenes.map((scene,index)=>({scene,index})).filter(({scene,index})=>
+     (!filter.value||scene.group===filter.value)&&searchTerms[index].includes(term));
+   results.innerHTML=matches.map(({scene:s,index})=>`<button data-index="${index}" ${current===index?'aria-current="true"':''}>
+      <i aria-hidden="true" class="thumbnail setting-${s.art}"></i>
+      <span>${s.title}<small>${s.place}</small></span>${icon(current===index?'done':'chevron')}
+    </button>`).join('');
+   dialog.querySelector('[role=status]')!.textContent=matches.length===1?'1 scene':matches.length?matches.length+' scenes':'No scenes found';
+   reset.hidden=!search.value&&!filter.value;
+   results.scrollTop=0;
  }
- function draw(){
-  const [place,goal,q,py,en,key,meaning,answer,ap,translation,a,b,c,other,ot]=scenes[i];
-  const button=(id:string,label:string,cls='')=>'<button type="button" class="'+cls+'" data-m="'+id+'">'+label+'</button>';
-  const wave='<span class="pulse" aria-hidden="true">'+[9,17,24,13,20,10].map((h,n)=>'<i style="height:'+h+'px;animation-delay:-'+n*.13+'s"></i>').join('')+'</span>';
-  const replay=button('play',wave+(heard||step?'Replay':'Listen'),'listen');
-  const phrase='<div class="phrase" lang="zh-Hans">'+q.replace(key,'<mark>'+key+'</mark>')+(q.endsWith('？')?'':'？')+'</div>'+(pinyin?'<div>'+py+'</div>':'');
-  const pick=(ids:string[])=>ids.map((v,n)=>button(String(n),v,'pick')).join('');
-  host.innerHTML=`<main class="moment"><header>${wordmark}${button('exit',start<0?'Sign in':'Back to Today','light')}</header>
-   <div class="spread"><div class="print setting-${i}"><div class="caption">${icon(badges[i])}${place}</div></div>
-   <div class="copy"><div class="steps">${[0,1,2].map((n)=>'<span class="'+(n<=step?'on':'')+'">'+['Understand','Reply','Compare'][n]+'</span>').join('')}</div>
-   <h1 tabindex="-1">${step===0?['Catch the barista’s question.','What’s the waiter offering?','What’s your friend asking?'][i]:step===1?goal:recall?'Compare your reply':['Declining sugar','Declining rice','Welcoming a friend'][i]}</h1>
-   ${step===0?(reading?phrase:replay)+button('mode',reading?'Listen instead':'Read instead','light')+(heard||reading?'<p>What are they asking about?</p>'+pick([a,b,c]):'<p class="hint">Listen for one word. You can replay it.</p>'):
-   step===1&&recall?phrase+'<p>'+en+'</p><p>Say your reply or think it through. Your microphone stays off.</p>'+button('play','Hear the question','light')+button('compare','Show a sample reply','listen')+button('options','Help me choose','light'):
-   step===1?phrase+'<p>'+en+' · <b>'+key+' = '+meaning+'</b></p>'+button('memory','Try without choices →','light')+pick((i===1?[other,answer]:[answer,other]).map(v=>'<span lang="zh-Hans">'+v+'</span>'))+button('play','Hear the question','light'):
-   '<div class="exchange-note">'+(recall?'One possible reply':helped?'With a hint':'Your chosen reply')+'</div>'+phrase+'<p>'+en+'</p><div class="reply"><div lang="zh-Hans">'+answer+'</div>'+(pinyin?ap+'<br>':'')+translation+'</div>'+'<div class="replay-tools" role="group" aria-label="Listen again or practice">'+button('play',icon('listen')+'Hear question')+button('answer',icon('listen')+'Hear reply')+button('ink',icon('write')+'Write '+key.slice(-1))+button('retry',icon('repeat')+'Try again')+'</div>'+(finish?button('practice','Continue to daily practice '+icon('next'),'listen')+button('remember','See in My Chinese','light'):'')+(finish&&i===2?'':button('next',i===2?(start<0?'Continue to sign in':'Back to Today'):'Next scene '+icon('next'),finish?'light':'listen'))}
-   <div role="status"></div></div></div></main>`;
-  window.scrollTo(0,0);host.querySelector('h1')?.focus({preventScroll:true});
-  host.onclick=e=>{
-   const el=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-m]');if(!el)return;
-   const action=el.dataset.m!;
-   if(finish&&step===2&&(action==='practice'||action==='remember')){
-    stop();host.onclick=null;finish(i,action==='practice');return
-   }
-   if(action==='exit'||(action==='next'&&i===2)){stop();host.onclick=null;exit();return}
-   if(action==='play'||action==='answer'){if(!heard&&!step){heard=true;draw()}play(action==='answer'?answer:q);return}
+ search.oninput=filter.onchange=update;
+ reset.onclick=()=>{filter.value=search.value='';update();search.focus()};
+ dialog.querySelector('header button')!.addEventListener('click',()=>dialog.close());
+ results.onclick=e=>{
+   const button=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-index]');
+   if(!button)return;
+   dialog.close();
+   select(Number(button.dataset.index));
+ };
+ dialog.onclose=()=>dialog.remove();
+ update();
+ document.body.append(dialog);
+ dialog.showModal();
+}
+
+export function moment(host:HTMLElement,clip:Clip,exit:(index:number)=>void,start=0,mode:Sound='listen',pinyin=true,finish?:(scene:number,practice:boolean)=>void){
+ const quiet=mode==='quiet', speaking=mode==='speak';
+ const preview=start<0;
+ let i=preview?0:start,step=0,reading=quiet,heard=false,recall=speaking,helped=false;
+ let player:HTMLAudioElement|undefined;
+ function stop(){
+  player?.pause();player=undefined;
+  host.querySelector('.sounds')?.classList.remove('sounds');
+ }
+ function play(line:string,target:string){
+  if(quiet)return;
+  stop();
+  const src=clip(line),playButton=host.querySelector<HTMLElement>('[data-m="'+target+'"]');
+  const failed=()=>{
    stop();
-   if(action==='memory'||action==='options'){recall=action==='memory';draw();return}
-   if(action==='compare'){step=2;draw();return}
-   if(action==='retry'){reading=quiet;step=0;recall=true;heard=false;helped=false;draw();return}
-   if(action==='ink'){freehand(key.slice(-1));return}
-   if(action==='mode'){reading=!reading;if(!reading){heard=true;draw();play(q);return}}
-   else if(action==='next'){i++;reading=quiet;step=0;heard=false;recall=true;helped=false}
-   else if(Number(action)===(step===0?i:i===1?1:0))step++;
-   else{helped=true;el.classList.add('wrong');host.querySelector('[role=status]')!.textContent=step===0?'The key word is '+key+' ('+meaning+'). Try again.':other+' means “'+ot+'” '+goal;return}
-   draw()
-  }
+   if(step===0&&!reading){reading=true;draw()}
+   host.querySelector('[role=status]')!.textContent='Audio unavailable. Read the line above.';
+  };
+  if(!src){failed();return}
+  const a=player=new Audio(src);
+  a.onerror=()=>{if(player===a)failed()};
+  playButton?.classList.add('sounds');
+  a.onended=()=>{if(player===a)stop()};
+  a.play().catch(()=>{if(player===a)failed()});
  }
- if(i<0)i=0;
- draw()
+ function reset(){
+  step=0;reading=quiet;heard=false;recall=speaking;helped=false;
+ }
+ const button=(id:string,label:string,cls='')=>'<button type="button" class="'+cls+'" data-m="'+id+'">'+label+'</button>';
+ const wave='<span class="pulse" aria-hidden="true">'+[9,17,24,13,20,10].map((h,n)=>'<i style="height:'+h+'px;animation-delay:-'+n*.13+'s"></i>').join('')+'</span>';
+ const pick=(items:string[])=>items.map((v,n)=>button(String(n),v,'pick')).join('');
+ const playPrompt=quiet?'':button('play',icon('listen')+'Hear the question','light');
+ function draw(){
+  const s=scenes[i];
+  const {topics,replies}=inOrder(i,s);
+  const phrase=`<div class="phrase" lang="zh-Hans">${question(s.prompt).replace(s.key,'<mark>'+s.key+'</mark>')}</div>`+
+    (pinyin?'<div lang="zh-Latn">'+s.reading+'</div>':'');
+  const title=step===0?'What are they asking about?':step===1?s.goal:recall?'Compare your reply':s.title;
+  let body='';
+  if(step===0){
+   body=reading?phrase:button('play',wave+(heard?'Replay':'Listen'),'listen');
+   if(!quiet)body+=button('mode',reading?'Listen instead':'Read instead','light');
+   body+=heard||reading?pick(topics):'<p class="hint">Listen for the key word. You can replay the question.</p>';
+  }else if(step===1){
+   body=phrase+'<p>'+s.english+'</p>';
+   if(recall){
+    body+='<p>'+(speaking?'Try saying your reply aloud. The microphone stays off.':'Think of a reply in Mandarin.')+'</p>'+playPrompt+
+     button('compare','Show a sample reply','listen')+button('options','Help me choose','light');
+   }else{
+    body+=pick(replies.map(v=>'<span lang="zh-Hans">'+v+'</span>'))+playPrompt+button('memory','Try without choices','light');
+   }
+  }else{
+   const audio=quiet?'':button('play',icon('listen')+'Hear question')+button('answer',icon('listen')+'Hear reply');
+   body='<div class="exchange-note">'+(recall?'One possible reply':helped?'You answered with a hint':'Your exchange')+'</div>'+
+     phrase+'<p>'+s.english+'</p><div class="reply"><div lang="zh-Hans">'+s.reply+'</div>'+
+     (pinyin?'<span lang="zh-Latn">'+s.sound+'</span><br>':'')+s.translation+'</div>'+
+     '<div class="replay-tools" role="group" aria-label="Practice again">'+audio+button('ink',icon('write')+'Write '+s.write)+button('retry',icon('repeat')+'Try again')+'</div>';
+   if(finish)body+=button('practice','Start daily mix · '+audioModes[mode].title+icon('next'),'listen')+
+     button('remember','See in My Chinese','light');
+   body+=button('next',preview&&i===2?'Continue to sign in':'Next scene '+icon('next'),finish?'light':'listen');
+  }
+  host.innerHTML=`<main class="moment">
+    <header>${wordmark}${button('exit',preview?'Sign in':'Back to Today','light')}</header>
+    <div class="spread">
+     <div class="print setting-${s.art}"><div class="caption">${icon('pin')}${s.place}</div></div>
+     <div class="copy${s.prompt.length>10?' long-prompt':''}">
+      <div class="steps">${['Understand','Reply','Compare'].map((name,n)=>'<span class="'+(n<=step?'on':'')+'" '+(n===step?'aria-current="step"':'')+'>'+name+'</span>').join('')}</div>
+      <h1 tabindex="-1">${title}</h1>${body}<div role="status"></div>
+     </div>
+    </div>
+   </main>`;
+  window.scrollTo(0,0);
+  host.querySelector('h1')?.focus({preventScroll:true});
+ }
+ host.onclick=e=>{
+  const el=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-m]');
+  if(!el)return;
+  const action=el.dataset.m!,s=scenes[i];
+  stop();
+  if(finish&&step===2&&(action==='practice'||action==='remember')){
+   host.onclick=null;finish(i,action==='practice');return;
+  }
+  if(action==='exit'||(action==='next'&&preview&&i===2)){host.onclick=null;exit(i);return}
+  if(action==='play'||action==='answer'){
+   if(!heard&&!step){heard=true;draw();host.querySelector<HTMLElement>('[data-m=play]')?.focus({preventScroll:true})}
+   play(action==='answer'?s.reply:s.prompt,action);return;
+  }
+  if(action==='ink'){freehand(s.write);return}
+  if(action==='memory'||action==='options')recall=action==='memory';
+  else if(action==='compare')step=2;
+  else if(action==='retry')reset();
+  else if(action==='mode'){
+   reading=!reading;
+   if(!reading){heard=true;draw();play(s.prompt,'play');return}
+  }else if(action==='next'){i=(i+1)%sceneCount;reset()}
+  else {
+   const {topics,replies}=inOrder(i,s);
+   if(step===0?topics[Number(action)]===s.topic:replies[Number(action)]===s.reply)step++;
+   else{
+    helped=true;el.classList.add('wrong');
+    host.querySelector('[role=status]')!.textContent=step===0?'The key word is '+s.key+' ('+s.meaning+'). Try again.':s.other+' means “'+s.otherMeaning+'” '+s.goal;
+    return;
+   }
+  }
+  draw();
+ };
+ draw();
 }

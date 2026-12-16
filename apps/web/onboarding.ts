@@ -1,5 +1,6 @@
 import {pinyin} from 'pinyin-pro';
 import {icon,wordmark} from './symbols.js';
+import {mixControls} from './mix-controls.js';
 import type {FollowUpCharacter,OnboardingProgress} from '../../packages/learning-engine/onboarding.js';
 
 export const escapeText = (value: string) => value.replace(/[&<>"']/g, char =>
@@ -192,7 +193,7 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
         feedback(q,answer,showPinyin)+lessonNote(q,progress!.level)+
         (progress!.transfer?`<fieldset class="pace"><legend>How long do you usually have?</legend>
           <div>${[0,3,5,10].map(minutes=>'<label><input type="radio" name="pace" value="'+minutes+'" '+(!minutes?'checked':'')+'><span>'+(minutes?minutes+' min':'Flexible')+'</span></label>').join('')}</div>
-        </fieldset><label class="reading-choice">Practice mode<select name="environment"><option value="listen">Listen and read</option><option value="speak">Include speaking</option><option value="quiet">Quiet practice</option></select></label><p class="quiet">Change this anytime on Today. A new message will be ready tomorrow.</p>`:
+        </fieldset>${mixControls('listen',true)}<p class="quiet">A new message will be ready tomorrow.</p>`:
           btn('Try another situation','guided-transfer',true))+
         btn('Start daily practice','onboard-done',!!progress!.transfer);
     }else if(step==='encounter')body=heading('Thank someone')+'<p>'+q.scene+'</p>'+phrase+pronunciation(q.text,showPinyin,q.pinyin)+'<p>Thank you.</p>'+toggle+btn('Try it','onboard-try',true);
