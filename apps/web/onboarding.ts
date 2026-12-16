@@ -1,4 +1,5 @@
 import {pinyin} from 'pinyin-pro';
+import {icon,wordmark} from './symbols.js';
 import type {FollowUpCharacter,OnboardingProgress} from '../../packages/learning-engine/onboarding.js';
 
 export const escapeText = (value: string) => value.replace(/[&<>"']/g, char =>
@@ -86,8 +87,9 @@ const followUps:Record<FollowUpCharacter,Exercise>={
 };
 type Button=(label:string,action:string,primary?:boolean,disabled?:boolean)=>string;
 const chinese=(text:string)=>'<span lang="zh-Hans">'+escapeText(text)+'</span>';
-const options=(name:string,choices:readonly Choice[])=>'<fieldset class="options onboarding-options"><legend class="visually-hidden">Choose one</legend>'+choices.map(x=>
-  '<label><input type="radio" name="'+name+'" value="'+x.value+'"><span><strong>'+escapeText(x.label)+'</strong>'+
+const options=(name:string,choices:readonly Choice[])=>'<fieldset class="options onboarding-options"><legend class="visually-hidden">Choose one</legend>'+choices.map((x,i)=>
+  '<label>'+(name==='onboard-focus'?'<i class="symbol">'+icon(['sprout','bag','clock','messages'][i])+'</i>':'')+
+  '<input type="radio" name="'+name+'" value="'+x.value+'"><span><strong>'+escapeText(x.label)+'</strong>'+
   (x.example?chinese(x.example):'')+(x.note?'<small>'+escapeText(x.note)+'</small>':'')+'</span></label>').join('')+'</fieldset>';
 const answers=(q:Exercise)=>options('onboard-answer',[...q.choices,'Not sure'].map((label,i)=>({label,value:String(i)})));
 const heading=(copy:string)=>'<h1 tabindex="-1">'+escapeText(copy)+'</h1>';
@@ -131,7 +133,7 @@ export function onboardingView(progress:OnboardingProgress|undefined, showPinyin
   else {
     const q=firstExercise(progress,recordingFor);
     if(step==='encounter') body=heading('Meet an everyday phrase.')+'<p>'+q.scene+'</p><div class="hanzi" lang="zh-Hans">'+escapeText(q.text)+'</div>'+pronunciation(q.text,showPinyin,q.pinyin)+'<p>'+q.choices[q.correct]+'</p>'+btn('Try it','onboard-try',true);
-    else if(step==='feedback') body=feedback(q,progress.answer!,showPinyin)+btn('Start Daily Training','onboard-done',true);
+    else if(step==='feedback') body=feedback(q,progress.answer!,showPinyin)+btn('Start daily practice','onboard-done',true);
     else {
       const wantsAudio=progress.focus==='listening'||progress.focus==='starting-point'&&progress.firstAnswer!==undefined;
       const audio=wantsAudio&&q.recording&&!writtenFallback;
@@ -159,16 +161,19 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
   const step=progress?.step??'focus';
   let body:string;
   if(step==='focus'){
-    body='<div class="setup-brand">Pīn</div>'+heading('What feels familiar?')+
-      '<p>Choose the last line you could understand in real life.</p>'+
+    body='<header class="setup-brand"><div>'+wordmark+
+      '<button class="skip" data-action="onboard-skip">Skip '+icon('chevron')+'</button></div></header>'+
+      '<div class="setup-form">'+heading('What feels familiar?')+
+      '<p>Pick the last line you understand.</p>'+
       options('onboard-focus',[
         {value:'beginner',label:'Start from scratch',example:'谢谢！'},
         {value:'short',label:'A quick question',example:'这个多少钱？'},
         {value:'reading',label:'Running late',example:'你们先点菜吧，我还在路上。'},
         {value:'complex',label:'Weighing options',example:'与其在这儿等，不如先去取票。'},
       ])+
-      '<label class="reading-choice">Pinyin support<select name="reading-support"><option value="auto">Match my level</option><option value="on">Show pinyin</option><option value="off">Hide pinyin</option></select></label>'+
-      btn('Continue','onboard-focus',true,true)+btn('Unsure? Take a short check','placement')+btn('Skip setup','onboard-skip');
+      '<label class="reading-choice">'+icon('languages')+'Pinyin<select name="reading-support" aria-label="Pinyin support"><option value="auto">Match my level</option><option value="on">Show pinyin</option><option value="off">Hide pinyin</option></select>'+icon('select')+'</label>'+
+      btn('Continue','onboard-focus',true,true)+
+      '<button class="placement-link" data-action="placement">Take a short check instead '+icon('chevron')+'</button></div>';
   }else{
     const q=firstExercise(progress!);
 
@@ -189,7 +194,7 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
           <div>${[0,3,5,10].map(minutes=>'<label><input type="radio" name="pace" value="'+minutes+'" '+(!minutes?'checked':'')+'><span>'+(minutes?minutes+' min':'Flexible')+'</span></label>').join('')}</div>
         </fieldset><label class="reading-choice">Practice mode<select name="environment"><option value="listen">Listen and read</option><option value="speak">Include speaking</option><option value="quiet">Quiet practice</option></select></label><p class="quiet">Change this anytime on Today. A new message will be ready tomorrow.</p>`:
           btn('Try another situation','guided-transfer',true))+
-        btn('Start Daily Training','onboard-done',!!progress!.transfer);
+        btn('Start daily practice','onboard-done',!!progress!.transfer);
     }else if(step==='encounter')body=heading('Thank someone')+'<p>'+q.scene+'</p>'+phrase+pronunciation(q.text,showPinyin,q.pinyin)+'<p>Thank you.</p>'+toggle+btn('Try it','onboard-try',true);
     else if(progress!.transfer){
       body='<div class="eyebrow">New situation</div>'+heading(q.scene)+phrase+
@@ -203,7 +208,7 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
     }
     body='<header class="setup-header">'+btn('Back','guided-back')+meter+'</header>'+body;
   }
-  return '<main class="training onboarding">'+body+'</main>';
+  return '<main class="training onboarding'+(step==='focus'?' welcome':'')+'">'+body+'</main>';
 }
 
 export function messageRevisit(answer:number|null,showPinyin:boolean,btn:Button,level?:OnboardingProgress['level']):string{

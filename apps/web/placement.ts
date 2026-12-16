@@ -83,5 +83,5 @@ export function librarySearch(value:string){
  const fold=(x:string)=>x.normalize('NFD').replace(/[\u0300-\u036f\s]/g,'').toLowerCase();
  const term=fold(value);
  const entries=term?corpus.lex.filter(([word,py,m])=>word.includes(value)||fold(py).includes(term)||m.toLowerCase().includes(value.toLowerCase())):corpus.lex;
- return '<small>'+entries.length.toLocaleString()+' matches · showing up to 40</small>'+entries.slice(0,40).map(([word,py,m])=>'<article><b>'+esc(word)+'</b> · '+esc(py)+'<p>'+esc(m)+'</p></article>').join('');
+ return '<small>'+entries.length.toLocaleString()+(entries.length===1?' match':' matches')+(entries.length>40?' · showing the first 40':'')+'</small>'+entries.slice(0,40).map(([word,py,m])=>'<article><b lang="zh-Hans">'+esc(word)+'</b> · '+esc(py)+'<p>'+esc(m)+'</p></article>').join('');
 }

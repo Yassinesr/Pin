@@ -66,13 +66,13 @@ export function openSpeaking(p:Params){
    (visible?'<article>'+phrase(model())+'<p>'+esc(meaning())+'</p></article>':'<div class="sound-wave" aria-hidden="true">'+[16,35,50,28,65,36,14,44,26,12].map(h=>'<i style="height:'+h+'px"></i>').join('')+'</div><p>Answer in Mandarin. More than one reply can work.</p>')+
    '<div role="status">'+esc(note)+'</div>'+
    (recording?button('stop','Stop recording',true):waiting?button('cancel','Cancel'):(
-   button('play',played?'Listen again':'Play prompt',!read&&!played)+
+   button('play',played?'Listen again':'Play prompt',!visible&&!played)+
    (!visible?button('show','Show transcript'):'')+
-   (visible||played?button('record',url?'Record again':'Record my voice',!url)+(url?button('mine','Hear my recording')+button('assess',read?'Check my reading':'Understand my reply',true):'')+
-    (!compared?button('compare',read?'I read it aloud':'Compare my reply',!!url):''):'')+
+   (visible||played?button('record',url?'Record again':'Record my voice',!url&&!compared)+(url?button('mine','Hear my recording')+button('assess',read?'Check my reading':'Understand my reply',!compared&&!heard):'')+
+    (!compared?button('compare',read?'I read it aloud':'Compare my reply',!!heard&&suggestion===undefined):''):'')+
    (compared?'<section><b>'+(read?'Listen for tone and rhythm':turn?'One possible reply':m==='scene'?'Which is closest to your reply?':'Possible replies')+'</b>'+
     (!read?choices.map((x,i)=>m==='scene'&&!turn?button('branch'+i,phrase(x)):'<article>'+phrase(x)+'</article>').join(''):
-     '<p>Play the prompt, then your recording. Try again if a syllable sounds different.</p>')+
+     '<p>'+(url?'Play the prompt, then your recording.':'Play the prompt and repeat it aloud.')+' Try again if a syllable sounds different.</p>')+
     (m==='scene'&&!turn?button('retry','Try another reply'):button('easy','I said it comfortably',true)+button('hard','Bring this back'))+'</section>':'')+
     (heard?'<article>Heard · '+esc(heard)+'<p>'+esc(feedback)+'</p>'+report+(!read?'<details><summary>Correct the transcript</summary><input id="correct-words" aria-label="Your reply" maxlength="180" value="'+esc(heard)+'">'+button('correct','Use this reply')+'</details>':'')+(suggestion!==undefined&&m==='scene'&&!turn?button('branch'+suggestion,'Continue from my answer',true):'')+'</article>':'')+
     (read&&('SpeechRecognition' in window||'webkitSpeechRecognition' in window)?'<details><summary>Check a second reading</summary><p>Your browser may send this attempt to its speech service. Transcription cannot verify tones.</p>'+button('recognize','Use browser transcription')+'</details>':'')+
