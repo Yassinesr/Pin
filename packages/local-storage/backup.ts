@@ -1,3 +1,4 @@
+import {validateJournal} from './journal.js';
 import {sceneById} from '../learning-engine/scene-library.js';
 import {sceneTargets} from '../learning-engine/scene-plan.js';
 import {validRetrieval} from "../learning-engine/transfer.js";
@@ -101,6 +102,7 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
  }
  for(const r of s.history)validateRun(r,true);if(s.run!==null)validateRun(s.run,false);
  validateReconstruction(s,release);
+ validateJournal(s);
  return s;
 }
 async function digest(text:string){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');}

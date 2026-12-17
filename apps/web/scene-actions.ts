@@ -1,0 +1,109 @@
+import {active,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
+import type {Snapshot} from '../../packages/learning-engine/session.js';
+import type {Release} from '../../packages/learning-engine/content.js';
+import {sceneById} from './scene-library.js';
+import {chooseTopic,personalEditor} from './encounter.js';
+
+type Host={
+ root:HTMLElement;live:HTMLElement;release:Release;
+ state:()=>Snapshot;commit:(fn:()=>Snapshot,redraw?:boolean,focus?:string)=>Promise<void>;
+ navigate:(page:string,paused:boolean)=>void;render:()=>void;clip:(text:string)=>string|undefined;
+};
+const now=()=>new Date().toISOString();
+export function sceneActions(h:Host){
+ let player:HTMLAudioElement|undefined;
+ function stop(){
+  if(player){player.pause();player=undefined}
+  h.root.querySelectorAll('.sounds').forEach(el=>el.classList.remove('sounds'));
+ }
+ function play(id:string,action='listen'){
+  stop();
+  const s=h.state(),v=active(s),scene=sceneById(id)!;
+  if(s.preferences?.sound==='quiet'||v?.mode==='quiet')return;
+  const reply=action==='voice',slow=action==='slow';
+  const src=h.clip(reply?scene.reply:scene.prompt);
+  const el=h.root.querySelector<HTMLElement>('[data-action="scene:'+action+':'+id+'"]');
+  const status=h.root.querySelector('[data-audio-status]')??h.live;
+  const done=(success:boolean)=>{
+   stop();
+   status.textContent=success?'Playback finished.':'Audio unavailable. You can read the line instead.';
+   if(!v||v.id!==active(h.state())?.id||reply||!['hear','return'].includes(v.phase))return;
+   if(v.phase==='return'&&success)return;
+   const patch=v.phase==='return'?{returnHelp:true}:success?{plays:v.plays+1,slow:v.slow||slow}:{unavailable:true,transcript:true};
+   void h.commit(()=>updateEntry(h.state(),patch),true,'scene:'+action+':'+id);
+  };
+  if(!src){done(false);return}
+  const a=player=new Audio(src);
+  a.playbackRate=slow?.75:1;
+  el?.classList.add('sounds');status.textContent='Playing…';
+  a.onended=()=>{if(a===player)done(true)};
+  a.onerror=()=>{if(a===player)done(false)};
+  a.play().catch(()=>{if(a===player)done(false)});
+ }
+ async function begin(id:string,source?:string){
+  stop();h.navigate('today',false);
+  await h.commit(()=>beginScene(h.state(),crypto.randomUUID(),id,now(),source));
+  if(active(h.state())?.scene===id)play(id);
+ }
+ async function act(raw:string){
+  stop();
+  const [action,arg]=raw.split(':');
+  const s=h.state(),v=active(s),scene=sceneById(arg);
+  if(action==='pause'){h.navigate('today',true);h.render();return}
+  if(action==='resume'){h.navigate('today',false);h.render();return}
+  if(action==='leave'&&v&&!s.run){
+   h.navigate('today',true);
+   await h.commit(()=>({...s,journal:{...s.journal!,active:undefined}}));return;
+  }
+  if(action==='finish'||action==='journal'){
+   h.navigate(action==='journal'?'proof':'today',true);await h.commit(()=>endScene(s));return;
+  }
+  if(scene){
+   const p=personal(s,arg);
+   const open=()=>{
+    const details=h.root.querySelector<HTMLDetailsElement>('[data-kept="'+arg+'"]');
+    if(details){details.open=true;details.querySelector('summary')?.focus()}
+   };
+   const save=async(patch:Parameters<typeof editPersonal>[2])=>{
+    if(s!==h.state())return;
+    await h.commit(()=>editPersonal(s,arg,patch,now()),true,'scene:'+raw);
+    open();
+   };
+   switch(action){
+    case 'listen':case 'slow':case 'voice':play(arg,action);return;
+    case 'open':open();return;
+    case 'save':await save({saved:!p?.saved});return;
+    case 'note':case 'edit':personalEditor(s,scene,action==='note',value=>void save(action==='note'?{note:value||undefined}:{example:value||undefined}));return;
+    case 'delete':if(window.confirm('Remove the saved expression, example and challenge notes? Your practice history stays.'))await save(null);return;
+    case 'accepted':case 'later':case 'attempted':case 'used':await save({challenge:action});return;
+    case 'skip':await save({challenge:undefined});return;
+    case 'repeat':await begin(arg);return;
+    case 'related':{
+     const next=related(s,scene);
+     if(next){
+      if(v)await h.commit(()=>endScene(s),false);
+      await begin(next.id,arg);
+     }
+     return;
+    }
+   }
+  }
+  if(!v)return;
+  const update=(patch:Partial<Entry>)=>h.commit(()=>updateEntry(s,patch));
+  switch(action){
+   case 'pick':await update(chooseTopic(v,arg));break;
+   case 'hint':await update({hint:true});break;
+   case 'transcript':await update({transcript:true});break;
+   case 'help':await update({transcript:true,meaning:true});break;
+   case 'pinyin':await update({pinyin:true});break;
+   case 'meaning':await update({meaning:true});break;
+   case 'compare':case 'show':await update({phase:'example',response:action==='show'?'shown':v.mode==='speak'?'spoken':'thought'});break;
+   case 'practice':await h.commit(()=>strengthen(s,h.release,now()));break;
+   case 'return-help':await update({returnHelp:true});break;
+   case 'reflect':await update({phase:'reflection'});break;
+   case 'show-again':await update({phase:'ending',rating:'shown'});break;
+   case 'remembered':case 'learning':await update({phase:'ending',rating:action});break;
+  }
+ }
+ return {act,stop,begin,play};
+}

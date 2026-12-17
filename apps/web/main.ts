@@ -1,5 +1,8 @@
+import {encounterView,collection} from './encounter.js';
+import {sceneActions} from './scene-actions.js';
+import {active as activeScene,returnToScene,recommendScene,journal} from '../../packages/learning-engine/encounters.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
-import {browseScenes,exchange,moment,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
+import {browseScenes,moment,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
 import {audioModes,mixControls} from './mix-controls.js';
 import {icon,wordmark} from './symbols.js';
 import {gapFeedback} from './gap-feedback.js';
@@ -266,19 +269,13 @@ function shortcut(symbol:string,label:string,action:string,detail=''){
  return '<button data-action="'+action+'"><i class="symbol">'+icon(symbol)+'</i><span>'+label+(detail?'<small>'+esc(detail)+'</small>':'')+'</span>'+icon('chevron')+'</button>';
 }
 let sceneChoice=0;
-let sceneDay='';
+const encounters=sceneActions({root,live,release:r,state:()=>s,commit:change,clip:onboardingRecording,
+ navigate:(to,pause)=>{page=to;paused=pause},render:()=>render(true)});
 function chooseScene(index:number,focus:string){
- sceneChoice=(index+sceneCount)%sceneCount;
- const deck=root.querySelector<HTMLElement>('.scene-deck');
- if(!deck)return;
- const primary=!!deck.querySelector('.primary');
- deck.outerHTML=sceneDeck(sceneChoice,sound(),primary);
- root.querySelector<HTMLElement>('[data-action="'+focus+'"]')?.focus({preventScroll:true});
- live.textContent=root.querySelector('.cover h1')!.textContent;
+ const scene=learningScenes[(index+sceneCount)%sceneCount];
+ page='today';
+ void change(()=>changePreferences(s,{sceneId:scene.id}),true,focus);
 }
-// A sample stays in the view for this visit. It never becomes an answer or a saved observation.
-let comparedScene:number|undefined;
-let practiceScene:number|undefined;
 const pageHeading=(title:string,detail:string)=>`<div class="page-heading"><h1 tabindex="-1">${title}</h1><p>${detail}</p></div>`;
 function personalView(){
  const {items,jobs}=wordPlan();
@@ -287,7 +284,7 @@ function personalView(){
  const byId=new Map(r.items.filter(q=>q.kind==='sentence'&&/\p{Script=Han}/u.test(q.stimulus)).map(q=>[q.id,q]));
  const match=sentences.find(e=>byId.get(e.itemId)?.version===e.itemVersion);
  const entry=match&&byId.get(match.itemId);
- const sample=comparedScene===undefined||s.run?'':exchange(comparedScene,showPinyin(),true);
+ const sample=collection(s);
  const last=entry?`<section class="recap">
   <div class="eyebrow">${icon('proof')} You understood this in practice without a hint</div>
   <h2 lang="zh-Hans">${esc(entry.stimulus)}</h2>${annotated(entry.stimulus)}
@@ -328,6 +325,12 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
  const date=new Date().toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'});
  const heading=`<div class="today-header"><div><p class="day-line">${esc(date)}</p><div class="large-title">Today</div></div>
     <button class="profile-link" data-action="go-proof" aria-label="View My Chinese">${icon('profile')}</button></div>`;
+ const encounter=activeScene(s);
+ if(encounter){
+  const source=learningScenes.find(x=>x.id===encounter.scene)!;
+  return heading+'<section class="daily-hero"><div class="cover setting-'+source.art+'"><div class="place">'+icon('pin')+source.place+'</div><h1 tabindex="-1">'+source.title+'</h1><p>Your place is saved · '+(encounter.phase==='practice'?'Practice':encounter.phase==='ending'?'Finish your exchange':'Conversation')+'</p>'+btn('Resume','scene:resume',true)+'</div></section>'+
+   (run?.stage==='practice'?btn('Finish now','finish'):!run?btn('Leave this exchange','scene:leave'):'');
+ }
  if(run)return `${heading}<section class="daily-hero resume-card" data-recall="0">
   <div class="pano"></div><div class="inset">
   <h1 tabindex="-1">${esc(title)}</h1><p>${run.mix?'Daily mix · '+audioModes[sound()].title:esc(description)}</p>
@@ -336,11 +339,7 @@ function todayView(planned:Snapshot['run']|undefined,invite:boolean){
   ${['first_look','check'].includes(run.stage)?btn('End unfinished activity','abandon'):''}
   </div></section>${weekCard(weekly(s,new Date()).days)}`;
  const {items,jobs}=wordPlan();
- const today=localDate(new Date());
- if(sceneDay!==today){
-  sceneDay=today;
-  sceneChoice=s.history.length?Math.floor(Date.parse(today)/86400000)%sceneCount:0;
- }
+ sceneChoice=learningScenes.indexOf(recommendScene(s,r,now()));
  const calls=followUp||cards.length||recentWords(s,r).length;
  const starter=planned&&!baseLevel(s)?shortcut('guide','Everyday practice','start',title):'';
  return `${heading}
@@ -452,7 +451,6 @@ function practiceReview(run:NonNullable<Snapshot['run']>){
      ${showPinyin()?`<details><summary>Show pinyin</summary>${pronunciation(revisit.stimulus,true)}</details>`:''}
      <details><summary>Show meaning</summary><p>${esc(feedbackText(revisit))}</p></details>
    </section>`:''}
-   ${practiceScene!==undefined&&run.mix?`<details class="review-exchange"><summary>${icon('messages')} Revisit the conversation</summary>${exchange(practiceScene,showPinyin())}</details>`:''}
    ${eligible.length?`<section class="group"><h2>Make it yours</h2><div class="side-choices">
      ${wordPlan().jobs.length?shortcut('repeat','Try from memory','memory-start','Recall a word you’ve recognized'):''}
      ${recentWords(s,r).length?shortcut('recognition','Practice these words again','word-review'):''}
@@ -498,6 +496,11 @@ function render(focus=false){
   if(focus)root.querySelector<HTMLElement>('h1')?.focus();
   return;
  }
+ if(!paused&&activeScene(s)&&activeScene(s)!.phase!=='practice'){
+  root.innerHTML=encounterView(s);
+  if(focus)root.querySelector('h1')?.focus({preventScroll:true});
+  return;
+ }
  if(followUpOpen){
   root.innerHTML=followUpOpen==="message"?messageRevisit(followUpAnswer,showPinyin(),btn,prefs(s).onboarding?.level):hanziFollowUpView(followUpOpen,followUpAnswer,showPinyin(),btn);
   if(focus)root.querySelector<HTMLElement>('h1')?.focus();
@@ -510,10 +513,11 @@ function render(focus=false){
  if(!run||paused){const due=checkReady(),suggestCheck=due&&checkInvitationAllowed(s,new Date()),w=weekly(s,new Date());
  if(page==='settings'){body=`${pageHeading('Settings','Choose how you practice.')}${accountSettings()}
   <section class="switch-list">${settingsSwitch('dark','Dark mode','theme',prefs(s).theme==='dark')}${settingsSwitch('languages','Pinyin','toggle-pinyin',showPinyin())}</section>
-  <section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
+  <section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${s.journal||s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
  else if(page==='proof'){body=`${corpus?personalView():'<h1 tabindex="-1">My Chinese</h1>'}
    <section class="library"><h2>Vocabulary library</h2>${evidenceView()}</section>
    <details class="disclosure"><summary>${icon('history')} More practice details</summary>${v2?`<section><h2>Useful distinctions to revisit</h2>${projectLearner(r,eligibleObservations(s,r)).contrastHypotheses.map(x=>`<article><p>${esc(x.note)}</p><small>Seen in a previous answer; a possible source of difficulty, not a diagnosis.</small></article>`).join('')||'<p>No specific contrasts identified yet.</p>'}</section>`:''}${v2?`<section><h2>Everyday contexts</h2><p>Practice observations, not proof of independent transfer.</p>${contextEvidence(s,r).map(x=>`<article><h3>${esc(x.intent.replaceAll('-',' '))}</h3><p>${x.events.filter(e=>e.outcome==='correct'&&!e.hintLevel).length} correct without Reveal · ${x.events.filter(e=>e.outcome==='correct'&&e.hintLevel).length} correct with Reveal · ${x.events.filter(e=>e.outcome==='not_sure').length} not sure</p></article>`).join('')||'<p>No context observations yet.</p>'}</section>`:''}<section><h2>Character practice</h2><p>${reconstruction(s).history.filter(x=>x.status==='completed').length} completed character activities. These are self-reflections, not word recognition or handwriting grades.</p></section><p>${s.completedPracticeDates.length} completed practice sessions</p></details>`;}
+ else if(page==='explore'&&activeScene(s)){body=pageHeading('Explore','Pause points are saved with your conversation.')+btn('Resume '+learningScenes.find(x=>x.id===activeScene(s)!.scene)!.title,'scene:resume',true)+(!run?btn('Leave this exchange','scene:leave'):'');}
  else if(page==='explore'){const choices:[Focus,string][]=[['recognition',v2?'Practice starter words':'Word recognition'],['sentence','Sentence meaning'],['grammar','Grammar contrast'],['construction','Sentence building'],['listening','Listening']];body=`${pageHeading('Explore','What would you like to practice?')}${corpus?'<details class="rank-browser"><summary>'+icon('search')+' Search '+ranks.lex.length.toLocaleString()+' dictionary entries</summary><input id="rank-search" placeholder="Hanzi, pinyin or English" aria-label="Search the corpus"><small>CC-CEDICT contributors · adapted under CC BY-SA 4.0 · <a href="https://cc-cedict.org/wiki/">Source</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></small><div id="rank-hits"></div></details>':''}${corpus&&!run?'<section class="voice-card"><h2>Speak Mandarin</h2>'+'<div class="side-choices">'+shortcut('read','Read aloud','talk-read')+shortcut('listening','Listen and respond','talk-reply')+shortcut('speak','Conversation studio','dialogue','250 situations')+shortcut('explore','Guided conversations','talk-scene',speakingScenes.length+' situations')+'</div>'+'<small>Example voices use recordings where available or your device’s Mandarin voice. Self-rated.</small></section>':''}${(pairedListening||standalone)&&!run?'<section class="pattern"><h2>One message, two voices</h2><p>Listen first, switch speakers or slow it down. Practice without a score.</p><button class="secondary" data-action="listen-extra">Start listening →</button></section>':''}<section class="focus-list"><h2>Build a skill</h2><div class="side-choices">${v2?shortcut('proof','Vocabulary library','go-proof','Your words and observations'):''}
    ${corpus&&!run?shortcut('messages','Practice in context','contexts'):''}${choices.filter(([key])=>key!=='listening'||!standalone).map(([key,label])=>{const ready=!run&&!!propose(key);
  if(key==='recognition'&&!run&&!ready&&recentWords(s,r).length)return shortcut('recognition','Review familiar words','word-review','Your next scheduled review will appear on Today.');
@@ -523,7 +527,7 @@ function render(focus=false){
    recommendation=run?null:propose();
    body=todayView(run??recommendation?.run,suggestCheck&&!run);
  } else {recommendation=run?null:suggestCheck?propose(undefined,true):propose();const planned=run??recommendation?.run;const journey=journeyById(planned?.journeyId,r);const followUp=corpus&&!run?dueHanziFollowUp(s,now()):undefined;body=`<div class="eyebrow">Today</div><h1 tabindex="-1">${journey?esc(journey.title):run?'Continue your session.':planned?.stage==='check'?'See what you recognize.':planned?'Ready to practice?':v2?'You’re caught up for now.':'You’ve practiced everything available for now.'}</h1><p>${run?'Your place is saved.':journey?esc(journey.scene):planned?.stage==='check'?'An optional check-in using independent material.':!s.sampleSeen?'Try a short example before practice.':'Your practice stays on this device.'}</p>${!planned?`<p class="quiet">More practice may be ready later. Explore another activity or review what you have encountered.</p>${btn('Explore practice','go-explore',true)}${btn('Review your Chinese','go-proof')}`:''}${planned?btn(run?'Resume':planned.stage==='check'?'Check in':journey?'Begin':'Start practice',run?'resume':planned.stage==='check'?'check':'start',true):''}${!run&&planned?.stage==='check'?btn('Not now','decline-check'):''}${run&&['first_look','check'].includes(run.stage)?btn('End unfinished activity','abandon'):''}${run&&run.stage==='practice'?btn('Finish now','finish'):''}${planned?`<section><h2>${journey?'What this helps you do':'What’s inside'}</h2>${!journey&&!s.sampleSeen&&!run&&planned.stage!=='check'?'<ul class="parts"><li>Sample challenge <span>1 unrecorded response</span></li></ul>':''}${preview(planned)}${practicePacing(planned)}${v2&&planned.stage==='practice'&&!journey&&planned.focus!=='recognition'?'<p class="quiet">The next activity is chosen after your response.</p>':''}<p class="quiet">Stop or resume whenever you need.</p></section>`:''}<div class="statline"><span>${w.days} ${w.days===1?'day':'days'} this week</span>${prefs(s).weeklyPlan!==null?`<span>Plan: ${prefs(s).weeklyPlan} days</span>`:''}${prefs(s).planCue?`<span>When: ${esc(prefs(s).planCue!)}</span>`:''}</div>${!run&&prefs(s).onboarding?.revisitAfter&&!prefs(s).onboarding?.revisited&&Date.parse(prefs(s).onboarding!.revisitAfter!)<=Date.now()?'<section><h2>A new message</h2>'+btn('Try another situation','message-open')+'</section>':''}${followUp?'<section><h2>Recognize a character in a new sentence</h2>'+btn('Try a character revisit','hanzi-open')+'</section>':''}${weekMessage!==null?`<p>You practiced on ${weekMessage} days last week.</p>`:''}`;}}
- else if(run.stage==='practice'&&introductionPending(run)){const intro=r.introductions![introductionPending(run)!];body=`<header class="taskbar"><span>${icon('book')} Word study</span>${btn('Finish now','finish')}</header><h1 tabindex="-1">Meet this word.</h1><div class="word-face"><div class="hanzi" lang="zh-Hans">${esc(intro.hanzi)}</div>${pronunciation(intro.hanzi,showPinyin(),intro.pinyin)}<h2>${esc(intro.meaning)}</h2></div>${sound()!=='quiet'&&dialogAudio[intro.hanzi]?btn(icon('play')+'Hear the word','word-audio'):''}<article ${!intro.example?'hidden':''}><b lang="zh-Hans">${esc(intro.example)}</b>${annotated(intro.example)}<p>${esc(intro.translation)}</p>${intro.contextId!==undefined?credit(intro.contextId):''}${intro.usageNote?`<p class="usage-note">${esc(intro.usageNote)}</p>`:''}</article><p class="quiet">${intro.example?'Read the example, then try the word from memory.':'Look away and try saying the word before you continue.'}</p>${btn('Continue','intro-next',true)}`;}
+ else if(run.stage==='practice'&&introductionPending(run)){const intro=r.introductions![introductionPending(run)!];body=`<header class="taskbar"><span>${icon('book')} Word study</span>${btn('Pause','pause')}</header><h1 tabindex="-1">Meet this word.</h1><div class="word-face"><div class="hanzi" lang="zh-Hans">${esc(intro.hanzi)}</div>${pronunciation(intro.hanzi,showPinyin(),intro.pinyin)}<h2>${esc(intro.meaning)}</h2></div>${sound()!=='quiet'&&dialogAudio[intro.hanzi]?btn(icon('play')+'Hear the word','word-audio'):''}<article ${!intro.example?'hidden':''}><b lang="zh-Hans">${esc(intro.example)}</b>${annotated(intro.example)}<p>${esc(intro.translation)}</p>${intro.contextId!==undefined?credit(intro.contextId):''}${intro.usageNote?`<p class="usage-note">${esc(intro.usageNote)}</p>`:''}</article><p class="quiet">${intro.example?'Read the example, then try the word from memory.':'Look away and try saying the word before you continue.'}</p>${btn('Continue','intro-next',true)}`;}
 
  else if(run.stage==='review'&&(run.events.some(e=>e.mode==='check')&&!completeCheck(run)||run.events.some(e=>e.mode==='first_look')&&!run.probeComplete&&!run.events.some(e=>e.mode==='practice'))){const isCheck=run.events.some(e=>e.mode==='check');body=`<div class="eyebrow">${isCheck?'Independent check':'First look'}</div><h1 tabindex="-1">${isCheck?'Check':'First look'} incomplete.</h1><p>We’ve saved your responses. This response set was not completed, so this activity will not be used to choose practice or report results.</p><p>You can return to practice whenever you’re ready.</p>${btn('Back to Today','close',true)}`;}
  else if(run.stage==='review'&&completeCheck(run)){body=`<div class="eyebrow">Check complete</div><h1 tabindex="-1">Here’s what this check showed.</h1><p class="quiet">${esc(new Date(run.events.at(-1)!.occurredAt).toLocaleDateString())}</p>${assessmentResults(run)}${btn('Back to Today','close',true)}`;}
@@ -534,10 +538,17 @@ function render(focus=false){
  else {const q=item(r,run.plan[run.cursor]),e=run.events.at(-1),practice=run.stage==='practice',feedback=run.feedback,picked=run.draft,audio=q.modality==='audio',canRespond=!audio||!!run.heard,building=q.kind==='construction',tiles=Array.isArray(picked)?picked as readonly string[]:[],correction=feedback&&e?.outcome==='incorrect'&&q.kind==='grammar'?gapFeedback(q.stimulus,q.options[q.answer],showPinyin()):'',reviewOrder=building&&feedback&&e?.outcome==='incorrect'&&tiles.length>0,canConfirm=picked!==null&&(!building||picked==='not_sure'||tiles.length>0),j=journeyById(run.journeyId,r),phase=j?journeyPhase(j,q.id):undefined,dynamic=!!r.starterLearning&&practice&&!j&&starterItem(q);body=`<header class="taskbar"><b>Pīn</b>${btn(icon('pause')+'Pause','pause')}<span id="task-counter">${j?esc(j.title):`${practice?(q.context?'Everyday Chinese':run.plan[run.cursor].transfer?'New context':taskLabel(q)):run.stage==='check'?'Check':'First look'} ${run.cursor+1}${dynamic||v2&&practice&&(!run.focus||run.focus==='sentence')?'':` of ${run.plan.length}`}`}</span>${practice||!corpus?btn('Finish now','finish'):''}</header>${meter(run)}${j&&!building?`<div class="scene">${esc(j.scene)}</div>`:''}${!practice?`<p class="quiet">${run.stage==='first_look'?'This helps choose your practice. ':''}Answers come at the end.</p>`:''}<section class="stim"><h1 tabindex="-1" aria-describedby="task-counter">${correction?'Completed sentence':esc(building||q.kind==='grammar'?q.stimulus:j?(corpus?corpusJourneyPrompt(q):journeyPrompt(q)):q.prompt)}</h1>${audio?`<div class="audio">${btn(run.heard?'Play again':'Play audio','play',false,feedback)}<span>${run.heard?'Audio played':'Listen before answering'}</span>${feedback?'':btn(practice?'Skip audio':'Skip audio and end this activity','skip')}</div>${feedback?`<div class="hanzi" lang="zh-Hans">${esc(q.stimulus)}</div>`:''}`:building||q.kind==='grammar'?'':`<div class="hanzi" lang="${/\p{Script=Han}/u.test(q.stimulus)?'zh-Hans':'en'}">${esc(q.stimulus)}</div>`}</section>${run.journeyPolicy==='practical-v2'?cues(q.hints,run.hint,true,cueLevels(q)):''}${reviewOrder?`<div id="feedback" tabindex="-1">${orderFeedback(tiles,q.acceptedOrders!,annotated)}</div>`:building?`<div class="tile-builder"><h2>${run.journeyPolicy==='practical-v2'?'Your reply':'Your sentence'}</h2><div class="tile-row">${tiles.map((t,i)=>`<button data-action="tile-remove-${i}" lang="zh-Hans" ${feedback?'disabled':''}>${esc(t)}</button>`).join('')||'<p>Choose words below.</p>'}</div><h2>${run.journeyPolicy==='practical-v2'?'Put these pieces together':'Available words'}</h2><div class="tile-row">${shuffled(q.tiles!.map((t,i)=>({t,i})),run.seed+q.id).map(({t,i})=>`<button data-action="tile-add-${i}" lang="zh-Hans" ${feedback||tiles.includes(t)?'disabled':''}>${esc(t)}</button>`).join('')}</div><button class="secondary" data-action="tile-unsure" aria-pressed="${picked==='not_sure'}" ${feedback?'disabled':''}>Not sure</button></div>`:`<fieldset class="options"><legend>Choose one answer</legend>${[...run.plan[run.cursor].options.map(i=>q.options[i]),'Not sure'].map((label,i)=>{const v=i===4?'not_sure':i;const correct=feedback&&i!==4&&run.plan[run.cursor].options[i]===q.answer;const incorrect=feedback&&e?.outcome==='incorrect'&&picked===v;return `<label class="${correct?'good':incorrect?'bad':feedback&&picked===v?'neutral':''}"><input type="radio" name="answer" value="${v}" ${picked===v?'checked':''} ${feedback||!canRespond?'disabled':''}> <span ${i!==4&&/\p{Script=Han}/u.test(label)?'lang="zh-Hans" class="chinese-option"':''}>${esc(label)}</span>${correct?'<small>✓ Correct</small>':incorrect?'<small>Your answer</small>':''}</label>`;}).join('')}</fieldset>`}${run.journeyPolicy==='practical-v2'?'':cues(q.hints,run.hint,false,cueLevels(q))}${reviewOrder?`<div class="order-note"><p>${esc(q.explanation)}${j&&contrastFor(q,e!)?' '+esc(contrastFor(q,e!)!.note):''}</p></div>`:feedback&&e?`<article id="feedback" tabindex="-1" class="${correction?'gap-review':color(e)}">${correction||`<strong>${outcomeLabel(e)}</strong>${annotated(q.stimulus)}`}<p>${esc(feedbackText(q))}${j&&contrastFor(q,e)?` <span>${esc(contrastFor(q,e)!.note)}</span>`:''}</p></article>${practice&&sound()!=='quiet'&&dialogAudio[q.id.startsWith('s1-stage-')?lessons[Number(q.id.split('-')[2])]?.text:q.stimulus]?btn(icon('play')+'Hear the example','hear-model'):''}${practice&&offerGuide(s,r,corpus?2:1)?`<p class="quiet">Want to make this character more familiar?</p>${btn('Reconstruct this character','reconstruct-start-'+offerGuide(s,r,corpus?2:1)!.id)}`:''}`:''}<div class="actions">${btn(feedback?'Continue':run.journeyPolicy==='practical-v2'?(building?'Use this reply':'Confirm'):practice?'Check answer':'Confirm answer',feedback?'next':'confirm',true,!feedback&&(!canConfirm||!canRespond))}${practice&&!feedback&&canRespond&&picked==='not_sure'?`${nextCue(q,run.hint)!==null?btn(icon('lightbulb')+'Show a hint','reveal'):''}${btn(icon('eye')+'Show the answer','show-answer')}`:''}</div>${practice&&!feedback&&canRespond&&picked!=='not_sure'&&nextCue(q,run.hint)!==null?'<p class="quiet hint-note">Stuck? Choose Not sure to get a hint.</p>':''}`;}
  if(training&&run?.mix&&run.stage==='practice'&&item(r,run.plan[run.cursor]).audioStatus==='draft')body='<small>Listening rehearsal · unscored</small>'+body;
  root.innerHTML=training?`<main class="training ${run?.stage??''}">${body}</main>`:`<div class="shell"><header class="brand">${wordmark}</header><main class="main ${page}">${body}</main>${navigation()}</div>`;
- if(!training&&page==='explore'&&!run){
+ if(!training&&page==='explore'&&!run&&!activeScene(s)){
   root.querySelector('.focus-list')?.insertAdjacentHTML('beforebegin',`<section class="scene-explore"><h2>Everyday scenes</h2><p>Practice a reply for a moment you might meet today.</p><div class="side-choices">${shortcut('grid','Browse scenes','browse-scenes-explore',sceneCount+' situations · '+sceneTopicCount+' topics')}</div></section>`);
  }
  if(!training&&page==='proof')showWords('');
+ if(training&&run?.sceneId&&run.stage==='practice'&&run.mix){
+  const source=learningScenes.find(x=>x.id===run.sceneId)!;
+  const q=item(r,run.plan[run.cursor]),trace=run.mix.traces[run.cursor];
+  const role=q.kind==='construction'?'Rebuild the question':run.sceneTargetIds?.includes(q.targetId)?'From your conversation':'Due for review';
+  root.querySelector('.taskbar')?.insertAdjacentHTML('afterend','<div class="scene-thread"><i class="thumbnail setting-'+source.art+'"></i><span>'+source.title+'<small>'+role+'</small></span></div>');
+  if(trace&&run.feedback)root.querySelector('.actions')?.insertAdjacentHTML('beforeend',btn(icon('write')+'Practice writing '+source.write,'reconstruct-start-'+trace));
+ }
  if(focus&&training&&run?.stage==='practice'&&!run.feedback)root.firstElementChild?.classList.add('arriving');
  const stimulus=root.querySelector('.stim');
  if(stimulus&&run?.stage==='practice'){
@@ -565,7 +576,8 @@ function render(focus=false){
    if(target&&target.getBoundingClientRect().top>window.innerHeight*.65)target.scrollIntoView({block:'center'});
  }
 }
-async function change(fn:()=>Snapshot,redraw=true,focusAction?:string){if(busy)return;const completing=s.run?.mix&&s.run.stage==='practice'&&s.run.feedback&&s.run.cursor===s.run.plan.length-1;busy=true;root.setAttribute('aria-busy','true');try{s=await store.commit(s.revision,validateSnapshot(fn(),r));queueCloud();if(redraw){render(!focusAction);
+async function change(fn:()=>Snapshot,redraw=true,focusAction?:string){if(busy)return;const completing=s.run?.mix&&s.run.stage==='practice'&&s.run.feedback&&s.run.cursor===s.run.plan.length-1;busy=true;root.setAttribute('aria-busy','true');try{s=await store.commit(s.revision,validateSnapshot(returnToScene(fn()),r));queueCloud();if(redraw){render(!focusAction);
+ if(completing&&activeScene(s)?.phase==='return')encounters.play(activeScene(s)!.scene);
  if(completing&&!s.run?.sceneId&&s.run?.stage==='review'&&!s.run.early&&sound()==='speak'&&!document.querySelector('dialog[open]'))practiceVoice(planVoice(),true);
  if(focusAction&&focusAction!=='none'){(root.querySelector<HTMLElement>(`[data-action="${focusAction}"]:not(:disabled)`)??root.querySelector<HTMLElement>('[data-action^=tile-add-]:not(:disabled)')??root.querySelector<HTMLElement>('[data-action=reconstruct-next]')??root.querySelector<HTMLElement>('[data-action=confirm]'))?.focus();}if(focusAction==='none'&&reconstruction(s).active){live.textContent=[root.querySelector('#reconstruct-step')?.textContent,root.querySelector('#reconstruct-cue')?.textContent].filter(Boolean).join('. ')||root.querySelector('h1')?.textContent||'Drawing saved';}else live.textContent=root.querySelector('#feedback')?.textContent??([root.querySelector('#task-counter')?.textContent,root.querySelector('h1')?.textContent].filter(Boolean).join('. ')||'Saved');}else{const b=root.querySelector<HTMLButtonElement>('[data-action=confirm]');if(b)b.disabled=false;}}catch(e){fail(e);}finally{busy=false;root.removeAttribute('aria-busy');}}
 async function saveSetting(action:string,patch:Parameters<typeof changePreferences>[1],message:string){
@@ -586,7 +598,7 @@ async function persistChoice(){if(busy)return;busy=true;const b=root.querySelect
 /** Help appears only once Not sure is chosen (attempt before help), so redraw when the choice crosses that line, keeping keyboard focus on the same answer. */
 function refocusChoice(name:string,value:string){render();root.querySelector<HTMLInputElement>(`input[name=${name}][value="${value}"]`)?.focus();}
 function fail(e:unknown){live.textContent='Unable to save. Reopen to continue.';root.insertAdjacentHTML('afterbegin','<p role="alert">Unable to save. Reopen to continue. Existing data is preserved.</p>');console.error(e);root.querySelectorAll<HTMLButtonElement|HTMLInputElement>('button,input').forEach(e=>e.disabled=true);root.querySelector('#reconstruct-pad')?.setAttribute('aria-disabled','true');}
-function stop(){if(player){player.pause();player=null;}}
+function stop(){encounters.stop();if(player){player.pause();player=null;}}
 function play(){const run=s.run,q=run&&item(r,run.plan[run.cursor]);if(!run||!q?.audioPath||!q.recordingId||player)return;const a=new Audio(recordings.get(q.recordingId)??q.audioPath);player=a;a.onended=()=>{if(player!==a)return;player=null;void change(()=>playbackComplete(s,r,q.recordingId!));};a.onerror=()=>{if(player===a){player=null;live.textContent='Audio unavailable. Skip or try again.';}};void a.play().catch(()=>{if(player===a){player=null;live.textContent='Audio unavailable. Skip or try again.';}});}
 async function onToday(){page='today';paused=true;const w=weekly(s,new Date());weekMessage=w.previous;if((!account||s.history.length||s.run)&&prefs(s).summaryWeek!==w.week)await change(()=>changePreferences(s,{summaryWeek:w.week}));else render(true);}
 async function restore(file:File){if(busy||s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length)return;try{const restored=await importBackup(await file.text(),r);await change(()=>{if(s.run||s.history.length||reconstruction(s).active||reconstruction(s).history.length)throw Error('Local profile is no longer empty');return {...restored,revision:s.revision};});paused=true;page='today';render(true);}catch{live.textContent='Backup could not be restored.';root.insertAdjacentHTML('afterbegin','<p role="alert">Backup could not be restored. Existing data is preserved.</p>');}}
@@ -608,29 +620,15 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
 root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('freehand-'))return freehand(act.slice(9));
  if(act==='more-words'){showWords(root.querySelector<HTMLInputElement>('#word-search')!.value,true);return}
- if(act==='browse-scenes'&&!s.run){
+ if(act.startsWith('scene:')){stop();void encounters.act(act.slice(6));return}
+ if((act==='browse-scenes'||act==='browse-scenes-explore')&&!s.run&&!activeScene(s)){
   browseScenes(sceneChoice,index=>chooseScene(index,'scene-preview'));return;
  }
- if(act==='browse-scenes-explore'&&!s.run){
-  browseScenes(sceneChoice,index=>{
-   sceneChoice=index;
-   page='today';
-   render(true);
-   root.querySelector<HTMLElement>('[data-action="scene-preview"]')?.focus({preventScroll:true});
-   live.textContent='Selected '+root.querySelector('.cover h1')?.textContent;
-  });return;
- }
- if((act==='scene-prev'||act==='scene-next')&&!s.run){
+ if((act==='scene-prev'||act==='scene-next')&&!s.run&&!activeScene(s)){
   chooseScene(sceneChoice+(act==='scene-prev'?-1:1),act);return;
  }
- if((act==='scene-preview'||act==='repeat-exchange')&&!s.run){
-  if(act==='repeat-exchange'&&comparedScene!==undefined)sceneChoice=comparedScene;
-  stop();moment(root,onboardingRecording,index=>{sceneChoice=index;page='today';paused=true;render(true)},sceneChoice,sound(),showPinyin(),(index,practice)=>{
-   comparedScene=index;
-   sceneChoice=index;
-   if(practice){practiceScene=index;paused=false;void change(()=>startMix(s,r,uid(),uid(),now(),[],undefined,{id:learningScenes[index].id,support:false,listening:false,familiar:false}))}
-   else{page='proof';paused=true;render(true)}
-  });return;
+ if(act==='scene-preview'&&!s.run&&!activeScene(s)){
+  stop();void encounters.begin(learningScenes[sceneChoice].id);return;
  }
  if(act==='review-journal'&&s.run?.stage==='review'){
   page='proof';paused=true;void change(finishReview);return;
@@ -674,7 +672,7 @@ root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HT
  }
  if(act.startsWith('sound-')&&!s.run){void change(()=>changePreferences(s,{sound:act.slice(6) as Sound}),true,act);return;}
  if(act.startsWith('talk-')){practiceVoice(act==='talk-mix'?planVoice():[act.slice(5) as Mode],act==='talk-mix');return;}
- if(act==='mix-start'){practiceScene=undefined;paused=false;void change(dailyMix);return;}if(act.startsWith('account-')){void accountAction(act);return;}if(handleOnboarding(act))return;
+ if(act==='mix-start'){paused=false;void change(dailyMix);return;}if(act.startsWith('account-')){void accountAction(act);return;}if(handleOnboarding(act))return;
  if(act.startsWith('write-after-review-')&&s.run?.stage==='review'){
   const id=act.slice('write-after-review-'.length);
   reconstructOpen=true;
@@ -688,7 +686,7 @@ case 'resume':paused=false;render(true);break;case 'confirm':stop();void change(
  if(trace&&!run.sceneId&&!reconstruction(s).history.some(a=>a.parentEventId===run.events.at(-1)?.id)){
   reconstructOpen=true;void change(()=>startReconstruction(s,r,uid(),trace,now()));
  }else void change(()=>next(s,r,now()));
- break;}case 'pause':stop();void onToday();break;case 'finish':stop();if(s.run?.stage==='first_look'||s.run?.stage==='check'){void onToday();}else{paused=false;void change(()=>finish(s,now()));}break;case 'abandon':if(window.confirm('End this unfinished activity? Submitted responses stay saved without results.'))void change(()=>deferCheck(abandonProbe(s),new Date()));break;case 'close-review':case 'close':{const incomplete=!!s.run?.events.some(e=>e.mode!=='practice')&&!s.run?.probeComplete&&!s.run?.checkComplete;paused=true;page='today';void change(()=>incomplete?deferCheck(closeReview(s),new Date()):finishReview());break;}case 'study-time-save':{const value=root.querySelector<HTMLSelectElement>('#study-minutes')?.value;void saveSetting(act,{studyMinutes:!value||value==='auto'?null:Number(value)},'Practice time saved');break;}case 'toggle-pinyin':void saveSetting(act,{pinyin:!showPinyin()},showPinyin()?'Pinyin hidden':'Pinyin enabled');break;case 'theme':void saveSetting(act,{theme:prefs(s).theme==='dark'?'light':'dark'},'Appearance saved');break;case 'weekly-save':case 'weekly-skip':{const v=root.querySelector<HTMLSelectElement>('#weekly-choice')?.value;const p=act==='weekly-skip'||v==='none'?null:Number(v);const raw=(root.querySelector<HTMLInputElement>('#plan-cue')?.value??'').replace(/\s+/g,' ').trim().slice(0,60);const cue=act==='weekly-skip'||!raw||!validPlanCue(raw)?(act==='weekly-skip'?prefs(s).planCue??null:null):raw;if(page==='settings')void saveSetting(act,{asked:true,weeklyPlan:p,planCue:cue},p?'Weekly plan saved':'Weekly target removed');else void change(()=>changePreferences(s,{asked:true,weeklyPlan:p,planCue:cue}));break;}case 'play':play();break;case 'skip':stop();void change(()=>confirm(s,r,uid(),now(),'skipped'));break;case 'export':void exportBackup(s,r).then(text=>{const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pin-local-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}).catch(()=>{live.textContent='Backup unavailable.';});break;case 'clear':if(window.confirm('Clear this local profile? This cannot be undone without a backup.')){comparedScene=undefined;practiceScene=undefined;void change(()=>({...initial(r),revision:s.revision}));}break;}});
+ break;}case 'pause':stop();void onToday();break;case 'finish':stop();if(s.run?.stage==='first_look'||s.run?.stage==='check'){void onToday();}else{paused=false;void change(()=>finish(s,now()));}break;case 'abandon':if(window.confirm('End this unfinished activity? Submitted responses stay saved without results.'))void change(()=>deferCheck(abandonProbe(s),new Date()));break;case 'close-review':case 'close':{const incomplete=!!s.run?.events.some(e=>e.mode!=='practice')&&!s.run?.probeComplete&&!s.run?.checkComplete;paused=true;page='today';void change(()=>incomplete?deferCheck(closeReview(s),new Date()):finishReview());break;}case 'study-time-save':{const value=root.querySelector<HTMLSelectElement>('#study-minutes')?.value;void saveSetting(act,{studyMinutes:!value||value==='auto'?null:Number(value)},'Practice time saved');break;}case 'toggle-pinyin':void saveSetting(act,{pinyin:!showPinyin()},showPinyin()?'Pinyin hidden':'Pinyin enabled');break;case 'theme':void saveSetting(act,{theme:prefs(s).theme==='dark'?'light':'dark'},'Appearance saved');break;case 'weekly-save':case 'weekly-skip':{const v=root.querySelector<HTMLSelectElement>('#weekly-choice')?.value;const p=act==='weekly-skip'||v==='none'?null:Number(v);const raw=(root.querySelector<HTMLInputElement>('#plan-cue')?.value??'').replace(/\s+/g,' ').trim().slice(0,60);const cue=act==='weekly-skip'||!raw||!validPlanCue(raw)?(act==='weekly-skip'?prefs(s).planCue??null:null):raw;if(page==='settings')void saveSetting(act,{asked:true,weeklyPlan:p,planCue:cue},p?'Weekly plan saved':'Weekly target removed');else void change(()=>changePreferences(s,{asked:true,weeklyPlan:p,planCue:cue}));break;}case 'play':play();break;case 'skip':stop();void change(()=>confirm(s,r,uid(),now(),'skipped'));break;case 'export':void exportBackup(s,r).then(text=>{const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pin-local-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}).catch(()=>{live.textContent='Backup unavailable.';});break;case 'clear':if(window.confirm('Clear this local profile? This cannot be undone without a backup.')){sceneChoice=0;void change(()=>({...initial(r),revision:s.revision}));}break;}});
 function handleOnboarding(action:string):boolean {
  const progress=prefs(s).onboarding;
  const selected=(name:string)=>root.querySelector<HTMLInputElement>('input[name="'+name+'"]:checked')?.value;
@@ -922,7 +920,7 @@ function forgetLocalCopy(id:string){
 }
 
 async function openAccount(user:LearnerAccount){
- comparedScene=undefined;practiceScene=undefined;sceneDay='';
+ sceneChoice=0;
  account=user;
  rememberAccount(user);
  store=await LocalStore.open(accountScope(user.id));
