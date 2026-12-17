@@ -1,3 +1,4 @@
+import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import {bands,corpus} from '../../packages/learning-engine/course.js';
 import {domain} from '../../packages/learning-engine/placement.js';
 import type {Release} from '../../packages/learning-engine/content.js';
@@ -55,14 +56,14 @@ export function placement(r:Release,current:number,audio:Record<string,string>,s
  }
  function probeBuild(){
   const band=skills.construction;
-  const pool=r.items.filter(q=>q.bank==='practice'&&q.band===band&&q.kind==='construction'&&q.acceptedOrders?.length&&q.tiles?.length&&!used.has(q.family));
+  const pool=r.items.filter(q=>!q.id.startsWith('exchange-')&&q.bank==='practice'&&q.band===band&&q.kind==='construction'&&q.acceptedOrders?.length&&q.tiles?.length&&!used.has(q.family));
   const q=pool[Math.floor(Math.random()*pool.length)];
   if(!q)return step();
   used.add(q.family);
-  const picked:number[]=[];
+  const picked:number[]=[],order=shuffled(q.tiles!.map((_,i)=>i),crypto.randomUUID());
   function draw(){
    d.innerHTML='<small>Sentence building</small><h2>'+esc(q.stimulus)+'</h2><article lang="zh-Hans">'+esc(picked.map(i=>q.tiles![i]).join('')||'…')+'</article>'+
-    q.tiles!.map((t,i)=>picked.includes(i)?'':button('t'+i,t)).join('')+
+    order.map(i=>picked.includes(i)?'':button('t'+i,q.tiles![i])).join('')+
     (picked.length?button('undo','Undo')+button('check','Check order'):'')+button('skip','Keep estimate');
   }
   draw();
