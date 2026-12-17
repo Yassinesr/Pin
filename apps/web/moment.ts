@@ -22,9 +22,9 @@ export function exchange(index:number,py:boolean,again=false){
   ${again?'<button class="secondary" data-action="repeat-exchange">'+icon('repeat')+'Try the exchange again</button>':''}</section>`;
 }
 
-export function sceneDeck(index:number,mode:Sound,primary=true){
+export function sceneDeck(index:number,mode:Sound,again=false){
  const s=scenes[index];
- const label={quiet:'Read + choose',listen:'Listen + choose',speak:'Listen + speak'}[mode];
+ const label=again?'Recall my reply':'Start learning';
  return `<div class="scene-deck">
   <div class="scene-toolbar" role="group" aria-label="Choose a scene">
    <button data-action="browse-scenes" aria-haspopup="dialog">${icon('grid')} All ${sceneCount} scenes</button>
@@ -35,7 +35,7 @@ export function sceneDeck(index:number,mode:Sound,primary=true){
     <div class="place">${icon('pin')}${s.place}</div>
     <h1 tabindex="-1">${s.title}</h1>
     <p>${s.summary}</p>
-    <button class="${primary?'primary':'secondary'}" data-action="scene-preview">${icon(mode==='quiet'?'proof':mode)}${label}</button>
+    <button class="primary" data-action="scene-preview">${icon(mode==='quiet'?'proof':mode)}${label}</button>
   </div>
  </div>`;
 }

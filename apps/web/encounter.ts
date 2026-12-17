@@ -44,9 +44,12 @@ function variation(state:Snapshot,s:Scene){
 export function encounterView(state:Snapshot){
  const v=active(state)!,s=sceneById(v.scene)!;
  const quiet=v.mode==='quiet',spoken=v.mode==='speak',py=state.preferences?.pinyin!==false;
+ const other=v.variationOf&&sceneById(v.variationOf);
+ const mine=personal(state,s.id)?.example||(other&&s.pattern==='decline'&&other.pattern===s.pattern?personal(state,other.id)?.example:undefined);
+ const version=mine?'<div class="takeaway"><small>Your own example · ungraded</small><p>'+line(escape(mine))+'</p></div>':'';
  const show=()=>transcript(s,py,true)+example(s,py)+(quiet?'':'<div class="phrase-tools">'+replay(s)+'</div>');
- const audio=quiet?'':'<div class="phrase-tools">'+button('listen:'+s.id,icon('listen')+(v.plays?'Replay':'Listen'))+button('slow:'+s.id,'0.75× slower')+'</div>';
- const message=spoken?'Say your reply aloud. Your microphone stays off.':'Think of a reply in Mandarin.';
+ const audio=quiet?'':'<div class="phrase-tools">'+button('listen:'+s.id,icon('listen')+(v.plays?'Replay':'Listen'))+button('slow:'+s.id,'Slow · 0.75×')+'</div>';
+ const message=mine?'Try recalling your own version'+(spoken?' aloud.':'.'):spoken?'Say your reply aloud. Your microphone stays off.':'Think of a reply in Mandarin.';
  const goal='<p class="intention">'+s.goal+'</p>';
  let title='',body='',position=0;
  switch(v.phase){
@@ -65,7 +68,7 @@ export function encounterView(state:Snapshot){
   break;
  case 'example':
   position=1;title='One way to reply';
-  body=show()+main('practice','Practice this exchange')+savedTools(state,s);
+  body=show()+(other?version:'')+main('practice','Practice this exchange')+savedTools(state,s);
   break;
  case 'return':
   position=2;title='Back to the conversation';
@@ -74,7 +77,7 @@ export function encounterView(state:Snapshot){
   break;
  case 'reflection':
   position=2;title='How did that feel?';
-  body=show()+'<p>Choose what fits. This is a self-check.</p>'+main('remembered','It came to mind')+button('learning','I’m still working on it');
+  body=show()+version+'<p>Choose what fits. This is a self-check.</p>'+main('remembered','It came to mind')+button('learning','I’m still working on it');
   break;
  case 'ending':
   position=3;title=s.title;
@@ -84,7 +87,7 @@ export function encounterView(state:Snapshot){
  return '<main class="moment exchange-flow"><header>'+wordmark+button('pause','Pause')+'</header><div class="spread">'+
   '<div class="print setting-'+s.art+'"><div class="caption">'+icon('pin')+s.place+'</div></div><div class="copy">'+
   '<div class="steps">'+['Listen','Reply','Recall','Keep'].map((t,i)=>'<span class="'+(i<=position?'on':'')+'" '+(position===i?'aria-current="step"':'')+'>'+(quiet&&i===0?'Read':t)+'</span>').join('')+'</div>'+
-  (v.variationOf?'<small>From '+sceneById(v.variationOf)!.place.toLowerCase()+' · a different situation</small>':'')+
+  (v.variationOf?'<small>Earlier · '+sceneById(v.variationOf)!.title+' · a different situation</small>':'')+
   '<h1 tabindex="-1">'+title+'</h1>'+body+'<p data-audio-status role="status"></p></div></div></main>';
 }
 export function collection(state:Snapshot){
@@ -103,7 +106,7 @@ export function collection(state:Snapshot){
  };
  return (saved.length?'<section class="kept-list"><h2>My expressions</h2>'+saved.map(card).join('')+'</section>':'')+
   (recent.length?'<section class="kept-list"><h2>My conversations</h2>'+recent.map(id=>saved.includes(id)?
-   button('open:'+id,sceneById(id)!.title+icon('chevron')):card(id)).join('')+'</section>':'');
+   button('open:'+id,'<span>'+sceneById(id)!.title+'<small>'+evidence(state,[...visits].reverse().find(x=>x.scene===id)!)[0]+'</small></span>'+icon('chevron'),'visit-row'):card(id)).join('')+'</section>':'');
 }
 
 // User-authored examples never enter the course, microphone, or external coach.
@@ -112,7 +115,7 @@ export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:s
  const dialog=document.createElement('dialog');
  dialog.className='entry-editor';
  dialog.setAttribute('aria-labelledby','editor-title');
- const models=s.pattern==='decline'?['不用了谢谢','不用谢谢','不用了']:s.pattern==='preference'?['我喜欢摇滚','我喜欢城市']:[s.reply];
+ const models=s.pattern==='decline'?['不用了，谢谢。','不用，谢谢。','不用了。']:s.id==='music'?['我喜欢摇滚','我喜欢音乐。']:s.id==='city'?['我喜欢城市','我喜欢农村']:[s.reply];
  dialog.innerHTML='<form method="dialog"><header><h2 id="editor-title">'+(note?'What happened?':'Make it mine')+'</h2><button value="cancel">Cancel</button></header>'+
   (note?'': '<p>Start with an example or write your own line.</p><div class="phrase-tools">'+models.map(x=>'<button type="button" lang="zh-Hans">'+x+'</button>').join('')+'</div>')+
   '<label>'+(note?'My experience':'My example')+'<textarea autofocus maxlength="240" rows="3" autocomplete="off"></textarea></label>'+

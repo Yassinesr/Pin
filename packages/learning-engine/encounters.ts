@@ -10,7 +10,7 @@ import type {Sound} from './speaking.js';
 export type Phase='hear'|'reply'|'example'|'practice'|'return'|'reflection'|'ending';
 export type Entry={
  id:string; scene:string; at:string; mode:Sound; phase:Phase;
- plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
+ listeningPractice?:boolean; plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
  unavailable:boolean; attempts:number; first?:'match'|'miss'|'unsure';
  response?:'thought'|'spoken'|'shown'; returnHelp:boolean;
  rating?:'remembered'|'learning'|'shown'; previous?:string; variationOf?:string;
@@ -28,6 +28,7 @@ export function editPersonal(s:Snapshot,scene:string,patch:Partial<Pick<Personal
 export function related(s:Snapshot,scene:Scene){
  const past=journal(s).visits;
  const choices=scenes.filter(x=>x.id!==scene.id&&x.pattern===scene.pattern);
+ if(!choices.length)return scenes.find(x=>x.id!==scene.id&&x.art===scene.art);
  const rank=(x:Scene)=>past.map(a=>a.scene).lastIndexOf(x.id);
  return choices.sort((a,b)=>rank(a)-rank(b)||Number(b.reply===scene.reply)-Number(a.reply===scene.reply)||Math.abs(a.band-scene.band)-Math.abs(b.band-scene.band))[0];
 }
@@ -37,13 +38,16 @@ export function recommendScene(s:Snapshot,r:Release,at:string){
  const pinned=sceneById(active?.scene??s.preferences?.sceneId);
  if(pinned)return pinned;
  const deck=cards(s,r);
- const ranked=visits.map(v=>{
-  const scene=sceneById(v.scene)!;
+ const ranked=[...new Set(visits.map(v=>v.scene))].map(id=>{
+  const scene=sceneById(id)!;
   const times=sceneTargets(r,scene).items.map(q=>deck.get(cardKey(q))).filter(c=>!!c).map(c=>Date.parse(c.dueAt));
   return {scene,due:Math.min(...times)};
  }).filter(x=>x.due<=Date.parse(at)).sort((a,b)=>a.due-b.due);
  if(ranked.length)return ranked[0].scene;
  const last=visits.at(-1);
+ const weak=[...visits].reverse().find(v=>v.mode!=='quiet'&&!v.unavailable&&v.plays&&
+  (v.transcript||v.slow||v.first!=='match')&&visits.filter(x=>x.scene===v.scene).at(-1)===v);
+ if(weak&&weak!==last&&s.preferences?.sound!=='quiet')return sceneById(weak.scene)!;
  if(last){
   const source=sceneById(last.scene)!;
   const variation=related(s,source);
@@ -51,12 +55,15 @@ export function recommendScene(s:Snapshot,r:Release,at:string){
  }
  const band=baseLevel(s);
  const pool=scenes.filter(x=>x.band===band);
+ if(s.preferences?.goals?.includes('write'))pool.sort((a,b)=>Number(b.key.includes(b.write))-Number(a.key.includes(a.write)));
  return pool.find(x=>!visits.some(v=>v.scene===x.id))??pool[visits.length%pool.length];
 }
 export function beginScene(s:Snapshot,id:string,scene:string,at:string,variationOf?:string):Snapshot{
  if(s.run||s.reconstruct?.active||active(s)||!sceneById(scene)||journal(s).visits.some(a=>a.id===id)||s.history.some(run=>run.id===id))throw Error('Scene already in progress');
  const j=journal(s),mode=s.preferences?.sound??'listen';
  const previous=[...j.visits].reverse().find(x=>x.scene===scene);
+ const recent=j.visits.at(-1);
+ if(!variationOf&&recent&&recent.scene!==scene&&sceneById(recent.scene)?.pattern===sceneById(scene)?.pattern)variationOf=recent.scene;
  const v:Entry={id,scene,at,mode,phase:'hear',plays:0,slow:false,transcript:mode==='quiet',pinyin:false,meaning:false,hint:false,
   unavailable:false,attempts:0,returnHelp:false,previous:previous?.id,variationOf};
  return {...changePreferences(s,{sceneId:undefined}),sampleSeen:true,journal:{...j,active:v}};
@@ -72,7 +79,7 @@ export function strengthen(s:Snapshot,r:Release,at:string):Snapshot{
  const listening=v.mode!=='quiet'&&!v.unavailable&&v.plays>0&&(v.slow||v.transcript||v.plays>1);
  const support=v.first!=='match'||v.hint||v.meaning||v.response==='shown';
  const familiar=!support&&(baseLevel(s)>0||!!v.previous);
- const state=updateEntry(s,{phase:'practice'});
+ const state=updateEntry(s,{phase:'practice',listeningPractice:listening});
  return startMix(state,r,v.id,v.id,at,[],undefined,{id:v.scene,support,listening,familiar});
 }
 // Commit the transition together with the final answer. An early exit never

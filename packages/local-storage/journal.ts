@@ -18,7 +18,7 @@ export function validateJournal(s:Snapshot){
  }
  const previous=new Map<string,string>(),runs=new Map(s.history.map(run=>[run.id,run]));
  for(const v of [...j.visits,...(j.active?[j.active]:[])]){
-  if(!v||!v.id||!text(v.id)||!time(v.at)||!sceneById(v.scene)||!['quiet','speak','listen'].includes(v.mode)||
+  if(!v||v.listeningPractice!==undefined&&typeof v.listeningPractice!=='boolean'||!v.id||!text(v.id)||!time(v.at)||!sceneById(v.scene)||!['quiet','speak','listen'].includes(v.mode)||
     !['hear','reply','example','practice','return','reflection','ending'].includes(v.phase)||
     !count(v.attempts)||!count(v.plays)||[v.hint,v.slow,v.pinyin,v.transcript,v.meaning,v.returnHelp,v.unavailable].some(b=>typeof b!=='boolean')||
     v.mode==='quiet'&&(v.plays||!v.transcript||v.slow)||v.response==='spoken'&&v.mode!=='speak'||
