@@ -1,3 +1,4 @@
+import {gzipSync} from 'node:zlib';
 import {publishable} from './cloud-config.mjs';
 // Compile the pure modules for Node tests, then bundle the browser entry locally.
 import {spawnSync} from 'node:child_process';
@@ -56,7 +57,24 @@ for(const [text,path] of Object.entries(voices)){
  prompts.add(file);
 }
 const voiceDir=resolve(root,'apps/web/voices')+sep;
-const bundle=await build({absWorkingDir:root,entryPoints:['apps/web/main.ts'],define:{PIN_VOICES:JSON.stringify(voices),PIN_AMPLIFY:JSON.stringify(url?{url,key,coach}:null)},outfile:'build/apps/web/main.js',bundle:true,platform:'browser',format:'esm',target:'es2022',metafile:true,legalComments:'inline'});
+// Keep one self-contained offline/standalone module. These generated files
+// contain only a JSON string. Compress their bytes before embedding them,
+// since the production host currently sends large JS responses uncompressed.
+const packs={name:'course-packs',setup(builder){
+ builder.onLoad({filter:/(glyphs|lexicon|contexts)\.generated\.ts$/},async({path})=>{
+  const text=readFileSync(path,'utf8').split('export default ')[1].trim().replace(/;$/,'');
+  const packed=gzipSync(JSON.parse(text),{level:9}).toString('base64');
+  return {contents:`
+   async function unpack(){
+    const raw=atob('${packed}');
+    const bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+   }
+   export default await unpack();`};
+ });
+}};
+const bundle=await build({absWorkingDir:root,plugins:[packs],entryPoints:['apps/web/main.ts'],define:{PIN_VOICES:JSON.stringify(voices),PIN_AMPLIFY:JSON.stringify(url?{url,key,coach}:null)},outfile:'build/apps/web/main.js',bundle:true,platform:'browser',format:'esm',target:'es2022',charset:'utf8',minify:true,metafile:true,legalComments:'inline'});
 for(const output of Object.values(bundle.metafile.outputs))if(output.imports.length)throw Error('Browser bundle must not have external imports');
 console.log('Pīn TypeScript + local FSRS browser bundle ready.');
 
