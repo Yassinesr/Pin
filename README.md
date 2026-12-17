@@ -16,6 +16,7 @@ This workspace follows [Interpretable Context Methodology](https://arxiv.org/abs
 - **[pipelines/](pipelines/)** — Three transformation pipelines with explicit gates
 
 **By topic:**
+- [Everyday learning, scene planning, storage and verification](docs/encounters/CONTEXT.md)
 - Learning system design → [_factory/learning/](_factory/learning/)
 - Content production → [_factory/content/](_factory/content/)
 - Technical architecture → [_factory/technical/](_factory/technical/)
