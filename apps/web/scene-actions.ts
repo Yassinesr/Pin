@@ -1,8 +1,8 @@
 import {active,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
-import type {Snapshot} from '../../packages/learning-engine/session.js';
+import {initial,type Snapshot} from '../../packages/learning-engine/session.js';
 import type {Release} from '../../packages/learning-engine/content.js';
 import {sceneById} from './scene-library.js';
-import {chooseTopic,personalEditor} from './encounter.js';
+import {chooseTopic,encounterView,personalEditor} from './encounter.js';
 
 type Host={
  root:HTMLElement;live:HTMLElement;release:Release;
@@ -27,7 +27,7 @@ export function sceneActions(h:Host){
   const done=(success:boolean)=>{
    stop();
    status.textContent=success?'Playback finished.':'Audio unavailable. You can read the line instead.';
-   if(!v||v.id!==active(h.state())?.id||reply||!['hear','return'].includes(v.phase))return;
+   if(!v||v.scene!==id||v.id!==active(h.state())?.id||reply||!['hear','return'].includes(v.phase))return;
    if(v.phase==='return'&&success)return;
    const patch=v.phase==='return'?{returnHelp:true}:success?{plays:v.plays+1,slow:v.slow||slow}:{unavailable:true,transcript:true};
    void h.commit(()=>updateEntry(h.state(),patch),true,'scene:'+action+':'+id);
@@ -106,4 +106,28 @@ export function sceneActions(h:Host){
   }
  }
  return {act,stop,begin,play};
+}
+
+// The unauthenticated sample shares the learning UI but cannot write to a
+// learner profile. Only signing in opens an account-scoped store.
+export function previewScene(root:HTMLElement,live:HTMLElement,release:Release,clip:Host['clip'],exit:()=>void){
+ let state=initial(release);
+ const render=()=>{
+  root.innerHTML=encounterView(state,true);
+  root.querySelector('h1')?.focus({preventScroll:true});
+ };
+ const preview=sceneActions({root,live,release,clip,state:()=>state,navigate:()=>{},render,
+  commit:async fn=>{state=fn();render()}});
+ const start=()=>{state=initial(release);void preview.begin('coffee')};
+ function click(ev:MouseEvent){
+  const key=(ev.target as HTMLElement).closest<HTMLButtonElement>('[data-action]')?.dataset.action;
+  if(!key?.startsWith('scene:'))return;
+  ev.stopImmediatePropagation();
+  preview.stop();
+  if(key==='scene:signin'){root.removeEventListener('click',click,true);exit()}
+  else if(key==='scene:again')start();
+  else void preview.act(key.slice(6));
+ }
+ root.addEventListener('click',click,true);
+ start();
 }

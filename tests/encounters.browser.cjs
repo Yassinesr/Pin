@@ -98,7 +98,7 @@ async function inspect(b,[width,height]){
   await tap('scene:journal');await snap('journal');
   await p.reload();await tap('go-proof');
   assert.match(await p.locator('.kept-list').first().innerText(),/不用谢谢/);
-  await p.locator('details.kept summary').first().click();await snap('kept',true);
+  await p.locator('details.kept > summary').first().click();await snap('kept',true);
   await tap('scene:related:coffee');
   assert.match(await p.locator('main').innerText(),/different situation/);
   await action('scene:pick:0').waitFor();
@@ -109,6 +109,63 @@ async function inspect(b,[width,height]){
   console.log(width,'ok',count,'questions',sounds.length,'audio requests');
  }catch(e){console.log(width,(await p.locator('body').innerText()).slice(0,750));throw e}
  finally{await ctx.close()}
+}
+async function storage(b){
+ const ctx=await b.newContext({serviceWorkers:'block'});
+ try{
+  const page=await ctx.newPage();
+  await page.goto('http://127.0.0.1:'+server.address().port+'/apps/web/');
+  const result=await page.evaluate(async()=>{
+   const {LocalStore}=await import('/build/packages/local-storage/index.js');
+   const a=await LocalStore.open('test-account-one'),b=await LocalStore.open('test-account-two');
+   const other=await LocalStore.open('test-account-one');
+   const value={revision:0,journal:{visits:[],personal:[{scene:'coffee',example:'不用谢谢'}]}};
+   await a.commit(0,value);
+   let stale=false;
+   try{await other.commit(0,{revision:0})}catch(e){stale=e.message.includes('Another tab')}
+   const isolated=!await b.load(),saved=(await other.load()).journal.personal[0].example;
+   a.close();b.close();other.close();
+   return {stale,isolated,saved};
+  });
+  assert.deepEqual(result,{stale:true,isolated:true,saved:'不用谢谢'});
+  console.log('IndexedDB isolation and stale writes passed');
+ }finally{await ctx.close()}
+}
+async function accessibility(b){
+ const ctx=await b.newContext({viewport:{width:320,height:568},serviceWorkers:'block',reducedMotion:'reduce'});
+ const p=await ctx.newPage();p.setDefaultTimeout(6000);
+ const tap=async name=>{await p.locator('[data-action="'+name+'"]').first().click();await p.waitForFunction(()=>!document.querySelector('#app[aria-busy=true]'))};
+ const check=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+ try{
+  await p.route('**/*.mp3',route=>route.abort());
+  await p.goto('http://127.0.0.1:'+server.address().port+'/apps/web/');
+  await tap('onboard-skip');
+  await p.addStyleTag({content:'html{font-size:125%}'});
+  await check();await tap('browse-scenes');
+  assert(await p.evaluate(()=>!!document.activeElement.closest('dialog')));
+  await p.locator('[data-index="59"]').click();
+  await p.getByRole('heading',{name:'Discuss growth'}).waitFor();
+  await tap('scene-preview');
+  await p.getByText('Audio unavailable.',{exact:false}).first().waitFor();
+  await check();
+  await tap('scene:pinyin');
+  assert.match(await p.locator('small[lang=zh-Latn]').innerText(),/[āēōīūáéíóúàèìòùǐǎǒěǔ]/i);
+  await check();
+  assert.equal(await p.locator('.utterance').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await tap('scene:pick:unsure');await tap('scene:show');await check();
+  await tap('scene:edit:growth');
+  assert(await p.locator('textarea').evaluate(el=>el===document.activeElement));
+  await p.setViewportSize({width:320,height:350});
+  await p.locator('textarea').fill('学习中文');
+  await p.locator('dialog [value=save]').click();
+  await p.locator('.personal-line').waitFor();
+  await p.setViewportSize({width:320,height:568});await check();
+  await tap('scene:pause');await tap('scene:leave');
+  await tap('go-proof');await p.locator('details.kept > summary').press('Enter');
+  p.once('dialog',d=>d.accept());await tap('scene:delete:growth');
+  assert.equal(await p.locator('.personal-line').count(),0);
+  console.log('Audio fallback, 125% text, keyboard, dialog focus, reduced motion and deletion passed');
+ }finally{await ctx.close()}
 }
 async function upgrade(b){
  generation=1;
@@ -163,6 +220,6 @@ async function hostedBuild(b){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
- try{if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
+ try{if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.closeAllConnections()||server.close());

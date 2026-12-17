@@ -42,6 +42,14 @@ test('retry an acknowledged cloud write without duplicating it or losing newer o
  assert.equal(remote.record.version,2);
  assert.equal(remote.record.snapshot.run,'second');
 });
+test('a personal example resumes in a second device snapshot and stays outside a separate account',async()=>{
+ const phone=new Device(), tablet=new Device(), remote=new Account(), other=new Account();
+ phone.snapshot={revision:1,journal:{visits:[],personal:[{scene:'coffee',example:'不用谢谢'}]}};
+ assert.equal(await run(phone,remote),'synced');
+ assert.equal(await run(tablet,remote),'synced');
+ assert.deepEqual(tablet.snapshot.journal,phone.snapshot.journal);
+ assert.equal(await other.read(),null);
+});
 test('new device resumes from the cloud and a stale writer keeps its offline copy',async()=>{
  const phone=new Device(), tablet=new Device(), remote=new Account();
  phone.snapshot={revision:1,run:'opening'};

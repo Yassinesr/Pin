@@ -1,8 +1,8 @@
 import {encounterView,collection} from './encounter.js';
-import {sceneActions} from './scene-actions.js';
+import {sceneActions,previewScene} from './scene-actions.js';
 import {active as activeScene,returnToScene,recommendScene,journal} from '../../packages/learning-engine/encounters.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
-import {browseScenes,moment,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
+import {browseScenes,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
 import {audioModes,mixControls} from './mix-controls.js';
 import {icon,wordmark} from './symbols.js';
 import {gapFeedback} from './gap-feedback.js';
@@ -604,7 +604,7 @@ root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HT
   chooseScene(sceneChoice+(act==='scene-prev'?-1:1),act);return;
  }
  if(act==='scene-preview'&&!s.run&&!activeScene(s)){
-  stop();void encounters.begin(learningScenes[sceneChoice].id);return;
+  history.pushState({pinPage:'today'},'');stop();void encounters.begin(learningScenes[sceneChoice].id);return;
  }
  if(act==='review-journal'&&s.run?.stage==='review'){
   page='proof';paused=true;void change(finishReview);return;
@@ -1117,7 +1117,7 @@ async function bootAccount(){
  if(!error&&!cached&&!action&&!cloudMessage){
   try{
    if(!localStorage.getItem('pin.scene.seen')){
-    moment(root,onboardingRecording,()=>{try{localStorage.setItem('pin.scene.seen','1')}catch{}accountScreen()},-1);
+    previewScene(root,live,r,onboardingRecording,()=>{try{localStorage.setItem('pin.scene.seen','1')}catch{}accountScreen()});
     return;
    }
   }catch{}

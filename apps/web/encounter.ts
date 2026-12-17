@@ -41,7 +41,7 @@ function variation(state:Snapshot,s:Scene){
  const other=related(state,s);
  return other?button('related:'+s.id,icon('repeat')+'Try it elsewhere · '+other.title):'';
 }
-export function encounterView(state:Snapshot){
+export function encounterView(state:Snapshot,preview=false){
  const v=active(state)!,s=sceneById(v.scene)!;
  const quiet=v.mode==='quiet',spoken=v.mode==='speak',py=state.preferences?.pinyin!==false;
  const other=v.variationOf&&sceneById(v.variationOf);
@@ -68,7 +68,8 @@ export function encounterView(state:Snapshot){
   break;
  case 'example':
   position=1;title='One way to reply';
-  body=show()+(other?version:'')+main('practice','Practice this exchange')+savedTools(state,s);
+  body=show()+(preview?main('signin','Continue to sign in')+button('again','Try again'):
+   (other?version:'')+main('practice','Practice this exchange')+savedTools(state,s));
   break;
  case 'return':
   position=2;title='Back to the conversation';
@@ -84,7 +85,7 @@ export function encounterView(state:Snapshot){
   body=show()+'<div class="takeaway">'+evidence(state,v).map(m=>'<p>'+m+'</p>').join('')+'</div>'+
    savedTools(state,s)+main('finish','Finish')+button('journal','Open My Chinese')+challenge(state,s)+variation(state,s);
  }
- return '<main class="moment exchange-flow"><header>'+wordmark+button('pause','Pause')+'</header><div class="spread">'+
+ return '<main class="moment exchange-flow"><header>'+wordmark+(preview?button('signin','Sign in'):button('pause','Pause'))+'</header><div class="spread">'+
   '<div class="print setting-'+s.art+'"><div class="caption">'+icon('pin')+s.place+'</div></div><div class="copy">'+
   '<div class="steps">'+['Listen','Reply','Recall','Keep'].map((t,i)=>'<span class="'+(i<=position?'on':'')+'" '+(position===i?'aria-current="step"':'')+'>'+(quiet&&i===0?'Read':t)+'</span>').join('')+'</div>'+
   (v.variationOf?'<small>Earlier · '+sceneById(v.variationOf)!.title+' · a different situation</small>':'')+
