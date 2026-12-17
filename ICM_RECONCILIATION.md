@@ -77,14 +77,17 @@ Execute:
 # 1. Verify dev server starts
 npm run dev
 
-# 2. Test both profiles
-# - http://localhost:8000/apps/web/ (identity, local-draft-3)
-# - http://localhost:8000/apps/web/?profile=v2 (practical-v2, local-context-v2-draft-1)
+# 2. Test every profile (development build)
+# - http://localhost:8000/apps/web/ (default course, local-adaptive-starter-draft-2)
+# - http://localhost:8000/apps/web/?profile=legacy-v2 (practical-v2, local-context-v2-draft-1)
+# - http://localhost:8000/apps/web/?profile=legacy-expanded (local-practical-expansion-draft-1)
+# - http://localhost:8000/apps/web/?profile=identity (identity, local-draft-3)
 
 # 3. Run Python browser tests
 python tests/ui_identity.py
 python tests/ui_assessment.py
 python tests/ui_reconstruct.py
+python tests/ui_practical_expansion.py
 python tests/real_origin.py
 
 # 4. Document results in pipelines/03_runtime/output/check.md

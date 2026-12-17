@@ -4,18 +4,31 @@ This directory tracks immutable content releases used by the runtime.
 
 ## Current releases
 
+### local-adaptive-starter-draft-2
+- **Type:** Default course
+- **Status:** Active development, draft
+- **Content:** the practical-v2 experience with corpus-informed practical tasks, the adaptive starter bank and corpus-ranked vocabulary
+- **IndexedDB database:** `pin-local-draft-v3`
+- **URL:** http://localhost:8000/apps/web/ (bare; any unrecognised `?profile=`, `v2` included, opens it too)
+
+### local-context-v2-draft-1
+- **Type:** Practical-v2 experience
+- **Status:** Regression fixture, development builds only
+- **Content:** 8 scenario variants, guided reply building, adaptive support
+- **IndexedDB database:** `pin-local-legacy-context-regression-1`
+- **URL:** http://localhost:8000/apps/web/?profile=legacy-v2
+
+### local-practical-expansion-draft-1
+- **Type:** Expanded practical tasks, compiled by `pipelines/02_content/practical/`
+- **Status:** Regression fixture, development builds only
+- **IndexedDB database:** `pin-local-legacy-expanded-regression-1`
+- **URL:** http://localhost:8000/apps/web/?profile=legacy-expanded
+
 ### local-draft-3
 - **Type:** Identity development profile
-- **Status:** Stable, retained for regression
-- **IndexedDB namespace:** `local-draft-3`
-- **URL:** http://localhost:8000/apps/web/ (bare)
-
-### local-context-v2-draft-1  
-- **Type:** Practical-v2 experience
-- **Status:** Active development
-- **Content:** 8 scenario variants, guided reply building, adaptive support
-- **IndexedDB namespace:** `local-context-v2-draft-1`
-- **URL:** http://localhost:8000/apps/web/?profile=v2
+- **Status:** Regression fixture, development builds only
+- **IndexedDB database:** `pin-local-identity-regression-draft-3`
+- **URL:** http://localhost:8000/apps/web/?profile=identity
 
 ## Release policy
 
