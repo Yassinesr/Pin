@@ -1,3 +1,5 @@
+import {sceneById} from '../learning-engine/scene-library.js';
+import {sceneTargets} from '../learning-engine/scene-plan.js';
 import {validRetrieval} from "../learning-engine/transfer.js";
 import {validTalk} from "../learning-engine/dialogue.js";
 import {validContexts} from "../learning-engine/contexts.js";
@@ -38,6 +40,7 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
 
  const families=new Set(release.items.map(q=>q.family));if(s.exposures.some(f=>!families.has(f))||new Set(s.exposures).size!==s.exposures.length||s.completedPracticeDates.some(x=>!validDate(x)))throw Error('Invalid saved history');
  if(s.preferences){const p=s.preferences;if(!['light','dark'].includes(p.theme)||typeof p.asked!=='boolean'||p.weeklyPlan!==null&&!integer(p.weeklyPlan,3,7)||p.summaryWeek!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(p.summaryWeek)||p.checkDeferredOn!==undefined&&(typeof p.checkDeferredOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.checkDeferredOn)))throw Error('Invalid preferences');}
+ if(s.preferences?.sceneId!==undefined&&!sceneById(s.preferences.sceneId))throw Error('Invalid scene preference');
  if(s.preferences?.contexts!==undefined&&!validContexts(s.preferences.contexts))throw Error("Invalid context history");
  if(s.preferences?.talk!==undefined&&!validTalk(s.preferences.talk))throw Error("Invalid conversation history");
  if(s.preferences?.retrieval!==undefined&&!validRetrieval(s.preferences.retrieval,release))throw Error("Invalid word practice history");
@@ -56,6 +59,11 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
  if(s.sampleSeen!==undefined&&typeof s.sampleSeen!=='boolean'||s.introducedTargets!==undefined&&(!Array.isArray(s.introducedTargets)||new Set(s.introducedTargets).size!==s.introducedTargets.length||s.introducedTargets.some(t=>!release.introductions?.[t])))throw Error('Invalid learning metadata');
  const ids=new Set<string>(),runs=new Set<string>();
  function validateRun(r:Run,archived:boolean){if(!r||typeof r.id!=='string'||!r.id||runs.has(r.id)||typeof r.seed!=='string'||!['first_look','probe_review','practice','check','review'].includes(r.stage)||!Array.isArray(r.plan)||!r.plan.length||r.plan.length>CAP||!integer(r.cursor,0,r.plan.length-1)||!Array.isArray(r.events)||r.events.length>CAP||!integer(r.hint,0,3)||typeof r.feedback!=='boolean'||typeof r.probeComplete!=='boolean'||typeof r.early!=='boolean'||r.draft!==null&&r.draft!=='not_sure'&&!Array.isArray(r.draft)&&!integer(r.draft,0,3))throw Error('Invalid session');runs.add(r.id);
+  if(r.sceneId!==undefined||r.sceneTargetIds!==undefined){
+   const source=sceneById(r.sceneId);
+   if(!source||!r.mix||!Array.isArray(r.sceneTargetIds)||JSON.stringify(r.sceneTargetIds)!==JSON.stringify(sceneTargets(release,source).ids)||
+    !r.sceneTargetIds.includes(item(release,r.plan[0]).targetId)||r.events.some((e,i)=>e.mode!=='practice'||e.itemId!==r.plan[i]?.itemId))throw Error('Invalid scene plan');
+  }
   if(r.mix!==undefined){
    const m=r.mix;
    if(!m||!release.starterLearning||!['practice','review'].includes(r.stage)||r.journeyId||r.adaptiveBudget||

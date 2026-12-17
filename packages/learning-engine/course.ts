@@ -1,3 +1,4 @@
+import {withScenes} from './scene-plan.js';
 import {bank} from './contexts.js';
 import type {Item,Release,Intro} from './content.js';
 import source from './lexicon.generated.js';
@@ -35,5 +36,5 @@ export function courseRelease(base:Release):Release{
   const extra=wrong.find(w=>!order.includes(w))!;
   items.push({...common,id:family+'-build',kind:'construction',prompt:'Build the sentence.',stimulus:en,options:[],tiles:[...order,extra].sort((a,b)=>a.localeCompare(b,'zh')),acceptedOrders:[order],explanation:text+' '+note,hints:[note,text]});
  });
- return {...base,targets,items,introductions};
+ return withScenes({...base,targets,items,introductions});
 }

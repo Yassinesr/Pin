@@ -1,3 +1,4 @@
+import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import {icon,wordmark} from './symbols.js';
 import {freehand} from './context.js';
 import {scenes,type Scene} from './scene-library.js';
@@ -8,12 +9,10 @@ type Clip=(line:string)=>string|undefined;
 export const sceneCount=scenes.length;
 export const sceneTopicCount=new Set(scenes.map(scene=>scene.group)).size;
 const question=(text:string)=>text.endsWith('？')?text:text+'？';
-const inOrder=(index:number,scene:Scene)=>{
- const topics=[...scene.alternatives];
- topics.splice(index%3,0,scene.topic);
- const replies=index%2?[scene.other,scene.reply]:[scene.reply,scene.other];
- return {topics,replies};
-};
+const inOrder=(seed:string,scene:Scene)=>({
+ topics:shuffled([...scene.alternatives,scene.topic],seed+scene.id),
+ replies:shuffled([scene.reply,scene.other],seed+scene.id+'-reply')
+});
 
 export function exchange(index:number,py:boolean,again=false){
  const s=scenes[index];
@@ -25,7 +24,7 @@ export function exchange(index:number,py:boolean,again=false){
 
 export function sceneDeck(index:number,mode:Sound,primary=true){
  const s=scenes[index];
- const label={quiet:'Read and choose',listen:'Listen and choose',speak:'Listen and reply aloud'}[mode];
+ const label={quiet:'Read + choose',listen:'Listen + choose',speak:'Listen + speak'}[mode];
  return `<div class="scene-deck">
   <div class="scene-toolbar" role="group" aria-label="Choose a scene">
    <button data-action="browse-scenes" aria-haspopup="dialog">${icon('grid')} All ${sceneCount} scenes</button>
@@ -85,6 +84,7 @@ export function browseScenes(current:number,select:(index:number)=>void){
 }
 
 export function moment(host:HTMLElement,clip:Clip,exit:(index:number)=>void,start=0,mode:Sound='listen',pinyin=true,finish?:(scene:number,practice:boolean)=>void){
+ const seed=crypto.randomUUID();
  const quiet=mode==='quiet', speaking=mode==='speak';
  const preview=start<0;
  let i=preview?0:start,step=0,reading=quiet,heard=false,recall=speaking,helped=false;
@@ -118,7 +118,7 @@ export function moment(host:HTMLElement,clip:Clip,exit:(index:number)=>void,star
  const playPrompt=quiet?'':button('play',icon('listen')+'Hear the question','light');
  function draw(){
   const s=scenes[i];
-  const {topics,replies}=inOrder(i,s);
+  const {topics,replies}=inOrder(seed,s);
   const phrase=`<div class="phrase" lang="zh-Hans">${question(s.prompt).replace(s.key,'<mark>'+s.key+'</mark>')}</div>`+
     (pinyin?'<div lang="zh-Latn">'+s.reading+'</div>':'');
   const title=step===0?'What are they asking about?':step===1?s.goal:recall?'Compare your reply':s.title;
@@ -180,7 +180,7 @@ export function moment(host:HTMLElement,clip:Clip,exit:(index:number)=>void,star
    if(!reading){heard=true;draw();play(s.prompt,'play');return}
   }else if(action==='next'){i=(i+1)%sceneCount;reset()}
   else {
-   const {topics,replies}=inOrder(i,s);
+   const {topics,replies}=inOrder(seed,s);
    if(step===0?topics[Number(action)]===s.topic:replies[Number(action)]===s.reply)step++;
    else{
     helped=true;el.classList.add('wrong');
