@@ -17,7 +17,7 @@ export function validateJournal(s:Snapshot){
   if(!Array.isArray(j.replies)||j.replies.length>2*scenes.length)throw Error('Invalid review queue');
   const keys=new Set<string>();
   for(const ref of j.replies){
-   if(!ref||!sceneById(ref.scene)||![2,3].includes(ref.round)||!time(ref.at)||new Date(ref.at).toISOString()!==ref.at.replace(/(\d\d:\d\d:\d\d)Z$/,'$1.000Z')||
+   if(!ref||!sceneById(ref.scene)||![2,3].includes(ref.round)||!time(ref.at)||new Date(ref.at).toISOString()!==ref.at.replace(/(T\d\d:\d\d:\d\d)Z$/,'$1.000Z')||
      ref.variation!==undefined&&(ref.round!==3||typeof ref.variation!=='boolean')||
      ref.step!==undefined&&(!count(ref.step)||ref.step>2)||
      Object.keys(ref).some(k=>!['scene','round','at','variation','step'].includes(k)))throw Error('Invalid question review');

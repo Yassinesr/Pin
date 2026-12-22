@@ -4,7 +4,8 @@ import {eligibleObservations} from './session.js';
 
 export type Mark={event:string;step:number;at:number};
 export type Rehearsal={event:Event;question:Item;due:number;step:number};
-export const rehearsalDue=(at:number,step:number)=>at+86400000*[1,3,7][step];
+const day=86400000;
+export const rehearsalDue=(at:number,step:number)=>at+day*[1,3,7][step];
 
 export function validMarks(list:unknown):list is Mark[]{
  return Array.isArray(list)&&list.length<=500&&new Set(list.map(m=>m?.event)).size===list.length&&
@@ -50,7 +51,7 @@ export function delayedRecall(history:readonly Event[],r:Release){
   if(!words.has(e.itemId)||e.mode!=='practice'||!e.firstAttempt||['skipped','technical_failure'].includes(e.outcome))continue;
   const at=Date.parse(e.occurredAt),last=previous.get(e.targetId);
   previous.set(e.targetId,at);
-  if(last===undefined||at<rehearsalDue(last,0)||seen.has(e.targetId))continue;
+  if(last===undefined||at-last<day||seen.has(e.targetId))continue;
   seen.add(e.targetId);
   if(e.outcome==='correct'&&!e.hintLevel)correct++;
  }

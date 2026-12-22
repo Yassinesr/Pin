@@ -56,7 +56,12 @@ export function sceneActions(h:Host){
    stop();
    status.textContent=success?'Playback finished.':'Audio unavailable. You can read the line instead.';
    if(extra&&!success&&!reply&&!extra.compared&&!extra.help&&active(h.state())?.continuation===extra){
-    void h.commit(()=>continueScene(h.state(),'support'));
+    const input=h.root.querySelector<HTMLTextAreaElement>('.response-input textarea');
+    if(input)attempt=input.value.trim();
+    void h.commit(()=>continueScene(h.state(),'support')).then(()=>{
+     const current=active(h.state());
+     if(current?.id===v.id&&current.continuation?.round===extra.round)restoreAttempt();
+    });
     return;
    }
    if(!v||v.scene!==id||v.id!==active(h.state())?.id||reply||!['hear','return'].includes(v.phase))return;
@@ -175,7 +180,8 @@ export function sceneActions(h:Host){
   }
  }
  const suspend=()=>{stop();clearAttempt();document.querySelector<HTMLDialogElement>('dialog.reply-review[open]')?.close()};
- const hidden=()=>{if(document.hidden)suspend()};
+ // A background tab keeps its current text. Never keep the microphone or a clip live.
+ const hidden=()=>{if(document.hidden){stop();media.discard()}};
  window.addEventListener('pagehide',suspend);
  document.addEventListener('visibilitychange',hidden);
  function dispose(){

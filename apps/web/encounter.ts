@@ -99,8 +99,8 @@ export function encounterView(state:Snapshot,preview=false,clip:(key:string)=>st
 export function collection(state:Snapshot){
  const {visits,personal:entries}=journal(state);
  const reviews=replyQueue(state),due=reviews.filter(x=>replyDue(x)<=Date.now()).length;
- const review=reviews.length?button('review','<span>Review my replies<small>'+reviews.length+' queued · '+
-  (due?due+' due':'Next on '+new Date(replyDue(reviews[0])).toLocaleDateString('en',{month:'short',day:'numeric'}))+'</small></span>'+icon('chevron'),'visit-row'):'';
+ const review=reviews.length?'<section class="kept-list">'+button('review','<span>Review my replies<small>'+reviews.length+' queued · '+
+  (due?due+' due':'Next on '+new Date(replyDue(reviews[0])).toLocaleDateString('en',{month:'short',day:'numeric'}))+'</small></span>'+icon('chevron'),'visit-row')+'</section>':'';
  const recent=[...new Set([...visits].reverse().map(v=>v.scene))];
  const saved=entries.map(p=>p.scene);
  const card=(id:string)=>{

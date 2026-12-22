@@ -44,7 +44,8 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
   const key=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-review]')?.dataset.review;
   if(!key)return;
   silence();
-  if(key==='close'||state!==h.state()){dialog.close();return}
+  if(key==='close'){dialog.close();return}
+  if(state!==h.state()){report('Your progress changed. Close this question and reopen review.');return}
   const ref=queue[index];
   if(key==='question'||key==='reply'){
    if(quiet||key==='reply'&&!shown)return;
@@ -59,11 +60,21 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
   if(key==='next'){index=(index+1)%queue.length;shown=false;guess='';display();return}
   if(key==='compare'){guess=dialog.querySelector('textarea')!.value.trim();shown=true;display();return}
   if(key==='remove'||shown&&(key==='yes'||key==='again')){
-   dialog.close();
+   const next=queue.filter(x=>x!==ref&&replyDue(x)<=Date.now()).length;
+   const fromToday=!!document.querySelector('.today [data-action="scene:review"]');
+   if(dialog.hasAttribute('aria-busy'))return;
+   dialog.setAttribute('aria-busy','true');
    await h.commit(()=>key==='remove'?removeReply(state,ref.scene,ref.round):rateReply(state,ref,key==='yes',new Date().toISOString()),true,
-    queue.length>1?'scene:review':undefined);
+    (fromToday?next:queue.length>1)?'scene:review':undefined);
+   dialog.removeAttribute('aria-busy');
+   if(h.state()===state){report('Review was not saved. Try again or reopen the app.');return}
+   dialog.close();
+   const target=document.querySelector<HTMLElement>('[data-action="scene:review"]')??document.querySelector<HTMLElement>('main h1');
+   target?.focus();
   }
  };
- dialog.onclose=()=>{silence();dialog.remove()};
+ const hidden=()=>{if(document.hidden)silence()};
+ document.addEventListener('visibilitychange',hidden);
+ dialog.onclose=()=>{document.removeEventListener('visibilitychange',hidden);silence();dialog.remove()};
  display();document.body.append(dialog);dialog.showModal();
 }

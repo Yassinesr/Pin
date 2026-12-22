@@ -16,6 +16,7 @@ export function replyMedia(root:HTMLElement){
  };
  function draw(){
   const button=select('record');
+  if(button)button.setAttribute('aria-pressed',String(!!recorder));
   if(button)button.textContent=waiting?'Cancel microphone request':recorder?'Stop recording':url?'Record again':'Record my reply';
   for(const key of ['hear-mine','discard-clip']){
    const el=select(key);
@@ -38,7 +39,9 @@ export function replyMedia(root:HTMLElement){
   draw();
  }
  function discard(){
+  const active=!!(waiting||recorder||url||speech);
   version++;stop();release();
+  if(active)notice('');
   if(url)URL.revokeObjectURL(url);
   url='';draw();
  }

@@ -855,7 +855,7 @@ dialog .sound-wave i{width:6px}
 .saved-reply{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .saved-reply>small,.exchange-flow .utterance .pinyin-line{display:block}
 .saved-reply [lang=zh-Hans]{font-size:1.2rem}
-.exchange-flow [data-audio-status]{color:var(--ink)}
+.moment.exchange-flow [data-audio-status]:not(:empty){color:var(--ink)}
 .entry-editor .topic-choices input,.goals .topic-choices input{min-height:18px}
 .entry-editor header{background:inherit}
 .exchange-flow .personal-line{padding:10px 14px;border-left:3px solid var(--accent)}
@@ -882,7 +882,18 @@ dialog .sound-wave i{width:6px}
 .reply-review .utterance,.reply-review .personal-line{overflow-wrap:anywhere}
 .reply-review .light{min-height:44px;color:var(--focus);padding:8px 12px}
 .reply-review .primary{margin-top:12px;width:100%;white-space:normal;height:auto}
-.reply-review header{position:static}
+.reply-review[open] header{background:var(--surface)}
+.reply-review[open]{gap:8px}
+.reply-review .utterance{margin-block:6px}
+.reply-review .response-input{margin-block:4px}
+.reply-review .response-input textarea{font-size:1.12rem}
+.reply-review footer button{flex:1 1 auto;width:auto}
+.reply-options .light{color:var(--focus);white-space:normal;height:auto}
+.recorder [aria-pressed=true]{background:var(--selection);border:1px solid var(--focus)}
+@media(max-width:760px){
+ .moment.exchange-flow:has(.follow-label) .print{height:clamp(78px,13svh,128px)}
+ .moment.exchange-flow:has(.follow-label) .steps{margin-block:12px}
+}
 .reply-review small{display:block}
 .reply-review footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:10px}
 .reply-review [role=status]:empty{margin:0}
