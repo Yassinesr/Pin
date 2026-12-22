@@ -1,5 +1,7 @@
 # Everyday learning in Pīn
 
+[Reply practice and return visits](REPLY_PRACTICE.md) covers the new input, optional recording, local voice and per-question review on top of the three-question experience below.
+
 ## What changed
 
 A learner who understands a question in print can still freeze when someone asks it aloud. Today now starts with one situation. The learner hears or reads the question, tries a reply, works on relevant language and gets another chance to respond. My Chinese keeps their own examples alongside the original conversation.

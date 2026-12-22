@@ -5,6 +5,7 @@ import {eligibleObservations} from './session.js';
 export type Mark={event:string;step:number;at:number};
 export type Rehearsal={event:Event;question:Item;due:number;step:number};
 const day=86400000;
+export const rehearsalDue=(at:number,step:number)=>at+day*[1,3,7][step];
 
 export function validMarks(list:unknown):list is Mark[]{
  return Array.isArray(list)&&list.length<=500&&new Set(list.map(m=>m?.event)).size===list.length&&
@@ -28,7 +29,7 @@ export function rehearsalQueue(s:Snapshot,r:Release):Rehearsal[]{
   const mark=marks.get(event.id);
   if(mark?.step===3)continue;
   const step=mark?.step??0;
-  const due=(mark?.at??Date.parse(event.occurredAt))+day*[1,3,7][step];
+  const due=rehearsalDue(mark?.at??Date.parse(event.occurredAt),step);
   latest.set(key,{event,question,due,step});
  }
  return [...latest.values()].sort((a,b)=>a.due-b.due);

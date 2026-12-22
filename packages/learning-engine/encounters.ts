@@ -1,4 +1,5 @@
-import type {Continuation} from './continuations.js';
+import {rehearsalDue} from './rehearsal.js';
+import {turn,type Round,type Continuation} from './continuations.js';
 import {sceneById,scenes,type Scene} from './scene-library.js';
 import {sceneTargets} from './scene-plan.js';
 import {cards,closeReview,startMix,type Snapshot} from './session.js';
@@ -17,7 +18,8 @@ export type Entry={
  rating?:'remembered'|'learning'|'shown'; previous?:string; variationOf?:string;
 };
 export type Personal={scene:string; saved?:boolean; example?:string; second?:string; third?:string; challenge?:'later'|'accepted'|'attempted'|'used'; note?:string; updated:string};
-export type Journal={active?:Entry; visits:Entry[]; personal:Personal[]};
+export type ReplyReview={scene:string;round:Round;at:string;variation?:boolean;step?:number};
+export type Journal={active?:Entry;replies?:ReplyReview[]; visits:Entry[]; personal:Personal[]};
 export const journal=(s:Snapshot):Journal=>s.journal??{visits:[],personal:[]};
 export const active=(s:Snapshot)=>s.journal?.active;
 export const personal=(s:Snapshot,id:string)=>s.journal?.personal.find(p=>p.scene===id);
@@ -152,4 +154,32 @@ export function evidence(s:Snapshot,v:Entry){
  if(v.rating==='remembered')messages.push('You said the reply came to mind when you tried again.');
  if(v.rating==='learning'||!messages.length)messages.push('Next time, try recalling the reply before you look.');
  return messages;
+}
+
+// A self-directed review never changes the evidence used to choose a lesson.
+export const replyDue=(ref:ReplyReview)=>rehearsalDue(Date.parse(ref.at),ref.step??0);
+export function replyQueue(s:Snapshot){
+ return [...(journal(s).replies??[])].sort((a,b)=>replyDue(a)-replyDue(b));
+}
+export const reviewTurn=(ref:ReplyReview)=>turn(ref.scene,ref.round,!ref.variation);
+export const reviewQuestion=(ref:ReplyReview)=>reviewTurn(ref)[0];
+export function queueReply(s:Snapshot,at:string):Snapshot{
+ const j=journal(s),v=j.active,c=v?.continuation;
+ if(v?.phase!=='example'||!c?.compared)throw Error('Compare a reply first.');
+ const replies=j.replies??[];
+ if(replies.some(x=>x.scene===v.scene&&x.round===c.round))return s;
+ const ref:ReplyReview={scene:v.scene,round:c.round,at};
+ if(c.variation)ref.variation=true;
+ return {...s,journal:{...j,replies:[...replies,ref]}};
+}
+export function removeReply(s:Snapshot,scene:string,round:Round):Snapshot{
+ const j=journal(s),replies=(j.replies??[]).filter(x=>x.scene!==scene||x.round!==round);
+ return {...s,journal:{...j,replies}};
+}
+export function rateReply(s:Snapshot,ref:ReplyReview,remembered:boolean,at:string):Snapshot{
+ const j=journal(s);
+ if(!j.replies?.includes(ref)||replyDue(ref)>Date.parse(at))throw Error('This question is not due.');
+ const step=remembered?(ref.step??0)+1:0;
+ if(step===3)return removeReply(s,ref.scene,ref.round);
+ return {...s,journal:{...j,replies:j.replies.map(x=>x===ref?{...x,step,at}:x)}};
 }

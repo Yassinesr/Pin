@@ -1,7 +1,7 @@
 import {encounterView,collection} from './encounter.js';
 import {editTopics,selectedTopics} from './topics.js';
 import {sceneActions,previewScene} from './scene-actions.js';
-import {active as activeScene,returnToScene,recommendScene,journal} from '../../packages/learning-engine/encounters.js';
+import {active as activeScene,returnToScene,recommendScene,journal,replyDue,replyQueue} from '../../packages/learning-engine/encounters.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import {browseScenes,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
 import {audioModes,mixControls} from './mix-controls.js';
@@ -239,12 +239,13 @@ function planControl(){return `<fieldset class="weekly-plan"><legend>How many da
 const showPinyin=()=>prefs(s).pinyin!==false;
 const annotated=(text:string,reading?:string)=>pronunciation(text,prefs(s).pinyin===true,reading);
 // Refresh the invitation when a learner returns to an open Today tab.
+const dueReplies=()=>replyQueue(s).filter(x=>replyDue(x)<=Date.now()).length;
 function refreshInvitation(){
- const today=root.querySelector('.today .daily-hero');
- if(!today||!s||busy||s.run||activeScene(s)||document.querySelector('.word-round'))return;
+ const today=root.querySelector<HTMLElement>('.today .daily-hero');
+ if(!today||!s||busy||s.run||activeScene(s)||document.querySelector('.word-round,dialog.reply-review[open]'))return;
  const note=root.querySelector('.today [data-unlock]');
  const count=Number(today.getAttribute('data-recall'));
- if((note&&Number(note.getAttribute('data-unlock'))<=Date.now())||count!==dueCards().length)render();
+ if((note&&Number(note.getAttribute('data-unlock'))<=Date.now())||count!==dueCards().length||Number(today.dataset.replies??0)!==dueReplies())render();
 }
 window.addEventListener('focus',refreshInvitation);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInvitation();});
@@ -315,11 +316,13 @@ function todayView(invite:boolean){
   </div></section>${weekCard(weekly(s,new Date()).days)}`;
  const scene=recommendScene(s,r,now());
  sceneChoice=learningScenes.indexOf(scene);
+ const questions=dueReplies();
  const past=journal(s).visits.some(x=>x.scene===scene.id);
  const follow=dueHanziFollowUp(s,now());
- return heading+'<section class="daily-hero" data-recall="'+cards.length+'">'+sceneDeck(sceneChoice,sound(),past)+'</section>'+
+ return heading+'<section class="daily-hero" data-replies="'+questions+'" data-recall="'+cards.length+'">'+sceneDeck(sceneChoice,sound(),past)+'</section>'+
   '<section class="practice-mode"><div class="section-head"><h2>How to practice</h2><small>About 2–5 min</small></div>'+mixControls(sound())+'</section>'+
   '<p class="today-note">'+(past?'Try the reply from memory.':'Try one reply or stay for two more questions.')+(cards.length?' Due reviews are included.':'')+'</p>'+
+  (questions?'<div class="side-choices">'+shortcut('repeat','Review my replies','scene:review',questions+' due')+'</div>':'')+
   (due||follow||cards.length||invite?'<details class="disclosure"><summary>'+icon('repeat')+'More to revisit</summary><div class="side-choices">'+
    (due?shortcut('messages','A new message','message-open'):'')+(cards.length?shortcut('repeat','Quick recall','recall-start'):'')+
    (follow?shortcut('write','Revisit a character','hanzi-open'):'')+(invite?shortcut('stairs','Independent check','check'):'')+'</div></details>':'')+
@@ -960,7 +963,7 @@ async function syncAccount(allowSettings=false){
  try{
   if(busy){queueCloud();return;}
   const result=await syncProgress(local,progressFor(user.id),candidate=>validateSnapshot(candidate,r),()=>{
-   if(busy||account!==user||!paused||page!=='today'&&!allowSettings||document.querySelector('.word-round')||recall||sampleOpen||followUpOpen||reconstructOpen)return false;
+   if(busy||account!==user||!paused||page!=='today'&&!allowSettings||document.querySelector('.word-round,dialog.reply-review[open]')||recall||sampleOpen||followUpOpen||reconstructOpen)return false;
    applying=true;
    busy=true;
    return true;
@@ -1173,7 +1176,7 @@ async function boot(){
 }
 window.addEventListener('popstate',ev=>{
  if(!s||busy||guestProgress||!root.querySelector('.shell,.exchange-flow,.training:not(.account-view)'))return;
- stop();paused=true;page=['today','explore','proof','settings'].includes(ev.state?.pinPage)?ev.state.pinPage:'today';
+ encounters.suspend();stop();paused=true;page=['today','explore','proof','settings'].includes(ev.state?.pinPage)?ev.state.pinPage:'today';
  render(true);
 });
 void boot();
