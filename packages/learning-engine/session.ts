@@ -1,3 +1,5 @@
+import {shuffled} from './shuffle.js';
+import {scenePolicy,scenePlan,type SceneContext} from './scene-plan.js';
 import {pressure} from "./transfer.js";
 import {levelFor,baseLevel} from "./placement.js";
 import {classify,firstLookNeeded,type Observation,type Outcome,type ProbeEvidence} from './index.js';
@@ -28,13 +30,13 @@ export interface Event extends Observation {releaseId:string;itemVersion:string;
 export type Focus='recognition'|'sentence'|'grammar'|'construction'|'listening';
 export type Draft=number|'not_sure'|readonly string[]|null;
 import {COURSE_GUIDES} from './reconstruct.js';
-export interface Run {mix?:{traces:Record<number,string>;freshCount:number;daily:number;today:number};adaptiveObjective?:AdaptiveObjective;probePlan?:readonly Slot[];adaptiveBudget?:AdaptiveBudget;adaptiveStop?:'practice-budget';journeyReason?:JourneyReason;journeyPolicy?:'learner-v1'|'practical-v2';journeyId?:string;focus?:Focus;introductions?:readonly string[];introductionCursor?:number;id:string;seed:string;stage:Stage;plan:readonly Slot[];cursor:number;events:readonly Event[];probeComplete:boolean;feedback:boolean;hint:0|1|2|3;draft:Draft;early:boolean;guards?:number;guardAt?:number;stopAfterNext?:boolean;heard?:boolean;replays?:number;checkComplete?:boolean;availableAudio?:readonly string[];schedulerVersion?:string;}
-export interface Snapshot {reconstruct?:import('./reconstruct.js').Reconstruction;sampleSeen?:boolean;introducedTargets?:readonly string[];preferences?:Preferences;schema:1;catalogId:string;lineageId:string;minLineageVersion:number;revision:number;run:Run|null;history:readonly Run[];exposures:readonly string[];completedPracticeDates:readonly string[];lastCheckAt:string|null;}
+export interface Run {mix?:{traces:Record<number,string>;freshCount:number;daily:number;today:number};sceneId?:string;sceneTargetIds?:readonly string[];adaptiveObjective?:AdaptiveObjective;probePlan?:readonly Slot[];adaptiveBudget?:AdaptiveBudget;adaptiveStop?:'practice-budget';journeyReason?:JourneyReason;journeyPolicy?:'learner-v1'|'practical-v2';journeyId?:string;focus?:Focus;introductions?:readonly string[];introductionCursor?:number;id:string;seed:string;stage:Stage;plan:readonly Slot[];cursor:number;events:readonly Event[];probeComplete:boolean;feedback:boolean;hint:0|1|2|3;draft:Draft;early:boolean;guards?:number;guardAt?:number;stopAfterNext?:boolean;heard?:boolean;replays?:number;checkComplete?:boolean;availableAudio?:readonly string[];schedulerVersion?:string;}
+export interface Snapshot {journal?:import("./encounters.js").Journal;reconstruct?:import('./reconstruct.js').Reconstruction;sampleSeen?:boolean;introducedTargets?:readonly string[];preferences?:Preferences;schema:1;catalogId:string;lineageId:string;minLineageVersion:number;revision:number;run:Run|null;history:readonly Run[];exposures:readonly string[];completedPracticeDates:readonly string[];lastCheckAt:string|null;}
 export const initial=(release:Release):Snapshot=>({schema:1,catalogId:release.id,lineageId:release.lineageId,minLineageVersion:release.starterLearning?release.lineageVersion:release.compatibleFrom,revision:0,run:null,history:[],exposures:[],completedPracticeDates:[],lastCheckAt:null});
 function hash(s:string):number{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 function order<T>(items:readonly T[],seed:string,key:(x:T)=>string):T[]{return [...items].sort((a,b)=>hash(seed+':'+key(a))-hash(seed+':'+key(b))||(key(a)<key(b)?-1:key(a)>key(b)?1:0));}
 export function item(r:Release,s:Slot):Item {const q=r.items.find(q=>q.id===s.itemId&&q.version===s.itemVersion);if(!q)throw Error('Pinned item unavailable');return q;}
-function slot(q:Item,seed:string):Slot{return {itemId:q.id,itemVersion:q.version,options:order([0,1,2,3],seed+q.id,String)};}
+function slot(q:Item,seed:string):Slot{return {itemId:q.id,itemVersion:q.version,options:shuffled([0,1,2,3],seed+':'+q.id)};}
 const events=(s:Snapshot)=>[...s.history.flatMap(r=>r.events),...(s.run?.events??[])];
 /** Only completed eligible probe sets may inform adaptation or learner-facing evidence. */
 export function eligibleObservations(s:Snapshot,r:Release):Event[]{return [...s.history,...(s.run?[s.run]:[])].flatMap(run=>run.events.filter(e=>{
@@ -192,7 +194,7 @@ export function checkEligible(s:Snapshot,at:string):boolean{if(s.run||!Number.is
 export function startCheck(s:Snapshot,r:Release,id:string,seed:string,at:string,availableAudio:readonly string[]=[]):Snapshot{if(s.reconstruct?.active)throw Error('Complete or end character practice before changing the learning activity');const compat=validateCompatibility(s,r);if(!checkEligible(s,at)||!compat.compatible||!id||s.history.some(x=>x.id===id))throw Error('Check not due or invalid');validateRelease(r,true);const allowed=eligible(s,r);const candidates=order(r.items.filter(q=>q.bank==='check'&&available(q,availableAudio)&&(r.starterLearning&&starterItem(q)?starterCheckReady(q,s,r,eligibleObservations(s,r)):eligibleItem(q,allowed))&&!s.exposures.includes(q.family)),seed,q=>q.id);const plan=buildMatchedCheck(order(r.targets.filter(t=>allowed.has(t.id)),seed,t=>t.id),candidates).map(q=>slot(q,seed));if(plan.length>CAP)throw Error('Check cap exceeded');if(!plan.length)throw Error('No unseen check items');return replace(s,r,fresh(id,seed,'check',plan,availableAudio));}
 // Allocate one place to each available skill, then distribute the remaining
 // places by recent independent difficulty. Never backfill with unseen words.
-export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,audio:readonly string[]=[],only?:'listening'):Snapshot{
+export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,audio:readonly string[]=[],only?:'listening',scene?:SceneContext):Snapshot{
  validTime(at);
  if(s.run||s.reconstruct?.active||!r.starterLearning||s.catalogId!==r.id||!id||s.history.some(x=>x.id===id))throw Error('Unavailable mix');
  const history=eligibleObservations(s,r),pace=wordPace(s,r,history,at);
@@ -202,7 +204,20 @@ export function startMix(s:Snapshot,r:Release,id:string,seed:string,at:string,au
  const pool=r.items.filter(q=>(!only||q.modality==='audio')&&q.bank==='practice'&&starterItem(q)&&(q.modality==='written'||audio.includes(q.recordingId!)));
  const skill=(q:Item)=>q.modality==='audio'?'listening':q.kind;
  const byId=new Map(pool.map(q=>[q.id,q]));
- const due=new Set(dueEverydayReview(s,r,seed,at,4).map(p=>p.itemId));
+ const dueSlots=dueEverydayReview(s,r,seed,at,scenePolicy.maxReviews);
+ const due=new Set(dueSlots.map(p=>p.itemId));
+ if(scene){
+  if(only)throw Error('Separate activity already selected');
+  const {selected,ids,scene:source}=scenePlan(r,scene,history,dueSlots.map(p=>item(r,p)),pace.left,s.preferences?.studyMinutes??5);
+  const traces:Record<number,string>={};
+  const guide=COURSE_GUIDES.find(g=>g.hanzi===source.write);
+  const position=selected.findIndex(q=>q.kind==='recognition'&&q.stimulus.includes(source.write));
+  if(guide&&position>=0&&activity.length<2000)traces[position]=guide.id;
+  const freshCount=selected.filter(q=>q.kind==='recognition'&&!pace.known.has(q.targetId)).length;
+  const run=fresh(id,seed,'practice',selected.map(q=>slot(q,seed)),[]);
+  return replace({...s,sampleSeen:true},r,withIntroductions(s,r,{...run,sceneId:source.id,sceneTargetIds:ids,
+   mix:{traces,freshCount,daily:pace.daily,today:pace.today}}));
+ }
  const limit=Math.max(6,Math.min(20,Math.round((s.preferences?.studyMinutes??6)*2)));
  const writingBand=levelFor(s,r,history,'writing');
  const weakTrace=activity.slice(-5).filter(a=>a.assistedSteps||a.reflection==='practice_more'||a.status==='ended').length;

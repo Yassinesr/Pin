@@ -1,0 +1,130 @@
+import {sceneById,scenes,type Scene} from './scene-library.js';
+import {sceneTargets} from './scene-plan.js';
+import {cards,closeReview,startMix,type Snapshot} from './session.js';
+import {cardKey} from './scheduler.js';
+import {baseLevel} from './placement.js';
+import {changePreferences,localDate} from './preferences.js';
+import type {Release} from './content.js';
+import type {Sound} from './speaking.js';
+
+export type Phase='hear'|'reply'|'example'|'practice'|'return'|'reflection'|'ending';
+export type Entry={
+ id:string; scene:string; at:string; mode:Sound; phase:Phase;
+ completedAt?:string; replyHelp?:boolean; listeningPractice?:boolean; plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
+ unavailable:boolean; attempts:number; first?:'match'|'miss'|'unsure';
+ response?:'thought'|'spoken'|'shown'; returnHelp:boolean;
+ rating?:'remembered'|'learning'|'shown'; previous?:string; variationOf?:string;
+};
+export type Personal={scene:string; saved?:boolean; example?:string; challenge?:'later'|'accepted'|'attempted'|'used'; note?:string; updated:string};
+export type Journal={active?:Entry; visits:Entry[]; personal:Personal[]};
+export const journal=(s:Snapshot):Journal=>s.journal??{visits:[],personal:[]};
+export const active=(s:Snapshot)=>s.journal?.active;
+export const personal=(s:Snapshot,id:string)=>s.journal?.personal.find(p=>p.scene===id);
+export function editPersonal(s:Snapshot,scene:string,patch:Partial<Pick<Personal,'saved'|'example'|'challenge'|'note'>>|null,updated:string):Snapshot{
+ const j=journal(s),other=j.personal.filter(p=>p.scene!==scene);
+ const data={...personal(s,scene),...patch,scene,updated};
+ return {...s,journal:{...j,personal:patch&&(data.saved||data.example||data.challenge||data.note)?[data,...other]:other}};
+}
+export function related(s:Snapshot,scene:Scene){
+ const past=journal(s).visits;
+ const choices=scenes.filter(x=>x.id!==scene.id&&x.pattern===scene.pattern);
+ if(!choices.length)return scenes.find(x=>x.id!==scene.id&&x.art===scene.art);
+ const rank=(x:Scene)=>past.map(a=>a.scene).lastIndexOf(x.id);
+ return choices.sort((a,b)=>rank(a)-rank(b)||Number(b.reply===scene.reply)-Number(a.reply===scene.reply)||Math.abs(a.band-scene.band)-Math.abs(b.band-scene.band))[0];
+}
+export const cleanHearing=(v:Entry)=>v.mode!=='quiet'&&v.plays===1&&!v.slow&&!v.transcript&&!v.hint&&!v.meaning&&!v.pinyin&&!v.unavailable&&v.first==='match';
+export function recommendScene(s:Snapshot,r:Release,at:string){
+ const {visits,active}=journal(s);
+ const pinned=sceneById(active?.scene??s.preferences?.sceneId);
+ if(pinned)return pinned;
+ const deck=cards(s,r);
+ const ranked=[...new Set(visits.map(v=>v.scene))].map(id=>{
+  const scene=sceneById(id)!;
+  const times=sceneTargets(r,scene).items.map(q=>deck.get(cardKey(q))).filter(c=>!!c).map(c=>Date.parse(c.dueAt));
+  return {scene,due:Math.min(...times)};
+ }).filter(x=>x.due<=Date.parse(at)).sort((a,b)=>a.due-b.due);
+ if(ranked.length)return ranked[0].scene;
+ const last=visits.at(-1);
+ // When no cards are due, revisit supported listening on a later practice
+ // day. A silent visit or failed playback tells us nothing about hearing.
+ if(s.preferences?.sound!=='quiet'){
+  const today=localDate(new Date(at));
+  const heard=new Map<string,Entry>(),practicedToday=new Set<string>();
+  for(const v of visits){
+   if(localDate(new Date(v.completedAt??v.at))>=today)practicedToday.add(v.scene);
+   if(v.mode!=='quiet'&&!v.unavailable&&v.plays)heard.set(v.scene,v);
+  }
+  const retry=[...heard.values()].filter(v=>!cleanHearing(v)&&!practicedToday.has(v.scene))
+   .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0];
+  if(retry)return sceneById(retry.scene)!;
+ }
+ if(last){
+  const source=sceneById(last.scene)!;
+  const variation=related(s,source);
+  if(variation&&!visits.some(v=>v.scene===variation.id))return variation;
+ }
+ const band=baseLevel(s);
+ const pool=scenes.filter(x=>x.band===band);
+ if(s.preferences?.goals?.includes('write'))pool.sort((a,b)=>Number(b.key.includes(b.write))-Number(a.key.includes(a.write)));
+ return pool.find(x=>!visits.some(v=>v.scene===x.id))??pool[visits.length%pool.length];
+}
+export function beginScene(s:Snapshot,id:string,scene:string,at:string,variationOf?:string):Snapshot{
+ if(s.run||s.reconstruct?.active||active(s)||!sceneById(scene)||journal(s).visits.some(a=>a.id===id)||s.history.some(run=>run.id===id))throw Error('Scene already in progress');
+ const j=journal(s),mode=s.preferences?.sound??'listen';
+ const previous=[...j.visits].reverse().find(x=>x.scene===scene);
+ const recent=j.visits.at(-1);
+ if(!variationOf&&recent&&recent.scene!==scene&&sceneById(recent.scene)?.pattern===sceneById(scene)?.pattern)variationOf=recent.scene;
+ const v:Entry={id,scene,at,mode,phase:'hear',plays:0,slow:false,transcript:mode==='quiet',pinyin:false,meaning:false,hint:false,
+  unavailable:false,attempts:0,returnHelp:false,previous:previous?.id,variationOf};
+ return {...changePreferences(s,{sceneId:undefined}),sampleSeen:true,journal:{...j,active:v}};
+}
+export function updateEntry(s:Snapshot,patch:Partial<Entry>):Snapshot{
+ const v=active(s);
+ if(!v)throw Error('Missing encounter');
+ return {...s,journal:{...journal(s),active:{...v,...patch}}};
+}
+export function strengthen(s:Snapshot,r:Release,at:string):Snapshot{
+ const v=active(s);
+ if(!v||v.phase!=='example')throw Error('Compare your reply first');
+ const listening=v.mode!=='quiet'&&!v.unavailable&&v.plays>0&&(v.slow||v.transcript||v.plays>1);
+ const support=v.first!=='match'||v.hint||v.meaning||v.response==='shown';
+ const familiar=!support&&(baseLevel(s)>0||!!v.previous);
+ const state=updateEntry(s,{phase:'practice',listeningPractice:listening});
+ return startMix(state,r,v.id,v.id,at,[],undefined,{id:v.scene,support,listening,familiar});
+}
+// Commit the transition together with the final answer. An early exit never
+// records a completed conversation. Retain the original run for normal review.
+export function returnToScene(s:Snapshot):Snapshot{
+ const v=active(s);
+ if(!v||v.phase!=='practice'||s.run?.stage!=='review'||s.run.id!==v.id)return s;
+ if(s.run.early)return {...s,journal:{...journal(s),active:undefined}};
+ return updateEntry(s,{phase:'return'});
+}
+export function endScene(s:Snapshot,completedAt:string):Snapshot{
+ const j=journal(s),v=j.active;
+ if(!v||v.phase!=='ending'||s.run?.stage!=='review'||s.run.id!==v.id)throw Error('Return to the exchange first');
+ return {...closeReview(s),journal:{...j,active:undefined,visits:[...j.visits,{...v,completedAt}]}};
+}
+
+export function evidence(s:Snapshot,v:Entry){
+ const messages:string[]=[];
+ const before=journal(s).visits.find(x=>x.id===v.previous);
+ if(cleanHearing(v)){
+  messages.push(before?.transcript&&before.plays>0&&before.first==='match'&&before.mode!=='quiet'&&!before.unavailable?
+   'Last time you opened the transcript. This time you picked the topic on the first listen.':
+   'You picked the topic on the first listen without opening the transcript.');
+ }else if(v.first==='match'&&!v.hint&&!v.meaning){
+  if(v.transcript)messages.push('You identified the topic with the question in writing.');
+  else if(v.slow&&v.plays)messages.push('You identified the topic with slower audio.');
+  else if(v.plays>1)messages.push('You identified the topic after replaying the question.');
+ }
+ const run=s.run?.id===v.id?s.run:s.history.find(x=>x.id===v.id);
+ const event=run?.events.find(e=>e.itemId==='exchange-'+v.scene);
+ if(event?.outcome==='correct')messages.push(event.hintLevel?'You rebuilt the question with a hint.':'You put the original question back together.');
+ if(before?.completedAt&&v.response&&v.response!=='shown'&&Date.parse(v.at)-Date.parse(before.completedAt)>=86400000){
+  messages.push('You tried the reply again after a day or more, before seeing the example.');
+ }
+ if(v.rating==='remembered')messages.push('You said the reply came to mind when you tried again.');
+ if(v.rating==='learning'||!messages.length)messages.push('Next time, try recalling the reply before you look.');
+ return messages;
+}
