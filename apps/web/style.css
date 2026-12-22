@@ -865,3 +865,13 @@ dialog .sound-wave i{width:6px}
  .topic-choices,.goals fieldset.topic-choices{grid-template-columns:1fr}
  .exchange-flow .copy>.primary{height:auto;white-space:normal}
 }
+
+.response-input{display:block;margin:12px 0 8px;font-weight:600}
+.response-input small{font-weight:400;float:right}
+.response-input textarea{display:block;width:100%;margin-top:7px;padding:12px 14px;resize:vertical;min-height:56px;max-height:28svh;border:1px solid var(--line);background:var(--surface);border-radius:14px;font-size:1.15rem;line-height:1.45;scroll-margin-block:18px}
+.response-input textarea:focus{outline:2px solid var(--focus);outline-offset:1px}
+.response-copy{border-left:3px solid var(--accent);padding:5px 12px;margin-block:12px;overflow-wrap:anywhere}
+.response-copy p[lang]{color:var(--ink);font-size:1.28rem;line-height:1.5}
+.recorder button[hidden],.recorder:not(:has(button:not([hidden]))){display:none}
+.exchange-flow .copy:has(.response-input) [data-audio-status]:not(:empty){font-size:.92rem;line-height:1.45}
+@media(max-height:760px){.moment.exchange-flow:has(.response-input) .print{height:85px}}

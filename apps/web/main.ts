@@ -1173,7 +1173,7 @@ async function boot(){
 }
 window.addEventListener('popstate',ev=>{
  if(!s||busy||guestProgress||!root.querySelector('.shell,.exchange-flow,.training:not(.account-view)'))return;
- stop();paused=true;page=['today','explore','proof','settings'].includes(ev.state?.pinPage)?ev.state.pinPage:'today';
+ encounters.suspend();stop();paused=true;page=['today','explore','proof','settings'].includes(ev.state?.pinPage)?ev.state.pinPage:'today';
  render(true);
 });
 void boot();

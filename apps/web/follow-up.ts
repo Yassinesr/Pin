@@ -1,9 +1,26 @@
+import {localVoice} from './reply-media.js';
+export {localMandarin} from './reply-media.js';
 import {turn,type Round} from '../../packages/learning-engine/continuations.js';
 import {personal,type Entry} from '../../packages/learning-engine/encounters.js';
 import type {Snapshot} from '../../packages/learning-engine/session.js';
 import {escapeText,pronunciation} from './onboarding.js';
 import {icon} from './symbols.js';
 
+// Only compare wording. A different answer can be just as appropriate.
+export function compareWording(guess:string,model:string){
+ const clean=(s:string)=>s.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'');
+ return !clean(guess)?'empty':clean(guess)===clean(model)?'same':'different';
+}
+function replyInput(spoken:boolean,compared:boolean){
+ const text=compared?'<div class="response-copy" hidden><small>Your attempt</small><p lang="zh-Hans"></p><small data-comparison></small></div>':
+  '<label class="response-input">Your reply <small>Optional</small><textarea lang="zh-Hans" rows="2" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Type in Mandarin"></textarea></label>';
+ if(!spoken)return text;
+ return text+'<div class="phrase-tools recorder">'+
+  (compared?'':button('record','Record my reply'))+
+  '<button type="button" class="light" data-action="scene:hear-mine" hidden>Play my reply</button>'+
+  '<button type="button" class="light" data-action="scene:discard-clip" hidden>Delete clip</button></div>'+
+  (compared?'':'<small>20 seconds max. Audio stays here until you leave this question.</small>');
+}
 type Clip=(text:string)=>string|undefined;
 const button=(action:string,label:string,kind='light')=>'<button type="button" class="'+kind+'" data-action="scene:'+action+'">'+label+'</button>';
 const punctuate=(x:string,mark:string)=>x==='不用了谢谢'?'不用了，谢谢。':/[。？！]$/.test(x)?x:x+mark;
@@ -20,9 +37,11 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
  const quiet=v.mode==='quiet',spoken=v.mode==='speak';
  const audio=!quiet&&clip(question);
  const show=!audio||compared||help;
+ const canSpeak=!quiet&&!!localVoice();
+ const device=(reply:boolean)=>canSpeak?button(reply?'device-reply':'device-question',icon('listen')+'Device voice · '+(reply?'reply':'question')):'';
  const remembered=personal(state,v.scene)?.[field(round)];
  const cue=remembered?'Try recalling your own reply':spoken?'Say your reply aloud':'Think of a reply';
- const tools=(audio?button('follow-listen:'+v.scene,icon('listen')+'Replay')+button('follow-slow:'+v.scene,'Slow · 0.75×'):'')+
+ const tools=(audio?button('follow-listen:'+v.scene,icon('listen')+'Replay')+button('follow-slow:'+v.scene,'Slow · 0.75×'):device(false))+
   (!help&&!compared?button('follow-help',show?'Show meaning':'Read the question'):'');
  const questionLine='<div class="utterance"><span lang="zh-Hans">'+punctuate(question,'？')+'</span>'+
   pronunciation(question,py)+(help||compared?'<p>'+meaning+'</p>':'')+'</div>';
@@ -35,9 +54,9 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
   '<h1 tabindex="-1">'+(compared?'One way to reply':'Keep talking')+'</h1>'+
   (show?questionLine:'<p>Listen to the next question.</p>')+
   (tools?'<div class="phrase-tools">'+tools+'</div>':'')+
-  (compared?answerLine+(!quiet&&clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):'')+
+  (compared?replyInput(spoken&&!preview,true)+answerLine+(!quiet&&clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):device(true))+
     (!preview?mine(state,v.scene,round):'')+later+finish+(preview&&round===3?button('again','Try again'):''):
-   '<p class="intention">'+cue+'.</p>'+button('follow-compare','Compare with an example','primary')+
+   '<p class="intention">'+cue+'.</p>'+replyInput(spoken&&!preview,false)+button('follow-compare','Compare with an example','primary')+
     (preview?'':button('practice','Go to practice')));
 }
 export function savedReplies(state:Snapshot,id:string){

@@ -1,3 +1,5 @@
+import {replyMedia} from './reply-media.js';
+import {compareWording} from './follow-up.js';
 import {turn} from '../../packages/learning-engine/continuations.js';
 import {active,continueScene,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
 import {initial,type Snapshot} from '../../packages/learning-engine/session.js';
@@ -12,8 +14,30 @@ type Host={
 };
 const now=()=>new Date().toISOString();
 export function sceneActions(h:Host){
+ const media=replyMedia(h.root);
+ let attempt='';
+ function clearAttempt(){attempt='';media.discard()}
+ function restoreAttempt(){
+  const state=h.state(),v=active(state),c=v?.continuation;
+  if(!v||v.phase!=='example'||!c)return;
+  const input=h.root.querySelector<HTMLTextAreaElement>('.response-input textarea');
+  if(input)input.value=attempt;
+  const box=h.root.querySelector<HTMLElement>('.response-copy');
+  if(box&&attempt){
+   const model=turn(v.scene,c.round,c.variation)[2];
+   const own=personal(state,v.scene)?.[c.round===2?'second':'third'];
+   const same=compareWording(attempt,model);
+   box.hidden=false;
+   box.querySelector('p')!.textContent=attempt;
+   box.querySelector('[data-comparison]')!.textContent=same==='same'?'Same wording as the example.':
+    own&&compareWording(attempt,own)==='same'?'Same wording as your saved reply.':
+    'Compare the meaning with the example. Other replies can work too.';
+  }
+  media.draw();
+ }
  let player:HTMLAudioElement|undefined;
  function stop(){
+  media.stop();
   if(player){player.pause();player=undefined}
   h.root.querySelectorAll('.sounds').forEach(el=>el.classList.remove('sounds'));
  }
@@ -61,6 +85,22 @@ export function sceneActions(h:Host){
   stop();
   const [action,arg]=raw.split(':');
   const s=h.state(),v=active(s),scene=sceneById(arg);
+  const c=v?.continuation;
+  if(v?.phase==='example'&&c){
+   const input=h.root.querySelector<HTMLTextAreaElement>('.response-input textarea');
+   if(input)attempt=input.value.trim();
+   if(action==='record'&&v.mode==='speak'&&!c.compared){await media.record();return}
+   if(action==='hear-mine'){media.listen();return}
+   if(action==='discard-clip'){media.discard();h.live.textContent='Recording deleted.';return}
+   if(['pause','practice','more','again','signin'].includes(action))clearAttempt();
+   else media.release();
+   if(action==='device-question'||action==='device-reply'){
+    const reply=action==='device-reply';
+    const text=turn(v.scene,c.round,c.variation)[reply?2:0];
+    if(v.mode!=='quiet'&&s.preferences?.sound!=='quiet'&&(!reply||c.compared)&&!h.clip(text))media.speak(text);
+    return;
+   }
+  }
   if(action==='pause'){h.navigate('today',true);h.render();return}
   if(action==='resume'){h.navigate('today',false);h.render();playNext();return}
   if(action==='leave'&&v&&!s.run){
@@ -79,7 +119,7 @@ export function sceneActions(h:Host){
    const save=async(patch:Parameters<typeof editPersonal>[2])=>{
     if(s!==h.state())return;
     await h.commit(()=>editPersonal(s,arg,patch,now()),true,'scene:'+raw);
-    open();
+    restoreAttempt();open();
    };
    switch(action){
     case 'follow-listen':case 'follow-slow':case 'follow-voice':
@@ -108,8 +148,8 @@ export function sceneActions(h:Host){
   const update=(patch:Partial<Entry>)=>h.commit(()=>updateEntry(s,patch));
   switch(action){
    case 'more':await h.commit(()=>continueScene(s,'more'));playNext();break;
-   case 'follow-help':await h.commit(()=>continueScene(s,'support'));break;
-   case 'follow-compare':await h.commit(()=>continueScene(s,'compare'));break;
+   case 'follow-help':await h.commit(()=>continueScene(s,'support'));restoreAttempt();break;
+   case 'follow-compare':await h.commit(()=>continueScene(s,'compare'));restoreAttempt();break;
    case 'pick':await update(chooseTopic(v,arg));break;
    case 'hint':await update({hint:true});break;
    case 'transcript':await update({transcript:true});break;
@@ -124,7 +164,15 @@ export function sceneActions(h:Host){
    case 'remembered':case 'learning':await update({phase:'ending',rating:action});break;
   }
  }
- return {act,stop,begin,play};
+ const suspend=()=>{stop();clearAttempt()};
+ const hidden=()=>{if(document.hidden)suspend()};
+ window.addEventListener('pagehide',suspend);
+ document.addEventListener('visibilitychange',hidden);
+ function dispose(){
+  suspend();window.removeEventListener('pagehide',suspend);
+  document.removeEventListener('visibilitychange',hidden);
+ }
+ return {act,stop,begin,play,suspend,dispose};
 }
 
 // The unauthenticated sample shares the learning UI but cannot write to a
@@ -143,8 +191,8 @@ export function previewScene(root:HTMLElement,live:HTMLElement,release:Release,c
   if(!key?.startsWith('scene:'))return;
   ev.stopImmediatePropagation();
   preview.stop();
-  if(key==='scene:signin'){root.removeEventListener('click',click,true);exit()}
-  else if(key==='scene:again')start();
+  if(key==='scene:signin'){root.removeEventListener('click',click,true);preview.dispose();exit()}
+  else if(key==='scene:again'){preview.suspend();start()}
   else void preview.act(key.slice(6));
  }
  root.addEventListener('click',click,true);
