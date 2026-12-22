@@ -110,6 +110,63 @@ async function inspect(b,[width,height]){
  }catch(e){console.log(width,(await p.locator('body').innerText()).slice(0,750));throw e}
  finally{await ctx.close()}
 }
+async function branching(b,width){
+ const ctx=await b.newContext({viewport:{width,height:width===320?568:844},serviceWorkers:'block',hasTouch:true,isMobile:true});
+ const p=await ctx.newPage(),errors=[],requests=[];
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(10000);
+ p.on('request',req=>{if(req.url().endsWith('.mp3'))requests.push(req.url())});
+ const wait=()=>p.waitForFunction(()=>!document.querySelector('#app[aria-busy=true]'));
+ const tap=async k=>{await p.locator('[data-action="'+k+'"]').first().click();await wait()};
+ const snap=async name=>{
+  await p.screenshot({path:path.join(output,width+'-'+name+'.png'),fullPage:true,animations:'disabled'});
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
+ };
+ try{
+  await p.goto('http://127.0.0.1:'+server.address().port+'/apps/web/');
+  await tap('onboard-skip');await tap(width===320?'sound-quiet':'sound-speak');
+  await tap('scene-preview');await tap('scene:pick:unsure');await tap('scene:compare');await tap('scene:more');
+  const guess='我在这儿喝，谢谢。';
+  await p.locator('textarea').fill(guess);await tap('scene:follow-compare');
+  const active=p.locator('.reply-paths [aria-pressed=true]');
+  assert.match(await active.innerText(),/For here/);
+  await snap('choice');
+  await p.locator('[data-action="scene:switch"]').focus();await p.keyboard.press('Enter');await wait();
+  assert.match(await active.innerText(),/To go/);
+  assert.equal(await p.locator('.response-copy p').innerText(),guess);
+  await tap('scene:retry');assert.equal(await p.locator('textarea').inputValue(),'');
+  await tap('scene:follow-compare');await tap('scene:switch');
+  await tap('scene:pause');await p.reload();await tap('scene:resume');
+  assert.match(await active.innerText(),/For here/);
+  await tap('scene:more');
+  if(width!==320){
+   await p.getByText('Playback finished.',{exact:true}).waitFor();
+   const voices=JSON.parse(fs.readFileSync(path.join(base,'apps/web/reviewed-voices.json'),'utf8'));
+   assert(requests.at(-1).endsWith(voices['想坐里面还是外面？']));
+  }
+  await tap('scene:follow-help');
+  assert.match(await p.locator('.utterance').innerText(),/想坐里面还是外面/);
+  assert(!(await p.locator('main').innerText()).includes('坐里面吧'));
+  await snap('seating');await p.locator('.reply-guide summary').click();
+  assert.match(await p.locator('.reply-guide').innerText(),/Inside, please/);
+  await p.locator('textarea').fill('我想坐外面。');await tap('scene:follow-compare');
+  await tap('scene:alternate:coffee');
+  assert.equal(await p.locator('dialog textarea').inputValue(),'我想坐外面。');
+  await p.locator('dialog [value=save]').click();await p.locator('.personal-line').waitFor();await wait();
+  await tap('scene:queue');await tap('scene:retry');
+  assert(!(await p.locator('main').innerText()).includes('我想坐外面'));
+  assert.equal(await p.locator('.reply-guide').count(),0);
+  await tap('scene:pause');await tap('scene:leave');await p.reload();await tap('go-proof');await tap('scene:review');
+  const view=p.locator('dialog[open]');
+  assert.match(await view.innerText(),/您想坐哪儿/);
+  assert.doesNotMatch(await view.innerText(),/我想坐外面|坐里面吧/);
+  await view.locator('[data-review=compare]').click();
+  assert.match(await view.innerText(),/我想坐外面/);
+  await snap('seating-return');
+  if(width===320)assert.equal(requests.length,0);
+  assert.deepEqual(errors,[]);
+  console.log(width,'typed and manual choices, keyboard, retry, reload, saved seating reply and later recall passed');
+ }finally{await ctx.close()}
+}
 async function deeper(b,width){
  const ctx=await b.newContext({viewport:{width,height:width===320?568:844},serviceWorkers:'block',hasTouch:true,isMobile:true});
  const p=await ctx.newPage(),errors=[],audio=[];
@@ -353,6 +410,6 @@ async function hostedBuild(b){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
- try{if(process.argv.includes('deeper'))for(const width of [390,320])await deeper(b,width);if(process.argv.includes('listening'))await listeningReturn(b);if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
+ try{if(process.argv.includes('branching'))for(const width of [390,320])await branching(b,width);if(process.argv.includes('deeper'))for(const width of [390,320])await deeper(b,width);if(process.argv.includes('listening'))await listeningReturn(b);if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.closeAllConnections()||server.close());

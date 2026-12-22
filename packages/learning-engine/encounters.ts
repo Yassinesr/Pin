@@ -1,5 +1,5 @@
 import {rehearsalDue} from './rehearsal.js';
-import {turn,type Round,type Continuation} from './continuations.js';
+import {turn,matchesBranch,type Round,type Continuation} from './continuations.js';
 import {sceneById,scenes,type Scene} from './scene-library.js';
 import {sceneTargets} from './scene-plan.js';
 import {cards,closeReview,startMix,type Snapshot} from './session.js';
@@ -17,16 +17,16 @@ export type Entry={
  response?:'thought'|'spoken'|'shown'; returnHelp:boolean;
  rating?:'remembered'|'learning'|'shown'; previous?:string; variationOf?:string;
 };
-export type Personal={scene:string; saved?:boolean; example?:string; second?:string; third?:string; challenge?:'later'|'accepted'|'attempted'|'used'; note?:string; updated:string};
-export type ReplyReview={scene:string;round:Round;at:string;variation?:boolean;step?:number};
+export type Personal={scene:string; saved?:boolean; example?:string; second?:string; third?:string; alternate?:string; challenge?:'later'|'accepted'|'attempted'|'used'; note?:string; updated:string};
+export type ReplyReview={scene:string;round:Round;at:string;variation?:boolean;branch?:true;step?:number};
 export type Journal={active?:Entry;replies?:ReplyReview[]; visits:Entry[]; personal:Personal[]};
 export const journal=(s:Snapshot):Journal=>s.journal??{visits:[],personal:[]};
 export const active=(s:Snapshot)=>s.journal?.active;
 export const personal=(s:Snapshot,id:string)=>s.journal?.personal.find(p=>p.scene===id);
-export function editPersonal(s:Snapshot,scene:string,patch:Partial<Pick<Personal,'saved'|'example'|'second'|'third'|'challenge'|'note'>>|null,updated:string):Snapshot{
+export function editPersonal(s:Snapshot,scene:string,patch:Partial<Pick<Personal,'saved'|'example'|'second'|'third'|'alternate'|'challenge'|'note'>>|null,updated:string):Snapshot{
  const j=journal(s),other=j.personal.filter(p=>p.scene!==scene);
  const data={...personal(s,scene),...patch,scene,updated};
- return {...s,journal:{...j,personal:patch&&(data.saved||data.example||data.second||data.third||data.challenge||data.note)?[data,...other]:other}};
+ return {...s,journal:{...j,personal:patch&&(data.saved||data.example||data.second||data.third||data.alternate||data.challenge||data.note)?[data,...other]:other}};
 }
 export function related(s:Snapshot,scene:Scene){
  const past=journal(s).visits;
@@ -97,18 +97,28 @@ export function updateEntry(s:Snapshot,patch:Partial<Entry>):Snapshot{
 }
 // Follow-ups are optional, unscored comparisons. Only the original
 // exchange can influence the practice plan and its first-listen evidence.
-export function continueScene(s:Snapshot,action:'more'|'support'|'compare'):Snapshot{
+export function continueScene(s:Snapshot,action:'more'|'support'|'compare'|'switch'|'retry',attempt=''):Snapshot{
  const v=active(s),c=v?.continuation;
  if(v?.phase!=='example')throw Error('Compare the opening exchange first');
  if(action==='more'){
   if(c&&(!c.compared||c.round===3))throw Error('No next question');
   const previous=c&&[...journal(s).visits].reverse().find(x=>x.scene===v.scene&&
-   x.continuation?.round===3&&x.continuation.compared);
+   x.continuation?.round===3&&x.continuation.branch===c.branch&&x.continuation.compared);
   const variation=!!previous&&!previous.continuation?.variation;
-  return updateEntry(s,{continuation:{round:c?3:2,compared:false,help:false,variation}});
+  return updateEntry(s,{continuation:{round:c?3:2,compared:false,help:false,variation,...(c?.branch?{branch:true}:{})}});
+ }
+ if(action==='switch'){
+  if(!c?.compared||c.round!==2)throw Error('Compare the second reply first');
+  return updateEntry(s,{continuation:{...c,branch:c.branch?undefined:true}});
+ }
+ if(action==='retry'){
+  if(!c?.compared)throw Error('Compare before retrying');
+  return updateEntry(s,{continuation:{...c,compared:false,help:false,branch:c.round===3?c.branch:undefined}});
  }
  if(!c||c.compared)throw Error('No open question');
- return updateEntry(s,{continuation:{...c,...(action==='support'?{help:true}:{compared:true})}});
+ if(action==='support')return updateEntry(s,{continuation:{...c,help:true}});
+ const branch=c.round===2&&matchesBranch(v.scene,attempt)?true:c.branch;
+ return updateEntry(s,{continuation:{...c,compared:true,...(branch?{branch}:{})}});
 }
 export function strengthen(s:Snapshot,r:Release,at:string):Snapshot{
  const v=active(s);
@@ -161,25 +171,30 @@ export const replyDue=(ref:ReplyReview)=>rehearsalDue(Date.parse(ref.at),ref.ste
 export function replyQueue(s:Snapshot){
  return [...(journal(s).replies??[])].sort((a,b)=>replyDue(a)-replyDue(b));
 }
-export const reviewTurn=(ref:ReplyReview)=>turn(ref.scene,ref.round,!ref.variation);
+export const reviewTurn=(ref:ReplyReview)=>turn(ref.scene,ref.round,!ref.variation,ref.branch);
 export const reviewQuestion=(ref:ReplyReview)=>reviewTurn(ref)[0];
+// Both paths ask the same second question but have independent closings.
+export function hasReply(s:Snapshot,scene:string,c:Continuation){
+ return journal(s).replies?.some(x=>x.scene===scene&&x.round===c.round&&(c.round===2||x.branch===c.branch));
+}
 export function queueReply(s:Snapshot,at:string):Snapshot{
  const j=journal(s),v=j.active,c=v?.continuation;
  if(v?.phase!=='example'||!c?.compared)throw Error('Compare a reply first.');
  const replies=j.replies??[];
- if(replies.some(x=>x.scene===v.scene&&x.round===c.round))return s;
+ if(hasReply(s,v.scene,c))return s;
  const ref:ReplyReview={scene:v.scene,round:c.round,at};
  if(c.variation)ref.variation=true;
+ if(c.round===3&&c.branch)ref.branch=true;
  return {...s,journal:{...j,replies:[...replies,ref]}};
 }
-export function removeReply(s:Snapshot,scene:string,round:Round):Snapshot{
- const j=journal(s),replies=(j.replies??[]).filter(x=>x.scene!==scene||x.round!==round);
+export function removeReply(s:Snapshot,scene:string,round:Round,branch?:true):Snapshot{
+ const j=journal(s),replies=(j.replies??[]).filter(x=>x.scene!==scene||x.round!==round||round===3&&x.branch!==branch);
  return {...s,journal:{...j,replies}};
 }
 export function rateReply(s:Snapshot,ref:ReplyReview,remembered:boolean,at:string):Snapshot{
  const j=journal(s);
  if(!j.replies?.includes(ref)||replyDue(ref)>Date.parse(at))throw Error('This question is not due.');
  const step=remembered?(ref.step??0)+1:0;
- if(step===3)return removeReply(s,ref.scene,ref.round);
+ if(step===3)return removeReply(s,ref.scene,ref.round,ref.branch);
  return {...s,journal:{...j,replies:j.replies.map(x=>x===ref?{...x,step,at}:x)}};
 }

@@ -897,3 +897,17 @@ dialog .sound-wave i{width:6px}
 .reply-review small{display:block}
 .reply-review footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:10px}
 .reply-review [role=status]:empty{margin:0}
+
+.reply-paths{border:0;padding:0;margin:14px 0;min-width:0}
+.reply-paths legend,.reply-guide summary{font-weight:600;color:var(--ink);font-size:.94rem}
+.reply-paths>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.reply-paths button{display:block;position:relative;margin:0;text-align:left;white-space:normal;overflow-wrap:anywhere;height:auto;min-width:0;padding:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:15px}
+.reply-paths [aria-pressed=true]{opacity:1;background:var(--selection);box-shadow:inset 0 0 0 1px var(--focus);border-color:var(--focus);color:var(--ink);cursor:default}
+.reply-paths button small{display:block;font-weight:400;font-size:.9rem;line-height:1.4;margin-top:4px}
+.reply-paths button [lang=zh-Hans]{font-size:1.12rem;line-height:1.5}
+.reply-paths button .pinyin-line{font-weight:400;font-size:.94rem;line-height:1.4;margin:4px 0}
+.reply-paths button svg{float:right;color:var(--focus);width:18px;height:22px}
+.reply-guide summary{cursor:pointer;padding-block:6px}
+.reply-guide{padding:10px 14px;border-left:3px solid var(--accent);margin-block:12px}
+.reply-guide p{margin:4px 0 0}
+@media(max-width:355px){.reply-paths>div{grid-template-columns:1fr}}

@@ -107,7 +107,7 @@ export function collection(state:Snapshot){
   const s=sceneById(id)!,p=personal(state,id),v=[...visits].reverse().find(x=>x.scene===id);
   const py=state.preferences?.pinyin!==false;
   return '<details class="kept" data-kept="'+s.id+'"><summary><i class="thumbnail setting-'+s.art+'"></i><span>'+
-   line(escape(p?.example||p?.second||p?.third||response(s)))+'<small>'+s.title+' · '+(p?.challenge==='used'?'Used in real life · self-report':p?.example||p?.second||p?.third?'My example':p?.saved?'Saved':'Practiced')+'</small></span></summary>'+
+   line(escape(p?.example||p?.second||p?.third||p?.alternate||response(s)))+'<small>'+s.title+' · '+(p?.challenge==='used'?'Used in real life · self-report':p?.example||p?.second||p?.third||p?.alternate?'My example':p?.saved?'Saved':'Practiced')+'</small></span></summary>'+
    transcript(s,py,true)+example(s,py)+(state.preferences?.sound==='quiet'?'':'<div class="phrase-tools">'+replay(s)+'</div>')+
    (v?'<div class="takeaway">'+evidence(state,v).map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+
    (!state.run&&!active(state)?main('repeat:'+id,'Practice again')+variation(state,s):'')+
@@ -119,20 +119,21 @@ export function collection(state:Snapshot){
 }
 
 // User-authored examples never enter the course, microphone, or external coach.
-export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:string)=>void,round?:2|3,attempt=''){
+export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:string)=>void,round?:2|3,attempt='',alternate=false){
  const p=personal(state,s.id);
  const dialog=document.createElement('dialog');
  dialog.className='entry-editor';
  dialog.setAttribute('aria-labelledby','editor-title');
  const current=active(state);
- const follow=round&&turn(s.id,round,current?.scene===s.id&&current.phase==='example'&&current.continuation?.variation);
+ const currentTurn=current?.scene===s.id&&current.phase==='example'?current.continuation:undefined;
+ const follow=round&&turn(s.id,round,currentTurn?.variation,round===2?currentTurn?.branch:alternate);
  const models=follow?[follow[2]]:s.pattern==='decline'?['不用了，谢谢。','不用，谢谢。','不用了。']:s.id==='music'?['我喜欢摇滚','我喜欢音乐。']:s.id==='city'?['我喜欢城市','我喜欢农村']:[s.reply];
  dialog.innerHTML='<form method="dialog"><header><h2 id="editor-title">'+(note?'What happened?':'Make it mine')+'</h2><button value="cancel">Cancel</button></header>'+
   (note?'': '<p>'+(follow?'<span lang="zh-Hans">'+follow[0]+'</span> · '+follow[1]:'Start with an example or write your own line.')+'</p><div class="phrase-tools">'+models.map(x=>'<button type="button" lang="zh-Hans">'+x+'</button>').join('')+'</div>')+
   '<label>'+(note?'My experience':'My example')+'<textarea autofocus maxlength="240" rows="3" autocomplete="off"></textarea></label>'+
   '<small>Saved with your progress. Personal writing is ungraded. Leave blank to remove it.</small><button value="save" class="primary">Save</button></form>';
  const input=dialog.querySelector('textarea')!;
- input.value=(note?p?.note:round===2?p?.second:round===3?p?.third:p?.example)??attempt;
+ input.value=(note?p?.note:round===2?p?.second:alternate?p?.alternate:round===3?p?.third:p?.example)??attempt;
  dialog.querySelectorAll<HTMLButtonElement>('[type=button]').forEach(b=>b.onclick=()=>{input.value=b.textContent!;input.focus()});
  dialog.onclose=()=>{if(dialog.returnValue==='save')save(input.value.trim().replace(/\s+/g,' '));dialog.remove()};
  document.body.append(dialog);dialog.showModal();
