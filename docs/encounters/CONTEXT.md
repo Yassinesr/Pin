@@ -1,5 +1,7 @@
 # Everyday learning in Pīn
 
+[Adaptive conversations](ADAPTIVE_CONVERSATIONS.md) shows how an answer changes the closing question in all 60 scenes, with a café walkthrough and verification steps.
+
 [Reply practice and return visits](REPLY_PRACTICE.md) covers the new input, optional recording, local voice and per-question review on top of the three-question experience below.
 
 ## What changed

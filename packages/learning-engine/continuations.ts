@@ -1,8 +1,9 @@
+import {branches} from './branches.js';
 // Draft conversation practice only. The order is part of saved progress.
 // Keep original text for exact recording lookup, punctuation for display in the UI.
 export type Turn = readonly [question:string, meaning:string, reply:string, translation:string];
 export type Round = 2 | 3;
-export type Continuation = {round:Round; compared:boolean; help:boolean; variation?:boolean};
+export type Continuation = {round:Round; compared:boolean; help:boolean; variation?:boolean; branch?:true};
 export const continuations:Readonly<Record<string,readonly [Turn,Turn]>>={
  coffee:[
   ["在这儿喝还是带走？","For here or to go?","我带走","To go."],
@@ -308,7 +309,27 @@ export const variations:Readonly<Record<string,readonly [string,string]>>={
  remote:["团队成员之间怎么保持联系？","How could the team stay in touch?"],
  growth:["要是费用增加了呢？","What if expenses rise?"],
 };
-export function turn(id:string,round:Round,variation=false):Turn{
+// Match complete authored phrases plus a polite closing. A free reply may be
+// equally appropriate. Never infer intent from a keyword inside a sentence.
+export const wording=(s:string)=>s.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'');
+export function matchesBranch(id:string,attempt:string){
+ const alt=branches[id],value=wording(attempt);
+ if(!value||value===wording(continuations[id][0][2]))return false;
+ return [alt.reply,...alt.aliases].some(line=>{
+  const exact=wording(line);
+  return value===exact||value===exact+'谢谢'||value===exact+'谢谢你';
+ });
+}
+export const replyField=(round:Round,branch=false)=>round===2?'second':branch?'alternate':'third';
+export function turn(id:string,round:Round,variation=false,branch=false):Turn{
+ if(branch){
+  const alt=branches[id];
+  if(round===2){
+   const [question,en]=continuations[id][0];
+   return [question,en,alt.reply,alt.meaning];
+  }
+  return variation?[...alt.reworded,alt.closing[2],alt.closing[3]]:alt.closing;
+ }
  const original=continuations[id][round===2?0:1];
  if(round===2||!variation)return original;
  const [question,meaning]=variations[id];

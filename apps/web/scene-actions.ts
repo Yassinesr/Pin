@@ -1,8 +1,8 @@
 import {reviewDialog} from './reply-review.js';
 import {replyMedia} from './reply-media.js';
 import {compareWording} from './follow-up.js';
-import {turn} from '../../packages/learning-engine/continuations.js';
-import {active,continueScene,queueReply,removeReply,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
+import {turn,replyField,matchesBranch} from '../../packages/learning-engine/continuations.js';
+import {active,continueScene,hasReply,queueReply,removeReply,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
 import {initial,type Snapshot} from '../../packages/learning-engine/session.js';
 import type {Release} from '../../packages/learning-engine/content.js';
 import {sceneById} from './scene-library.js';
@@ -25,13 +25,15 @@ export function sceneActions(h:Host){
   if(input)input.value=attempt;
   const box=h.root.querySelector<HTMLElement>('.response-copy');
   if(box&&attempt){
-   const model=turn(v.scene,c.round,c.variation)[2];
-   const own=personal(state,v.scene)?.[c.round===2?'second':'third'];
+   const model=turn(v.scene,c.round,c.variation,c.branch)[2];
+   const own=personal(state,v.scene)?.[replyField(c.round,c.branch)];
    const same=compareWording(attempt,model);
    box.hidden=false;
    box.querySelector('p')!.textContent=attempt;
    box.querySelector('[data-comparison]')!.textContent=same==='same'?'Same wording as the example.':
     own&&compareWording(attempt,own)==='same'?'Same wording as your saved reply.':
+    c.round===2&&c.branch&&matchesBranch(v.scene,attempt)?'Your wording fits the selected reply. You can switch below.':
+    c.round===2?'Choose the closest example below. Other replies can work too.':
     'Compare the meaning with the example. Other replies can work too.';
   }
   media.draw();
@@ -48,7 +50,7 @@ export function sceneActions(h:Host){
   if(s.preferences?.sound==='quiet'||v?.mode==='quiet')return;
   const extra=action.startsWith('follow-')&&v?.phase==='example'&&v.continuation;
   const reply=action==='voice'||action==='follow-voice',slow=action==='slow'||action==='follow-slow';
-  const lines=extra&&turn(id,extra.round,extra.variation);
+  const lines=extra&&turn(id,extra.round,extra.variation,extra.branch);
   const src=h.clip(lines?lines[reply?2:0]:reply?scene.reply:scene.prompt);
   const el=h.root.querySelector<HTMLElement>('[data-action="scene:'+action+':'+id+'"]');
   const status=h.root.querySelector('[data-audio-status]')??h.live;
@@ -80,7 +82,7 @@ export function sceneActions(h:Host){
  function playNext(){
   const v=active(h.state());
   if(v?.phase!=='example'||!v.continuation||v.continuation.compared||v.continuation.help)return;
-  if(h.clip(turn(v.scene,v.continuation.round,v.continuation.variation)[0]))play(v.scene,'follow-listen');
+  if(h.clip(turn(v.scene,v.continuation.round,v.continuation.variation,v.continuation.branch)[0]))play(v.scene,'follow-listen');
  }
  async function begin(id:string,source?:string){
   stop();h.navigate('today',false);
@@ -98,11 +100,11 @@ export function sceneActions(h:Host){
    if(action==='record'&&v.mode==='speak'&&!c.compared){await media.record();return}
    if(action==='hear-mine'){media.listen();return}
    if(action==='discard-clip'){media.discard();h.live.textContent='Recording deleted.';return}
-   if(['pause','practice','more','again','signin'].includes(action))clearAttempt();
+   if(['pause','practice','more','again','signin','retry'].includes(action))clearAttempt();
    else media.release();
    if(action==='device-question'||action==='device-reply'){
     const reply=action==='device-reply';
-    const text=turn(v.scene,c.round,c.variation)[reply?2:0];
+    const text=turn(v.scene,c.round,c.variation,c.branch)[reply?2:0];
     if(v.mode!=='quiet'&&s.preferences?.sound!=='quiet'&&(!reply||c.compared)&&!h.clip(text))media.speak(text);
     return;
    }
@@ -112,8 +114,8 @@ export function sceneActions(h:Host){
    return;
   }
   if(action==='queue'&&v&&c?.compared&&v.phase==='example'){
-   const exists=s.journal?.replies?.some(x=>x.scene===v.scene&&x.round===c.round);
-   await h.commit(()=>exists?removeReply(s,v.scene,c.round):queueReply(s,now()),true,'scene:queue');
+   const exists=hasReply(s,v.scene,c);
+   await h.commit(()=>exists?removeReply(s,v.scene,c.round,c.branch):queueReply(s,now()),true,'scene:queue');
    restoreAttempt();return;
   }
   if(action==='pause'){h.navigate('today',true);h.render();return}
@@ -139,8 +141,9 @@ export function sceneActions(h:Host){
    switch(action){
     case 'follow-listen':case 'follow-slow':case 'follow-voice':
     case 'listen':case 'slow':case 'voice':play(arg,action);return;
-    case 'second':case 'third':
-     personalEditor(s,scene,false,value=>void save({[action]:value||undefined}),action==='second'?2:3,v?.scene===arg&&c?.compared?attempt:'');
+    case 'second':case 'third':case 'alternate':
+     personalEditor(s,scene,false,value=>void save({[action]:value||undefined}),action==='second'?2:3,
+      v?.scene===arg&&v.phase==='example'&&c?.compared&&replyField(c.round,c.branch)===action?attempt:'',action==='alternate');
      return;
     case 'open':open();return;
     case 'save':await save({saved:!p?.saved});return;
@@ -164,7 +167,13 @@ export function sceneActions(h:Host){
   switch(action){
    case 'more':await h.commit(()=>continueScene(s,'more'));playNext();break;
    case 'follow-help':await h.commit(()=>continueScene(s,'support'));restoreAttempt();break;
-   case 'follow-compare':await h.commit(()=>continueScene(s,'compare'));restoreAttempt();break;
+   case 'follow-compare':await h.commit(()=>continueScene(s,'compare',attempt));restoreAttempt();break;
+   case 'switch':
+    await h.commit(()=>continueScene(s,'switch'),true,'scene:switch');restoreAttempt();
+    h.root.querySelector<HTMLElement>('.reply-paths [aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    h.live.textContent='Next question follows '+turn(v.scene,2,false,active(h.state())?.continuation?.branch)[3];
+    break;
+   case 'retry':await h.commit(()=>continueScene(s,'retry'));playNext();break;
    case 'pick':await update(chooseTopic(v,arg));break;
    case 'hint':await update({hint:true});break;
    case 'transcript':await update({transcript:true});break;

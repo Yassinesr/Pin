@@ -1,3 +1,4 @@
+import {matchesBranch,replyField,turn} from '../../packages/learning-engine/continuations.js';
 import {personal,rateReply,removeReply,replyDue,replyQueue,reviewTurn} from '../../packages/learning-engine/encounters.js';
 import type {Snapshot} from '../../packages/learning-engine/session.js';
 import {sceneById} from './scene-library.js';
@@ -21,10 +22,14 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
  const silence=()=>{stop();player?.pause();player=undefined};
  const report=(message:string)=>{dialog.querySelector('[role=status]')!.textContent=message};
  const hear=(text:string,key:string)=>quiet?'':h.clip(text)?button(key,'Hear '+key):localVoice()?button(key,'Device voice · '+key):'';
+ function lines(){
+  const ref=queue[index];
+  return ref.round===2&&shown&&matchesBranch(ref.scene,guess)?turn(ref.scene,2,false,true):reviewTurn(ref);
+ }
  function display(){
   const ref=queue[index],due=replyDue(ref)<=Date.now();
-  const [q,meaning,answer,translation]=reviewTurn(ref);
-  const own=personal(state,ref.scene)?.[ref.round===2?'second':'third'];
+  const [q,meaning,answer,translation]=lines();
+  const own=personal(state,ref.scene)?.[replyField(ref.round,ref.branch)];
   const compare=guess?'<div class="response-copy"><small>Your attempt</small><p lang="zh-Hans">'+escapeText(guess)+'</p><small>'+
    (compareWording(guess,answer)==='same'?'Same wording as the example.':own&&compareWording(guess,own)==='same'?'Same wording as your saved reply.':'Compare the meaning. Other replies can work too.')+'</small></div>':'';
   const result=compare+'<div class="utterance own"><span lang="zh-Hans">'+punctuate(answer,'。')+'</span>'+pronunciation(answer,py)+'<p>'+translation+'</p></div>'+
@@ -49,7 +54,7 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
   const ref=queue[index];
   if(key==='question'||key==='reply'){
    if(quiet||key==='reply'&&!shown)return;
-   const text=reviewTurn(ref)[key==='reply'?2:0],src=h.clip(text);
+   const text=lines()[key==='reply'?2:0],src=h.clip(text);
    if(!src){media.speak(text,report);return}
    const audio=player=new Audio(src);
    const error=()=>{if(player===audio)report('Audio unavailable. Read the line instead.')};
@@ -64,7 +69,7 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
    const fromToday=!!document.querySelector('.today [data-action="scene:review"]');
    if(dialog.hasAttribute('aria-busy'))return;
    dialog.setAttribute('aria-busy','true');
-   await h.commit(()=>key==='remove'?removeReply(state,ref.scene,ref.round):rateReply(state,ref,key==='yes',new Date().toISOString()),true,
+   await h.commit(()=>key==='remove'?removeReply(state,ref.scene,ref.round,ref.branch):rateReply(state,ref,key==='yes',new Date().toISOString()),true,
     (fromToday?next:queue.length>1)?'scene:review':undefined);
    dialog.removeAttribute('aria-busy');
    if(h.state()===state){report('Review was not saved. Try again or reopen the app.');return}
