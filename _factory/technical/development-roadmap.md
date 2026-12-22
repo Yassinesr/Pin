@@ -1,16 +1,86 @@
-# Development roadmap and gates — local core first
+# Pīn development roadmap and release gates
 
-Updated 2026-12-13 · [Current delivery sequence](#delivery-sequence) · [Everyday UI](https://www.figma.com/design/iTsYUPgaVwpzwuyvzEnD4J)
-[Phase 5 cloud deployment and validation](../../docs/CLOUD_RELEASE.md)
+Updated 22 December 2026 · [Product scorecard](../../docs/PRODUCT_SCORECARD.md) · [Release gates](#release-gates) · [Learning criterion](../../docs/35_GOVERNING_LEARNING_CRITERION.md)
 
-[Phases 3 and 4 · adaptive retrieval, placement and interface](../../docs/PHASE_3_4.md)
+## Delivery sequence
 
-[Phase 2 speaking studio and outstanding release gates](../../docs/PHASE_2.md)
+**Next decision.** Verify [PR #22](https://github.com/Yassinesr/Pin/pull/22) and its dependent [PR #24](https://github.com/Yassinesr/Pin/pull/24) on a hosted preview and review the Mandarin before promotion. The second draft adds a private attempt and a scheduled return to one difficult question. Keep the 60 situations stable while closing the listening and reliability gaps.
 
-[Phase 1 practice expansion and verification](../../docs/CONTEXT_PRACTICE.md)
+| Scope on 22 December 2026 | Status | Evidence |
+| --- | --- | --- |
+| [Unified experience, PR #21](https://github.com/Yassinesr/Pin/pull/21) | Merged into main at `3362e75` | One objective on Today, 60 scenes in eight topics, linked practice, due reviews, optional writing and My Chinese. The signed-out café flow was observed on [production](https://pin.amplify.app/apps/web/). |
+| [Three-question conversations, PR #22](https://github.com/Yassinesr/Pin/pull/22) | Draft at `763b1ea` | Two optional follow-ups per scene, 60 alternate closings, topic preferences, editable replies and access to the sample from sign-in. Local build passed 215 tests. Remote preview reported `BRANCH_LIMIT_EXCEEDED`. |
+| [Reply practice, PR #24](https://github.com/Yassinesr/Pin/pull/24) | Draft at `6468b6f` on #22 | [Walkthrough](https://github.com/Yassinesr/Pin/blob/6468b6fb6c912d4f89a38b59bfd91f64b6eeb05f/docs/encounters/REPLY_PRACTICE.md). Local checks passed. [Remote preview](https://github.com/Yassinesr/Pin/pull/24#issuecomment-7945194151) reached the same branch limit. |
+| [Product scorecard](../../docs/PRODUCT_SCORECARD.md) | Live **7.9/10** · #22 **8.2/10** · #24 **8.4/10** | The 20-area review distinguishes product quality, release checks and learner outcomes. Prior completion estimates are historical. |
 
+### 1. Verify the candidate and protect progress
 
-[Speaking release status and evaluation plan](../../docs/SPEAKING_RELEASE.md)
+**First priority · release engineering and QA · L3, C0, C1**
+
+A returning learner needs the same place, answers and personal replies after a device or connection change.
+
+- Resolve Amplify preview capacity through the project owner. Record a working preview URL and commit. Investigate the missing GitHub Actions result and retain the test report for that exact revision. Follow the [cloud release runbook](../../docs/CLOUD_RELEASE.md).
+- Test two isolated accounts on two devices using synthetic data. Exercise sign-in, recovery, guest import, offline work, reconnection, conflict resolution, account switching and deletion of a test account. Reopen an archived backup after an upgrade.
+- Test iPhone Safari and Android with the keyboard open, enlarged text, accessibility controls, interrupted audio, denied microphone access and a cold start. Record device, browser and observed time to first usable prompt. Include the 320 px layout and reduced motion in regression testing.
+
+**Exit evidence.** A dated device matrix includes the tested revision, preserved history, stable answer order, successful restore, isolated accounts and exactly one saved event per confirmed answer. Resolve any data loss, cross-account exposure or blocked practice before promotion.
+
+### 2. Review the language and close the audio gaps
+
+**Start alongside step 1 · content reviewer and audio owner · L1, L4**
+
+The opening question is recorded. Many follow-ups still require reading in #22, including the café question about staying or taking the order away. In #24 a compatible local voice can read a missing line on request. This fallback leaves the recording inventory unchanged.
+
+| Material | Exact recording matches | Unmatched line positions |
+| --- | ---: | ---: |
+| Original questions and replies | 120 / 120 | 0 |
+| Additional questions | 61 / 120 | 59 |
+| Additional example replies | 61 / 120 | 59 |
+| Alternate closing questions | 2 / 60 | 58 |
+
+- Review the 60 complete scripts with a fluent Mandarin reviewer. Track meaning, pinyin, tone, register, plausible alternatives and whether each saved reply fits both closings. Revise or withhold unsuitable lines.
+- Reconcile the 175 distinct unmatched text keys before generating audio. Check possible punctuation-only reuse for 右转。 and 有空。 against the actual clips. Preserve exact approved keys. The **117 unmatched questions** come first, then the remaining replies.
+- Start with one complete conversation per topic. Confirm the first question, both follow-ups and the alternate closing play in context. Cover replay, slower audio, quiet mode, interrupted playback and offline fallback. Expand to remaining scenes in reviewed batches.
+
+**Exit evidence.** Each promoted line has an editorial disposition and recording provenance or an explicit text-only fallback. Report coverage by question, reply and alternate. Keep reviewed practice playback separate from eligible assessment audio. Close L4 only after the matched listening, dictation, voice separation and review checks also pass.
+
+### 3. Turn follow-ups into useful retrieval practice
+
+**Partly implemented in #24 · learning engine, design and content · L2, L3**
+
+Learners can now compare a typed or spoken attempt and request a review in one day. Remembering a due reply advances to three and seven days. A changed closing question tests recall of the same situation. The schedule and wording comparison leave graded history untouched. Local tests covered early practice, an interval reset, day 16 and removal. The next step is to connect the question to the right practice when help is needed.
+
+A learner may recognize a sample answer yet struggle when someone asks the next question differently.
+
+- Start with the café, taxi, delivery and classroom. Link a reviewed follow-up to an existing term or construction when the meaning matches. Distinguish a listening difficulty from a missing word. Preserve a short path for familiar material.
+- Give learners a reason to use a saved reply in a compatible context. Keep the answer hidden until comparison. Allow editing and deletion. Preserve the original question, pending reviews and explicit confirmation.
+- Review the 12 scenes with only one resolved word target and the three scenes in the highest difficulty band. Add depth where a repeated difficulty warrants it. Avoid inserting tracing without a relevant character need.
+
+**Exit evidence.** Test beginning, experienced, quiet and listening-focused profiles over multiple days. Show relevant first practice, overdue review preservation, stable resume, and a later unfamiliar prompt. A reveal, typed personal example, self-rating or repeated question must never produce independent transfer credit.
+
+### 4. Test whether the language carries over
+
+**After content and device checks, with owner authorization · research · G-E**
+
+Use the [evaluation protocol](evaluation-protocol.md). Establish eligibility, consent, withdrawal and stopping criteria before collecting learner data. Retain the agreed feasibility check for 先. At least three of five learners should choose the correct sentence unaided in a new situation the next day and explain its meaning.
+
+For conversation practice, separately record whether the learner understood an unfamiliar speaker and produced a fitting reply before help. Compare next-day and seven-day attempts. Report the denominator, missing attempts, support and rater disagreements. Use two independent raters for intelligibility. A small pilot guides iteration and cannot establish efficacy.
+
+**Exit evidence.** Publish an anonymized decision record covering what improved, what remained inaccessible and what to change before wider use. If no trial is authorized, leave G-E open.
+
+### 5. Decide on broader release and expansion
+
+**Release review · G6, X0, X1**
+
+Review C0 and C1, content rights and approvals, privacy, security, accessibility, operational budget, rollback and open device issues. Confirm the exact deployed revision and verify recovery after rollout. Retain a guided experience when an optional coach is unavailable. Keep corpus rights and reproducible held-out coverage on their own track.
+
+Defer broad scene expansion, new Lab or Immersion surfaces and automated pronunciation grades until the relevant evidence supports them. Revisit the scorecard with the same weights after a material release or learner study.
+
+### Historical record
+
+The [December 11–13 delivery record](https://github.com/Yassinesr/Pin/blob/3362e7561b5446b690669dad50cd3b144a2ab1fc/_factory/technical/development-roadmap.md#delivery-sequence) retains the 169-test baseline, Figma work and original launch plan. The 89% written-preview and 74% local-release figures used the December 12 rubric. They do not measure current launch readiness.
+
+## Release gates
 
 | Gate | Deliverable | Exit criteria |
 |---|---|---|
@@ -30,13 +100,21 @@ The local text milestone is not the full listening experience. Native audio revi
 
 Owner approved the maximum 24 scored items per session, four intervening prompts between matched probes where feasible, and whole-set exclusion for incomplete independent assessments. Preserve B-1–B-8, first look and reserved voice C; see [26](../learning/approved-policy-sprint.md).
 
-## Local acceptance checkpoint — 2026-12-05
-Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](../learning/fsrs-acceptance.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The generated npm lockfile is still pending repository retention.
+### Supporting documents
 
-## Starter bank draft checkpoint
+[Everyday UI](https://www.figma.com/design/iTsYUPgaVwpzwuyvzEnD4J) · [Practice expansion](../../docs/CONTEXT_PRACTICE.md) · [Speaking studio](../../docs/PHASE_2.md) · [Adaptive retrieval and placement](../../docs/PHASE_3_4.md) · [Speaking evaluation](../../docs/SPEAKING_RELEASE.md) · [Infrastructure](../../INFRASTRUCTURE_SETUP.md)
+
+## Earlier checkpoints
+
+These notes describe the original development state. The [delivery sequence](#delivery-sequence) above supersedes their work estimates and next steps.
+
+### Local acceptance checkpoint — 2026-12-05
+Actual FSRS integration and the specified local text regression/persistence tests passed on the owner's Windows machine (see [29](../learning/fsrs-acceptance.md)). L2 scheduling and L3 real-origin persistence/offline-shell subcriteria are now evidenced; this does not close every L2/L3 criterion or the L1 content-review, L4 audio/complete learning or G-E efficacy gates. Next prioritize original contextual starter-bank production, structured review and approved audio, preserving the approved design. The repository now tracks the npm lockfile.
+
+### Starter bank draft checkpoint
 L1 expanded draft bank and deterministic review export implemented; actual review remains open. L4 audio, context-only progression, matched listening/dictation and release integration remain open. See [30](../content/starter-content-engine.md).
 
-## Adaptive corpus foundation
+### Adaptive corpus foundation
 Owner approved beginner-through-experienced adaptive frontier and 3,000-character statistical inventory target. See docs/32_ADAPTIVE_CORPUS_FOUNDATION.md (repository root). Existing original starter remains a fixture. New aggregate-only local corpus CLI is permission-gated; no actual corpus counts or release approvals claimed. Preserve existing assessment/behavior and local data gates.
 
 ## Governing learning criterion (owner-mandated)
@@ -45,60 +123,5 @@ Owner approved beginner-through-experienced adaptive frontier and 3,000-characte
 
 Apply this as the primary decision and acceptance filter for every Pīn change, prompt and response. Define the learner barrier, practical capability unlocked, mechanism, and evidence; retain safeguards and disclose uncertainty. See [Pīn governing criterion](https://github.com/Yassinesr/Pin/blob/main/docs/35_GOVERNING_LEARNING_CRITERION.md). This requirement applies even when older specifications use different priorities.
 
-## Current controlling direction — 2026-12-06
+## Product direction — 2026-12-06
 Real-life usability, not textbook proficiency: Pīn indirectly teaches Mandarin by helping the learner navigate a coherent everyday situation. One adaptive system from absolute beginner through experienced learners. The learner's practical goal determines the needed language and support, not an arbitrary lesson order or game mechanic. Encounter → discover/understand → guided practice where needed → fitting action/reply → delayed unfamiliar application. Skip unnecessary activities; distinguish a hypothesis about a barrier from observed evidence. The 3,000-character inventory is a statistical starting point, not a prerequisite or proficiency scale. No forced writing, no composite mastery, no independent-transfer claim from repeated or guided practice. Use original reviewed contextual material; subtitle data only for aggregate statistics. Owner handles audio generation. Preserve evidence eligibility, independent completed assessments, local storage, and explicit review gates. Current implementation and limitations: docs/34–39 and docs/40_MAIN_CONSOLIDATION.md.
-
-## Delivery sequence
-
-### Progress as of 2026-12-11
-
-**The mobile written practice loop is integrated locally.** The next milestone is to verify the interface and saved progress on real devices. Local build `52da93d` on `codex/everyday-integrated` includes [PR #12](https://github.com/Yassinesr/Pin/pull/12) through `be6a599`, the current GitHub main revision. Publishing the combined branch awaits owner approval.
-
-| Workstream | Status | Evidence |
-|---|---|---|
-| Guided onboarding and practice (L2–L3) | Integrated | Pinyin preferences, adaptive prompts, hints after uncertainty, corrections, independent checks and optional handwriting work together. Chromium covered both onboarding paths, 8 identity flows and 8 assessment flows. |
-| Today and completion | Verified in Chromium | The first written preview matched the opening prompt. A three-day goal and cue survived reload. The expanded plan kept Done visible at 390 × 700. |
-| Regression checks | 169 passed | `npm run test:all` passed 160 core, 4 context and 5 corpus tests. |
-| Local persistence | Browser checks passed | Offline resume, interrupted handwriting, stale-tab rejection and backup round trips with and without the new preferences passed. Archived device backups still need testing. |
-| Everyday UI | Partial visual verification | The earlier integration passed horizontal overflow checks across 18 states at 320, 390, 768 and 1440 px. The PR #12 follow-up rechecked the preview, review, expanded plan and weekly calendar at those widths. Full visual comparison remains open. |
-
-### Progress audit · 2026-12-12
-
-**74% toward the first complete local release.** The weighted subtotal for the written preview is **89%**. These are milestone completion estimates. No comparison group is available for a percentile rank. The audit used local revision `a71496f` with app code from `52da93d`. GitHub main remains at `be6a599`. Figma still has 28 mobile frames and two component groups.
-
-| Workstream | Weight | Complete | Basis and remaining work |
-|---|---:|---:|---|
-| Adaptive written practice | 25% | 100% | The scoped loop covers choice, confirmation, hints, feedback, progression and independent written checks. |
-| Onboarding, pinyin and handwriting | 15% | 100% | Browser checks cover both guided paths, pinyin preference, delayed Hanzi follow-up, and offline guided writing and recall. |
-| Everyday UI and accessibility | 15% | 75% | Figma reference, app integration and responsive Chromium checks are in place. Matching-content review of all 28 frames, keyboard focus and enlarged text remain open. |
-| Content and corpus | 15% | 60% | The active draft has 274 written practice items and 125 targets. Draft authoring, runtime integration and editorial dispositions are in place. Native sign-off and independent reproduction of segmentation and held-out coverage remain open. |
-| Persistence and release verification | 15% | 75% | Build and regression checks, browser flows and real-origin persistence passed. Archived backups and physical-device testing remain open. |
-| Listening and dictation | 10% | 25% | The recording scaffold has 46 audio entries and zero approved recordings. Reviewed playback, matched listening checks and dictation verification remain open. |
-| Learner evaluation | 5% | 0% | The agreed next-day transfer test has no learner results yet. |
-
-Multiply each workstream weight by its completion estimate and add the contributions. The written-preview subtotal uses adaptive practice, onboarding and handwriting, Everyday UI, and persistence, totaling 62.5 of 70 weighted points. Scores of 100% apply to the scoped implementation milestone.
-
-**Rerun results.** All 169 automated tests passed. Chromium passed 8/8 identity and 8/8 assessment flows, adaptive and practical practice flows, guided onboarding, and real-origin reset, offline resume, stale-tab rejection and handwriting. The active catalog is still a draft.
-
-### Next milestones in order
-
-1. **Finish visual and accessibility review (L3).** Compare each of the 28 [Figma frames](https://www.figma.com/design/iTsYUPgaVwpzwuyvzEnD4J) with matching app content. Record differences in spacing, typography, contrast and control states. Test Night Focus, long Chinese prompts, enlarged text and keyboard navigation. Track control behavior in the [frame contract](frame-event-contract.md).
-2. **Verify upgrades and release readiness (L3).** Restore archived device backups, resume a saved activity after a content update and confirm history, pinyin settings and weekly plans survive. Resolve the remaining owner decisions in the frame contract and review the integrated branch for release.
-3. **Prepare the learner evaluation (G-E).** After authorization, check whether learners who encountered 先 can use it the next day. The agreed threshold is at least 3 of 5 learners choosing the correct sentence unaided in a new situation and explaining its meaning in their own words. This outcome is unmeasured.
-
-### Parallel work and release gates
-
-- **Content (L1, X0).** Native review is pending for 33 Chinese sentence-choice items and 18 guided builds. D38 authorizes local aggregate analysis. Verify segmentation and held-out character coverage before making claims. Use [demand-driven production](../content/demand-driven-production.md) to prioritize missing situations, review original examples and version releases while preserving learner history.
-- **Audio (L4).** All 46 listening entries await owner-supplied recordings. Validate approvals, playback, voice separation, matched probes, dictation and unavailable-audio recovery before enabling eligible listening tasks.
-- **Learning evaluation (G-E).** Once authorized, evaluate delayed unfamiliar use separately by modality and assistance. Report independent completed checks separately from practice.
-
-### Public launch sequence
-
-1. **Set up AWS Amplify Gen 3 and authenticated staging.** Use Amplify Auth for learner accounts, managed PostgreSQL and the Data API for per-account progress, and Amplify Hosting for the web app. Start with the local backend and a preview environment. Verify region availability, plan cost and connectivity from the intended launch markets, including mainland China if included. See the [AWS launch announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/). Define what syncs first, including learning history, the saved session, pinyin preference and weekly plan. Keep the local data path usable for offline practice.
-2. **Ship the account flow.** Implement sign-up, verification, sign-in, sign-out and account recovery. Enforce ownership with PostgreSQL row-level security. In preview, verify with two learner accounts that each can read and change only their own data. See [Amplify Auth](https://docs.aws.amazon.com/amplify/latest/userguide/backend-auth.html). Provide account export and deletion through Settings.
-3. **Connect local practice to cloud storage.** Keep IndexedDB for offline practice. Import existing local progress once with confirmation. Sync evidence and preferences per account. Handle retries and interrupted connections without duplicating confirmed answers. Resolve competing session updates without silently overwriting progress.
-4. **Verify the signed-in app on phones.** Test on two devices, including offline practice followed by reconnection, resuming on a second phone, switching accounts on a shared device, recovery, and restoring a backup. Verify cross-account isolation and deletion end to end. Run the Figma and accessibility pass alongside these checks.
-5. **Finish content and run the private pilot.** Complete native review, audio integration and the agreed next-day transfer test. Use the authenticated staging build to exercise the same first-run and return experience learners will get at launch.
-6. **Release the verified build.** Promote the staged version after release review. Confirm account creation, recovery, sync, deletion and feedback on the live build. Open access in waves and monitor sign-in and sync failures.
-
-The 89% written-preview and 74% complete-local-release estimates use the December 12 local rubric. Public launch readiness also includes C0 and C1. The repository now includes the Gen 3 account UI, PostgreSQL migration and offline sync implementation. Live preview deployment, email delivery and cross-device acceptance against AWS remain open. See the [infrastructure runbook](../../INFRASTRUCTURE_SETUP.md).

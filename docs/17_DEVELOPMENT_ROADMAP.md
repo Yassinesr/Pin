@@ -1,6 +1,8 @@
 # Development roadmap and gates — local core first
 
-Historical checkpoints · [Current roadmap and delivery sequence](../_factory/technical/development-roadmap.md#delivery-sequence)
+[Current roadmap and delivery sequence](../_factory/technical/development-roadmap.md#delivery-sequence) · [Product scorecard](PRODUCT_SCORECARD.md)
+
+The checkpoints below preserve the early local development record. Use the current roadmap for production status, active priorities and remaining verification.
 
 | Gate | Deliverable | Exit criteria |
 |---|---|---|

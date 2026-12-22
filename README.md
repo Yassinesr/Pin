@@ -16,6 +16,8 @@ This workspace follows [Interpretable Context Methodology](https://arxiv.org/abs
 - **[pipelines/](pipelines/)** — Three transformation pipelines with explicit gates
 
 **By topic:**
+- [Current roadmap and release gates](_factory/technical/development-roadmap.md#delivery-sequence)
+- [Full product scorecard and verification limits](docs/PRODUCT_SCORECARD.md)
 - [Everyday learning, scene planning, storage and verification](docs/encounters/CONTEXT.md)
 - Learning system design → [_factory/learning/](_factory/learning/)
 - Content production → [_factory/content/](_factory/content/)
@@ -30,7 +32,7 @@ npm run test:all
 npm run dev
 ```
 
-Open http://localhost:8000/apps/web/?profile=v2 for the current practical-v2 experience (eight draft scenario variants, guided reply building, adaptive support and delayed variant revisits). http://localhost:8000/apps/web/ retains the earlier identity development profile for regression and existing local data. Same host and port retain the corresponding IndexedDB profile; the two profiles remain separate and backups are release-specific. No automatic migration or deletion. If a stale service worker controls the origin, use http://localhost:8000/__pin_dev/recover to retire Pīn caches only. Do not clear IndexedDB. No public release or automatic cloud deployment.
+Open [the local app](http://localhost:8000/apps/web/) for the unified course. Keep the same host and port to recover local progress. Development profiles have separate data and release-specific backups. If a stale service worker controls the origin, use [the development recovery page](http://localhost:8000/__pin_dev/recover) to retire Pīn caches only. Do not clear IndexedDB. Running the local server does not publish a release.
 
 ## Integrated Systems
 
