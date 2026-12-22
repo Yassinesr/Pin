@@ -63,9 +63,12 @@ export function scenePlan(r:Release,context:SceneContext,events:readonly Event[]
   if(words.length>=(context.support?scenePolicy.maxWords:1))break;
  }
  const related=due.filter(q=>ids.includes(q.targetId));
- const anchor=related[0]??words[0]??question;
- const held=due.filter(q=>q.targetId!==anchor.targetId);
  const budget=Math.min(scenePolicy.maxTasks,Math.max(2,Math.round(minutes*1.5)));
+ // Only the reconstruction replays the original question. Reserve it when
+ // listening is the focus or reviews could otherwise crowd it out.
+ const listenFirst=context.listening&&(!context.support||due.length>=budget-1);
+ const anchor=listenFirst?question:related[0]??words[0]??question;
+ const held=due.filter(q=>q.targetId!==anchor.targetId);
  const selected=[anchor,...held.slice(0,budget-1)];
  for(const q of [question,...words]){
   if(selected.length<budget&&!selected.includes(q)&&!(q===question&&context.familiar&&!context.support&&anchor!==question))selected.push(q);

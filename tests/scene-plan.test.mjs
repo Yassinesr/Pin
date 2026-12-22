@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {courseRelease} from '../build/packages/learning-engine/course.js';
 import {adaptiveCompleteRelease} from '../build/packages/learning-engine/adaptive-complete-release.js';
 import {scenes} from '../build/packages/learning-engine/scene-library.js';
+import {changePreferences} from '../build/packages/learning-engine/preferences.js';
 import {shuffled} from '../build/packages/learning-engine/shuffle.js';
 import {sceneTargets} from '../build/packages/learning-engine/scene-plan.js';
 import {startMix,item,initial,draft,confirm,next,closeReview,acknowledgeIntroduction,introductionPending,cards,finish} from '../build/packages/learning-engine/session.js';
@@ -53,5 +54,17 @@ test('positions across sessions are balanced and repeatable',()=>{
    counts[a.indexOf(0)]++;
   }
   assert(counts.every(c=>Math.abs(c-12000/n)<12000/n*.08),counts.join(','));
+ }
+});
+
+test('a short listening session preserves audio reconstruction and the oldest due word',()=>{
+ let s=start('coffee');
+ if(introductionPending(s.run))s=acknowledgeIntroduction(s,r);
+ const q=item(r,s.run.plan[0]);
+ s=closeReview(finish(confirm(draft(s,s.run.plan[0].options.indexOf(q.answer)),r,'answer',now),now));
+ s=changePreferences(s,{studyMinutes:1});
+ for(const support of [false,true]){
+  const plan=startMix(s,r,'return','test',later,[],undefined,{id:'coffee',support,listening:true,familiar:!support}).run.plan;
+  assert.deepEqual(plan.map(p=>p.itemId),['exchange-coffee',q.id]);
  }
 });

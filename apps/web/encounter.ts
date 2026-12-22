@@ -63,7 +63,7 @@ export function encounterView(state:Snapshot,preview=false){
   break;
  case 'reply':
   position=1;title=v.previous?'Remember your reply?':'Your turn';
-  body=(v.transcript||v.hint?transcript(s,v.pinyin||v.hint&&py,true):audio+button('help','Read the question'))+goal+'<p>'+message+'</p>'+
+  body=(v.transcript||v.hint||v.replyHelp?transcript(s,v.pinyin||v.hint&&py,true):audio+button('help','Read the question'))+goal+'<p>'+message+'</p>'+
    main('compare',spoken?'I said it · Compare':'Compare my reply')+button('show','Teach me a reply');
   break;
  case 'example':

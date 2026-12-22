@@ -3,14 +3,14 @@ import {sceneTargets} from './scene-plan.js';
 import {cards,closeReview,startMix,type Snapshot} from './session.js';
 import {cardKey} from './scheduler.js';
 import {baseLevel} from './placement.js';
-import {changePreferences} from './preferences.js';
+import {changePreferences,localDate} from './preferences.js';
 import type {Release} from './content.js';
 import type {Sound} from './speaking.js';
 
 export type Phase='hear'|'reply'|'example'|'practice'|'return'|'reflection'|'ending';
 export type Entry={
  id:string; scene:string; at:string; mode:Sound; phase:Phase;
- listeningPractice?:boolean; plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
+ completedAt?:string; replyHelp?:boolean; listeningPractice?:boolean; plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
  unavailable:boolean; attempts:number; first?:'match'|'miss'|'unsure';
  response?:'thought'|'spoken'|'shown'; returnHelp:boolean;
  rating?:'remembered'|'learning'|'shown'; previous?:string; variationOf?:string;
@@ -32,7 +32,7 @@ export function related(s:Snapshot,scene:Scene){
  const rank=(x:Scene)=>past.map(a=>a.scene).lastIndexOf(x.id);
  return choices.sort((a,b)=>rank(a)-rank(b)||Number(b.reply===scene.reply)-Number(a.reply===scene.reply)||Math.abs(a.band-scene.band)-Math.abs(b.band-scene.band))[0];
 }
-export const cleanHearing=(v:Entry)=>v.mode!=='quiet'&&v.plays===1&&!v.slow&&!v.transcript&&!v.hint&&!v.unavailable&&v.first==='match';
+export const cleanHearing=(v:Entry)=>v.mode!=='quiet'&&v.plays===1&&!v.slow&&!v.transcript&&!v.hint&&!v.meaning&&!v.pinyin&&!v.unavailable&&v.first==='match';
 export function recommendScene(s:Snapshot,r:Release,at:string){
  const {visits,active}=journal(s);
  const pinned=sceneById(active?.scene??s.preferences?.sceneId);
@@ -45,9 +45,19 @@ export function recommendScene(s:Snapshot,r:Release,at:string){
  }).filter(x=>x.due<=Date.parse(at)).sort((a,b)=>a.due-b.due);
  if(ranked.length)return ranked[0].scene;
  const last=visits.at(-1);
- const weak=[...visits].reverse().find(v=>v.mode!=='quiet'&&!v.unavailable&&v.plays&&
-  (v.transcript||v.slow||v.first!=='match')&&visits.filter(x=>x.scene===v.scene).at(-1)===v);
- if(weak&&weak!==last&&s.preferences?.sound!=='quiet')return sceneById(weak.scene)!;
+ // When no cards are due, revisit supported listening on a later practice
+ // day. A silent visit or failed playback tells us nothing about hearing.
+ if(s.preferences?.sound!=='quiet'){
+  const today=localDate(new Date(at));
+  const heard=new Map<string,Entry>(),practicedToday=new Set<string>();
+  for(const v of visits){
+   if(localDate(new Date(v.completedAt??v.at))>=today)practicedToday.add(v.scene);
+   if(v.mode!=='quiet'&&!v.unavailable&&v.plays)heard.set(v.scene,v);
+  }
+  const retry=[...heard.values()].filter(v=>!cleanHearing(v)&&!practicedToday.has(v.scene))
+   .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0];
+  if(retry)return sceneById(retry.scene)!;
+ }
  if(last){
   const source=sceneById(last.scene)!;
   const variation=related(s,source);
@@ -90,24 +100,28 @@ export function returnToScene(s:Snapshot):Snapshot{
  if(s.run.early)return {...s,journal:{...journal(s),active:undefined}};
  return updateEntry(s,{phase:'return'});
 }
-export function endScene(s:Snapshot):Snapshot{
+export function endScene(s:Snapshot,completedAt:string):Snapshot{
  const j=journal(s),v=j.active;
  if(!v||v.phase!=='ending'||s.run?.stage!=='review'||s.run.id!==v.id)throw Error('Return to the exchange first');
- return {...closeReview(s),journal:{...j,active:undefined,visits:[...j.visits,v]}};
+ return {...closeReview(s),journal:{...j,active:undefined,visits:[...j.visits,{...v,completedAt}]}};
 }
 
 export function evidence(s:Snapshot,v:Entry){
  const messages:string[]=[];
  const before=journal(s).visits.find(x=>x.id===v.previous);
  if(cleanHearing(v)){
-  messages.push(before?.transcript&&before.mode!=='quiet'&&!before.unavailable?
+  messages.push(before?.transcript&&before.plays>0&&before.first==='match'&&before.mode!=='quiet'&&!before.unavailable?
    'Last time you opened the transcript. This time you picked the topic on the first listen.':
    'You picked the topic on the first listen without opening the transcript.');
- }else if(v.first==='match'&&!v.hint&&!v.meaning)messages.push(v.transcript?'You identified the topic in writing.':'You identified the topic after replaying the question.');
+ }else if(v.first==='match'&&!v.hint&&!v.meaning){
+  if(v.transcript)messages.push('You identified the topic with the question in writing.');
+  else if(v.slow&&v.plays)messages.push('You identified the topic with slower audio.');
+  else if(v.plays>1)messages.push('You identified the topic after replaying the question.');
+ }
  const run=s.run?.id===v.id?s.run:s.history.find(x=>x.id===v.id);
  const event=run?.events.find(e=>e.itemId==='exchange-'+v.scene);
  if(event?.outcome==='correct')messages.push(event.hintLevel?'You rebuilt the question with a hint.':'You put the original question back together.');
- if(before&&v.response!=='shown'&&Date.parse(v.at)-Date.parse(before.at)>=86400000){
+ if(before?.completedAt&&v.response&&v.response!=='shown'&&Date.parse(v.at)-Date.parse(before.completedAt)>=86400000){
   messages.push('You tried the reply again after a day or more, before seeing the example.');
  }
  if(v.rating==='remembered')messages.push('You said the reply came to mind when you tried again.');

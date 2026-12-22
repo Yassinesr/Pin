@@ -56,7 +56,7 @@ export function sceneActions(h:Host){
    await h.commit(()=>({...s,journal:{...s.journal!,active:undefined}}));return;
   }
   if(action==='finish'||action==='journal'){
-   h.navigate(action==='journal'?'proof':'today',true);await h.commit(()=>endScene(s));return;
+   h.navigate(action==='journal'?'proof':'today',true);await h.commit(()=>endScene(s,now()));return;
   }
   if(scene){
    const p=personal(s,arg);
@@ -81,7 +81,7 @@ export function sceneActions(h:Host){
     case 'related':{
      const next=related(s,scene);
      if(next){
-      if(v)await h.commit(()=>endScene(s),false);
+      if(v)await h.commit(()=>endScene(s,now()),false);
       await begin(next.id,arg);
      }
      return;
@@ -94,7 +94,7 @@ export function sceneActions(h:Host){
    case 'pick':await update(chooseTopic(v,arg));break;
    case 'hint':await update({hint:true});break;
    case 'transcript':await update({transcript:true});break;
-   case 'help':await update({transcript:true,meaning:true});break;
+   case 'help':await update({replyHelp:true});break;
    case 'pinyin':await update({pinyin:true});break;
    case 'meaning':await update({meaning:true});break;
    case 'compare':case 'show':await update({phase:'example',response:action==='show'?'shown':v.mode==='speak'?'spoken':'thought'});break;

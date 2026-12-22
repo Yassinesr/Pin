@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
  const mime={html:'text/html',css:'text/css',js:'text/javascript',json:'application/json',webp:'image/webp',wasm:'application/wasm',mp3:'audio/mpeg',svg:'image/svg+xml',ttf:'font/ttf'};
  res.setHeader('Content-Type',mime[file.split('.').at(-1)]||'application/octet-stream');
  res.setHeader('cache-control','no-store');
- if(generation&&file.endsWith('/sw.js'))return res.end(fs.readFileSync(full,'utf8').replace('exchange-1','upgrade-'+generation));
+ if(generation&&file.endsWith('/sw.js'))return res.end(fs.readFileSync(full,'utf8').replace(/exchange-\d+/,'upgrade-'+generation));
  if(generation&&file.endsWith('index.html'))return res.end(fs.readFileSync(full,'utf8').replace('<body>','<body data-generation="'+generation+'">'));
  fs.createReadStream(full).pipe(res);
 });
@@ -108,6 +108,57 @@ async function inspect(b,[width,height]){
   assert.deepEqual(errors,[]);
   console.log(width,'ok',count,'questions',sounds.length,'audio requests');
  }catch(e){console.log(width,(await p.locator('body').innerText()).slice(0,750));throw e}
+ finally{await ctx.close()}
+}
+async function listeningReturn(b){
+ const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',timezoneId:'UTC'});
+ const p=await ctx.newPage(),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.setDefaultTimeout(8000);
+ const wait=()=>p.waitForFunction(()=>!document.querySelector('#app[aria-busy=true]'));
+ const tap=async key=>{await p.locator('[data-action="'+key+'"]').first().click();await wait()};
+ try{
+  await p.clock.setFixedTime(new Date('2026-01-01T10:00:00Z'));
+  await p.goto('http://127.0.0.1:'+server.address().port+'/apps/web/');
+  await tap('onboard-skip');
+  for(const returning of [false,true]){
+   if(returning){
+    await p.clock.setFixedTime(new Date('2026-01-10T11:00:00Z'));
+    await p.reload();
+   }
+   await p.getByRole('heading',{name:'Order coffee'}).waitFor();
+   await tap('scene-preview');
+   const sugar=p.getByRole('button',{name:'Sugar',exact:true});
+   await sugar.waitFor();
+   assert.equal(await p.locator('.utterance').count(),0);
+   if(!returning)await tap('scene:transcript');
+   await sugar.click();await wait();
+   if(returning){
+    await tap('scene:help');await p.reload();await tap('scene:resume');
+    await p.locator('.utterance').waitFor();
+   }
+   await tap('scene:compare');await tap('scene:practice');
+   await p.locator('.tile-builder').waitFor();
+   if(!returning)await p.getByText('Playback finished.',{exact:true}).waitFor();
+   for(const word of ['要','加','糖','吗']){
+    await p.getByRole('button',{name:word,exact:true}).click();await wait();
+   }
+   await tap('confirm');await tap('next');await tap('scene:reflect');await tap('scene:remembered');
+   const result=await p.locator('.takeaway').innerText();
+   assert.match(result,returning?/Last time you opened the transcript.*first listen/:/in writing/);
+   assert.equal(result.includes('day or more'),returning);
+   if(!returning){
+    await tap('scene:finish');
+    await p.getByRole('heading',{name:'Finish a meal'}).waitFor();
+   }else{
+    await tap('scene:journal');await p.reload();await tap('go-proof');
+    await p.locator('details.kept > summary').first().click();
+    assert.equal(await p.locator('details.kept .takeaway').first().innerText(),result);
+   }
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Transcript, listening reconstruction, later return and saved topic evidence passed');
+ }catch(e){console.log((await p.locator('body').innerText()).slice(0,800));throw e}
  finally{await ctx.close()}
 }
 async function storage(b){
@@ -220,6 +271,6 @@ async function hostedBuild(b){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
- try{if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
+ try{if(process.argv.includes('listening'))await listeningReturn(b);if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.closeAllConnections()||server.close());
