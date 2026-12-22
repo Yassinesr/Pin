@@ -1,5 +1,7 @@
 # Pīn product review · 22 December 2026
 
+This review covers [PR #22](https://github.com/Yassinesr/Pin/pull/22) at `763b1ea`. See [reply practice](REPLY_PRACTICE.md) for the later changes and test results.
+
 **My design rating for this branch is 8.2/10.** The earlier 7.3/10 review preceded both the unified learning redesign and this follow-up. The scores reflect product judgment. Actual learner outcomes remain unmeasured.
 
 Recognizing 糖 can help someone decline sugar. It offers little help when the barista immediately asks whether the order is for here or to go. Pīn now gives the learner time to respond to that question and one more before returning to the original exchange for practice. A shorter path goes directly to practice.
