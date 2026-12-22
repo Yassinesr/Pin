@@ -4,13 +4,14 @@ Updated 22 December 2026 · [Product scorecard](../../docs/PRODUCT_SCORECARD.md)
 
 ## Delivery sequence
 
-**Next decision.** Verify [PR #22](https://github.com/Yassinesr/Pin/pull/22) on a hosted preview and review its Mandarin before promotion. Give the learner another question they can hear and answer in the same situation. Keep the 60 situations stable while closing the listening and reliability gaps.
+**Next decision.** Verify [PR #22](https://github.com/Yassinesr/Pin/pull/22) and its dependent [PR #24](https://github.com/Yassinesr/Pin/pull/24) on a hosted preview and review the Mandarin before promotion. The second draft adds a private attempt and a scheduled return to one difficult question. Keep the 60 situations stable while closing the listening and reliability gaps.
 
 | Scope on 22 December 2026 | Status | Evidence |
 | --- | --- | --- |
 | [Unified experience, PR #21](https://github.com/Yassinesr/Pin/pull/21) | Merged into main at `3362e75` | One objective on Today, 60 scenes in eight topics, linked practice, due reviews, optional writing and My Chinese. The signed-out café flow was observed on [production](https://pin.amplify.app/apps/web/). |
 | [Three-question conversations, PR #22](https://github.com/Yassinesr/Pin/pull/22) | Draft at `763b1ea` | Two optional follow-ups per scene, 60 alternate closings, topic preferences, editable replies and access to the sample from sign-in. Local build passed 215 tests. Remote preview reported `BRANCH_LIMIT_EXCEEDED`. |
-| [Product scorecard](../../docs/PRODUCT_SCORECARD.md) | Current experience **7.9/10** · candidate **8.2/10** | The 20-area review distinguishes product quality, release checks and learner outcomes. Prior completion estimates are historical. |
+| [Reply practice, PR #24](https://github.com/Yassinesr/Pin/pull/24) | Draft at `6468b6f` on #22 | [Walkthrough](https://github.com/Yassinesr/Pin/blob/6468b6fb6c912d4f89a38b59bfd91f64b6eeb05f/docs/encounters/REPLY_PRACTICE.md). Local checks passed. [Remote preview](https://github.com/Yassinesr/Pin/pull/24#issuecomment-7945194151) reached the same branch limit. |
+| [Product scorecard](../../docs/PRODUCT_SCORECARD.md) | Live **7.9/10** · #22 **8.2/10** · #24 **8.4/10** | The 20-area review distinguishes product quality, release checks and learner outcomes. Prior completion estimates are historical. |
 
 ### 1. Verify the candidate and protect progress
 
@@ -28,7 +29,7 @@ A returning learner needs the same place, answers and personal replies after a d
 
 **Start alongside step 1 · content reviewer and audio owner · L1, L4**
 
-The opening question is recorded. Many follow-ups currently require reading, including the café question about staying or taking the order away.
+The opening question is recorded. Many follow-ups still require reading in #22, including the café question about staying or taking the order away. In #24 a compatible local voice can read a missing line on request. This fallback leaves the recording inventory unchanged.
 
 | Material | Exact recording matches | Unmatched line positions |
 | --- | ---: | ---: |
@@ -45,7 +46,9 @@ The opening question is recorded. Many follow-ups currently require reading, inc
 
 ### 3. Turn follow-ups into useful retrieval practice
 
-**Next product increment · learning engine, design and content · L2, L3**
+**Partly implemented in #24 · learning engine, design and content · L2, L3**
+
+Learners can now compare a typed or spoken attempt and request a review in one day. Remembering a due reply advances to three and seven days. A changed closing question tests recall of the same situation. The schedule and wording comparison leave graded history untouched. Local tests covered early practice, an interval reset, day 16 and removal. The next step is to connect the question to the right practice when help is needed.
 
 A learner may recognize a sample answer yet struggle when someone asks the next question differently.
 
