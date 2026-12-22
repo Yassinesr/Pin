@@ -1,3 +1,5 @@
+import {followUp,savedReplies} from './follow-up.js';
+import {turn} from '../../packages/learning-engine/continuations.js';
 import {active,evidence,journal,personal,related,type Entry} from '../../packages/learning-engine/encounters.js';
 import {sceneById,type Scene} from './scene-library.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
@@ -39,9 +41,9 @@ function challenge(state:Snapshot,s:Scene){
 }
 function variation(state:Snapshot,s:Scene){
  const other=related(state,s);
- return other?button('related:'+s.id,icon('repeat')+'Try it elsewhere · '+other.title):'';
+ return other?button('related:'+s.id,icon('repeat')+'Try another situation · '+other.title):'';
 }
-export function encounterView(state:Snapshot,preview=false){
+export function encounterView(state:Snapshot,preview=false,clip:(key:string)=>string|undefined=()=>undefined){
  const v=active(state)!,s=sceneById(v.scene)!;
  const quiet=v.mode==='quiet',spoken=v.mode==='speak',py=state.preferences?.pinyin!==false;
  const other=v.variationOf&&sceneById(v.variationOf);
@@ -50,6 +52,7 @@ export function encounterView(state:Snapshot,preview=false){
  const show=()=>transcript(s,py,true)+example(s,py)+(quiet?'':'<div class="phrase-tools">'+replay(s)+'</div>');
  const audio=quiet?'':'<div class="phrase-tools">'+button('listen:'+s.id,icon('listen')+(v.plays?'Replay':'Listen'))+button('slow:'+s.id,'Slow · 0.75×')+'</div>';
  const message=mine?'Try recalling your own version'+(spoken?' aloud.':'.'):spoken?'Say your reply aloud. Your microphone stays off.':'Think of a reply in Mandarin.';
+ const signingIn=v.phase==='example'&&(!v.continuation||v.continuation.round===3&&v.continuation.compared);
  const goal='<p class="intention">'+s.goal+'</p>';
  let title='',body='',position=0;
  switch(v.phase){
@@ -68,8 +71,10 @@ export function encounterView(state:Snapshot,preview=false){
   break;
  case 'example':
   position=1;title='One way to reply';
-  body=show()+(preview?main('signin','Continue to sign in')+button('again','Try again'):
-   (other?version:'')+main('practice','Practice this exchange')+savedTools(state,s));
+  if(v.continuation){title='';body=followUp(state,v,preview,clip);break}
+  body=show()+(other?version:'')+main('more','Keep talking · 2 more questions')+
+   (preview?button('signin','Continue to sign in')+button('again','Try again'):
+    button('practice','Practice this exchange')+savedTools(state,s));
   break;
  case 'return':
   position=2;title='Back to the conversation';
@@ -85,11 +90,11 @@ export function encounterView(state:Snapshot,preview=false){
   body=show()+'<div class="takeaway">'+evidence(state,v).map(m=>'<p>'+m+'</p>').join('')+'</div>'+
    savedTools(state,s)+main('finish','Finish')+button('journal','Open My Chinese')+challenge(state,s)+variation(state,s);
  }
- return '<main class="moment exchange-flow"><header>'+wordmark+(preview?button('signin','Sign in'):button('pause','Pause'))+'</header><div class="spread">'+
+ return '<main class="moment exchange-flow"><header>'+wordmark+(preview?(signingIn?'':button('signin','Sign in')):button('pause','Pause'))+'</header><div class="spread">'+
   '<div class="print setting-'+s.art+'"><div class="caption">'+icon('pin')+s.place+'</div></div><div class="copy">'+
-  '<div class="steps">'+['Listen','Reply','Recall','Keep'].map((t,i)=>'<span class="'+(i<=position?'on':'')+'" '+(position===i?'aria-current="step"':'')+'>'+(quiet&&i===0?'Read':t)+'</span>').join('')+'</div>'+
+  '<div class="steps">'+(preview?['Listen','Reply']:['Listen','Reply','Recall','Keep']).map((t,i)=>'<span class="'+(i<=position?'on':'')+'" '+(position===i?'aria-current="step"':'')+'>'+(quiet&&i===0?'Read':t)+'</span>').join('')+'</div>'+
   (v.variationOf?'<small>Earlier · '+sceneById(v.variationOf)!.title+' · a different situation</small>':'')+
-  '<h1 tabindex="-1">'+title+'</h1>'+body+'<p data-audio-status role="status"></p></div></div></main>';
+  (title?'<h1 tabindex="-1">'+title+'</h1>':'')+body+'<p data-audio-status role="status"></p></div></div></main>';
 }
 export function collection(state:Snapshot){
  const {visits,personal:entries}=journal(state);
@@ -99,11 +104,11 @@ export function collection(state:Snapshot){
   const s=sceneById(id)!,p=personal(state,id),v=[...visits].reverse().find(x=>x.scene===id);
   const py=state.preferences?.pinyin!==false;
   return '<details class="kept" data-kept="'+s.id+'"><summary><i class="thumbnail setting-'+s.art+'"></i><span>'+
-   line(escape(p?.example||response(s)))+'<small>'+s.title+' · '+(p?.challenge==='used'?'Used in real life · self-report':p?.example?'My example':p?.saved?'Saved':'Practiced')+'</small></span></summary>'+
+   line(escape(p?.example||p?.second||p?.third||response(s)))+'<small>'+s.title+' · '+(p?.challenge==='used'?'Used in real life · self-report':p?.example||p?.second||p?.third?'My example':p?.saved?'Saved':'Practiced')+'</small></span></summary>'+
    transcript(s,py,true)+example(s,py)+(state.preferences?.sound==='quiet'?'':'<div class="phrase-tools">'+replay(s)+'</div>')+
    (v?'<div class="takeaway">'+evidence(state,v).map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+
    (!state.run&&!active(state)?main('repeat:'+id,'Practice again')+variation(state,s):'')+
-   savedTools(state,s)+challenge(state,s)+(p?button('delete:'+id,'Remove my saved content'):'')+'</details>';
+   savedTools(state,s)+savedReplies(state,id)+challenge(state,s)+(p?button('delete:'+id,'Remove my saved content'):'')+'</details>';
  };
  return (saved.length?'<section class="kept-list"><h2>My expressions</h2>'+saved.map(card).join('')+'</section>':'')+
   (recent.length?'<section class="kept-list"><h2>My conversations</h2>'+recent.map(id=>saved.includes(id)?
@@ -111,18 +116,20 @@ export function collection(state:Snapshot){
 }
 
 // User-authored examples never enter the course, microphone, or external coach.
-export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:string)=>void){
+export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:string)=>void,round?:2|3){
  const p=personal(state,s.id);
  const dialog=document.createElement('dialog');
  dialog.className='entry-editor';
  dialog.setAttribute('aria-labelledby','editor-title');
- const models=s.pattern==='decline'?['不用了，谢谢。','不用，谢谢。','不用了。']:s.id==='music'?['我喜欢摇滚','我喜欢音乐。']:s.id==='city'?['我喜欢城市','我喜欢农村']:[s.reply];
+ const current=active(state);
+ const follow=round&&turn(s.id,round,current?.scene===s.id&&current.phase==='example'&&current.continuation?.variation);
+ const models=follow?[follow[2]]:s.pattern==='decline'?['不用了，谢谢。','不用，谢谢。','不用了。']:s.id==='music'?['我喜欢摇滚','我喜欢音乐。']:s.id==='city'?['我喜欢城市','我喜欢农村']:[s.reply];
  dialog.innerHTML='<form method="dialog"><header><h2 id="editor-title">'+(note?'What happened?':'Make it mine')+'</h2><button value="cancel">Cancel</button></header>'+
-  (note?'': '<p>Start with an example or write your own line.</p><div class="phrase-tools">'+models.map(x=>'<button type="button" lang="zh-Hans">'+x+'</button>').join('')+'</div>')+
+  (note?'': '<p>'+(follow?'<span lang="zh-Hans">'+follow[0]+'</span> · '+follow[1]:'Start with an example or write your own line.')+'</p><div class="phrase-tools">'+models.map(x=>'<button type="button" lang="zh-Hans">'+x+'</button>').join('')+'</div>')+
   '<label>'+(note?'My experience':'My example')+'<textarea autofocus maxlength="240" rows="3" autocomplete="off"></textarea></label>'+
   '<small>Saved with your progress. Personal writing is ungraded. Leave blank to remove it.</small><button value="save" class="primary">Save</button></form>';
  const input=dialog.querySelector('textarea')!;
- input.value=(note?p?.note:p?.example)??'';
+ input.value=(note?p?.note:round===2?p?.second:round===3?p?.third:p?.example)??'';
  dialog.querySelectorAll<HTMLButtonElement>('[type=button]').forEach(b=>b.onclick=()=>{input.value=b.textContent!;input.focus()});
  dialog.onclose=()=>{if(dialog.returnValue==='save')save(input.value.trim().replace(/\s+/g,' '));dialog.remove()};
  document.body.append(dialog);dialog.showModal();

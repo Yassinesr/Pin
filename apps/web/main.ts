@@ -1,4 +1,5 @@
 import {encounterView,collection} from './encounter.js';
+import {editTopics,selectedTopics} from './topics.js';
 import {sceneActions,previewScene} from './scene-actions.js';
 import {active as activeScene,returnToScene,recommendScene,journal} from '../../packages/learning-engine/encounters.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
@@ -302,7 +303,7 @@ function todayView(invite:boolean){
  const encounter=activeScene(s);
  if(encounter){
   const source=learningScenes.find(x=>x.id===encounter.scene)!;
-  return heading+'<section class="daily-hero"><div class="cover setting-'+source.art+'"><div class="place">'+icon('pin')+source.place+'</div><h1 tabindex="-1">'+source.title+'</h1><p>Your place is saved · '+(encounter.phase==='practice'?'Practice':encounter.phase==='ending'?'Finish your exchange':'Conversation')+'</p>'+btn('Resume','scene:resume',true)+'</div></section>'+
+  return heading+'<section class="daily-hero"><div class="cover setting-'+source.art+'"><div class="place">'+icon('pin')+source.place+'</div><h1 tabindex="-1">'+source.title+'</h1><p>Your place is saved · '+(encounter.phase==='practice'?'Practice':encounter.phase==='ending'?'Finish your exchange':encounter.phase==='example'&&encounter.continuation?'Question '+encounter.continuation.round+' of 3':'Conversation')+'</p>'+btn('Resume','scene:resume',true)+'</div></section>'+
    (run?.stage==='practice'?btn('Finish now','finish'):!run?btn('Leave this exchange','scene:leave'):'');
  }
  if(run)return `${heading}<section class="daily-hero resume-card" data-recall="0">
@@ -318,7 +319,7 @@ function todayView(invite:boolean){
  const follow=dueHanziFollowUp(s,now());
  return heading+'<section class="daily-hero" data-recall="'+cards.length+'">'+sceneDeck(sceneChoice,sound(),past)+'</section>'+
   '<section class="practice-mode"><div class="section-head"><h2>How to practice</h2><small>About 2–5 min</small></div>'+mixControls(sound())+'</section>'+
-  '<p class="today-note">'+(past?'Try the reply from memory.':'Learn one reply, practice the words, then try the conversation again.')+' Due words come with you.</p>'+
+  '<p class="today-note">'+(past?'Try the reply from memory.':'Try one reply or stay for two more questions.')+(cards.length?' Due reviews are included.':'')+'</p>'+
   (due||follow||cards.length||invite?'<details class="disclosure"><summary>'+icon('repeat')+'More to revisit</summary><div class="side-choices">'+
    (due?shortcut('messages','A new message','message-open'):'')+(cards.length?shortcut('repeat','Quick recall','recall-start'):'')+
    (follow?shortcut('write','Revisit a character','hanzi-open'):'')+(invite?shortcut('stairs','Independent check','check'):'')+'</div></details>':'')+
@@ -448,7 +449,7 @@ function render(focus=false){
   return;
  }
  if(!paused&&activeScene(s)&&activeScene(s)!.phase!=='practice'){
-  root.innerHTML=encounterView(s);
+  root.innerHTML=encounterView(s,false,onboardingRecording);
   if(focus)root.querySelector('h1')?.focus({preventScroll:true});
   return;
  }
@@ -464,6 +465,7 @@ function render(focus=false){
  if(!run||paused){const due=checkReady(),suggestCheck=due&&checkInvitationAllowed(s,new Date()),w=weekly(s,new Date());
  if(page==='settings'){body=`${pageHeading('Settings','Choose how you practice.')}${accountSettings()}
   <section class="switch-list">${settingsSwitch('dark','Dark mode','theme',prefs(s).theme==='dark')}${settingsSwitch('languages','Pinyin','toggle-pinyin',showPinyin())}</section>
+  ${shortcut('grid','My topics','edit-topics',prefs(s).topics?.join(' · ')||'All situations')}
   <section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${s.run||s.history.length||s.journal||reconstruction(s).active||reconstruction(s).history.length?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
  else if(page==='proof'){body=`${corpus?personalView():'<h1 tabindex="-1">My Chinese</h1>'}
    <details class="library disclosure"><summary>Vocabulary library</summary>${evidenceView()}</details>
@@ -514,6 +516,10 @@ function render(focus=false){
  if(training&&run?.sceneId&&run.stage==='practice'&&run.mix){
   const source=learningScenes.find(x=>x.id===run.sceneId)!;
   const q=item(r,run.plan[run.cursor]),trace=run.mix.traces[run.cursor];
+  if(q.kind==='construction'){
+   const counter=root.querySelector('#task-counter');
+   if(counter)counter.textContent='Question '+(run.cursor+1)+' of '+run.plan.length;
+  }
   const role=q.kind==='construction'?'Rebuild the question':run.sceneTargetIds?.includes(q.targetId)?'From your conversation':'Due for review';
   root.querySelector('.taskbar')?.insertAdjacentHTML('afterend','<div class="scene-thread"><i class="thumbnail setting-'+source.art+'"></i><span>'+source.title+'<small>'+role+'</small></span></div>');
   if(q.kind==='construction'&&!run.feedback&&sound()!=='quiet'){
@@ -595,6 +601,10 @@ root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.
 }});
 root.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
 root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');if(!b||b.disabled||busy)return;const act=b.dataset.action!;if(act.startsWith('freehand-'))return freehand(act.slice(9));
+ if(act==='edit-topics'){
+  editTopics(prefs(s).topics??[],topics=>void saveSetting(act,{topics},'Topics saved'));
+  return;
+ }
  if(act==='more-words'){showWords(root.querySelector<HTMLInputElement>('#word-search')!.value,true);return}
  if(act.startsWith('scene:')){stop();void encounters.act(act.slice(6));return}
  if((act==='browse-scenes'||act==='browse-scenes-explore')&&!s.run&&!activeScene(s)){
@@ -722,7 +732,7 @@ function handleOnboarding(action:string):boolean {
     const pinyin=support==='on'||(support!=='off'&&(level==='new'||level==='short'));
     const goals=Array.from(root.querySelectorAll<HTMLInputElement>('[name=goal]:checked'),input=>input.value as 'life'|'reply'|'write'|'listen');
     const environment=root.querySelector<HTMLInputElement>('[name=environment]:checked')?.value as Sound|undefined;
-    void change(()=>({...changePreferences(s,{goals,pinyin,sound:environment??(goals.includes('reply')?'speak':'listen'),onboarding:{guided:true,focus:level==='new'?'beginner':'reading',level,step:'done'}}),sampleSeen:true}));
+    void change(()=>({...changePreferences(s,{goals,topics:selectedTopics(root),pinyin,sound:environment??(goals.includes('reply')?'speak':'listen'),onboarding:{guided:true,focus:level==='new'?'beginner':'reading',level,step:'done'}}),sampleSeen:true}));
    }else save({focus:choice as OnboardingFocus,step:'level'});
    break;
   }
@@ -981,6 +991,10 @@ function accountSettings(){
 
 async function accountAction(action:string){
  if(!backend)return;
+ if(action==='account-preview'&&!account&&cloudMode==='sign-in'){
+  previewScene(root,live,r,onboardingRecording,accountScreen);
+  return;
+ }
  if(action==='account-switch'||action==='account-forgot'){
   cloudMode=action==='account-forgot'?'forgot':cloudMode==='sign-in'?'sign-up':'sign-in';
   cloudMessage='';cloudFailure=false;accountScreen();return;

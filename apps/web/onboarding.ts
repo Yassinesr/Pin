@@ -1,3 +1,4 @@
+import {topicChoices} from './topics.js';
 import {pinyin} from 'pinyin-pro';
 import {icon,wordmark} from './symbols.js';
 import {mixControls} from './mix-controls.js';
@@ -173,8 +174,8 @@ function guidedSetup(progress:OnboardingProgress|undefined, showPinyin:boolean, 
         {value:'complex',label:'Weighing options',example:'与其在这儿等，不如先去取票。'},
       ])+
       '<label class="reading-choice">'+icon('languages')+'Pinyin<select name="reading-support" aria-label="Pinyin support"><option value="auto">Match my level</option><option value="on">Show pinyin</option><option value="off">Hide pinyin</option></select>'+icon('select')+'</label>'+
-      '<details class="goals"><summary>What do you want to practice? · Optional</summary>'+
-      '<fieldset><legend>Choose any that fit</legend>'+[['listen','Follow speech'],['reply','Reply aloud'],['write','Remember characters'],['life','Everyday life']].map(([value,t])=>'<label><input type="checkbox" name="goal" value="'+value+'">'+t+'</label>').join('')+'</fieldset></details>'+
+      '<details class="goals"><summary>My goals and topics · Optional</summary>'+
+      '<fieldset><legend>Choose any that fit</legend>'+[['listen','Follow speech'],['reply','Reply aloud'],['write','Remember characters'],['life','Everyday life']].map(([value,t])=>'<label><input type="checkbox" name="goal" value="'+value+'">'+t+'</label>').join('')+'</fieldset>'+topicChoices()+'</details>'+
       btn('Continue','onboard-focus',true,true)+
       '<button class="placement-link" data-action="placement">Take a short check instead '+icon('chevron')+'</button></div>';
   }else{
