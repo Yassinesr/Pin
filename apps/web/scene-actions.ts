@@ -1,7 +1,8 @@
+import {reviewDialog} from './reply-review.js';
 import {replyMedia} from './reply-media.js';
 import {compareWording} from './follow-up.js';
 import {turn} from '../../packages/learning-engine/continuations.js';
-import {active,continueScene,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
+import {active,continueScene,queueReply,removeReply,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
 import {initial,type Snapshot} from '../../packages/learning-engine/session.js';
 import type {Release} from '../../packages/learning-engine/content.js';
 import {sceneById} from './scene-library.js';
@@ -101,6 +102,15 @@ export function sceneActions(h:Host){
     return;
    }
   }
+  if(action==='review'){
+   reviewDialog(h,media,stop);
+   return;
+  }
+  if(action==='queue'&&v&&c?.compared&&v.phase==='example'){
+   const exists=s.journal?.replies?.some(x=>x.scene===v.scene&&x.round===c.round);
+   await h.commit(()=>exists?removeReply(s,v.scene,c.round):queueReply(s,now()),true,'scene:queue');
+   restoreAttempt();return;
+  }
   if(action==='pause'){h.navigate('today',true);h.render();return}
   if(action==='resume'){h.navigate('today',false);h.render();playNext();return}
   if(action==='leave'&&v&&!s.run){
@@ -125,7 +135,7 @@ export function sceneActions(h:Host){
     case 'follow-listen':case 'follow-slow':case 'follow-voice':
     case 'listen':case 'slow':case 'voice':play(arg,action);return;
     case 'second':case 'third':
-     personalEditor(s,scene,false,value=>void save({[action]:value||undefined}),action==='second'?2:3);
+     personalEditor(s,scene,false,value=>void save({[action]:value||undefined}),action==='second'?2:3,v?.scene===arg&&c?.compared?attempt:'');
      return;
     case 'open':open();return;
     case 'save':await save({saved:!p?.saved});return;
@@ -164,7 +174,7 @@ export function sceneActions(h:Host){
    case 'remembered':case 'learning':await update({phase:'ending',rating:action});break;
   }
  }
- const suspend=()=>{stop();clearAttempt()};
+ const suspend=()=>{stop();clearAttempt();document.querySelector<HTMLDialogElement>('dialog.reply-review[open]')?.close()};
  const hidden=()=>{if(document.hidden)suspend()};
  window.addEventListener('pagehide',suspend);
  document.addEventListener('visibilitychange',hidden);

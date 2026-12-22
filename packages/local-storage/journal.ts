@@ -1,4 +1,4 @@
-import {sceneById,sceneTopics} from '../learning-engine/scene-library.js';
+import {sceneById,sceneTopics,scenes} from '../learning-engine/scene-library.js';
 import type {Snapshot} from '../learning-engine/session.js';
 
 const time=(s:string)=>typeof s==='string'&&Number.isFinite(Date.parse(s));
@@ -13,6 +13,19 @@ export function validateJournal(s:Snapshot){
  const j=s.journal;
  if(j===undefined)return; // Existing schema 1 profiles have no journal.
  if(!j||!Array.isArray(j.visits)||!Array.isArray(j.personal)||j.active!==undefined&&!j.active)throw Error('Invalid journal');
+ if(j.replies!==undefined){
+  if(!Array.isArray(j.replies)||j.replies.length>2*scenes.length)throw Error('Invalid review queue');
+  const keys=new Set<string>();
+  for(const ref of j.replies){
+   if(!ref||!sceneById(ref.scene)||![2,3].includes(ref.round)||!time(ref.at)||new Date(ref.at).toISOString()!==ref.at.replace(/(\d\d:\d\d:\d\d)Z$/,'$1.000Z')||
+     ref.variation!==undefined&&(ref.round!==3||typeof ref.variation!=='boolean')||
+     ref.step!==undefined&&(!count(ref.step)||ref.step>2)||
+     Object.keys(ref).some(k=>!['scene','round','at','variation','step'].includes(k)))throw Error('Invalid question review');
+   const key=ref.scene+':'+ref.round;
+   if(keys.has(key))throw Error('Duplicate question review');
+   keys.add(key);
+  }
+ }
  const ids=new Set<string>();
  for(const p of j.personal){
   if(!p||!sceneById(p.scene)||ids.has(p.scene)||!time(p.updated)||!text(p.example)||!text(p.second)||!text(p.third)||!text(p.note)||

@@ -1,7 +1,7 @@
 import {encounterView,collection} from './encounter.js';
 import {editTopics,selectedTopics} from './topics.js';
 import {sceneActions,previewScene} from './scene-actions.js';
-import {active as activeScene,returnToScene,recommendScene,journal} from '../../packages/learning-engine/encounters.js';
+import {active as activeScene,returnToScene,recommendScene,journal,replyDue,replyQueue} from '../../packages/learning-engine/encounters.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import {browseScenes,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
 import {audioModes,mixControls} from './mix-controls.js';
@@ -315,11 +315,13 @@ function todayView(invite:boolean){
   </div></section>${weekCard(weekly(s,new Date()).days)}`;
  const scene=recommendScene(s,r,now());
  sceneChoice=learningScenes.indexOf(scene);
+ const questions=replyQueue(s).filter(x=>replyDue(x)<=Date.now()).length;
  const past=journal(s).visits.some(x=>x.scene===scene.id);
  const follow=dueHanziFollowUp(s,now());
  return heading+'<section class="daily-hero" data-recall="'+cards.length+'">'+sceneDeck(sceneChoice,sound(),past)+'</section>'+
   '<section class="practice-mode"><div class="section-head"><h2>How to practice</h2><small>About 2–5 min</small></div>'+mixControls(sound())+'</section>'+
   '<p class="today-note">'+(past?'Try the reply from memory.':'Try one reply or stay for two more questions.')+(cards.length?' Due reviews are included.':'')+'</p>'+
+  (questions?shortcut('repeat','Review my replies','scene:review',questions+' due'):'')+
   (due||follow||cards.length||invite?'<details class="disclosure"><summary>'+icon('repeat')+'More to revisit</summary><div class="side-choices">'+
    (due?shortcut('messages','A new message','message-open'):'')+(cards.length?shortcut('repeat','Quick recall','recall-start'):'')+
    (follow?shortcut('write','Revisit a character','hanzi-open'):'')+(invite?shortcut('stairs','Independent check','check'):'')+'</div></details>':'')+

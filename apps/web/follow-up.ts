@@ -11,7 +11,7 @@ export function compareWording(guess:string,model:string){
  const clean=(s:string)=>s.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'');
  return !clean(guess)?'empty':clean(guess)===clean(model)?'same':'different';
 }
-function replyInput(spoken:boolean,compared:boolean){
+export function replyInput(spoken:boolean,compared:boolean){
  const text=compared?'<div class="response-copy" hidden><small>Your attempt</small><p lang="zh-Hans"></p><small data-comparison></small></div>':
   '<label class="response-input">Your reply <small>Optional</small><textarea lang="zh-Hans" rows="2" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Type in Mandarin"></textarea></label>';
  if(!spoken)return text;
@@ -23,7 +23,7 @@ function replyInput(spoken:boolean,compared:boolean){
 }
 type Clip=(text:string)=>string|undefined;
 const button=(action:string,label:string,kind='light')=>'<button type="button" class="'+kind+'" data-action="scene:'+action+'">'+label+'</button>';
-const punctuate=(x:string,mark:string)=>x==='不用了谢谢'?'不用了，谢谢。':/[。？！]$/.test(x)?x:x+mark;
+export const punctuate=(x:string,mark:string)=>x==='不用了谢谢'?'不用了，谢谢。':/[。？！]$/.test(x)?x:x+mark;
 const field=(round:Round)=>round===2?'second':'third';
 function mine(state:Snapshot,id:string,round:Round){
  const key=field(round),text=personal(state,id)?.[key];
@@ -39,6 +39,8 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
  const show=!audio||compared||help;
  const canSpeak=!quiet&&!!localVoice();
  const device=(reply:boolean)=>canSpeak?button(reply?'device-reply':'device-question',icon('listen')+'Device voice · '+(reply?'reply':'question')):'';
+ const queued=state.journal?.replies?.some(x=>x.scene===v.scene&&x.round===round);
+ const review=button('queue',queued?'In My Chinese · Remove from review':'Review tomorrow');
  const remembered=personal(state,v.scene)?.[field(round)];
  const cue=remembered?'Try recalling your own reply':spoken?'Say your reply aloud':'Think of a reply';
  const tools=(audio?button('follow-listen:'+v.scene,icon('listen')+'Replay')+button('follow-slow:'+v.scene,'Slow · 0.75×'):device(false))+
@@ -55,7 +57,7 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
   (show?questionLine:'<p>Listen to the next question.</p>')+
   (tools?'<div class="phrase-tools">'+tools+'</div>':'')+
   (compared?replyInput(spoken&&!preview,true)+answerLine+(!quiet&&clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):device(true))+
-    (!preview?mine(state,v.scene,round):'')+later+finish+(preview&&round===3?button('again','Try again'):''):
+    (!preview?'<div class="reply-options">'+mine(state,v.scene,round)+review+'</div>':'')+later+finish+(preview&&round===3?button('again','Try again'):''):
    '<p class="intention">'+cue+'.</p>'+replyInput(spoken&&!preview,false)+button('follow-compare','Compare with an example','primary')+
     (preview?'':button('practice','Go to practice')));
 }

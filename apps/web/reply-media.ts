@@ -27,6 +27,7 @@ export function replyMedia(root:HTMLElement){
   if(playback){playback.pause();playback=undefined}
  }
  function release(){
+  if(waiting)version++;
   clearTimeout(timer);
   const current=recorder;
   recorder=undefined;
@@ -41,22 +42,22 @@ export function replyMedia(root:HTMLElement){
   if(url)URL.revokeObjectURL(url);
   url='';draw();
  }
- function speak(text:string){
+ function speak(text:string,report=notice){
   stop();
   const voice=localVoice();
-  if(!voice){notice('Mandarin device voice unavailable. You can read the line instead.');return}
+  if(!voice){report('Mandarin device voice unavailable. You can read the line instead.');return}
   try{
    const u=new SpeechSynthesisUtterance(text);
    u.lang=voice.lang;u.voice=voice;speech=u;
    const finish=(ok:boolean)=>{
     if(speech!==u)return;
     speech=undefined;
-    notice(ok?'Device voice finished.':'Device voice unavailable. Read the line instead.');
+    report(ok?'Device voice finished.':'Device voice unavailable. Read the line instead.');
    };
    u.onend=()=>finish(true);u.onerror=()=>finish(false);
-   notice('Playing a synthesized device voice…');
+   report('Playing a synthesized device voice…');
    globalThis.speechSynthesis.speak(u);
-  }catch{speech=undefined;notice('Device voice unavailable. Read the line instead.')}
+  }catch{speech=undefined;report('Device voice unavailable. Read the line instead.')}
  }
  async function record(){
   if(waiting){discard();notice('Request canceled.');return}

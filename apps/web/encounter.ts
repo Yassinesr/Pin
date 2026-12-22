@@ -1,6 +1,6 @@
 import {followUp,savedReplies} from './follow-up.js';
 import {turn} from '../../packages/learning-engine/continuations.js';
-import {active,evidence,journal,personal,related,type Entry} from '../../packages/learning-engine/encounters.js';
+import {active,evidence,journal,personal,related,replyQueue,replyDue,type Entry} from '../../packages/learning-engine/encounters.js';
 import {sceneById,type Scene} from './scene-library.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import type {Snapshot} from '../../packages/learning-engine/session.js';
@@ -98,6 +98,9 @@ export function encounterView(state:Snapshot,preview=false,clip:(key:string)=>st
 }
 export function collection(state:Snapshot){
  const {visits,personal:entries}=journal(state);
+ const reviews=replyQueue(state),due=reviews.filter(x=>replyDue(x)<=Date.now()).length;
+ const review=reviews.length?button('review','<span>Review my replies<small>'+reviews.length+' queued · '+
+  (due?due+' due':'Next on '+new Date(replyDue(reviews[0])).toLocaleDateString('en',{month:'short',day:'numeric'}))+'</small></span>'+icon('chevron'),'visit-row'):'';
  const recent=[...new Set([...visits].reverse().map(v=>v.scene))];
  const saved=entries.map(p=>p.scene);
  const card=(id:string)=>{
@@ -110,13 +113,13 @@ export function collection(state:Snapshot){
    (!state.run&&!active(state)?main('repeat:'+id,'Practice again')+variation(state,s):'')+
    savedTools(state,s)+savedReplies(state,id)+challenge(state,s)+(p?button('delete:'+id,'Remove my saved content'):'')+'</details>';
  };
- return (saved.length?'<section class="kept-list"><h2>My expressions</h2>'+saved.map(card).join('')+'</section>':'')+
+ return review+(saved.length?'<section class="kept-list"><h2>My expressions</h2>'+saved.map(card).join('')+'</section>':'')+
   (recent.length?'<section class="kept-list"><h2>My conversations</h2>'+recent.map(id=>saved.includes(id)?
    button('open:'+id,'<span>'+sceneById(id)!.title+'<small>'+evidence(state,[...visits].reverse().find(x=>x.scene===id)!)[0]+'</small></span>'+icon('chevron'),'visit-row'):card(id)).join('')+'</section>':'');
 }
 
 // User-authored examples never enter the course, microphone, or external coach.
-export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:string)=>void,round?:2|3){
+export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:string)=>void,round?:2|3,attempt=''){
  const p=personal(state,s.id);
  const dialog=document.createElement('dialog');
  dialog.className='entry-editor';
@@ -129,7 +132,7 @@ export function personalEditor(state:Snapshot,s:Scene,note:boolean,save:(value:s
   '<label>'+(note?'My experience':'My example')+'<textarea autofocus maxlength="240" rows="3" autocomplete="off"></textarea></label>'+
   '<small>Saved with your progress. Personal writing is ungraded. Leave blank to remove it.</small><button value="save" class="primary">Save</button></form>';
  const input=dialog.querySelector('textarea')!;
- input.value=(note?p?.note:round===2?p?.second:round===3?p?.third:p?.example)??'';
+ input.value=(note?p?.note:round===2?p?.second:round===3?p?.third:p?.example)??attempt;
  dialog.querySelectorAll<HTMLButtonElement>('[type=button]').forEach(b=>b.onclick=()=>{input.value=b.textContent!;input.focus()});
  dialog.onclose=()=>{if(dialog.returnValue==='save')save(input.value.trim().replace(/\s+/g,' '));dialog.remove()};
  document.body.append(dialog);dialog.showModal();
