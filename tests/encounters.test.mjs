@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {courseRelease} from '../build/packages/learning-engine/course.js';
 import {adaptiveCompleteRelease} from '../build/packages/learning-engine/adaptive-complete-release.js';
 import {initial,item,draft,confirm,next,finish,draftTiles,acknowledgeIntroduction,introductionPending,cards,eligibleObservations} from '../build/packages/learning-engine/session.js';
-import {beginScene,active,updateEntry,strengthen,returnToScene,endScene,editPersonal,related,recommendScene,evidence} from '../build/packages/learning-engine/encounters.js';
-import {sceneById} from '../build/packages/learning-engine/scene-library.js';
+import {continueScene,beginScene,active,updateEntry,strengthen,returnToScene,endScene,editPersonal,related,recommendScene,evidence} from '../build/packages/learning-engine/encounters.js';
+import {turn,continuations} from '../build/packages/learning-engine/continuations.js';
+import {sceneById,scenes,sceneTopics} from '../build/packages/learning-engine/scene-library.js';
 import {changePreferences} from '../build/packages/learning-engine/preferences.js';
 import {validateSnapshot,exportBackup,importBackup} from '../build/packages/local-storage/backup.js';
 const r=courseRelease(adaptiveCompleteRelease),day1='2026-01-01T10:00:00Z',day2='2026-01-10T11:00:00Z';
@@ -93,4 +94,74 @@ test('one slow play is distinct from a replay and neither claims first-listen su
   assert.match(evidence(s,s.journal.visits[0])[0],expected);
   assert.equal(recommendScene(s,r,day2).id,'coffee');
  }
+});
+
+test('two optional questions for every situation preserve the opening answer and add no graded events',()=>{
+ assert.deepEqual(Object.keys(continuations).sort(),scenes.map(x=>x.id).sort());
+ for(const scene of scenes){
+  const s=engage(beginScene(initial(r),scene.id,scene.id,day1));
+  let round=s;
+  const questions=new Set([scene.prompt]);
+  for(const n of [2,3]){
+   const lines=turn(scene.id,n);
+   assert.equal(lines.length,4);
+   for(const line of lines)assert(line.trim()&&!/[<>]/.test(line));
+   questions.add(lines[0]);
+   round=ok(continueScene(round,'more'));
+   assert.equal(active(round).continuation.round,n);
+   assert.throws(()=>continueScene(round,'more'));
+   round=ok(continueScene(round,'support'));
+   round=ok(continueScene(round,'compare'));
+   assert.throws(()=>continueScene(round,'compare'));
+  }
+  const alternate=turn(scene.id,3,true);
+  questions.add(alternate[0]);
+  assert.equal(questions.size,4,scene.id);
+  assert.deepEqual(alternate.slice(2),turn(scene.id,3).slice(2));
+  assert.throws(()=>continueScene(round,'more'));
+  assert.equal(active(round).transcript,false);
+  assert.equal(eligibleObservations(round,r).length,0);
+  assert.deepEqual(strengthen(round,r,day1).run.plan,strengthen(s,r,day1).run.plan);
+ }
+});
+test('topic preferences stay editable and respect explicit choices, interruptions and due words',()=>{
+ const choose=(s,topics)=>ok(changePreferences(s,{topics}));
+ for(const topic of sceneTopics)assert.equal(recommendScene(choose(initial(r),[topic]),r,day1).group,topic);
+ assert.throws(()=>choose(initial(r),['other']));
+ assert.throws(()=>choose(initial(r),['Travel','Travel']));
+ const travel=choose(initial(r),['Travel']);
+ assert.equal(recommendScene(changePreferences(travel,{sceneId:'music'}),r,day1).id,'music');
+ assert.equal(recommendScene(choose(first(),['Travel']),r,day1).id,'coffee');
+ const due=practice(engage(first(),{response:'shown'}),day1);
+ assert.equal(recommendScene(choose(due,['Work']),r,day2).id,'coffee');
+});
+test('conversation drafts survive backup, edits and deletion without changing practice evidence',async()=>{
+ const start=engage(first());
+ const second=ok(continueScene(start,'more'));
+ const set=(s,patch)=>ok(editPersonal(s,'coffee',patch,day1));
+ const saved=set(second,{second:'我带走',third:'不用了',example:'不用，谢谢。'});
+ assert.deepEqual(await importBackup(await exportBackup(saved,r),r),saved);
+ assert.throws(()=>set(saved,{third:'x'.repeat(241)}));
+ assert.throws(()=>ok(updateEntry(second,{continuation:{round:4,compared:true,help:false}})));
+ assert.throws(()=>ok(updateEntry(first(),{continuation:{round:2,compared:false,help:false}})));
+ assert.throws(()=>continueScene(first(),'more'));
+ const edited=set(saved,{third:undefined,second:'在这儿喝。'});
+ assert.equal(edited.journal.personal[0].second,'在这儿喝。');
+ assert.deepEqual(set(edited,null),second);
+});
+
+test('a completed closing question changes wording next time and stays stable across resume',()=>{
+ function extend(s){
+  for(const action of ['more','compare','more','compare'])s=ok(continueScene(s,action));
+  return s;
+ }
+ const firstRound=extend(engage(first()));
+ assert.equal(active(firstRound).continuation.variation,false);
+ const past=practice(firstRound,day1);
+ const repeat=extend(engage(beginScene(past,'return','coffee',day2)));
+ assert.equal(active(repeat).continuation.variation,true);
+ assert.deepEqual(ok(repeat),repeat);
+ assert.throws(()=>ok(updateEntry(repeat,{continuation:{...active(repeat).continuation,round:2}})));
+ const later=practice(repeat,day2);
+ assert.equal(active(extend(engage(beginScene(later,'next','coffee',day2)))).continuation.variation,false);
 });

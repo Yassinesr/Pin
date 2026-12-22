@@ -110,6 +110,66 @@ async function inspect(b,[width,height]){
  }catch(e){console.log(width,(await p.locator('body').innerText()).slice(0,750));throw e}
  finally{await ctx.close()}
 }
+async function deeper(b,width){
+ const ctx=await b.newContext({viewport:{width,height:width===320?568:844},serviceWorkers:'block',hasTouch:true,isMobile:true});
+ const p=await ctx.newPage(),errors=[],audio=[];
+ p.on('request',req=>{if(req.url().endsWith('.mp3'))audio.push(req.url())});
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
+ const wait=()=>p.waitForFunction(()=>!document.querySelector('#app[aria-busy=true]'));
+ const tap=async k=>{await p.locator('[data-action="'+k+'"]').first().click();await wait()};
+ const snap=async name=>{
+  await p.screenshot({path:path.join(output,width+'-'+name+'.png'),fullPage:name!=='topics',animations:'disabled'});
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
+ };
+ try{
+  await p.goto('http://127.0.0.1:'+server.address().port+'/apps/web/');
+  await p.locator('[name=onboard-focus][value=beginner]').check();
+  await p.locator('.goals summary').click();
+  await p.getByLabel('Travel',{exact:true}).check();await tap('onboard-focus');
+  await p.getByRole('heading',{name:'Catch a taxi'}).waitFor();
+  await tap('go-settings');
+  if(width===320)await tap('theme');
+  await tap('edit-topics');
+  await p.getByLabel('Travel',{exact:true}).uncheck();
+  await p.getByLabel('Food & shopping',{exact:true}).check();
+  await snap('topics');
+  await p.locator('dialog [value=save]').click();
+  await p.locator('[data-action=edit-topics]').filter({hasText:'Food & shopping'}).waitFor();
+  await p.reload();await p.getByRole('heading',{name:'Order coffee'}).waitFor();
+  if(width===320)await tap('sound-quiet');
+  await tap('scene-preview');await tap('scene:pick:unsure');await tap('scene:compare');
+  await tap('scene:more');await snap('follow');
+  assert.match(await p.locator('.utterance').innerText(),/在这儿喝还是带走/);
+  assert.equal(await p.locator('.own').count(),0);
+  await tap('scene:follow-help');await tap('scene:follow-compare');
+  await tap('scene:second:coffee');
+  await p.locator('dialog textarea').fill('在这儿喝，谢谢。');
+  await p.locator('dialog [value=save]').click();
+  await p.locator('.personal-line').waitFor();await snap('personal');
+  if(width!==320)await p.route('**/*.mp3',route=>route.abort());
+  await tap('scene:more');
+  if(width!==320){
+   await p.getByText('Anything else?',{exact:true}).waitFor();
+   await p.unroute('**/*.mp3');
+  }
+  await p.reload();await tap('scene:resume');
+  assert.match(await p.locator('.follow-label').innerText(),/3 of 3/);
+  if(width!==320)await p.getByText('Anything else?',{exact:true}).waitFor();
+  await tap('scene:follow-compare');await snap('last');
+  await tap('scene:practice');await p.locator('.word-face').waitFor();
+  await tap('pause');await tap('go-proof');
+  await p.locator('details.kept > summary').first().click();
+  assert.match(await p.locator('.saved-reply').innerText(),/在这儿喝，谢谢。/);
+  await tap('scene:second:coffee');await p.locator('dialog textarea').fill('');
+  await p.locator('dialog [value=save]').click();await p.locator('.saved-reply').waitFor({state:'detached'});
+  await p.reload();await tap('go-proof');assert.equal(await p.locator('.saved-reply').count(),0);
+  if(width===320)assert.equal(audio.length,0);
+  else assert(audio.length>0);
+  assert.deepEqual(errors,[]);
+  console.log(width,'topics, three turns, resume and private reply removal passed');
+ }catch(e){console.log((await p.locator('body').innerText()).slice(0,820));throw e}
+ finally{await ctx.close()}
+}
 async function listeningReturn(b){
  const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',timezoneId:'UTC'});
  const p=await ctx.newPage(),errors=[];
@@ -137,7 +197,20 @@ async function listeningReturn(b){
     await tap('scene:help');await p.reload();await tap('scene:resume');
     await p.locator('.utterance').waitFor();
    }
-   await tap('scene:compare');await tap('scene:practice');
+   await tap('scene:compare');await tap('scene:more');await tap('scene:follow-compare');await tap('scene:more');
+   if(returning){
+    assert.match(await p.locator('.follow-label').innerText(),/New wording/);
+    assert.match(await p.locator('.utterance').innerText(),/还有别的需要吗/);
+    assert.match(await p.locator('.intention').innerText(),/your own reply/);
+    assert.doesNotMatch(await p.locator('main').innerText(),/不用了，多谢/);
+   }
+   await tap('scene:follow-compare');
+   if(!returning){
+    await tap('scene:third:coffee');await p.locator('dialog textarea').fill('不用了，多谢。');
+    await p.locator('dialog [value=save]').click();await p.locator('.personal-line').waitFor();await wait();
+   }
+   assert.match(await p.locator('.personal-line').innerText(),/不用了，多谢/);
+   await tap('scene:practice');
    await p.locator('.tile-builder').waitFor();
    if(!returning)await p.getByText('Playback finished.',{exact:true}).waitFor();
    for(const word of ['要','加','糖','吗']){
@@ -265,12 +338,21 @@ async function hostedBuild(b){
   assert(urls.some(u=>u.endsWith('main.js')));
   assert(urls.every(u=>u.startsWith('http://127.0.0.1:')&&!u.includes('/auth/')));
   assert.deepEqual(errors,[]);
-  console.log('Hosted fixture with external requests blocked, cached assets',urls.length);
+  const tap=async action=>p.locator('[data-action="'+action+'"]').first().click({timeout:7000});
+  if(await p.locator('.exchange-flow').count())await tap('scene:signin');
+  await tap('account-preview');
+  await tap('scene:pick:unsure');await tap('scene:compare');await tap('scene:more');
+  await tap('scene:follow-compare');await tap('scene:more');await tap('scene:follow-compare');
+  assert.equal(await p.locator('.entry-editor,[data-action^="scene:edit"],[data-action="scene:practice"]').count(),0);
+  await p.locator('[data-action="scene:signin"]').last().click();
+  await p.locator('#account-form').waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('Hosted sample replay, sign-in return and cache with external requests blocked passed',urls.length);
  }finally{hosted=false;await ctx.close()}
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
- try{if(process.argv.includes('listening'))await listeningReturn(b);if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
+ try{if(process.argv.includes('deeper'))for(const width of [390,320])await deeper(b,width);if(process.argv.includes('listening'))await listeningReturn(b);if(process.argv.includes('storage'))await storage(b);if(process.argv.includes('a11y'))await accessibility(b);if(process.argv.includes('hosted'))await hostedBuild(b);if(process.argv.includes('upgrade'))await upgrade(b);for(const size of sizes)if(!process.argv[2]||process.argv.slice(2).includes(String(size[0])))await inspect(b,size)}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.closeAllConnections()||server.close());

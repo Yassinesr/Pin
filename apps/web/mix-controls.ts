@@ -2,8 +2,8 @@ import type {Sound} from '../../packages/learning-engine/speaking.js';
 import {icon} from './symbols.js';
 
 export const audioModes = {
-  speak: {title:'Speaking mix', detail:'Listen, read and reply aloud. Recording is optional.'},
-  listen: {title:'Listen only', detail:'Hear Mandarin, then answer on screen. No speaking is required.'},
+  speak: {title:'With speaking', detail:'Listen, read and reply aloud. Recording is optional.'},
+  listen: {title:'No speaking', detail:'Hear Mandarin, then answer on screen. No speaking is required.'},
   quiet: {title:'Quiet', detail:'Read the situation and answer on screen. No audio or speaking.'}
 } satisfies Record<Sound, {title:string; detail:string}>;
 

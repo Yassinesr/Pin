@@ -1,10 +1,13 @@
-import {sceneById} from '../learning-engine/scene-library.js';
+import {sceneById,sceneTopics} from '../learning-engine/scene-library.js';
 import type {Snapshot} from '../learning-engine/session.js';
 
 const time=(s:string)=>typeof s==='string'&&Number.isFinite(Date.parse(s));
 const text=(s?:string)=>s===undefined||typeof s==='string'&&s.length<=240&&!/[\u0000-\u001f]/.test(s);
 const count=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export function validateJournal(s:Snapshot){
+ const topics=s.preferences?.topics;
+ if(topics!==undefined&&(!Array.isArray(topics)||new Set(topics).size!==topics.length||
+  topics.some(topic=>!sceneTopics.includes(topic))))throw Error('Invalid topics');
  const goals=s.preferences?.goals;
  if(goals!==undefined&&(!Array.isArray(goals)||new Set(goals).size!==goals.length||goals.some(key=>!['listen','reply','write','life'].includes(key))))throw Error('Invalid learning goals');
  const j=s.journal;
@@ -12,7 +15,7 @@ export function validateJournal(s:Snapshot){
  if(!j||!Array.isArray(j.visits)||!Array.isArray(j.personal)||j.active!==undefined&&!j.active)throw Error('Invalid journal');
  const ids=new Set<string>();
  for(const p of j.personal){
-  if(!p||!sceneById(p.scene)||ids.has(p.scene)||!time(p.updated)||!text(p.example)||!text(p.note)||
+  if(!p||!sceneById(p.scene)||ids.has(p.scene)||!time(p.updated)||!text(p.example)||!text(p.second)||!text(p.third)||!text(p.note)||
     p.saved!==undefined&&typeof p.saved!=='boolean'||p.challenge!==undefined&&!['later','accepted','attempted','used'].includes(p.challenge))throw Error('Invalid personal example');
   ids.add(p.scene);
  }
@@ -28,6 +31,10 @@ export function validateJournal(s:Snapshot){
     (v.first!==undefined?!['match','miss','unsure'].includes(v.first)||!v.attempts:v.attempts||v.phase!=='hear')||
     (v.response!==undefined?!['thought','spoken','shown'].includes(v.response):!['hear','reply'].includes(v.phase))||
     (v.rating!==undefined?!['remembered','learning','shown'].includes(v.rating)||v.phase!=='ending':v.phase==='ending'))throw Error('Invalid encounter');
+  const c=v.continuation;
+  if(c!==undefined&&(!c||!v.response||!['example','practice','return','reflection','ending'].includes(v.phase)||
+    ![2,3].includes(c.round)||c.variation!==undefined&&(typeof c.variation!=='boolean'||c.variation&&c.round!==3)||
+    typeof c.compared!=='boolean'||typeof c.help!=='boolean'))throw Error('Invalid follow-up');
   const current=v===j.active,run=current?s.run:runs.get(v.id);
   if(current&&runs.has(v.id)||!current&&v.phase!=='ending'||(current&&['hear','reply','example'].includes(v.phase)?
    !!run:!run||run.sceneId!==v.scene||v.id!==run.id||run.early||run.stage!==(v.phase==='practice'?'practice':'review')))throw Error('Orphan encounter');

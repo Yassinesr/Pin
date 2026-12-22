@@ -1,3 +1,4 @@
+import type {Continuation} from './continuations.js';
 import {sceneById,scenes,type Scene} from './scene-library.js';
 import {sceneTargets} from './scene-plan.js';
 import {cards,closeReview,startMix,type Snapshot} from './session.js';
@@ -10,20 +11,20 @@ import type {Sound} from './speaking.js';
 export type Phase='hear'|'reply'|'example'|'practice'|'return'|'reflection'|'ending';
 export type Entry={
  id:string; scene:string; at:string; mode:Sound; phase:Phase;
- completedAt?:string; replyHelp?:boolean; listeningPractice?:boolean; plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
+ continuation?:Continuation; completedAt?:string; replyHelp?:boolean; listeningPractice?:boolean; plays:number; slow:boolean; transcript:boolean; pinyin:boolean; meaning:boolean; hint:boolean;
  unavailable:boolean; attempts:number; first?:'match'|'miss'|'unsure';
  response?:'thought'|'spoken'|'shown'; returnHelp:boolean;
  rating?:'remembered'|'learning'|'shown'; previous?:string; variationOf?:string;
 };
-export type Personal={scene:string; saved?:boolean; example?:string; challenge?:'later'|'accepted'|'attempted'|'used'; note?:string; updated:string};
+export type Personal={scene:string; saved?:boolean; example?:string; second?:string; third?:string; challenge?:'later'|'accepted'|'attempted'|'used'; note?:string; updated:string};
 export type Journal={active?:Entry; visits:Entry[]; personal:Personal[]};
 export const journal=(s:Snapshot):Journal=>s.journal??{visits:[],personal:[]};
 export const active=(s:Snapshot)=>s.journal?.active;
 export const personal=(s:Snapshot,id:string)=>s.journal?.personal.find(p=>p.scene===id);
-export function editPersonal(s:Snapshot,scene:string,patch:Partial<Pick<Personal,'saved'|'example'|'challenge'|'note'>>|null,updated:string):Snapshot{
+export function editPersonal(s:Snapshot,scene:string,patch:Partial<Pick<Personal,'saved'|'example'|'second'|'third'|'challenge'|'note'>>|null,updated:string):Snapshot{
  const j=journal(s),other=j.personal.filter(p=>p.scene!==scene);
  const data={...personal(s,scene),...patch,scene,updated};
- return {...s,journal:{...j,personal:patch&&(data.saved||data.example||data.challenge||data.note)?[data,...other]:other}};
+ return {...s,journal:{...j,personal:patch&&(data.saved||data.example||data.second||data.third||data.challenge||data.note)?[data,...other]:other}};
 }
 export function related(s:Snapshot,scene:Scene){
  const past=journal(s).visits;
@@ -58,15 +59,24 @@ export function recommendScene(s:Snapshot,r:Release,at:string){
    .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0];
   if(retry)return sceneById(retry.scene)!;
  }
- if(last){
-  const source=sceneById(last.scene)!;
-  const variation=related(s,source);
-  if(variation&&!visits.some(v=>v.scene===variation.id))return variation;
- }
  const band=baseLevel(s);
+ const topics=s.preferences?.topics??[];
+ const seen=new Set(visits.map(v=>v.scene));
+ const variation=last&&related(s,sceneById(last.scene)!);
+ if(variation&&!seen.has(variation.id)&&(!topics.length||topics.includes(variation.group)))return variation;
+ // Topics shape discovery only. Never displace an interruption, a chosen
+ // situation, due words or a supported listening retry.
+ if(topics.length){
+  const choices=scenes.filter(x=>topics.includes(x.group)&&!seen.has(x.id)&&x.band<=band+1);
+  const previousGroup=sceneById(last?.scene)?.group;
+  const weight=(x:Scene)=>Math.abs(x.band-band)*2+Number(previousGroup===x.group);
+  choices.sort((a,b)=>weight(a)-weight(b));
+  if(choices.length)return choices[0];
+ }
+ if(variation&&!seen.has(variation.id))return variation;
  const pool=scenes.filter(x=>x.band===band);
  if(s.preferences?.goals?.includes('write'))pool.sort((a,b)=>Number(b.key.includes(b.write))-Number(a.key.includes(a.write)));
- return pool.find(x=>!visits.some(v=>v.scene===x.id))??pool[visits.length%pool.length];
+ return pool.find(x=>!seen.has(x.id))??pool[visits.length%pool.length];
 }
 export function beginScene(s:Snapshot,id:string,scene:string,at:string,variationOf?:string):Snapshot{
  if(s.run||s.reconstruct?.active||active(s)||!sceneById(scene)||journal(s).visits.some(a=>a.id===id)||s.history.some(run=>run.id===id))throw Error('Scene already in progress');
@@ -82,6 +92,21 @@ export function updateEntry(s:Snapshot,patch:Partial<Entry>):Snapshot{
  const v=active(s);
  if(!v)throw Error('Missing encounter');
  return {...s,journal:{...journal(s),active:{...v,...patch}}};
+}
+// Follow-ups are optional, unscored comparisons. Only the original
+// exchange can influence the practice plan and its first-listen evidence.
+export function continueScene(s:Snapshot,action:'more'|'support'|'compare'):Snapshot{
+ const v=active(s),c=v?.continuation;
+ if(v?.phase!=='example')throw Error('Compare the opening exchange first');
+ if(action==='more'){
+  if(c&&(!c.compared||c.round===3))throw Error('No next question');
+  const previous=c&&[...journal(s).visits].reverse().find(x=>x.scene===v.scene&&
+   x.continuation?.round===3&&x.continuation.compared);
+  const variation=!!previous&&!previous.continuation?.variation;
+  return updateEntry(s,{continuation:{round:c?3:2,compared:false,help:false,variation}});
+ }
+ if(!c||c.compared)throw Error('No open question');
+ return updateEntry(s,{continuation:{...c,...(action==='support'?{help:true}:{compared:true})}});
 }
 export function strengthen(s:Snapshot,r:Release,at:string):Snapshot{
  const v=active(s);

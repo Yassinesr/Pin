@@ -844,3 +844,24 @@ dialog .sound-wave i{width:6px}
  .utterance,.scene-thread,.kept[open]>.takeaway,.exchange-flow .copy{animation:bring-in .2s ease-out}
  @keyframes bring-in{from{opacity:.45;transform:translateY(6px)}}
 }
+
+/* Keep topics within thumb reach and allow larger labels to wrap. */
+.topic-choices,.goals fieldset.topic-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;margin:12px 0}
+.topic-choices legend{padding:0;margin-bottom:10px;font-weight:600}
+.topic-choices label,.goals .topic-choices label{padding:9px 10px;min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.topic-choices input{flex:none;width:18px;height:18px;accent-color:var(--focus);margin:0}
+.topic-choices label:has(:checked){background:var(--selection);border-color:var(--focus)}
+.follow-label{display:block;margin-block:8px}
+.saved-reply{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.saved-reply>small,.exchange-flow .utterance .pinyin-line{display:block}
+.saved-reply [lang=zh-Hans]{font-size:1.2rem}
+.exchange-flow [data-audio-status]{color:var(--ink)}
+.entry-editor .topic-choices input,.goals .topic-choices input{min-height:18px}
+.entry-editor header{background:inherit}
+.exchange-flow .personal-line{padding:10px 14px;border-left:3px solid var(--accent)}
+.exchange-flow .personal-line [lang]{color:var(--ink);font-size:1.13rem}
+.exchange-flow .copy:has(.follow-label)>.light{color:var(--focus)}
+@media(max-width:365px){
+ .topic-choices,.goals fieldset.topic-choices{grid-template-columns:1fr}
+ .exchange-flow .copy>.primary{height:auto;white-space:normal}
+}

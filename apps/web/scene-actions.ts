@@ -1,4 +1,5 @@
-import {active,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
+import {turn} from '../../packages/learning-engine/continuations.js';
+import {active,continueScene,beginScene,endScene,editPersonal,personal,related,strengthen,updateEntry,type Entry} from '../../packages/learning-engine/encounters.js';
 import {initial,type Snapshot} from '../../packages/learning-engine/session.js';
 import type {Release} from '../../packages/learning-engine/content.js';
 import {sceneById} from './scene-library.js';
@@ -20,13 +21,19 @@ export function sceneActions(h:Host){
   stop();
   const s=h.state(),v=active(s),scene=sceneById(id)!;
   if(s.preferences?.sound==='quiet'||v?.mode==='quiet')return;
-  const reply=action==='voice',slow=action==='slow';
-  const src=h.clip(reply?scene.reply:scene.prompt);
+  const extra=action.startsWith('follow-')&&v?.phase==='example'&&v.continuation;
+  const reply=action==='voice'||action==='follow-voice',slow=action==='slow'||action==='follow-slow';
+  const lines=extra&&turn(id,extra.round,extra.variation);
+  const src=h.clip(lines?lines[reply?2:0]:reply?scene.reply:scene.prompt);
   const el=h.root.querySelector<HTMLElement>('[data-action="scene:'+action+':'+id+'"]');
   const status=h.root.querySelector('[data-audio-status]')??h.live;
   const done=(success:boolean)=>{
    stop();
    status.textContent=success?'Playback finished.':'Audio unavailable. You can read the line instead.';
+   if(extra&&!success&&!reply&&!extra.compared&&!extra.help&&active(h.state())?.continuation===extra){
+    void h.commit(()=>continueScene(h.state(),'support'));
+    return;
+   }
    if(!v||v.scene!==id||v.id!==active(h.state())?.id||reply||!['hear','return'].includes(v.phase))return;
    if(v.phase==='return'&&success)return;
    const patch=v.phase==='return'?{returnHelp:true}:success?{plays:v.plays+1,slow:v.slow||slow}:{unavailable:true,transcript:true};
@@ -40,6 +47,11 @@ export function sceneActions(h:Host){
   a.onerror=()=>{if(a===player)done(false)};
   a.play().catch(()=>{if(a===player)done(false)});
  }
+ function playNext(){
+  const v=active(h.state());
+  if(v?.phase!=='example'||!v.continuation||v.continuation.compared||v.continuation.help)return;
+  if(h.clip(turn(v.scene,v.continuation.round,v.continuation.variation)[0]))play(v.scene,'follow-listen');
+ }
  async function begin(id:string,source?:string){
   stop();h.navigate('today',false);
   await h.commit(()=>beginScene(h.state(),crypto.randomUUID(),id,now(),source));
@@ -50,7 +62,7 @@ export function sceneActions(h:Host){
   const [action,arg]=raw.split(':');
   const s=h.state(),v=active(s),scene=sceneById(arg);
   if(action==='pause'){h.navigate('today',true);h.render();return}
-  if(action==='resume'){h.navigate('today',false);h.render();return}
+  if(action==='resume'){h.navigate('today',false);h.render();playNext();return}
   if(action==='leave'&&v&&!s.run){
    h.navigate('today',true);
    await h.commit(()=>({...s,journal:{...s.journal!,active:undefined}}));return;
@@ -70,11 +82,15 @@ export function sceneActions(h:Host){
     open();
    };
    switch(action){
+    case 'follow-listen':case 'follow-slow':case 'follow-voice':
     case 'listen':case 'slow':case 'voice':play(arg,action);return;
+    case 'second':case 'third':
+     personalEditor(s,scene,false,value=>void save({[action]:value||undefined}),action==='second'?2:3);
+     return;
     case 'open':open();return;
     case 'save':await save({saved:!p?.saved});return;
     case 'note':case 'edit':personalEditor(s,scene,action==='note',value=>void save(action==='note'?{note:value||undefined}:{example:value||undefined}));return;
-    case 'delete':if(window.confirm('Remove the saved expression, example and challenge notes? Your practice history stays.'))await save(null);return;
+    case 'delete':if(window.confirm('Remove the saved expression, personal replies and challenge notes? Your practice history stays.'))await save(null);return;
     case 'accepted':case 'later':case 'attempted':case 'used':await save({challenge:action});return;
     case 'skip':await save({challenge:undefined});return;
     case 'repeat':await begin(arg);return;
@@ -91,6 +107,9 @@ export function sceneActions(h:Host){
   if(!v)return;
   const update=(patch:Partial<Entry>)=>h.commit(()=>updateEntry(s,patch));
   switch(action){
+   case 'more':await h.commit(()=>continueScene(s,'more'));playNext();break;
+   case 'follow-help':await h.commit(()=>continueScene(s,'support'));break;
+   case 'follow-compare':await h.commit(()=>continueScene(s,'compare'));break;
    case 'pick':await update(chooseTopic(v,arg));break;
    case 'hint':await update({hint:true});break;
    case 'transcript':await update({transcript:true});break;
@@ -113,7 +132,7 @@ export function sceneActions(h:Host){
 export function previewScene(root:HTMLElement,live:HTMLElement,release:Release,clip:Host['clip'],exit:()=>void){
  let state=initial(release);
  const render=()=>{
-  root.innerHTML=encounterView(state,true);
+  root.innerHTML=encounterView(state,true,clip);
   root.querySelector('h1')?.focus({preventScroll:true});
  };
  const preview=sceneActions({root,live,release,clip,state:()=>state,navigate:()=>{},render,

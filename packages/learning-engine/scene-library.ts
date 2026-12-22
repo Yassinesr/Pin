@@ -550,3 +550,4 @@ export const scenes:readonly Scene[] = [
   },
 ];
 export const sceneById=(id?:string)=>scenes.find(x=>x.id===id);
+export const sceneTopics=[...new Set(scenes.map(scene=>scene.group))];

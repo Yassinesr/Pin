@@ -20,7 +20,7 @@ export function accountView(mode:AccountMode,message:string,failed:boolean):stri
    <button class="primary" type="submit">${submit}</button>
   </form>
   <p id="account-message" role="${failed?'alert':'status'}">${message}</p>
-  ${mode==='sign-in'?'<button class="secondary" type="button" data-action="account-forgot">Forgot password?</button>':''}
+  ${mode==='sign-in'?'<button class="secondary" type="button" data-action="account-forgot">Forgot password?</button><button class="secondary" type="button" data-action="account-preview">Try the café conversation</button>':''}
   <button class="secondary" type="button" data-action="account-switch">${recovery||mode==='sign-up'?'Back to sign in':'Create an account'}</button>
  </main>`;
 }

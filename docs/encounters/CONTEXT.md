@@ -15,6 +15,17 @@ A learner who understands a question in print can still freeze when someone asks
 
 These are Chromium screenshots with synthetic learner data. The previous Explore capture shows the full scrollable page.
 
+## Three-question conversations
+
+[Product review, walkthrough and verification boundaries](REVIEW.md)
+
+After the first reply, **Keep talking** offers two optional follow-ups in every situation. Learners can also go straight to practice. The final question changes wording after a completed comparison on a previous completed visit. On reload the question, open support and comparison state stay fixed. The signed-out sample uses memory only and can be reopened from sign-in.
+
+- `packages/learning-engine/continuations.ts` holds draft questions, meanings and example answers. Keep the scene ID and round stable. Alternate final prompts share the same communicative intent. Use an exact recording key or show text. Personal text never becomes a playback key.
+- `apps/web/follow-up.ts` keeps examples and saved versions hidden until comparison. `apps/web/topics.ts` lets learners choose one or more of the eight groups during setup or in Settings. Selected groups influence new recommendations after explicit choices, unfinished activities, due words and listening retries.
+- Schema 1 adds optional `preferences.topics`, `Entry.continuation` and `Personal.second` and `Personal.third` fields. These travel in the existing snapshot. Blank edits remove an individual personal reply. Deleting the personal record preserves visit and scheduling history. No new authentication, cloud table or recording service is required.
+- The opening exchange remains the source of adaptive practice. Comparing extra replies does not create new graded events, establish speaking ability or change first-listen evidence.
+
 ## Ownership and flow
 
 - `packages/learning-engine/scene-library.ts` owns the 60 existing situations in eight topics. Preserve IDs across reorderings. Each entry holds the exact recording keys, the situation and intent, a difficulty band, a reusable pattern, chunk boundaries, a writing character, candidate terms and a sample reply.
@@ -37,13 +48,13 @@ First topic selection, completed playback, slow playback, support use and the re
 ## Verification
 
 1. Run `npm ci` and `npm run test:all` with Node 24 or later. This builds the browser bundle. For type checks alone use `node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit` so the browser bundle stays intact.
-2. With Playwright and Chromium available, run `node tests/encounters.browser.cjs listening a11y upgrade storage 320 375 390 393 430 768 1440`. The optional `PIN_PLAYWRIGHT` and `CHROMIUM_PATH` variables select a locally installed package and binary. Screenshots go to `build/walkthrough`.
+2. With Playwright and Chromium available, run `node tests/encounters.browser.cjs deeper listening a11y upgrade storage 320 375 390 393 430 768 1440`. The optional `PIN_PLAYWRIGHT` and `CHROMIUM_PATH` variables select a locally installed package and binary. Screenshots go to `build/walkthrough`.
 3. For a hosted fixture, set `AMPLIFY_BACKEND_URL` to `https://preview.example.org` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` to `hpk_v1.preview` only for the build process. Run `npm run build:amplify` then `node tests/encounters.browser.cjs hosted`. The smoke test blocks external browser requests. Rebuild normally before testing the guest flow again.
 
-The 211 Node tests passed, including the context and corpus suites. Chromium exercised the café journey, answer persistence before confirmation, another situation, saved examples, theme changes, mode changes, browser navigation, 125% text, long Mandarin, reduced motion, keyboard input, playback failure and separate IndexedDB stores. The upgrade fixture replaced the worker and marked shell while an exchange was open, then reloaded offline. The two-date Chromium test opens the transcript, completes a listening reconstruction, checks the same-day variation, then returns nine days later. It verifies that requesting help after the topic choice preserves the first-listen result through reload and in My Chinese. The hosted fixture cached 40 shell resources. These checks exercise software behavior. They do not establish learning effectiveness.
+The 215 Node tests passed, including the context and corpus suites. Chromium exercised the café journey, answer persistence before confirmation, another situation, saved examples, theme changes, mode changes, browser navigation, 125% text, long Mandarin, reduced motion, keyboard input, playback failure and separate IndexedDB stores. The upgrade fixture replaced the worker and marked shell while an exchange was open, then reloaded offline. The two-date Chromium test opens the transcript, completes a listening reconstruction, checks the same-day variation, then returns nine days later. It verifies that requesting help after the topic choice preserves the first-listen result through reload and in My Chinese. The hosted fixture cached 40 shell resources. These checks exercise software behavior. They do not establish learning effectiveness.
 
 ## Delivery and limitations
 
-The local browser bundle fell from 19,592,071 to 10,647,394 bytes. Shared content stays in the offline module and uses the browser’s gzip DecompressionStream API. The service worker caches up to 48 recently requested public voice files separately from the shell. Previously unheard clips need a connection. The public baseline bundle contained 3,607 unique indexed voice paths, including all 118 unique scene clips. Both café audio headers returned HTTP 200. The build checks local recording hashes. Full live media playback was sampled only.
+The browser bundle measured 19,592,071 bytes before the unified redesign, 10,647,394 after that redesign and 10,670,650 with follow-ups. Shared content stays in the offline module and uses the browser’s gzip DecompressionStream API. The service worker caches up to 48 recently requested public voice files separately from the shell. Previously unheard clips need a connection. The public baseline bundle contained 3,607 unique indexed voice paths, including all 118 unique scene clips. Both café audio headers returned HTTP 200. The build checks local recording hashes. Full live media playback was sampled only.
 
 Production uses the existing Amplify origin and publishable key, plus the existing optional coach configuration. No new service or infrastructure migration is required. Live multi-device account sync, physical iPhone Safari, native keyboard behavior, human language review and learner outcomes still need separate verification. The existing draft bank and device voice fallback in optional speech practice retain their prior review status.
