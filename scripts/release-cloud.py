@@ -15,7 +15,7 @@ def origin(key):
  return value
 
 def extract_revision(dest,sha,paths):
- with subprocess.Popen(['git','archive','--format=tar',sha,*paths],cwd=ROOT,stdout=subprocess.PIPE) as src:
+ with subprocess.Popen(['git','-c','core.autocrlf=false','archive','--format=tar',sha,*paths],cwd=ROOT,stdout=subprocess.PIPE) as src:
   with src.stdout, tarfile.open(fileobj=src.stdout,mode='r|',encoding='utf-8') as archive:
    archive.extractall(dest,filter='data')
    # Drain Git's trailing padding before closing the pipe on Windows.
