@@ -8,6 +8,12 @@ with tempfile.TemporaryDirectory() as directory:
  endpoint='https://test.execute-api.us-east-1.amazonaws.com/coach'
  mod['stage'](dest,sha,endpoint)
  assert not any((dest/name).exists() for name in ('private-audio','.secrets','.git','.env','services','build'))
+ for path in ['apps/web/stroke-data/听.json','apps/web/stroke-data/她.json','scripts/build.mjs']:
+  assert (dest/path).read_bytes()==subprocess.check_output(['git','show',sha+':'+path],cwd=root),path
+ with tempfile.TemporaryDirectory() as infra:
+  mod['extract_revision'](Path(infra),sha,['services'])
+  path='services/template.yaml'
+  assert (Path(infra)/path).read_bytes()==subprocess.check_output(['git','show',sha+':'+path],cwd=root)
  cfg=json.loads((dest/'amplify.jsonc').read_text())
  assert sha in cfg['deploy']['build'] and endpoint in cfg['deploy']['build']
  if os.getenv('PIN_TEST_BUILD')=='1':

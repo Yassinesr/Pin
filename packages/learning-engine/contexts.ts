@@ -17,6 +17,10 @@ for(const line of tokens)for(const w of line)frequency.set(w,(frequency.get(w)||
 export const framesById=new Map<number,number[]>();
 bank.frames.forEach(([, ,ids],f)=>ids.forEach(i=>framesById.set(i,[...(framesById.get(i)||[]),f])));
 export function practiceBand(s:Snapshot,key:string,band:number){
+ return practiceProgress(s,key,band).band;
+}
+export function practiceProgress(s:Snapshot,key:string,band:number){
+ let observed=false;
  const since=s.preferences?.placement?.at??'';
  const scores:Array<[boolean,boolean]>=[];
  if(key==='writing')for(const e of s.reconstruct?.history??[]){
@@ -27,6 +31,7 @@ export function practiceBand(s:Snapshot,key:string,band:number){
  function add(pass:boolean,delayed:boolean,slow=false){
   points+=pass?(slow ? 0.5 : delayed ? 1.5 : 1):-1;
   if(++count===6){
+     observed=true;
    if(points>=4)band=Math.min(3,band+1);
    if(points<=-2)band=Math.max(0,band-1);
    count=points=0;
@@ -41,7 +46,7 @@ export function practiceBand(s:Snapshot,key:string,band:number){
   if(prior!==undefined&&t-prior<86400000)continue;
   add(e.correct&&!e.help,prior!==undefined,e.ms>12000+tokens[e.id].length*3000);
  }
- return band;
+ return {band,observed};
 }
 export function chooseContextItem(skill:Skill,band:number,log:readonly Mark[],known:Set<string>,now:number,focus=''){
  const speaking=skill==='speaking',recent=new Set(log.filter(e=>(e.skill==='speaking')===speaking).slice(-12).map(e=>e.id));

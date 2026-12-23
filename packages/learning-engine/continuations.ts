@@ -3,7 +3,7 @@ import {branches} from './branches.js';
 // Keep original text for exact recording lookup, punctuation for display in the UI.
 export type Turn = readonly [question:string, meaning:string, reply:string, translation:string];
 export type Round = 2 | 3;
-export type Continuation = {round:Round; compared:boolean; help:boolean; variation?:boolean; branch?:true};
+export type Continuation = {round:Round; compared:boolean; help:boolean; variation?:boolean; branch?:true; undecided?:true; secondHelp?:true};
 export const continuations:Readonly<Record<string,readonly [Turn,Turn]>>={
  coffee:[
   ["在这儿喝还是带走？","For here or to go?","我带走","To go."],
@@ -312,6 +312,11 @@ export const variations:Readonly<Record<string,readonly [string,string]>>={
 // Match complete authored phrases plus a polite closing. A free reply may be
 // equally appropriate. Never infer intent from a keyword inside a sentence.
 export const wording=(s:string)=>s.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'');
+export function matchesOriginal(id:string,attempt:string){
+ const value=wording(attempt);
+ const examples=[continuations[id][0][2],...(id==='coffee'?['带走','我要带走','我想带走']:[])];
+ return examples.some(line=>[line,line+'谢谢',line+'谢谢你'].some(x=>wording(x)===value));
+}
 export function matchesBranch(id:string,attempt:string){
  const alt=branches[id],value=wording(attempt);
  if(!value||value===wording(continuations[id][0][2]))return false;

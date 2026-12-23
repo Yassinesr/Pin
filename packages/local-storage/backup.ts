@@ -108,3 +108,13 @@ export function validateSnapshot(raw:unknown,release:Release):Snapshot{
 async function digest(text:string){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');}
 export async function exportBackup(s:Snapshot,r:Release){validateSnapshot(s,r);const payload=JSON.stringify(s);return JSON.stringify({format:'pin-local-backup-v1',sha256:await digest(payload),payload});}
 export async function importBackup(text:string,r:Release){if(text.length>10_000_000)throw Error('Backup too large');const e=JSON.parse(text);if(e?.format!=='pin-local-backup-v1'||typeof e.payload!=='string'||e.sha256!==await digest(e.payload))throw Error('Backup integrity check did not pass');return validateSnapshot(JSON.parse(e.payload),r);}
+
+export function hasProgress(s:Snapshot):boolean{
+ const j=s.journal,p=s.preferences,o=p?.onboarding;
+ return !!(s.run||s.history.length||s.reconstruct?.active||s.reconstruct?.history.length||
+  j?.active||j?.visits.length||j?.personal.length||j?.replies?.length||
+  p?.contexts?.length||p?.speaking?.length||p?.talk?.length||p?.retrieval?.length||
+  p?.rehearsals?.length||p?.placement||p?.hanziFollowUps?.length||
+  o?.answer!==undefined||o?.firstAnswer!==undefined||o?.firstExampleAnswer!==undefined||o?.revisitAnswer!==undefined||
+  s.exposures.length||s.introducedTargets?.length||s.completedPracticeDates.length||s.lastCheckAt);
+}

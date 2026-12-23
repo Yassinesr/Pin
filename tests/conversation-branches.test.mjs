@@ -90,3 +90,71 @@ test('reject invalid branch state and preserve older profiles',()=>{
  assert.throws(()=>load(editPersonal(s,'coffee',{alternate:'a'.repeat(241)},at)));
  assert.deepEqual(load(s),s);
 });
+
+import {followUpDrills,keyDrill} from '../build/apps/web/encounter.js';
+import {sceneTargets,scenePlan} from '../build/packages/learning-engine/scene-plan.js';
+import {hasProgress} from '../build/packages/local-storage/backup.js';
+import {practiceLevel} from '../build/packages/learning-engine/placement.js';
+import {requestsRepeat,conversationLevel} from '../build/packages/learning-engine/dialogue.js';
+
+test('unknown typed replies require an explicit choice even after a backup round trip',async()=>{
+ for(const text of ['我不想带走。','我想在店里喝。']){
+  assert.equal(active(next(ask(),'compare',text)).continuation.branch,true);
+ }
+ const s=next(ask(),'compare','可以在这儿喝吗？');
+ assert.equal(active(s).continuation.undecided,true);
+ assert.doesNotMatch(render(s),/aria-pressed="true"|Next question|Hear reply/);
+ assert.equal((render(s).match(/Continue with/g)??[]).length,2);
+ assert.throws(()=>next(s,'more'));
+ assert.equal(active(next(next(s,'original'),'more')).continuation.branch,undefined);
+ assert.equal(active(next(next(s,'switch'),'more')).continuation.branch,true);
+ assert.deepEqual(next(s,'retry'),ask());
+ assert.deepEqual(await importBackup(await exportBackup(s,release),release),s);
+ assert.throws(()=>load(updateEntry(s,{continuation:{...active(s).continuation,branch:true}})));
+});
+
+test('all scenes adapt optional recall to help and chosen path without creating scored events',()=>{
+ for(const scene of scenes){
+  const {id}=scene,first=ask(id),plain=next(next(first,'compare'),'more');
+  assert.equal(followUpDrills(active(plain),false),'');
+  const supported=next(next(next(first,'support'),'compare'),'more');
+  const onlySecond=followUpDrills(active(supported),false);
+  assert(onlySecond.includes(turn(id,2)[0]),id);
+  const both=next(next(supported,'support'),'compare');
+  assert(followUpDrills(active(both),false).includes(turn(id,3,true)[0]),id);
+  const other=next(next(first,'compare',branches[id].reply),'more');
+  assert(followUpDrills(active(other),false).includes(turn(id,3,true,true)[0]),id);
+  assert.deepEqual(eligibleObservations(both,release),[]);
+  const {items}=sceneTargets(release,scene);
+  if(!items.some(q=>q.stimulus===scene.key)){
+   const plan=scenePlan(release,{id,support:true,familiar:false,listening:false},[],[],24,5);
+   assert.equal(plan.selected[0].id,'exchange-'+id,id);
+  }
+  if(items.length===1||!items.some(q=>q.stimulus===scene.key)){
+   const drill=keyDrill(release,scene,false);
+   assert(drill.includes(scene.key)&&drill.includes(scene.meaning),id);
+  }
+ }
+});
+
+test('empty journals do not block restore, independent activities do',()=>{
+ const s=initial(release);
+ assert(!hasProgress({...s,journal:{visits:[],personal:[]}}));
+ for(const key of ['contexts','speaking','talk','retrieval','rehearsals','hanziFollowUps']){
+  assert(hasProgress({...s,preferences:{[key]:[{}]}}),key);
+ }
+ assert(hasProgress({...s,preferences:{placement:{at}}}));
+ assert(hasProgress(ask()));
+});
+
+test('clarification is separate from a reply and unobserved levels are estimates',()=>{
+ for(const q of ['我没听懂，请重复。','请再说一遍','没听清','能不能再说一次？'])assert(requestsRepeat(q),q);
+ for(const a of ['以后再说','我想喝水','请重复一遍，我要咖啡'])assert(!requestsRepeat(a),a);
+ const placement={at,base:3,skills:{}},state={...initial(release),preferences:{placement}};
+ assert.deepEqual(practiceLevel(state,release,[],'listening'),{band:3,estimated:true});
+ assert(conversationLevel([],3).estimated);
+ const contexts=Array.from({length:6},(_,id)=>({id,band:3,skill:'listening',at:'2026-12-02T00:00:00Z',correct:true,help:false,ms:1000}));
+ state.preferences.contexts=contexts;
+ assert(!practiceLevel(state,release,[],'listening').estimated);
+ assert(practiceLevel(state,release,[],'speaking').estimated);
+});

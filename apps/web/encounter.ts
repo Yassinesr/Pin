@@ -1,6 +1,9 @@
+import type {Release} from '../../packages/learning-engine/content.js';
+import {sceneTargets} from '../../packages/learning-engine/scene-plan.js';
+import {pronunciation} from './onboarding.js';
 import {followUp,savedReplies} from './follow-up.js';
 import {turn} from '../../packages/learning-engine/continuations.js';
-import {active,evidence,journal,personal,related,replyQueue,replyDue,type Entry} from '../../packages/learning-engine/encounters.js';
+import {active,evidence,journal,replyDrills,personal,related,replyQueue,replyDue,type Entry} from '../../packages/learning-engine/encounters.js';
 import {sceneById,type Scene} from './scene-library.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import type {Snapshot} from '../../packages/learning-engine/session.js';
@@ -43,7 +46,26 @@ function variation(state:Snapshot,s:Scene){
  const other=related(state,s);
  return other?button('related:'+s.id,icon('repeat')+'Try another situation · '+other.title):'';
 }
-export function encounterView(state:Snapshot,preview=false,clip:(key:string)=>string|undefined=()=>undefined){
+// These are optional retrieval prompts. Answers are never put in the event log.
+export function followUpDrills(v:Entry,py:boolean){
+ const drills=replyDrills(v);
+ if(!drills.length)return '';
+ return '<section class="scene-drills"><h2>Try your replies again</h2><small>Optional · ungraded</small>'+
+  drills.map(({prompt,alternative})=>{
+   const [q,en,reply,meaning]=prompt;
+   const sample=(text:string,label:string)=>'<p>'+line(escape(text))+pronunciation(text,py)+'<br>'+escape(label)+'</p>';
+   return '<p>'+line(escape(q))+pronunciation(q,py)+'</p><p>Think of a reply in Mandarin.</p>'+
+    '<details><summary>Compare with an example</summary><p>'+escape(en)+'</p>'+sample(reply,meaning)+
+    (alternative?sample(alternative[2],alternative[3]):'')+'</details>';
+  }).join('')+'</section>';
+}
+export function keyDrill(r:Release,s:Scene,py:boolean){
+ const {items}=sceneTargets(r,s);
+ if(items.length>1&&items.some(q=>q.stimulus===s.key))return '';
+ return '<section class="scene-drills"><small>Optional · ungraded</small><p>How would you say “'+escape(s.meaning)+'” in Mandarin?</p>'+
+  '<details><summary>Reveal the expression</summary><p>'+line(escape(s.key))+pronunciation(s.key,py)+'</p></details></section>';
+}
+export function encounterView(state:Snapshot,preview=false,clip:(key:string)=>string|undefined=()=>undefined,release?:Release){
  const v=active(state)!,s=sceneById(v.scene)!;
  const quiet=v.mode==='quiet',spoken=v.mode==='speak',py=state.preferences?.pinyin!==false;
  const other=v.variationOf&&sceneById(v.variationOf);
@@ -87,7 +109,8 @@ export function encounterView(state:Snapshot,preview=false,clip:(key:string)=>st
   break;
  case 'ending':
   position=3;title=s.title;
-  body=show()+'<div class="takeaway">'+evidence(state,v).map(m=>'<p>'+m+'</p>').join('')+'</div>'+
+  const drill=release?keyDrill(release,s,py):'';
+  body=(drill?drill+'<details><summary>Read the exchange again</summary>'+show()+'</details>':show())+'<div class="takeaway">'+evidence(state,v).map(m=>'<p>'+m+'</p>').join('')+'</div>'+
    savedTools(state,s)+main('finish','Finish')+button('journal','Open My Chinese')+challenge(state,s)+variation(state,s);
  }
  return '<main class="moment exchange-flow"><header>'+wordmark+(preview?(signingIn?'':button('signin','Sign in')):button('pause','Pause'))+'</header><div class="spread">'+
@@ -107,7 +130,7 @@ export function collection(state:Snapshot){
   const s=sceneById(id)!,p=personal(state,id),v=[...visits].reverse().find(x=>x.scene===id);
   const py=state.preferences?.pinyin!==false;
   return '<details class="kept" data-kept="'+s.id+'"><summary><i class="thumbnail setting-'+s.art+'"></i><span>'+
-   line(escape(p?.example||p?.second||p?.third||p?.alternate||response(s)))+'<small>'+s.title+' · '+(p?.challenge==='used'?'Used in real life · self-report':p?.example||p?.second||p?.third||p?.alternate?'My example':p?.saved?'Saved':'Practiced')+'</small></span></summary>'+
+   (reviews.some(x=>x.scene===id)?'Reply queued for review':line(escape(p?.example||p?.second||p?.third||p?.alternate||response(s))))+'<small>'+s.title+' · '+(p?.challenge==='used'?'Used in real life · self-report':p?.example||p?.second||p?.third||p?.alternate?'My example':p?.saved?'Saved':'Practiced')+'</small></span></summary>'+
    transcript(s,py,true)+example(s,py)+(state.preferences?.sound==='quiet'?'':'<div class="phrase-tools">'+replay(s)+'</div>')+
    (v?'<div class="takeaway">'+evidence(state,v).map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+
    (!state.run&&!active(state)?main('repeat:'+id,'Practice again')+variation(state,s):'')+

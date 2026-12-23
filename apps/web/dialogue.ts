@@ -1,6 +1,6 @@
 import {deviceVoice,recordingFor} from './mandarin-voice.js';
 import {bank} from '../../packages/learning-engine/contexts.js';
-import {localTip,level,suggest,respond,stages,lengthFor,cue,type Exchange,type Talk} from '../../packages/learning-engine/dialogue.js';
+import {localTip,level,suggest,respond,requestsRepeat,stages,lengthFor,cue,type Exchange,type Talk} from '../../packages/learning-engine/dialogue.js';
 import {escapeText as esc,pronunciation} from './onboarding.js';
 import {quality} from './pronunciation.js';
 type Remote=(id:number,n:number,h:Exchange[],signal:AbortSignal)=>Promise<{reply:string;tip:string;resolved:boolean}>;
@@ -12,17 +12,19 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
  let n=level(log,base),id=suggest(log,n,Date.now()),q='',answer='',heard='',hint=0,help=0,spoken=0,online=false,tip='',resolved=false;
  const history:Exchange[]=[];
  let stream:MediaStream|undefined,rec:MediaRecorder|undefined,audio:HTMLAudioElement|undefined,ctx:AudioContext|undefined;
- let ticket=0,url='',abort=new AbortController(),timer=0;
+ let pending=false,repeats=0,ticket=0,url='',abort=new AbortController(),timer=0;
  function stop(){
-  ticket++;abort.abort();abort=new AbortController();clearTimeout(timer);
+  pending=false;ticket++;abort.abort();abort=new AbortController();clearTimeout(timer);
   audio?.pause();window.speechSynthesis?.cancel();
   if(rec?.state==='recording')rec.stop();rec=undefined;
   stream?.getTracks().forEach(t=>t.stop());stream=undefined;
   void ctx?.close();ctx=undefined;
  }
  function clear(){stop();if(url)URL.revokeObjectURL(url);url='';answer=heard='';hint=0}
- const close=()=>{clear();history.length=0;document.removeEventListener('visibilitychange',hidden)};
- const hidden=()=>{if(document.hidden&&stream){stop();draw('Recording interrupted. Please retry.')}};
+ const close=()=>{clear();history.length=0;window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',hidden)};
+ const interrupt=()=>{if(stream||pending){stop();draw('Recording interrupted. Please retry.')}};
+ const hidden=()=>{if(document.hidden)interrupt()};
+ window.addEventListener('pagehide',interrupt);
  document.addEventListener('visibilitychange',hidden);d.onclose=()=>{close();d.remove()};
  function screen(title:string,body:string){
   d.innerHTML='<header><b>'+esc(title)+'</b>'+button('close','Close')+'</header>'+body+'<small role="status"></small>';d.scrollTop=0;
@@ -48,19 +50,22 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
  }
  function play(slow=false){
   stop();const el=history.length?document.querySelector<HTMLElement>('#follow-'+followAudio.indexOf(q)):document.getElementById('snd-'+(17000+id*2));
-  const fail=()=>{if(!d.open)return;if(hint<2){hint=2;help=Math.max(2,help);draw('Voice unavailable. Read the question instead.')}};
+  const playback=ticket;
+  const fail=()=>{if(!d.open||ticket!==playback)return;if(hint<2){hint=2;help=Math.max(2,help);draw('Voice unavailable. Read the question instead.')}};
   const src=recordingFor(q)??(el?'data:audio/mpeg;base64,'+el.textContent:undefined);
   if(src){audio=new Audio(src);audio.playbackRate=slow?.7:[.82,.88,.94,1,1.04,1.08][n];void audio.play().catch(fail)}
   else if(window.speechSynthesis){const u=deviceVoice(q,slow?.72:.94+.02*n);u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')fail()};speechSynthesis.speak(u)}
   else fail();
  }
  async function record(){
+  if(document.hidden)return;
   stop();const t=ticket;
+  pending=true;
   screen('Your reply','<p>Waiting for the microphone…</p>'+button('cancel','Cancel'));
   try{
    const input=await navigator.mediaDevices.getUserMedia({audio:true});
-   if(t!==ticket||!d.open){input.getTracks().forEach(x=>x.stop());return}
-   stream=input;
+   if(t!==ticket||!d.open||document.hidden){input.getTracks().forEach(x=>x.stop());return}
+   pending=false;stream=input;
    const r=rec=new MediaRecorder(input),parts:Blob[]=[];
    r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
    const fail=()=>{if(t===ticket){stop();draw('Recording interrupted. Try again or type a reply.')}};
@@ -88,6 +93,14 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
  }
  async function send(){
   if(!/[\u3400-\u9fff]/.test(answer))return status('Try a reply in Chinese.');
+  if(requestsRepeat(answer)){
+   clear();repeats++;
+   hint=repeats===1?2:5;help=Math.max(help,hint);
+   draw(repeats===1?'Same question, more slowly. This did not use a turn.':'Try the starter or show an example. You can close without saving.');
+   if(repeats<=2)play(true);
+   return;
+  }
+  repeats=0;
   if(heard&&heard===answer)spoken++;
   history.push({q,a:answer});clear();const t=ticket;
   screen('Thinking…','<p>Preparing your next turn</p>');

@@ -31,19 +31,20 @@ function mine(state:Snapshot,id:string,round:Round,branch=false){
 }
 // The selected example drives the next question. A spoken or unfamiliar
 // answer needs no transcript and the learner can always change the selection.
-function paths(scene:string,py:boolean,help:boolean,branch=false){
+function paths(scene:string,py:boolean,help:boolean,branch=false,undecided=false){
  const option=(alt:boolean)=>{
   const line=turn(scene,2,false,alt);
-  const selected=branch===alt;
-  return '<button type="button" aria-pressed="'+selected+'" '+(selected?'class="utterance own" disabled':'data-action="scene:switch"')+'>'+
-   (selected?icon('check'):'')+'<span lang="zh-Hans">'+punctuate(line[2],'。')+'</span>'+pronunciation(line[2],py)+'<small>'+line[3]+'</small></button>';
+  const selected=!undecided&&branch===alt;
+  const action=undecided?(alt?'alternate-next':'more'):'switch';
+  return '<button type="button" aria-pressed="'+selected+'" '+(selected?'class="utterance own" disabled':'data-action="scene:'+action+'"')+'>'+
+   (undecided?'<small>Continue with</small>':selected?icon('check'):'')+'<span lang="zh-Hans">'+punctuate(line[2],'。')+'</span>'+pronunciation(line[2],py)+'<small>'+line[3]+'</small></button>';
  };
  return '<fieldset class="reply-paths"><legend>Choose a reply to continue</legend><div>'+option(false)+option(true)+'</div></fieldset>'+
   '<details class="reply-guide"'+(help?' open':'')+'><summary>How these replies differ</summary><p>'+
   escapeText(tips[scene]).replace(/[\p{Script=Han}]+/gu,'<span lang="zh-Hans">$&</span>')+'</p></details>';
 }
 export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
- const {round,compared,help,variation,branch}=v.continuation!;
+ const {round,compared,help,variation,branch,undecided}=v.continuation!;
  const [question,meaning,answer,translation]=turn(v.scene,round,variation,branch);
  const py=state.preferences?.pinyin!==false;
  const quiet=v.mode==='quiet',spoken=v.mode==='speak';
@@ -71,8 +72,8 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
   '<h1 tabindex="-1">'+(compared?round===2?'Compare replies':'One way to reply':'Keep talking')+'</h1>'+
   (show?questionLine:'<p>Listen to the next question.</p>')+
   (tools?'<div class="phrase-tools">'+tools+'</div>':'')+
-  (compared?replyInput(spoken&&!preview,true)+(round===2?paths(v.scene,py,help,branch):answerLine)+(!quiet&&clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):device(true))+
-    (!preview?'<div class="reply-options">'+mine(state,v.scene,round,branch)+review+'</div>':'')+later+retry+finish+(preview&&round===3?button('again','Try again'):''):
+  (compared?replyInput(spoken&&!preview,true)+(round===2?paths(v.scene,py,help,branch,undecided):answerLine)+(undecided?'':!quiet&&clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):device(true))+
+    (!preview?'<div class="reply-options">'+mine(state,v.scene,round,branch)+review+'</div>':'')+(undecided?'':later)+retry+finish+(preview&&round===3?button('again','Try again'):''):
    guide+'<p class="intention">'+cue+'.</p>'+replyInput(spoken&&!preview,false)+button('follow-compare','Compare with an example','primary')+
     (preview?'':button('practice','Go to practice')));
 }

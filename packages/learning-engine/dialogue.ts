@@ -5,14 +5,17 @@ export function validTalk(log:readonly Talk[]){
  return Array.isArray(log)&&log.length<=400&&log.every(x=>x&&typeof x.at==='string'&&Number.isFinite(Date.parse(x.at))&&typeof x.easy==='boolean'&&[x.id,x.level,x.turns,x.help,x.spoken].every(n=>Number.isInteger(n)&&n>=0)&&x.id<bank.roles.length&&x.level<6&&x.turns>0&&x.turns<=8&&x.help<=7&&x.spoken<=x.turns);
 }
 export function level(log:readonly Talk[],base:number){
- let n=[0,1,3,5][base],good=0,bad=0;
+ return conversationLevel(log,base).level;
+}
+export function conversationLevel(log:readonly Talk[],base:number){
+ let n=[0,1,3,5][base],good=0,bad=0,estimated=true;
  for(const x of log){
   if(x.level!==n||!x.spoken)continue;
   if(x.easy&&x.help<=1&&x.spoken===x.turns)good++;else if(!x.easy||x.help>=5)bad++;
-  if(good>=4){n=Math.min(5,n+1);good=bad=0}
-  if(bad>=2){n=Math.max(0,n-1);good=bad=0}
+  if(good>=4){estimated=false;n=Math.min(5,n+1);good=bad=0}
+  if(bad>=2){estimated=false;n=Math.max(0,n-1);good=bad=0}
  }
- return n;
+ return {level:n,estimated};
 }
 export function suggest(log:readonly Talk[],n:number,now:number){
  const seen=new Map(log.map(x=>[x.id,x]));
@@ -30,9 +33,15 @@ const follow:Record<string,string>={
  'Café':'您想什么时候取？','Restaurant':'还需要加点什么吗？','Market':'要不要我帮您装好？','Clothing shop':'要不要再试一件？','Taxi':'到地方以后您还要用车吗？','Rail station':'您想让我帮您查一下时间吗？','Hotel':'您还有什么特别的要求吗？','Directions':'要不要我带你走一段？','Meeting friends':'还想叫谁一起去？','Home':'还有什么需要我帮忙的吗？','Delivery':'方便留个取件时间吗？','Classroom':'需要我举个例子吗？','Office':'那下一步谁来负责？','Phone call':'什么时候再联系比较好？','Bike shop':'您打算什么时候来店里？',
  'Transport':'你还需要我帮你查什么？','Health and fitness':'你打算怎么安排时间？','University':'你觉得最难的部分是什么？','Work':'你打算怎么跟同事沟通？','Housing':'你还有哪些要求？','Travel':'你打算跟谁一起去？','Social life':'朋友们怎么说？','Service problems':'希望我们怎么处理呢？','Opinions':'能举个生活中的例子吗？','Negotiation':'如果对方不同意呢？'
 };
+// A standalone request for clarification does not answer the question.
+export function requestsRepeat(text:string){
+ const line=text.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'');
+ return /^(?:(?:对不起|抱歉|不好意思))?(?:我)?(?:没听清楚?|没听懂|没明白)?(?:可以|能不能|能|请你|请|麻烦你)?(?:再说|重复|再讲|再重复)(?:一下|一遍|一次)?(?:吗|好吗|吧)?(?:谢谢)?$/.test(line)||
+  /^(?:对不起|抱歉|不好意思)?我?(?:没听清楚?|没听懂|没明白)$/.test(line);
+}
 export function respond(id:number,n:number,history:Exchange[]){
  const [place]=bank.roles[id],{a,q}=history.at(-1)!;
- if(/再说|没听清|请重复|没听懂/.test(a))return q;
+ if(requestsRepeat(a))return q;
  if(/慢一点|慢点/.test(a))return '好的。'+q;
  if(/多少钱|价格|贵吗/.test(a)&&['Café','Restaurant','Market','Clothing shop'].includes(place))return place==='Café'?'中杯二十四块，大杯二十八块。您要哪一种？':'这个三十块，您觉得怎么样？';
  if(/几点|什么时候/.test(a)&&/[？?]|吗|呢|几点|什么时候/.test(a))return '下午三点可以吗？';

@@ -100,7 +100,7 @@ export function sceneActions(h:Host){
    if(action==='record'&&v.mode==='speak'&&!c.compared){await media.record();return}
    if(action==='hear-mine'){media.listen();return}
    if(action==='discard-clip'){media.discard();h.live.textContent='Recording deleted.';return}
-   if(['pause','practice','more','again','signin','retry'].includes(action))clearAttempt();
+   if(['pause','practice','more','alternate-next','again','signin','retry'].includes(action))clearAttempt();
    else media.release();
    if(action==='device-question'||action==='device-reply'){
     const reply=action==='device-reply';
@@ -165,7 +165,9 @@ export function sceneActions(h:Host){
   if(!v)return;
   const update=(patch:Partial<Entry>)=>h.commit(()=>updateEntry(s,patch));
   switch(action){
-   case 'more':await h.commit(()=>continueScene(s,'more'));playNext();break;
+   case 'more':case 'alternate-next':
+    await h.commit(()=>continueScene(c?.undecided?continueScene(s,action==='more'?'original':'switch'):s,'more'));
+    playNext();break;
    case 'follow-help':await h.commit(()=>continueScene(s,'support'));restoreAttempt();break;
    case 'follow-compare':await h.commit(()=>continueScene(s,'compare',attempt));restoreAttempt();break;
    case 'switch':
