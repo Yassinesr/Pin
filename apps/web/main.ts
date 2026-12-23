@@ -1,4 +1,4 @@
-import {encounterView,collection} from './encounter.js';
+import {encounterView,collection,followUpDrills} from './encounter.js';
 import {editTopics,selectedTopics} from './topics.js';
 import {sceneActions,previewScene} from './scene-actions.js';
 import {active as activeScene,returnToScene,recommendScene,journal,replyDue,replyQueue} from '../../packages/learning-engine/encounters.js';
@@ -15,7 +15,7 @@ import {landscape,recallView} from './everyday.js';
 import {rehearsalQueue,rateRecall,type Rehearsal} from '../../packages/learning-engine/rehearsal.js';
 import {pinyin} from 'pinyin-pro';
 import {dialogue} from './dialogue.js';
-import {level as oralLevel,stages as oralStages} from '../../packages/learning-engine/dialogue.js';
+import {conversationLevel,stages as oralStages} from '../../packages/learning-engine/dialogue.js';
 import {backend,cloudCoach,amplifyOrigin,progressFor,type LearnerAccount} from './amplify.js';
 import {accountView,type AccountMode} from './account-view.js';
 import {acceptCloudCopy,syncProgress} from '../../packages/local-storage/cloud-sync.js';
@@ -34,7 +34,7 @@ import {identityRelease,sampleChallenge,feedbackText,displayHint,validateRelease
 import {initial,start,draft,reveal,showAnswer,nextCue,confirm,next,finish,closeReview,startCheck,completeCheck,checkEligible,item,abandonProbe,playbackComplete,acknowledgeIntroduction,introductionPending,draftTiles,type Focus,type Snapshot,type Event} from '../../packages/learning-engine/session.js';
 import {prefs,weekly,monday,localDate,practiceDates,changePreferences,deferCheck,checkInvitationAllowed,validPlanCue} from '../../packages/learning-engine/preferences.js';
 import {independence,independenceText} from '../../packages/learning-engine/study-support.js';
-import {exportBackup,importBackup,validateSnapshot} from '../../packages/local-storage/backup.js';
+import {exportBackup,importBackup,validateSnapshot,hasProgress} from '../../packages/local-storage/backup.js';
 import {describePlan,languageEvidence,vocabularyDisplay,taskLabel,checkSummary,contextEvidence} from '../../packages/learning-engine/identity.js';
 import {LocalStore} from '../../packages/local-storage/index.js';
 import {loadCorpusDraft} from '../../packages/local-storage/corpus-draft.js';
@@ -62,7 +62,7 @@ const expanded=devProfile==='legacy-expanded',legacyIdentity=devProfile==='ident
 import {courseRelease,bands,corpus as ranks} from '../../packages/learning-engine/course.js';
 import {contexts,credit,freehand} from './context.js';
 import {practiceBand} from '../../packages/learning-engine/contexts.js';
-import {levelNames,baseLevel,levelFor} from '../../packages/learning-engine/placement.js';
+import {levelNames,baseLevel,levelFor,practiceLevel} from '../../packages/learning-engine/placement.js';
 import {lessons} from '../../packages/learning-engine/levels.js';
 import {placement,librarySearch} from './placement.js';
 const r=corpus?courseRelease(adaptiveCompleteRelease):expanded?expandedPracticalRelease:v2?experienceRelease:identityRelease;validateRelease(r,true);let store:LocalStore,s:Snapshot,busy=false,paused=true,page='today',weekMessage:number|null=null;let recommendation:Snapshot|null=null, checkOffer:Snapshot|null=null, sampleOpen=false,sampleHint=0,sampleChoice:number|null=null,sampleConfirmed=false;let pendingChoice:number|'not_sure'|null=null;let player:HTMLAudioElement|null=null;const approvedAudio=r.items.filter(q=>q.modality==='audio'&&q.audioStatus==='approved'&&q.recordingId&&q.audioPath);
@@ -121,9 +121,11 @@ function capabilityView(){
  const talks=(prefs(s).talk??[]).filter(t=>t.at>(prefs(s).placement?.at??''));
  const delayedTalk=talks.filter((m,i)=>m.spoken===m.turns&&talks.slice(0,i).some(t=>t.id===m.id&&Date.parse(m.at)-Date.parse(t.at)>=604800000));
  const skills=['sentence','listening','construction','grammar','writing','speaking'];
- const levels=skills.map(k=>levelFor(s,r,history,k));
- const gap=levels[0]>levels[2]||levels[0]>levels[5];
- return '<section class="capabilities"><h2>Practice levels</h2><p>Conversation · '+oralStages[oralLevel(talks,baseLevel(s))]+'</p>'+row('Unaided after 7 days · self-rated',delayedTalk.filter(t=>t.easy&&!t.help).length,delayedTalk.length)+''+skills.map((k,i)=>'<div><span>'+['Reading','Listening','Sentence building','Grammar','Writing','Speaking'][i]+'</span><b>'+bands[levels[i]]+'</b></div>').join('')+'<small>Writing and speaking include self-checks.</small>'+(gap?'<p>You recognise more than you can produce. Try building sentences or replying aloud.</p>':'')+row('Context turns without help',counts.filter(x=>x.correct&&!x.help).length,counts.length)+'</section><section class="capabilities"><h2>How practice is going</h2><small>First word review after a gap of at least 24 hours</small>'+
+ const levels=skills.map(k=>practiceLevel(s,r,history,k));
+ const talk=conversationLevel(talks,baseLevel(s));
+ const estimate=(estimated:boolean)=>estimated?'<small>Starting estimate</small>':'';
+ const gap=!levels[0].estimated&&[levels[2],levels[5]].some(x=>!x.estimated&&levels[0].band>x.band);
+ return '<section class="capabilities"><h2>Practice levels</h2><p>Conversation · '+oralStages[talk.level]+' '+estimate(talk.estimated)+'</p>'+row('Unaided after 7 days · self-rated',delayedTalk.filter(t=>t.easy&&!t.help).length,delayedTalk.length)+''+skills.map((k,i)=>'<div><span>'+['Reading','Listening','Sentence building','Grammar','Writing','Speaking'][i]+'</span><b>'+bands[levels[i].band]+estimate(levels[i].estimated)+'</b></div>').join('')+'<small>Writing and speaking include self-checks.</small>'+(gap?'<p>You recognise more than you can produce. Try building sentences or replying aloud.</p>':'')+row('Context turns without help',counts.filter(x=>x.correct&&!x.help).length,counts.length)+'</section><section class="capabilities"><h2>How practice is going</h2><small>First word review after a gap of at least 24 hours</small>'+
  row('Remembered without help',delayed.correct,delayed.reviewed)+'<small>Correct without hints · last 20 per skill</small>'+
  groups.map((key,i)=>{
   const recent=history.filter(e=>{const q=r.items.find(q=>q.id===e.itemId);return (q?.modality==='audio'?'listening':q?.kind)===key}).slice(-20);
@@ -452,7 +454,7 @@ function render(focus=false){
   return;
  }
  if(!paused&&activeScene(s)&&activeScene(s)!.phase!=='practice'){
-  root.innerHTML=encounterView(s,false,onboardingRecording);
+  root.innerHTML=encounterView(s,false,onboardingRecording,r);
   if(focus)root.querySelector('h1')?.focus({preventScroll:true});
   return;
  }
@@ -469,7 +471,7 @@ function render(focus=false){
  if(page==='settings'){body=`${pageHeading('Settings','Choose how you practice.')}${accountSettings()}
   <section class="switch-list">${settingsSwitch('dark','Dark mode','theme',prefs(s).theme==='dark')}${settingsSwitch('languages','Pinyin','toggle-pinyin',showPinyin())}</section>
   ${shortcut('grid','My topics','edit-topics',prefs(s).topics?.join(' · ')||'All situations')}
-  <section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${s.run||s.history.length||s.journal||reconstruction(s).active||reconstruction(s).history.length?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
+  <section><h2>Practice time</h2><p>Set a rough time budget for future practice. Independent checks are not shortened.</p><label>Time available <select id="study-minutes" aria-label="Practice time"><option value="auto" ${(prefs(s).studyMinutes??null)===null?'selected':''}>Adaptive</option>${[3,5,10,15,20,30].map(n=>`<option value="${n}" ${prefs(s).studyMinutes===n?'selected':''}>${n} minutes</option>`).join('')}</select></label>${btn('Save practice time','study-time-save')}</section><section><h2>Weekly practice</h2>${planControl()}</section><section><h2>Local data</h2><p>${account?'Download a copy of your practice.':'Your practice stays on this device. Save a backup before clearing it.'}</p>${btn('Download backup','export')}<label class="file">Restore backup <input type="file" accept="application/json,.json" id="restore" ${hasProgress(s)?'disabled':''}></label><small>Restoring is available only in an empty local profile.</small>${account?'':btn('Clear local data','clear')}</section><p class="quiet">${corpus?'Some examples are still awaiting language review.':expanded?'Expanded draft content preview. Native review is pending; this profile has its own local store.':v2?'Development context-v2 profile. Legacy practice remains in its separate store.':'Development data v3. Earlier data is preserved in its own store, not migrated.'}</p>${btn('Back to Today','go-today')}`;}
  else if(page==='proof'){body=`${corpus?personalView():'<h1 tabindex="-1">My Chinese</h1>'}
    <details class="library disclosure"><summary>Vocabulary library</summary>${evidenceView()}</details>
    <details class="disclosure"><summary>${icon('history')} More practice details</summary>${v2?`<section><h2>Useful distinctions to revisit</h2>${projectLearner(r,eligibleObservations(s,r)).contrastHypotheses.map(x=>`<article><p>${esc(x.note)}</p><small>Seen in a previous answer; a possible source of difficulty, not a diagnosis.</small></article>`).join('')||'<p>No specific contrasts identified yet.</p>'}</section>`:''}${v2?`<section><h2>Everyday contexts</h2><p>Practice observations, not proof of independent transfer.</p>${contextEvidence(s,r).map(x=>`<article><h3>${esc(x.intent.replaceAll('-',' '))}</h3><p>${x.events.filter(e=>e.outcome==='correct'&&!e.hintLevel).length} correct without Reveal · ${x.events.filter(e=>e.outcome==='correct'&&e.hintLevel).length} correct with Reveal · ${x.events.filter(e=>e.outcome==='not_sure').length} not sure</p></article>`).join('')||'<p>No context observations yet.</p>'}</section>`:''}<section><h2>Character practice</h2><p>${reconstruction(s).history.filter(x=>x.status==='completed').length} completed character activities. These are self-reflections, not word recognition or handwriting grades.</p></section><p>${s.completedPracticeDates.length} completed practice sessions</p></details>`;}
@@ -525,6 +527,10 @@ function render(focus=false){
   }
   const role=q.kind==='construction'?'Rebuild the question':run.sceneTargetIds?.includes(q.targetId)?'From your conversation':'Due for review';
   root.querySelector('.taskbar')?.insertAdjacentHTML('afterend','<div class="scene-thread"><i class="thumbnail setting-'+source.art+'"></i><span>'+source.title+'<small>'+role+'</small></span></div>');
+  const visit=activeScene(s);
+  if(visit&&run.cursor===0&&run.feedback){
+   root.querySelector('.actions')?.insertAdjacentHTML('beforebegin',followUpDrills(visit,showPinyin()));
+  }
   if(q.kind==='construction'&&!run.feedback&&sound()!=='quiet'){
    const hearing=activeScene(s)?.listeningPractice;
    root.querySelector('.stim')?.insertAdjacentHTML('beforeend',
@@ -586,14 +592,14 @@ function fail(e:unknown){live.textContent='Unable to save. Reopen to continue.';
 function stop(){encounters.stop();if(player){player.pause();player=null;}}
 function play(){const run=s.run,q=run&&item(r,run.plan[run.cursor]);if(!run||!q?.audioPath||!q.recordingId||player)return;const a=new Audio(recordings.get(q.recordingId)??q.audioPath);player=a;a.onended=()=>{if(player!==a)return;player=null;void change(()=>playbackComplete(s,r,q.recordingId!));};a.onerror=()=>{if(player===a){player=null;live.textContent='Audio unavailable. Skip or try again.';}};void a.play().catch(()=>{if(player===a){player=null;live.textContent='Audio unavailable. Skip or try again.';}});}
 async function onToday(){page='today';paused=true;const w=weekly(s,new Date());weekMessage=w.previous;if((!account||s.history.length||s.run)&&prefs(s).summaryWeek!==w.week)await change(()=>changePreferences(s,{summaryWeek:w.week}));else render(true);}
-async function restore(file:File){if(busy||s.run||s.history.length||s.journal||reconstruction(s).active||reconstruction(s).history.length)return;try{const restored=await importBackup(await file.text(),r);await change(()=>{if(s.run||s.history.length||s.journal||reconstruction(s).active||reconstruction(s).history.length)throw Error('Local profile is no longer empty');return {...restored,revision:s.revision};});paused=true;page='today';render(true);}catch{live.textContent='Backup could not be restored.';root.insertAdjacentHTML('afterbegin','<p role="alert">Backup could not be restored. Existing data is preserved.</p>');}}
+async function restore(file:File){if(busy||hasProgress(s))return;const original=s;try{const restored=await importBackup(await file.text(),r);if(s!==original||busy||hasProgress(s)){live.textContent='Your profile changed. Restore canceled.';return}if(!window.confirm('Restore this backup and replace your current settings?'))return;await change(()=>{if(s!==original||hasProgress(s))throw Error('Local profile is no longer empty');return {...restored,revision:s.revision};});paused=true;page='today';render(true);}catch{live.textContent='Backup could not be restored.';root.insertAdjacentHTML('afterbegin','<p role="alert">Backup could not be restored. Existing data is preserved.</p>');}}
 root.addEventListener('change',ev=>{const el=ev.target as HTMLInputElement;if(el.name==='environment'){
  root.querySelector('#mix-detail')!.textContent=audioModes[el.value as Sound].detail;
  }else if(el.name.startsWith('onboard-')){
  const action=followUpOpen?'hanzi-answer':el.name;
  const button=root.querySelector<HTMLButtonElement>('[data-action="'+action+'"]');
  if(button)button.disabled=false;
- }else if(el.name==='answer'){const was=s.run?.draft==='not_sure';pendingChoice=el.value==='not_sure'?'not_sure':Number(el.value);void persistChoice().then(()=>{if(was!==(s.run?.draft==='not_sure'))refocusChoice('answer',el.value);});}else if(el.name==='sample'){const was=sampleChoice===4;sampleChoice=Number(el.value);if(was!==(sampleChoice===4))refocusChoice('sample',el.value);else{const b=root.querySelector<HTMLButtonElement>('[data-action=sample-confirm]');if(b)b.disabled=false;}}else if(el.id==='restore'&&el.files?.[0])void restore(el.files[0]);});
+ }else if(el.name==='answer'){const was=s.run?.draft==='not_sure';pendingChoice=el.value==='not_sure'?'not_sure':Number(el.value);void persistChoice().then(()=>{if(was!==(s.run?.draft==='not_sure'))refocusChoice('answer',el.value);});}else if(el.name==='sample'){const was=sampleChoice===4;sampleChoice=Number(el.value);if(was!==(sampleChoice===4))refocusChoice('sample',el.value);else{const b=root.querySelector<HTMLButtonElement>('[data-action=sample-confirm]');if(b)b.disabled=false;}}else if(el.id==='restore'&&el.files?.[0]){const file=el.files[0];el.value='';void restore(file)}});
 root.addEventListener('input',ev=>{const el=ev.target as HTMLInputElement;if(el.id==='rank-search'){root.querySelector('#rank-hits')!.innerHTML=librarySearch(el.value.trim());return}
  if(el.id==='trace-search'){
  const fold=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
@@ -932,7 +938,7 @@ async function openAccount(user:LearnerAccount){
    const guest=await LocalStore.open(localDatabaseName);
    try{
     const priorGuest=await guest.load();
-    if(priorGuest&&(priorGuest.run||priorGuest.history.length||priorGuest.sampleSeen||priorGuest.reconstruct?.history.length)){
+    if(priorGuest&&(hasProgress(priorGuest)||priorGuest.sampleSeen)){
      guestProgress=validateSnapshot(priorGuest,r);
     }
    }finally{guest.close();}

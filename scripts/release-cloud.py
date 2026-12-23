@@ -1,5 +1,5 @@
 """Deploy an immutable Git revision to an explicitly selected AWS environment."""
-import json,os,re,subprocess,tempfile,sys,urllib.request,urllib.error,time
+import tarfile,json,os,re,subprocess,tempfile,sys,urllib.request,urllib.error,time
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,11 +14,17 @@ def origin(key):
  if not re.fullmatch(r'https://[A-Za-z0-9.-]+',value):raise SystemExit('Expected HTTPS origin in '+key)
  return value
 
+def extract_revision(dest,sha,paths):
+ with subprocess.Popen(['git','archive','--format=tar',sha,*paths],cwd=ROOT,stdout=subprocess.PIPE) as src:
+  with src.stdout, tarfile.open(fileobj=src.stdout,mode='r|',encoding='utf-8') as archive:
+   archive.extractall(dest,filter='data')
+   # Drain Git's trailing padding before closing the pipe on Windows.
+   src.stdout.read()
+  if src.wait():raise SystemExit('Archive failed')
+
 def stage(dest,sha,coach=None):
  paths=['package.json','package-lock.json','tsconfig.json','amplify.jsonc','.amplifyignore','migrations','packages','resources','apps/web','scripts']
- with subprocess.Popen(['git','archive',sha,*paths],cwd=ROOT,stdout=subprocess.PIPE) as src:
-  subprocess.run(['tar','-xf','-','-C',str(dest)],stdin=src.stdout,check=True)
-  if src.wait():raise SystemExit('Archive failed')
+ extract_revision(dest,sha,paths)
  cfg=dest/'amplify.jsonc'
  config=json.loads(cfg.read_text())
  if coach and not re.fullmatch(r'https://[a-z0-9-]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com/coach',coach):raise ValueError('Unexpected endpoint')
@@ -80,7 +86,7 @@ def main():
    params=dict(Issuer=need('PIN_ISSUER'),Audience=need('PIN_AUDIENCE'),ModelId=model,BackendOrigin=backend,PublishableKey=key,SiteOrigin=site)
    if env=='production' or os.getenv('PIN_ALARM_TOPIC'):params['AlarmTopicArn']=need('PIN_ALARM_TOPIC')
    infra=Path(tmp)/'infra';infra.mkdir()
-   subprocess.run(['tar','-xf','-','-C',str(infra)],input=subprocess.check_output(['git','archive',sha,'services'],cwd=ROOT),check=True)
+   extract_revision(infra,sha,['services'])
    subprocess.run(['sam','build','--use-container','-t','services/template.yaml'],cwd=infra,check=True)
    subprocess.run(['sam','deploy','--resolve-s3','--stack-name',stack,'--region',region,'--capabilities','CAPABILITY_IAM','--no-fail-on-empty-changeset','--no-confirm-changeset','--parameter-overrides',*[k+'='+v for k,v in params.items()]],cwd=infra,check=True)
    url=endpoint()

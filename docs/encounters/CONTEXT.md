@@ -28,7 +28,7 @@ After the first reply, **Keep talking** offers two optional follow-ups in every 
 - `packages/learning-engine/continuations.ts` holds draft questions, meanings and example answers. Keep the scene ID and round stable. Alternate final prompts share the same communicative intent. Use an exact recording key or show text. Personal text never becomes a playback key.
 - `apps/web/follow-up.ts` keeps examples and saved versions hidden until comparison. `apps/web/topics.ts` lets learners choose one or more of the eight groups during setup or in Settings. Selected groups influence new recommendations after explicit choices, unfinished activities, due words and listening retries.
 - Schema 1 adds optional `preferences.topics`, `Entry.continuation` and `Personal.second` and `Personal.third` fields. These travel in the existing snapshot. Blank edits remove an individual personal reply. Deleting the personal record preserves visit and scheduling history. No new authentication, cloud table or recording service is required.
-- The opening exchange remains the source of adaptive practice. Comparing extra replies does not create new graded events, establish speaking ability or change first-listen evidence.
+- The opening exchange supplies the scored practice. Follow-up help and the selected closing guide optional recall. See the [audit fixes and verification](AUDIT_FIXES.md). Comparing extra replies does not create new graded events, establish speaking ability or change first-listen evidence.
 
 ## Ownership and flow
 

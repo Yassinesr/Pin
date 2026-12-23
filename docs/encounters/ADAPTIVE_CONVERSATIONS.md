@@ -22,9 +22,9 @@ A learner says they are staying at the café. The barista asks whether they want
 
 ## Adaptation and limits
 
-Each of the 60 scenes has two possible paths after question two. Each path has a closing and a reworded version for later practice. A small local matcher recognizes complete authored alternatives, including common polite endings. It ignores spaces, character width and common punctuation. It never routes on a keyword within an unknown sentence. Unmatched text leaves the original path selected. Either path can be chosen before advancing, so spoken replies and unfamiliar wording work without transcription. The selection is a suggestion and carries no grade.
+Each of the 60 scenes has two possible paths after question two. Each path has a closing and a reworded version for later practice. A small local matcher recognizes complete authored alternatives, including common polite endings. It ignores spaces, character width and common punctuation. It never routes on a keyword within an unknown sentence. For unfamiliar typed replies both choices start unselected. Choose either example to continue. Blank or spoken attempts keep a switchable first example without transcription. The selection is a suggestion and carries no grade.
 
-A learner who asks for help gets an optional English cue. After comparison, the scene’s explanation opens automatically if help was used. A retry hides the example and clears temporary text and clips. Retrying the second question allows a new choice. Retrying the third keeps the selected situation.
+A learner who asks for help gets an optional English cue. After comparison, the scene’s explanation opens automatically if help was used. A retry hides the example and clears temporary text and clips. Retrying the second question allows a new choice. Retrying the third keeps the selected situation. The first practice feedback can include [optional recall prompts](AUDIT_FIXES.md) based on help and the chosen closing.
 
 The second question has one review slot. The two distinct closing questions each have their own saved reply, review date and wording history. Progress can contain the chosen path and explicitly saved writing. Unsaved text and clips are excluded. Existing profiles default to their original path. The activity leaves assessed answers, listening evidence and FSRS observations separate. No audio files or recording index entries changed.
 
@@ -39,6 +39,6 @@ node tests/reply-holdout.cjs
 node tests/encounters.browser.cjs branching deeper listening a11y storage upgrade 320 375 390 393 430 768 1440
 ```
 
-Local checks passed for 220 Node tests, nine reply behaviors and four browser scenario checks. The all-scene test checks both paths and their review references. The café walkthrough covers keyboard switching, typed and manual answers, the existing seating recording, quiet mode, retry, reload, saved writing and review. The hosted fixture also passed with external requests blocked.
+Local checks passed for 224 Node tests, nine reply behaviors and four browser scenario checks. The all-scene test checks both paths and their review references. The café walkthrough covers keyboard switching, typed and manual answers, the existing seating recording, quiet mode, retry, reload, saved writing and review. The hosted fixture also passed with external requests blocked.
 
 The draft language still needs fluent review. To assess learning, observe whether a learner can answer an unfamiliar version of the follow-up after a delay, before reading the transcript or example. Record support use and accept appropriate alternatives. The automated walkthrough establishes that the interaction works. It cannot establish comprehension, pronunciation or transfer.

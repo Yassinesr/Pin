@@ -9,7 +9,7 @@ function path(reply:string,meaning:string,aliases:string[],closing:Turn,reworded
  return {reply,meaning,aliases,closing,reworded};
 }
 export const branches:Readonly<Record<string,Branch>>={
- coffee:path('在这儿喝。','For here.',['我在这儿喝','在这里喝','我在这里喝','堂食','在店里喝','我想在这儿喝','在这儿','在这里','不带走','我不带走','我想在这里喝','我在店里喝','留下来喝','在这喝','我在这喝','在这儿喝吧'],
+ coffee:path('在这儿喝。','For here.',['我在这儿喝','在这里喝','我在这里喝','堂食','在店里喝','我想在这儿喝','在这儿','在这里','不带走','我不带走','我想在这里喝','我在店里喝','我想在店里喝','我不想带走','留下来喝','在这喝','我在这喝','在这儿喝吧'],
   ['想坐里面还是外面？','Would you like to sit inside or outside?','坐里面吧。','Inside, please.'],['您想坐哪儿，里面还是外面？','Where would you like to sit, inside or outside?']),
  rice:path('我想喝茶。','Tea, please.',['茶','我喝茶','来杯茶','一杯茶'],
   ['红茶还是绿茶？','Black tea or green tea?','绿茶，谢谢。','Green tea, thanks.'],['想喝红茶还是绿茶？','Would you like black tea or green tea?']),

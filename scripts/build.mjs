@@ -57,13 +57,31 @@ for(const [text,path] of Object.entries(voices)){
  prompts.add(file);
 }
 const voiceDir=resolve(root,'apps/web/voices')+sep;
-// Keep one self-contained offline/standalone module. These generated files
-// contain only a JSON string. Compress their bytes before embedding them,
-// since the production host currently sends large JS responses uncompressed.
+// Standalone builds embed the course. Hosted builds preload compressed bytes
+// directly and include the content-addressed files in the same offline shell.
+const assetsByName=new Map();
 const packs={name:'course-packs',setup(builder){
  builder.onLoad({filter:/(glyphs|lexicon|contexts)\.generated\.ts$/},async({path})=>{
   const text=readFileSync(path,'utf8').split('export default ')[1].trim().replace(/;$/,'');
-  const packed=gzipSync(JSON.parse(text),{level:9}).toString('base64');
+  const bytes=gzipSync(JSON.parse(text),{level:9});
+  if(hosted){
+   const name='course-'+createHash('sha256').update(bytes).digest('hex').slice(0,20)+'.bin';
+   assetsByName.set(name,bytes);
+   return {contents:`
+    async function unpack(){
+     try{
+      const response=await fetch(new URL('./${name}',import.meta.url));
+      if(!response.ok||!response.body)throw Error('Missing course data');
+      return await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+     }catch(error){
+      const app=document.getElementById('app');
+      if(app)app.innerHTML='Course data unavailable. <a href="">Try again</a>';
+      throw error;
+     }
+    }
+    export default await unpack();`};
+  }
+  const packed=bytes.toString('base64');
   return {contents:`
    async function unpack(){
     const raw=atob('${packed}');
@@ -93,6 +111,14 @@ if(hosted){
  cpSync(resolve(root,'apps/web'),resolve(dist,'apps/web'),{recursive:true,filter:file=>(!file.startsWith(voiceDir)||prompts.has(file))&&!file.endsWith('reviewed-voices.json')&&!file.endsWith('.ts')&&(!file.startsWith(audioDir)||released.has(file))});
  mkdirSync(resolve(dist,'build/apps/web'),{recursive:true});
  cpSync(resolve(root,'build/apps/web/main.js'),resolve(dist,'build/apps/web/main.js'));
+ const packs=[...assetsByName.keys()].sort().map(name=>'../../build/apps/web/'+name);
+ for(const [name,data] of assetsByName){
+  writeFileSync(resolve(root,'build/apps/web',name),data);
+  writeFileSync(resolve(dist,'build/apps/web',name),data);
+ }
+ const index=resolve(dist,'apps/web/index.html');
+ const preload=packs.map(path=>'<link rel="preload" as="fetch" crossorigin href="'+path+'">').join('');
+ writeFileSync(index,readFileSync(index,'utf8').replace('</head>',preload+'</head>'));
  if(practice)cpSync(audioPage,resolve(dist,'build/apps/web/listening.html'));
  const release=process.env.PIN_RELEASE??'development';
  if(!/^[a-z0-9-]{1,64}$/.test(release))throw Error('Invalid release');
@@ -113,7 +139,7 @@ if(hosted){
    .replace('learning-v14',version.digest('hex').slice(0,16))
    .replace(/^const files=.*$/m,line=>{
     const assets=JSON.parse(line.slice('const files='.length,-1).replaceAll("'",'"'));
-    const files=assets.filter(x=>!x.startsWith('../../build/')||x.endsWith('/main.js')).concat(media);
+    const files=assets.filter(x=>!x.startsWith('../../build/')||x.endsWith('/main.js')).concat(packs,media);
     for(const path of files)if(!path.endsWith('/'))readFileSync(resolve(dist,'apps/web',path));
     return 'const files='+JSON.stringify(files)+';';
    }));

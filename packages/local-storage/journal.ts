@@ -47,6 +47,8 @@ export function validateJournal(s:Snapshot){
     (v.rating!==undefined?!['remembered','learning','shown'].includes(v.rating)||v.phase!=='ending':v.phase==='ending'))throw Error('Invalid encounter');
   const c=v.continuation;
   if(c!==undefined&&(!c||!v.response||!['example','practice','return','reflection','ending'].includes(v.phase)||
+    c.undecided!==undefined&&(c.undecided!==true||c.round!==2||!c.compared||!!c.branch)||
+    c.secondHelp!==undefined&&(c.secondHelp!==true||c.round!==3)||
     c.branch!==undefined&&(c.branch!==true||c.round===2&&!c.compared)||
     ![2,3].includes(c.round)||c.variation!==undefined&&(typeof c.variation!=='boolean'||c.variation&&c.round!==3)||
     typeof c.compared!=='boolean'||typeof c.help!=='boolean'))throw Error('Invalid follow-up');

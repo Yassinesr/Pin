@@ -1,5 +1,5 @@
 import {rehearsalDue} from './rehearsal.js';
-import {turn,matchesBranch,type Round,type Continuation} from './continuations.js';
+import {turn,matchesBranch,matchesOriginal,type Round,type Continuation} from './continuations.js';
 import {sceneById,scenes,type Scene} from './scene-library.js';
 import {sceneTargets} from './scene-plan.js';
 import {cards,closeReview,startMix,type Snapshot} from './session.js';
@@ -95,30 +95,45 @@ export function updateEntry(s:Snapshot,patch:Partial<Entry>):Snapshot{
  if(!v)throw Error('Missing encounter');
  return {...s,journal:{...journal(s),active:{...v,...patch}}};
 }
-// Follow-ups are optional, unscored comparisons. Only the original
-// exchange can influence the practice plan and its first-listen evidence.
-export function continueScene(s:Snapshot,action:'more'|'support'|'compare'|'switch'|'retry',attempt=''):Snapshot{
+// Use help and path choices for ungraded recall only. These prompts never
+// replace due cards or count as observations of the opening exchange.
+export function replyDrills(v:Entry){
+ const c=v.continuation;
+ if(!c)return [];
+ const rounds:Round[]=[];
+ if(c.secondHelp||c.round===2&&c.help)rounds.push(2);
+ if(c.round===3&&(c.help||c.branch))rounds.push(3);
+ return rounds.map(round=>({
+  round,
+  prompt:turn(v.scene,round,!c.variation,c.branch),
+  alternative:round===2?turn(v.scene,2,false,!c.branch):undefined
+ }));
+}
+export function continueScene(s:Snapshot,action:'more'|'support'|'compare'|'switch'|'original'|'retry',attempt=''):Snapshot{
  const v=active(s),c=v?.continuation;
  if(v?.phase!=='example')throw Error('Compare the opening exchange first');
  if(action==='more'){
-  if(c&&(!c.compared||c.round===3))throw Error('No next question');
+  if(c&&(!c.compared||c.undecided||c.round===3))throw Error('No next question');
   const previous=c&&[...journal(s).visits].reverse().find(x=>x.scene===v.scene&&
    x.continuation?.round===3&&x.continuation.branch===c.branch&&x.continuation.compared);
   const variation=!!previous&&!previous.continuation?.variation;
-  return updateEntry(s,{continuation:{round:c?3:2,compared:false,help:false,variation,...(c?.branch?{branch:true}:{})}});
+  return updateEntry(s,{continuation:{round:c?3:2,compared:false,help:false,variation,...(c?.help?{secondHelp:true}:{}),...(c?.branch?{branch:true}:{})}});
  }
- if(action==='switch'){
+ if(action==='switch'||action==='original'){
   if(!c?.compared||c.round!==2)throw Error('Compare the second reply first');
-  return updateEntry(s,{continuation:{...c,branch:c.branch?undefined:true}});
+  const {undecided,...rest}=c;
+  return updateEntry(s,{continuation:{...rest,branch:action==='original'||c.branch?undefined:true}});
  }
  if(action==='retry'){
   if(!c?.compared)throw Error('Compare before retrying');
-  return updateEntry(s,{continuation:{...c,compared:false,help:false,branch:c.round===3?c.branch:undefined}});
+  const {undecided,...rest}=c;
+  return updateEntry(s,{continuation:{...rest,compared:false,help:false,branch:c.round===3?c.branch:undefined}});
  }
  if(!c||c.compared)throw Error('No open question');
  if(action==='support')return updateEntry(s,{continuation:{...c,help:true}});
  const branch=c.round===2&&matchesBranch(v.scene,attempt)?true:c.branch;
- return updateEntry(s,{continuation:{...c,compared:true,...(branch?{branch}:{})}});
+ const unknown=c.round===2&&attempt.trim()&&!branch&&!matchesOriginal(v.scene,attempt);
+ return updateEntry(s,{continuation:{...c,compared:true,...(unknown?{undecided:true}:{}),...(branch?{branch}:{})}});
 }
 export function strengthen(s:Snapshot,r:Release,at:string):Snapshot{
  const v=active(s);

@@ -67,7 +67,10 @@ export function scenePlan(r:Release,context:SceneContext,events:readonly Event[]
  // Only the reconstruction replays the original question. Reserve it when
  // listening is the focus or reviews could otherwise crowd it out.
  const listenFirst=context.listening&&(!context.support||due.length>=budget-1);
- const anchor=listenFirst?question:related[0]??words[0]??question;
+ // When no card covers the expression, practice it in its full sentence
+ // before introducing a component word. Keep scheduled reviews in place.
+ const hasKey=items.some(q=>q.stimulus===scene.key);
+ const anchor=listenFirst?question:related[0]??(hasKey?words[0]:undefined)??question;
  const held=due.filter(q=>q.targetId!==anchor.targetId);
  const selected=[anchor,...held.slice(0,budget-1)];
  for(const q of [question,...words]){

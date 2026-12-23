@@ -911,3 +911,10 @@ dialog .sound-wave i{width:6px}
 .reply-guide{padding:10px 14px;border-left:3px solid var(--accent);margin-block:12px}
 .reply-guide p{margin:4px 0 0}
 @media(max-width:355px){.reply-paths>div{grid-template-columns:1fr}}
+
+.contexts #choices[hidden]{display:none}
+.capabilities b small{display:block;font-weight:400}
+.scene-drills{margin:16px 0;padding:12px 16px;border-left:3px solid var(--accent);text-align:left;overflow-wrap:anywhere}
+.scene-drills p{margin:8px 0}
+.scene-drills [lang=zh-Hans]{font-size:1.25rem}
+.scene-drills summary{cursor:pointer;padding:12px 0}
