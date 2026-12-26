@@ -1,6 +1,7 @@
 import type {Release} from '../../packages/learning-engine/content.js';
 import {sceneTargets} from '../../packages/learning-engine/scene-plan.js';
 import {pronunciation} from './onboarding.js';
+import {deviceControls} from './reply-media.js';
 import {followUp,savedReplies} from './follow-up.js';
 import {turn} from '../../packages/learning-engine/continuations.js';
 import {active,evidence,journal,replyDrills,personal,related,replyQueue,replyDue,type Entry} from '../../packages/learning-engine/encounters.js';
@@ -47,17 +48,23 @@ function variation(state:Snapshot,s:Scene){
  return other?button('related:'+s.id,icon('repeat')+'Try another situation · '+other.title):'';
 }
 // These are optional retrieval prompts. Answers are never put in the event log.
-export function followUpDrills(v:Entry,py:boolean){
+export function followUpDrills(v:Entry,py:boolean,clip:(text:string)=>string|undefined=()=>undefined){
  const drills=replyDrills(v);
  if(!drills.length)return '';
  return '<section class="scene-drills"><h2>Try your replies again</h2><small>Optional · ungraded</small>'+
-  drills.map(({prompt,alternative})=>{
+  drills.map(({prompt,alternative},i)=>{
    const [q,en,reply,meaning]=prompt;
-   const sample=(text:string,label:string)=>'<p>'+line(escape(text))+pronunciation(text,py)+'<br>'+escape(label)+'</p>';
-   return '<p>'+line(escape(q))+pronunciation(q,py)+'</p><p>Think of a reply in Mandarin.</p>'+
+   const hear=(text:string,part:string,label:string)=>{
+    if(v.mode==='quiet')return '';
+    const key='drill:'+i+'-'+part;
+    return clip(text)?button(key,'Hear '+label):deviceControls(button(key,'Device voice · '+label));
+   };
+   const sample=(text:string,label:string,other=false)=>'<p>'+line(escape(text))+pronunciation(text,py)+'<br>'+escape(label)+'</p>'+
+    hear(text,other?'b':'a',other?'other reply':'reply');
+   return '<p>'+line(escape(q))+pronunciation(q,py)+'</p>'+hear(q,'q','question')+'<p>Think of a reply in Mandarin.</p>'+
     '<details><summary>Compare with an example</summary><p>'+escape(en)+'</p>'+sample(reply,meaning)+
-    (alternative?sample(alternative[2],alternative[3]):'')+'</details>';
-  }).join('')+'</section>';
+    (alternative?sample(alternative[2],alternative[3],true):'')+'</details>';
+  }).join('')+'<small role="status"></small></section>';
 }
 export function keyDrill(r:Release,s:Scene,py:boolean){
  const {items}=sceneTargets(r,s);

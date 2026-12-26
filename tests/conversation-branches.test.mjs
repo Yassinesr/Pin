@@ -158,3 +158,47 @@ test('clarification is separate from a reply and unobserved levels are estimates
  assert(!practiceLevel(state,release,[],'listening').estimated);
  assert(practiceLevel(state,release,[],'speaking').estimated);
 });
+
+import {reviewExamples} from '../build/packages/learning-engine/encounters.js';
+import {pronunciation} from '../build/apps/web/onboarding.js';
+import {sceneReading} from '../build/apps/web/scene-readings.js';
+
+test('silent and unfamiliar replies preserve both valid answers across the catalog',()=>{
+ for(const {id} of scenes){
+  const ref={scene:id,round:2,at},both=[turn(id,2),turn(id,2,false,true)];
+  for(const attempt of ['','不太确定，我想想。'])assert.deepEqual(reviewExamples(ref,attempt),both,id);
+  for(const line of both)assert.deepEqual(reviewExamples(ref,line[2]),[line],id);
+  for(const alt of [true,false]){
+   const closing={...ref,round:3,...(alt?{branch:true}:{})};
+   assert.deepEqual(reviewExamples(closing),[reviewTurn(closing)]);
+  }
+ }
+});
+
+test('all authored readings survive reuse and all follow-up 儿 lines have explicit readings',()=>{
+ for(const s of scenes){
+  assert.equal(sceneReading(s.prompt),s.reading,s.id);
+  assert.equal(sceneReading(s.reply),s.sound,s.id);
+  for(const alt of [false,true])for(const [q,,a] of [turn(s.id,2,false,alt),turn(s.id,3,false,alt),turn(s.id,3,true,alt)]){
+   for(const text of [q,a]){
+    assert.equal(pronunciation(text,false),'');
+    if(text.includes('儿')){
+     assert(sceneReading(text),text);
+     assert.doesNotMatch(pronunciation(text,true),/ ér\b| ér[.?, ]/u);
+    }
+   }
+  }
+ }
+ assert.match(pronunciation('哪儿不懂？',true),/Nǎr bù dǒng/);
+ assert.match(pronunciation('在这儿喝。',true),/zhèr/);
+ assert.equal(sceneReading('女儿'),undefined);
+});
+
+test('whole requests for clarification preserve the turn, mixed replies and unrelated answers count',()=>{
+ for(const line of ['我没听懂，请重复。','请说慢一点。','你能再说一遍吗？','可以再说一遍吗？','请您再说一遍。','请再说一遍。','对不起，请重复。','麻烦您再说一遍。','我没有听清楚。','我没听清。','说慢一点，谢谢。','能再讲一次吗？']){
+  assert(requestsRepeat(line),line);
+ }
+ for(const line of ['谢谢','慢一点开车','明天再说','请再说一遍，我要一杯茶','请说慢一点，我要咖啡','我没听懂最后一个词','以后再说吧','没问题']){
+  assert(!requestsRepeat(line),line);
+ }
+});

@@ -36,10 +36,33 @@ export function related(s:Snapshot,scene:Scene){
  return choices.sort((a,b)=>rank(a)-rank(b)||Number(b.reply===scene.reply)-Number(a.reply===scene.reply)||Math.abs(a.band-scene.band)-Math.abs(b.band-scene.band))[0];
 }
 export const cleanHearing=(v:Entry)=>v.mode!=='quiet'&&v.plays===1&&!v.slow&&!v.transcript&&!v.hint&&!v.meaning&&!v.pinyin&&!v.unavailable&&v.first==='match';
+const neededHelp=(v:Entry)=>v.first!=='match'||v.response==='shown'||v.rating==='learning'||
+ v.rating==='shown'||v.replyHelp||v.continuation?.help||v.continuation?.secondHelp;
+
+// A due word can be reviewed in a different scene's mix. Cap automatic
+// repetition of the situation, without changing card dates or pinned choices.
+export function rotateScene(s:Snapshot){
+ const visits=journal(s).visits,last=visits.at(-1),previous=visits.at(-2);
+ if(!last||!previous||s.preferences?.sceneId||active(s))return;
+ if(previous.scene!==last.scene&&!(neededHelp(previous)&&neededHelp(last)))return;
+ if(last.unavailable&&!neededHelp(last))return;
+ return sceneById(last.scene);
+}
+function nearbyScene(s:Snapshot,source:Scene){
+ const band=baseLevel(s),topics=s.preferences?.topics??[];
+ const visits=journal(s).visits,lastSeen=new Map(visits.map((v,i)=>[v.scene,i]));
+ const recent=new Set(visits.slice(-3).map(v=>v.scene));
+ const candidates=scenes.filter(x=>!recent.has(x.id)&&Math.abs(x.band-band)<=1);
+ const weight=(x:Scene)=>Number(topics.length>0&&!topics.includes(x.group))*8+
+  Number(x.band!==band)*3+Number(x.pattern!==source.pattern)*2+Number(lastSeen.has(x.id))*4;
+ return candidates.sort((a,b)=>weight(a)-weight(b)||(lastSeen.get(a.id)??-1)-(lastSeen.get(b.id)??-1))[0];
+}
 export function recommendScene(s:Snapshot,r:Release,at:string){
  const {visits,active}=journal(s);
  const pinned=sceneById(active?.scene??s.preferences?.sceneId);
  if(pinned)return pinned;
+ const repeated=rotateScene(s);
+ if(repeated)return nearbyScene(s,repeated);
  const deck=cards(s,r);
  const ranked=[...new Set(visits.map(v=>v.scene))].map(id=>{
   const scene=sceneById(id)!;
@@ -64,12 +87,14 @@ export function recommendScene(s:Snapshot,r:Release,at:string){
  const band=baseLevel(s);
  const topics=s.preferences?.topics??[];
  const seen=new Set(visits.map(v=>v.scene));
- const variation=last&&related(s,sceneById(last.scene)!);
+ if(last&&neededHelp(last))return nearbyScene(s,sceneById(last.scene)!);
+ const similar=last&&related(s,sceneById(last.scene)!);
+ const variation=similar&&Math.abs(similar.band-band)<=1?similar:undefined;
  if(variation&&!seen.has(variation.id)&&(!topics.length||topics.includes(variation.group)))return variation;
  // Topics shape discovery only. Never displace an interruption, a chosen
  // situation, due words or a supported listening retry.
  if(topics.length){
-  const choices=scenes.filter(x=>topics.includes(x.group)&&!seen.has(x.id)&&x.band<=band+1);
+  const choices=scenes.filter(x=>topics.includes(x.group)&&!seen.has(x.id)&&Math.abs(x.band-band)<=1);
   const previousGroup=sceneById(last?.scene)?.group;
   const weight=(x:Scene)=>Math.abs(x.band-band)*2+Number(previousGroup===x.group);
   choices.sort((a,b)=>weight(a)-weight(b));
@@ -187,6 +212,15 @@ export function replyQueue(s:Snapshot){
  return [...(journal(s).replies??[])].sort((a,b)=>replyDue(a)-replyDue(b));
 }
 export const reviewTurn=(ref:ReplyReview)=>turn(ref.scene,ref.round,!ref.variation,ref.branch);
+// Question two has one shared schedule. With no clear new intent, keep
+// both examples available even for older reviews that never stored a path.
+export function reviewExamples(ref:ReplyReview,attempt=''){
+ if(ref.round===3)return [reviewTurn(ref)];
+ const first=turn(ref.scene,2),other=turn(ref.scene,2,false,true);
+ if(matchesBranch(ref.scene,attempt))return [other];
+ if(matchesOriginal(ref.scene,attempt))return [first];
+ return [first,other];
+}
 export const reviewQuestion=(ref:ReplyReview)=>reviewTurn(ref)[0];
 // Both paths ask the same second question but have independent closings.
 export function hasReply(s:Snapshot,scene:string,c:Continuation){

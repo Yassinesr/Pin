@@ -1,10 +1,10 @@
-import {matchesBranch,replyField,turn} from '../../packages/learning-engine/continuations.js';
-import {personal,rateReply,removeReply,replyDue,replyQueue,reviewTurn} from '../../packages/learning-engine/encounters.js';
+import {replyField} from '../../packages/learning-engine/continuations.js';
+import {personal,rateReply,removeReply,replyDue,replyQueue,reviewExamples} from '../../packages/learning-engine/encounters.js';
 import type {Snapshot} from '../../packages/learning-engine/session.js';
 import {sceneById} from './scene-library.js';
 import {escapeText,pronunciation} from './onboarding.js';
 import {compareWording,punctuate,replyInput} from './follow-up.js';
-import {localVoice,type replyMedia} from './reply-media.js';
+import {deviceControls,watchVoices,type replyMedia} from './reply-media.js';
 
 type Host={
  state:()=>Snapshot;commit:(fn:()=>Snapshot,redraw?:boolean,focus?:string)=>Promise<void>;
@@ -21,19 +21,21 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
  let index=0,shown=false,guess='',player:HTMLAudioElement|undefined;
  const silence=()=>{stop();player?.pause();player=undefined};
  const report=(message:string)=>{dialog.querySelector('[role=status]')!.textContent=message};
- const hear=(text:string,key:string)=>quiet?'':h.clip(text)?button(key,'Hear '+key):localVoice()?button(key,'Device voice · '+key):'';
- function lines(){
-  const ref=queue[index];
-  return ref.round===2&&shown&&matchesBranch(ref.scene,guess)?turn(ref.scene,2,false,true):reviewTurn(ref);
- }
+ const hear=(text:string,key:string)=>{
+  const label=key==='other'?'second reply':key;
+  return quiet?'':h.clip(text)?button(key,'Hear '+label):deviceControls(button(key,'Device voice · '+label),key==='question');
+ };
+ const examples=()=>reviewExamples(queue[index],guess);
  function display(){
   const ref=queue[index],due=replyDue(ref)<=Date.now();
-  const [q,meaning,answer,translation]=lines();
+  const options=examples(),[q,meaning,answer]=options[0];
   const own=personal(state,ref.scene)?.[replyField(ref.round,ref.branch)];
   const compare=guess?'<div class="response-copy"><small>Your attempt</small><p lang="zh-Hans">'+escapeText(guess)+'</p><small>'+
    (compareWording(guess,answer)==='same'?'Same wording as the example.':own&&compareWording(guess,own)==='same'?'Same wording as your saved reply.':'Compare the meaning. Other replies can work too.')+'</small></div>':'';
-  const result=compare+'<div class="utterance own"><span lang="zh-Hans">'+punctuate(answer,'。')+'</span>'+pronunciation(answer,py)+'<p>'+translation+'</p></div>'+
-   hear(answer,'reply')+(own?'<p class="personal-line">My saved reply · <span lang="zh-Hans">'+escapeText(own)+'</span></p>':'')+
+  const result=compare+(options.length>1?'<p>Two possible replies. Compare with the one you meant.</p>':'')+
+   options.map(([, ,text,en],i)=>'<div class="utterance own"><span lang="zh-Hans">'+punctuate(text,'。')+'</span>'+
+    pronunciation(text,py)+'<p>'+escapeText(en)+'</p></div>'+hear(text,i?'other':'reply')).join('')+
+   (own?'<p class="personal-line">My saved reply · <span lang="zh-Hans">'+escapeText(own)+'</span></p>':'')+
    (due?'<p>How did recall feel? This is ungraded.</p>'+button('yes',['I remembered · Try in 3 days','I remembered · Try in 7 days','I remembered · Finish review'][ref.step??0],'primary')+button('again','Try again tomorrow'):
     '<p>Early practice keeps your review date.</p>');
   dialog.innerHTML='<header><h2 id="review-title" tabindex="-1">'+sceneById(ref.scene)!.title+'</h2>'+button('close','Close')+'</header>'+
@@ -52,9 +54,11 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
   if(key==='close'){dialog.close();return}
   if(state!==h.state()){report('Your progress changed. Close this question and reopen review.');return}
   const ref=queue[index];
-  if(key==='question'||key==='reply'){
-   if(quiet||key==='reply'&&!shown)return;
-   const text=lines()[key==='reply'?2:0],src=h.clip(text);
+  if(key==='question'||key==='reply'||key==='other'){
+   if(quiet||key!=='question'&&!shown)return;
+   const text=examples()[key==='other'?1:0]?.[key==='question'?0:2];
+   if(!text)return;
+   const src=h.clip(text);
    if(!src){media.speak(text,report);return}
    const audio=player=new Audio(src);
    const error=()=>{if(player===audio)report('Audio unavailable. Read the line instead.')};
@@ -80,6 +84,7 @@ export function reviewDialog(h:Host,media:ReturnType<typeof replyMedia>,stop:()=
  };
  const hidden=()=>{if(document.hidden)silence()};
  document.addEventListener('visibilitychange',hidden);
- dialog.onclose=()=>{document.removeEventListener('visibilitychange',hidden);silence();dialog.remove()};
+ const unwatch=watchVoices(dialog);
+ dialog.onclose=()=>{unwatch();document.removeEventListener('visibilitychange',hidden);silence();dialog.remove()};
  display();document.body.append(dialog);dialog.showModal();
 }

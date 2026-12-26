@@ -1,7 +1,7 @@
 import {encounterView,collection,followUpDrills} from './encounter.js';
 import {editTopics,selectedTopics} from './topics.js';
 import {sceneActions,previewScene} from './scene-actions.js';
-import {active as activeScene,returnToScene,recommendScene,journal,replyDue,replyQueue} from '../../packages/learning-engine/encounters.js';
+import {active as activeScene,returnToScene,recommendScene,rotateScene,journal,replyDue,replyQueue} from '../../packages/learning-engine/encounters.js';
 import {shuffled} from '../../packages/learning-engine/shuffle.js';
 import {browseScenes,sceneDeck,sceneCount,sceneTopicCount} from './moment.js';
 import {audioModes,mixControls} from './mix-controls.js';
@@ -316,13 +316,15 @@ function todayView(invite:boolean){
   ${run.stage==='practice'?btn('Finish now','finish'):''}
   ${['first_look','check'].includes(run.stage)?btn('End unfinished activity','abandon'):''}
   </div></section>${weekCard(weekly(s,new Date()).days)}`;
- const scene=recommendScene(s,r,now());
+ const scene=recommendScene(s,r,now()),previous=rotateScene(s);
  sceneChoice=learningScenes.indexOf(scene);
  const questions=dueReplies();
  const past=journal(s).visits.some(x=>x.scene===scene.id);
  const follow=dueHanziFollowUp(s,now());
  return heading+'<section class="daily-hero" data-replies="'+questions+'" data-recall="'+cards.length+'">'+sceneDeck(sceneChoice,sound(),past)+'</section>'+
   '<section class="practice-mode"><div class="section-head"><h2>How to practice</h2><small>About 2–5 min</small></div>'+mixControls(sound())+'</section>'+
+  (previous?'<div class="side-choices"><p class="today-note">Try a different situation. Your review dates stay the same.</p>'+
+   shortcut('repeat','Repeat '+previous.title,'scene:repeat:'+previous.id,'Instead of today’s suggestion')+'</div>':'')+
   '<p class="today-note">'+(past?'Try the reply from memory.':'Try one reply or stay for two more questions.')+(cards.length?' Due reviews are included.':'')+'</p>'+
   (questions?'<div class="side-choices">'+shortcut('repeat','Review my replies','scene:review',questions+' due')+'</div>':'')+
   (due||follow||cards.length||invite?'<details class="disclosure"><summary>'+icon('repeat')+'More to revisit</summary><div class="side-choices">'+
@@ -529,7 +531,12 @@ function render(focus=false){
   root.querySelector('.taskbar')?.insertAdjacentHTML('afterend','<div class="scene-thread"><i class="thumbnail setting-'+source.art+'"></i><span>'+source.title+'<small>'+role+'</small></span></div>');
   const visit=activeScene(s);
   if(visit&&run.cursor===0&&run.feedback){
-   root.querySelector('.actions')?.insertAdjacentHTML('beforebegin',followUpDrills(visit,showPinyin()));
+   const drills=followUpDrills(visit,showPinyin(),onboardingRecording);
+   if(drills){
+    const feedback=root.querySelector('#feedback')??root.querySelector('.stim');
+    feedback?.insertAdjacentHTML('afterend',drills);
+    root.querySelector('.scene-thread span')?.insertAdjacentHTML('beforeend','<button type="button" class="drill-link" data-action="jump-to-replies">Try your replies ↓</button>');
+   }
   }
   if(q.kind==='construction'&&!run.feedback&&sound()!=='quiet'){
    const hearing=activeScene(s)?.listeningPractice;
@@ -615,6 +622,12 @@ root.addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HT
   return;
  }
  if(act==='more-words'){showWords(root.querySelector<HTMLInputElement>('#word-search')!.value,true);return}
+ if(act==='jump-to-replies'){
+  const summary=root.querySelector<HTMLElement>('.scene-drills summary');
+  summary?.focus({preventScroll:true});
+  root.querySelector('.scene-drills')?.scrollIntoView({block:'start'});
+  return;
+ }
  if(act.startsWith('scene:')){stop();void encounters.act(act.slice(6));return}
  if((act==='browse-scenes'||act==='browse-scenes-explore')&&!s.run&&!activeScene(s)){
   browseScenes(sceneChoice,index=>chooseScene(index,'scene-preview'));return;

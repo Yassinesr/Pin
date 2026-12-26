@@ -69,14 +69,22 @@ const packs={name:'course-packs',setup(builder){
    assetsByName.set(name,bytes);
    return {contents:`
     async function unpack(){
-     try{
-      const response=await fetch(new URL('./${name}',import.meta.url));
-      if(!response.ok||!response.body)throw Error('Missing course data');
-      return await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
-     }catch(error){
-      const app=document.getElementById('app');
-      if(app)app.innerHTML='Course data unavailable. <a href="">Try again</a>';
-      throw error;
+     for(let attempt=0;attempt<2;attempt++){
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),30000);
+      try{
+       const response=await fetch(new URL('./${name}',import.meta.url),{
+        signal:controller.signal,cache:attempt?'reload':'default'
+       });
+       if(!response.ok||!response.body)throw Error('Missing course data');
+       return await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      }catch(error){
+       if(attempt){
+        const app=document.getElementById('app');
+        if(app)app.innerHTML='Course data unavailable. <a href="">Try again</a>';
+        throw error;
+       }
+      }finally{clearTimeout(timer)}
      }
     }
     export default await unpack();`};
@@ -118,7 +126,9 @@ if(hosted){
  }
  const index=resolve(dist,'apps/web/index.html');
  const preload=packs.map(path=>'<link rel="preload" as="fetch" crossorigin href="'+path+'">').join('');
- writeFileSync(index,readFileSync(index,'utf8').replace('</head>',preload+'</head>'));
+ cpSync(resolve(root,'scripts/hosted-start.js'),resolve(dist,'apps/web/start.js'));
+ writeFileSync(index,readFileSync(index,'utf8').replace('</head>',preload+'</head>')
+  .replace('type="module" src="../../build/apps/web/main.js"','type="module" src="start.js"'));
  if(practice)cpSync(audioPage,resolve(dist,'build/apps/web/listening.html'));
  const release=process.env.PIN_RELEASE??'development';
  if(!/^[a-z0-9-]{1,64}$/.test(release))throw Error('Invalid release');
@@ -129,7 +139,7 @@ if(hosted){
  writeFileSync(manifest,JSON.stringify({...webManifest,name:'Pīn'}));
  const worker=resolve(dist,'apps/web/sw.js');
  const version=createHash('sha256');
- for(const asset of ['build/apps/web/main.js','apps/web/index.html','apps/web/style.css','apps/web/sw.js']){
+ for(const asset of ['build/apps/web/main.js','apps/web/index.html','apps/web/start.js','apps/web/style.css','apps/web/sw.js']){
   version.update(readFileSync(resolve(dist,asset)));
  }
  version.update(practice);
@@ -139,7 +149,7 @@ if(hosted){
    .replace('learning-v14',version.digest('hex').slice(0,16))
    .replace(/^const files=.*$/m,line=>{
     const assets=JSON.parse(line.slice('const files='.length,-1).replaceAll("'",'"'));
-    const files=assets.filter(x=>!x.startsWith('../../build/')||x.endsWith('/main.js')).concat(packs,media);
+    const files=assets.filter(x=>!x.startsWith('../../build/')||x.endsWith('/main.js')).concat('./start.js',packs,media);
     for(const path of files)if(!path.endsWith('/'))readFileSync(resolve(dist,'apps/web',path));
     return 'const files='+JSON.stringify(files)+';';
    }));

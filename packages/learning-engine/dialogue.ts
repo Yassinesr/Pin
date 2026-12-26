@@ -35,14 +35,20 @@ const follow:Record<string,string>={
 };
 // A standalone request for clarification does not answer the question.
 export function requestsRepeat(text:string){
- const line=text.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'');
- return /^(?:(?:对不起|抱歉|不好意思))?(?:我)?(?:没听清楚?|没听懂|没明白)?(?:可以|能不能|能|请你|请|麻烦你)?(?:再说|重复|再讲|再重复)(?:一下|一遍|一次)?(?:吗|好吗|吧)?(?:谢谢)?$/.test(line)||
-  /^(?:对不起|抱歉|不好意思)?我?(?:没听清楚?|没听懂|没明白)$/.test(line);
+ // Match a whole repair. Keep a request followed by an actual answer as a turn.
+ const line=text.normalize('NFKC').replace(/[，。！？、,.!?\s]/gu,'')
+  .replace(/^(?:对不起|抱歉|不好意思)/u,'').replace(/谢谢(?:你|您)?$/u,'');
+ const rest=line.replace(/^(?:我)?(?:刚才)?没(?:有)?(?:听清楚?|听懂|明白)/u,'');
+ if(!rest)return !!line;
+ const request=rest.replace(/^(?:请问|请|麻烦|能麻烦|能不能麻烦)?(?:你|您)?(?:可不可以|可以|能不能|能)?(?:请)?/u,'')
+  .replace(/(?:好不好|可以吗|行吗|好吗|吗|吧|一下吧)$/u,'');
+ return /^(?:再说|再讲|再重复|重复)(?:一遍|一次|一下)?$/u.test(request)||
+  /^(?:(?:说|讲)(?:得)?)?(?:再)?慢(?:一点|点)(?:儿)?(?:再说一遍)?$/u.test(request)||
+  /^(?:再)?慢(?:一点|点)(?:儿)?(?:说|讲)(?:一遍|一次)?$/u.test(request);
 }
 export function respond(id:number,n:number,history:Exchange[]){
  const [place]=bank.roles[id],{a,q}=history.at(-1)!;
  if(requestsRepeat(a))return q;
- if(/慢一点|慢点/.test(a))return '好的。'+q;
  if(/多少钱|价格|贵吗/.test(a)&&['Café','Restaurant','Market','Clothing shop'].includes(place))return place==='Café'?'中杯二十四块，大杯二十八块。您要哪一种？':'这个三十块，您觉得怎么样？';
  if(/几点|什么时候/.test(a)&&/[？?]|吗|呢|几点|什么时候/.test(a))return '下午三点可以吗？';
  if(/可以吗|行吗|能不能/.test(a))return '我先确认一下。还有别的要求吗？';
@@ -66,6 +72,7 @@ export function respond(id:number,n:number,history:Exchange[]){
 export const lengthFor=(n:number)=>[2,3,4,5,6,7][n];
 export function cue(q:string){
  for(const [pattern,word,start] of [
+  [/喝点什么|想喝什么/,'喝 · drink','我想喝…'],
   [/为什么|原因/,'因为 · because','因为…'],[/多少|几位|几张|几天/,'两 · two','我需要…'],[/什么时候|几点|时间/,'下午 · afternoon','我想约在…'],[/哪儿|哪里|去哪/,'附近 · nearby','我想去…'],[/怎么|如果/,'可以 · could','我觉得可以…'],[/吗|要不要/,'不用 · no need','我想…'],[/谁/,'朋友 · friend','我跟…']
  ] as const)if(pattern.test(q))return [word,start];
  return ['觉得 · think','我觉得…'];

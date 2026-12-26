@@ -5,6 +5,23 @@ export function localMandarin(voices:readonly SpeechSynthesisVoice[]){
 export function localVoice(){
  try{return localMandarin(globalThis.speechSynthesis?.getVoices()??[])}catch{return undefined}
 }
+// The voice list is often empty on initial render. Reveal controls in place
+// so a late voiceschanged event never destroys a draft or interrupts capture.
+export function deviceControls(controls:string,guidance=false){
+ const ready=!!localVoice();
+ return '<span data-local-speech'+(ready?'':' hidden')+'>'+controls+'</span>'+
+  (guidance?'<small data-no-speech'+(ready?' hidden':'')+'>Text practice · Install an offline Mandarin (China) voice on your device to hear unrecorded lines.</small>':'');
+}
+export function watchVoices(root:HTMLElement){
+ const refresh=()=>{
+  const ready=!!localVoice();
+  root.querySelectorAll<HTMLElement>('[data-local-speech]').forEach(node=>node.hidden=!ready);
+  root.querySelectorAll<HTMLElement>('[data-no-speech]').forEach(node=>node.hidden=ready);
+ };
+ const synth=globalThis.speechSynthesis;
+ synth?.addEventListener?.('voiceschanged',refresh);
+ return ()=>synth?.removeEventListener?.('voiceschanged',refresh);
+}
 export function replyMedia(root:HTMLElement){
  let speech:SpeechSynthesisUtterance|undefined, stream:MediaStream|undefined, recorder:MediaRecorder|undefined;
  let version=0,url='',timer:number|undefined,waiting=false;
@@ -45,13 +62,13 @@ export function replyMedia(root:HTMLElement){
   if(url)URL.revokeObjectURL(url);
   url='';draw();
  }
- function speak(text:string,report=notice){
+ function speak(text:string,report=notice,rate=1){
   stop();
   const voice=localVoice();
   if(!voice){report('Mandarin device voice unavailable. You can read the line instead.');return}
   try{
    const u=new SpeechSynthesisUtterance(text);
-   u.lang=voice.lang;u.voice=voice;speech=u;
+   u.lang=voice.lang;u.voice=voice;u.rate=rate;speech=u;
    const finish=(ok:boolean)=>{
     if(speech!==u)return;
     speech=undefined;

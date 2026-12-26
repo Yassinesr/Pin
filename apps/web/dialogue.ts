@@ -41,8 +41,8 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
   const [word,start]=cue(q);
   screen(place+' · '+(i+1)+' / '+lengthFor(n),'<progress max="'+lengthFor(n)+'" value="'+i+'"></progress><h2>'+(i?'Keep talking':'Listen and reply')+'</h2>'+
    (tip?'<p>'+esc(tip)+'</p>':'')+button('play','Listen')+
-   (hint>=2?'<article><b lang="zh-Hans">'+esc(q)+'</b>'+(hint>=3?pronunciation(q,true):'')+(hint>=4?'<p>'+word+'</p>':'')+(hint>=5?'<p>'+start+'</p>':'')+(hint>=6?'<b lang="zh-Hans">'+esc(i?'我还没想好，可以给我一点时间吗？':example)+'</b>'+pronunciation(i?'我还没想好，可以给我一点时间吗？':example,py):'')+'</article>':'')+
-   (hint<6?button('help',['Slow down','Show transcript','Show pinyin','Useful words','Sentence starter','Example answer'][hint]):'')+
+   (hint>=2?'<article><b lang="zh-Hans">'+esc(q)+'</b>'+(hint>=3?pronunciation(q,py):'')+(hint>=4?'<p>'+word+'</p>':'')+(hint>=5?'<p>'+start+'</p>':'')+(hint>=6?'<b lang="zh-Hans">'+esc(i?'我还没想好，可以给我一点时间吗？':example)+'</b>'+pronunciation(i?'我还没想好，可以给我一点时间吗？':example,py):'')+'</article>':'')+
+   (hint<6?button('help',['Slow down','Show transcript',py?'Show pinyin':'Useful words','Useful words','Sentence starter','Example answer'][hint]):'')+
    button('record',url?'Record again':'Record reply',true)+(url?button('mine','Replay my answer'):'')+
    '<label>Confirm or type your reply<input id="reply" lang="zh-Hans" maxlength="180" autocomplete="off" value="'+esc(answer)+'"></label>'+button('send','Send reply',!!answer)+
    (i?'<details><summary>Earlier turns</summary>'+history.map(h=>'<p>'+esc(h.q)+'</p><b>'+esc(h.a)+'</b>').join('')+'</details>':''));
@@ -94,10 +94,11 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
  async function send(){
   if(!/[\u3400-\u9fff]/.test(answer))return status('Try a reply in Chinese.');
   if(requestsRepeat(answer)){
+   const prior=hint;
    clear();repeats++;
-   hint=repeats===1?2:5;help=Math.max(help,hint);
+   hint=Math.max(prior,repeats===1?2:5);help=Math.max(help,hint);
    draw(repeats===1?'Same question, more slowly. This did not use a turn.':'Try the starter or show an example. You can close without saving.');
-   if(repeats<=2)play(true);
+   play(true);
    return;
   }
   repeats=0;
@@ -123,7 +124,9 @@ export function dialogue(log:readonly Talk[],base:number,py:boolean,save:(a:Talk
    case 'close':d.close();break;
    case 'start':id=+d.querySelector<HTMLSelectElement>('#scenario')!.value;online=!!d.querySelector<HTMLInputElement>('#online')?.checked;q=bank.roles[id][1]+'？';draw();play();break;
    case 'play':play();break;
-   case 'help':help=Math.max(help,++hint);draw();if(hint===1)play(true);break;
+   case 'help':
+    hint+=hint===2&&!py?2:1;
+    help=Math.max(help,hint);draw();if(hint===1)play(true);break;
    case 'record':await record();break;
    case 'cancel':stop();draw();break;
    case 'mine':stop();audio=new Audio(url);void audio.play().catch(()=>status('Replay unavailable.'));break;

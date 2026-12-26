@@ -44,6 +44,28 @@ const init=async p=>p.addInitScript(()=>{
 });
 
 if(hosted){
+ await run('recover interrupted module and course downloads',async({p})=>{
+  let interrupted=false,damaged=false;
+  await p.route('https://**',route=>route.abort());
+  await p.route('**/main.js',route=>{
+   if(interrupted)return route.continue();
+   interrupted=true;return route.abort('connectionreset');
+  });
+  await p.route('**/course-*.bin',route=>{
+   if(damaged)return route.continue();
+   damaged=true;return route.fulfill({status:200,body:'truncated'});
+  });
+  await p.goto(home);
+  await p.locator('#app button').first().waitFor();
+  assert(interrupted&&damaged);
+  assert.equal(await p.locator('#app').count(),1);
+ });
+ await run('show a retry when the entry script stays offline',async({p})=>{
+  await p.route(/main\.js(\?.*)?$/,route=>route.abort());
+  await p.goto(home);
+  await p.getByText(/could not download/).waitFor();
+  assert(await p.getByRole('link',{name:'Try again'}).isVisible());
+ });
  await run('hosted cold start and offline reload',async({p,log})=>{
   await p.route('https://**',route=>route.abort());
   await p.goto(home);
@@ -153,6 +175,16 @@ if(hosted){
   const [mark]=(await state()).preferences.talk;
   assert.equal(mark.turns,2);assert.equal(mark.spoken,0);assert(mark.help>=2);
  });
+ await run('polite clarification and speed requests never finish Studio',async({p,tap,press,enter,state})=>{
+  await init(p);await enter();await openStudio(p,tap,press);
+  for(const line of ['请说慢一点。','你能再说一遍吗？','麻烦您再说一遍。']){
+   await p.locator('#reply').fill(line);await press('send','turn');
+   assert.equal(await p.locator('dialog progress').getAttribute('value'),'0');
+   assert.equal((await state()).preferences.talk?.length??0,0);
+   assert.match(await p.locator('dialog').innerText(),/您喝点什么/);
+  }
+  assert.match(await p.locator('dialog').innerText(),/我想喝/);
+ });
  await run('skipped placement preserves estimate labels',async({p,tap,press,enter})=>{
   await enter();await tap('sound-quiet');await tap('go-explore');
   await p.locator('summary').filter({hasText:'Check my level'}).click();
@@ -167,6 +199,48 @@ if(hosted){
   await enter();await tap('sound-quiet');await tap('scene-preview');await tap('scene:pick:unsure');
   await tap('scene:compare');await tap('scene:more');
  };
+ await run('due review preserves both models for a silent or ambiguous answer',async({p,tap,enter,press})=>{
+  await p.clock.setFixedTime(new Date('2026-12-01T10:00:00Z'));
+  await cafe(tap,enter);await p.locator('textarea').fill('我想在店里喝。');await tap('scene:follow-compare');
+  await tap('scene:queue');await tap('scene:pause');await tap('scene:leave');
+  await p.clock.setFixedTime(new Date('2026-12-03T10:00:00Z'));
+  await p.reload();await tap('go-proof');
+  for(const [answer,count] of [['',2],['麻烦给我个座位。',2],['我不想带走。',1],['我带走。',1]]){
+   await tap('scene:review');
+   assert.equal(await p.locator('dialog .utterance.own').count(),0);
+   await p.locator('dialog textarea').fill(answer);await press('compare','review');
+   const answers=p.locator('dialog .utterance.own');
+   assert.equal(await answers.count(),count);
+   if(count===2||answer!=='我带走。')assert.match((await answers.allInnerTexts()).join(' '),/在这儿喝/);
+   if(count===2||answer==='我带走。')assert.match((await answers.allInnerTexts()).join(' '),/我带走/);
+   assert(await p.locator('[data-review=yes]').isVisible());
+   assert.equal(await p.locator('dialog [data-local-speech]').count(),0);
+   await press('close','review');
+  }
+ });
+ await run('late Mandarin voice unlocks normal and slow playback without replacing a draft',async({p,tap,enter,btn})=>{
+  await init(p);
+  await p.addInitScript(()=>{
+   const local={lang:'zh-CN',localService:true},synth=window.speechSynthesis;
+   const events=new EventTarget();
+   synth.addEventListener=events.addEventListener.bind(events);
+   synth.removeEventListener=events.removeEventListener.bind(events);
+   window.lines=[];
+   synth.speak=u=>{window.lines.push([u.text,u.rate,u.voice===local]);u.onend()};
+   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+   window.readyVoice=()=>{synth.getVoices=()=>[local];events.dispatchEvent(new Event('voiceschanged'))};
+  });
+  await enter();await tap('scene-preview');await tap('scene:pick:unsure');await tap('scene:compare');await tap('scene:more');
+  await p.locator('textarea').fill('private');
+  assert(!await btn('scene:device-question').isVisible());
+  await p.evaluate(()=>window.readyVoice());
+  await tap('scene:device-question');await tap('scene:device-slow');
+  assert.equal(await p.locator('textarea').inputValue(),'private');
+  assert.deepEqual(await p.evaluate(()=>window.lines),[['在这儿喝还是带走？',1,true],['在这儿喝还是带走？',.75,true]]);
+  await tap('scene:follow-compare');await tap('scene:device-second');
+  assert.deepEqual(await p.evaluate(()=>window.lines.at(-1)),['在这儿喝。',1,true]);
+  assert.equal(await p.locator('.reply-paths [aria-pressed=true]').count(),0);
+ });
  await run('neutral choice survives reload and recall hides the saved answer',async({p,tap,enter})=>{
   await cafe(tap,enter);await p.locator('textarea').fill('可以在这儿喝吗？');await tap('scene:follow-compare');
   await p.reload();await tap('scene:resume');
@@ -183,6 +257,11 @@ if(hosted){
   await tap('scene:follow-help');await tap('scene:follow-compare');await tap('scene:practice');
   if(await btn('intro-next').count())await tap('intro-next');
   await p.locator('input[type=radio]').first().check();await tap('confirm');
+  assert(await btn('jump-to-replies').isVisible());
+  assert(await btn('jump-to-replies').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
+  await tap('jump-to-replies');
+  assert(await p.evaluate(()=>document.activeElement===document.querySelector('.scene-drills summary')));
+  assert(await p.evaluate(()=>document.querySelector('.actions').getBoundingClientRect().top>=document.querySelector('.scene-drills').getBoundingClientRect().bottom));
   const cards=p.locator('.scene-drills details');assert.equal(await cards.count(),2);
   await cards.first().locator('summary').click();assert.match(await cards.first().innerText(),/在这儿喝/);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
