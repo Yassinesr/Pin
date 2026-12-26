@@ -1,3 +1,4 @@
+import {sceneReading} from './scene-readings.js';
 import {topicChoices} from './topics.js';
 import {pinyin} from 'pinyin-pro';
 import {icon,wordmark} from './symbols.js';
@@ -9,7 +10,7 @@ export const escapeText = (value: string) => value.replace(/[&<>"']/g, char =>
 
 export function pronunciation(hanzi: string, enabled: boolean, supplied?: string): string {
   if (!enabled || !/\p{Script=Han}/u.test(hanzi)) return '';
-  const reading = supplied ?? pinyin(hanzi, {segmentit: 2}).replace(/\s+([。？！、，])/g,'$1');
+  const reading = supplied ?? sceneReading(hanzi) ?? pinyin(hanzi, {segmentit: 2}).replace(/\s+([。？！、，])/g,'$1');
   return '<span class="pinyin-line" lang="zh-Latn">' + escapeText(reading) + '</span>';
 }
 

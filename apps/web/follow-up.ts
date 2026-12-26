@@ -1,5 +1,5 @@
 import {tips} from '../../packages/learning-engine/branches.js';
-import {localVoice} from './reply-media.js';
+import {deviceControls} from './reply-media.js';
 export {localMandarin} from './reply-media.js';
 import {turn,wording,replyField,type Round} from '../../packages/learning-engine/continuations.js';
 import {personal,hasReply,type Entry} from '../../packages/learning-engine/encounters.js';
@@ -50,8 +50,19 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
  const quiet=v.mode==='quiet',spoken=v.mode==='speak';
  const audio=!quiet&&clip(question);
  const show=!audio||compared||help;
- const canSpeak=!quiet&&!!localVoice();
- const device=(reply:boolean)=>canSpeak?button(reply?'device-reply':'device-question',icon('listen')+'Device voice · '+(reply?'reply':'question')):'';
+ const device=(reply:boolean)=>quiet?'':deviceControls(
+  button(reply?'device-reply':'device-question',icon('listen')+'Device voice · '+(reply?'reply':'question'))+
+  (reply?'':button('device-slow','Slow · 0.75×')),!reply);
+ const pathAudio=()=>{
+  if(quiet)return '';
+  if(!undecided)return clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):device(true);
+  return '<div class="phrase-tools">'+[false,true].map(alt=>{
+   const line=turn(v.scene,2,false,alt)[2],label=alt?'second example':'first example';
+   const suffix=alt?'second':'first';
+   return clip(line)?button('follow-'+suffix+':'+v.scene,'Hear '+label):
+    deviceControls(button('device-'+suffix,'Device voice · '+label));
+  }).join('')+'</div>';
+ };
  const queued=hasReply(state,v.scene,v.continuation!);
  const review=button('queue',queued?'In My Chinese · Remove from review':'Review tomorrow');
  const remembered=personal(state,v.scene)?.[replyField(round,branch)];
@@ -72,7 +83,7 @@ export function followUp(state:Snapshot,v:Entry,preview:boolean,clip:Clip){
   '<h1 tabindex="-1">'+(compared?round===2?'Compare replies':'One way to reply':'Keep talking')+'</h1>'+
   (show?questionLine:'<p>Listen to the next question.</p>')+
   (tools?'<div class="phrase-tools">'+tools+'</div>':'')+
-  (compared?replyInput(spoken&&!preview,true)+(round===2?paths(v.scene,py,help,branch,undecided):answerLine)+(undecided?'':!quiet&&clip(answer)?button('follow-voice:'+v.scene,icon('play')+'Hear reply'):device(true))+
+  (compared?replyInput(spoken&&!preview,true)+(round===2?paths(v.scene,py,help,branch,undecided):answerLine)+pathAudio()+
     (!preview?'<div class="reply-options">'+mine(state,v.scene,round,branch)+review+'</div>':'')+(undecided?'':later)+retry+finish+(preview&&round===3?button('again','Try again'):''):
    guide+'<p class="intention">'+cue+'.</p>'+replyInput(spoken&&!preview,false)+button('follow-compare','Compare with an example','primary')+
     (preview?'':button('practice','Go to practice')));

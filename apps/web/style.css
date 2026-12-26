@@ -918,3 +918,11 @@ dialog .sound-wave i{width:6px}
 .scene-drills p{margin:8px 0}
 .scene-drills [lang=zh-Hans]{font-size:1.25rem}
 .scene-drills summary{cursor:pointer;padding:12px 0}
+
+/* Keep extra recall in normal flow so the sticky toolbar cannot cover it. */
+.training:has(.scene-drills)>.actions{position:static}
+.scene-drills{scroll-margin-top:12px}
+.scene-thread .drill-link{display:block;background:transparent;color:inherit;min-height:40px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+
+[data-local-speech]:not([hidden]){display:contents}
+[data-local-speech][hidden],[data-no-speech][hidden]{display:none}

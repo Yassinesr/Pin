@@ -165,3 +165,32 @@ test('a completed closing question changes wording next time and stays stable ac
  const later=practice(repeat,day2);
  assert.equal(active(extend(engage(beginScene(later,'next','coffee',day2)))).continuation.variation,false);
 });
+
+test('struggling learners can change situations without clearing due words or overriding a pin',()=>{
+ for(const minutes of [4,1440])for(const level of ['new','complex']){
+  let s=changePreferences(initial(r),{sound:'quiet',onboarding:{step:'done',guided:true,level,focus:'reading'}});
+  const order=[];
+  for(let i=0;i<12;i++){
+   const at=new Date(Date.parse(day1)+i*minutes*60000).toISOString();
+   const scene=recommendScene(s,r,at);
+   assert(!(i>=2&&order[i-1]===scene.id&&order[i-2]===scene.id),'Three identical automatic suggestions');
+   if(i===2)assert.equal(recommendScene(changePreferences(s,{sceneId:order[0]}),r,at).id,order[0]);
+   order.push(scene.id);
+   const before=[...cards(s,r)];
+   s=ok(strengthen(engage(beginScene(s,'visit'+i,scene.id,at),{first:'unsure',plays:0,transcript:true,hint:true,response:'shown'}),r,at));
+   assert.deepEqual([...cards(s,r)],before);
+   if(i===2){
+    const originalTargets=s.history[0].plan.map(p=>item(r,p).targetId);
+    assert(s.run.plan.some(p=>originalTargets.includes(item(r,p).targetId)),'Old words still appear');
+   }
+   while(s.run.stage==='practice'){
+    if(introductionPending(s.run))s=ok(acknowledgeIntroduction(s,r));
+    s=confirm(draft(s,'not_sure'),r,s.run.id+s.run.cursor,at);
+    s=ok(returnToScene(next(s,r,at)));
+   }
+   s=ok(endScene(ok(updateEntry(s,{phase:'ending',rating:'learning'})),at));
+  }
+  assert(new Set(order).size>=6,order.join(','));
+  assert(order.filter(id=>id===order[0]).length<=4,order.join(','));
+ }
+});
